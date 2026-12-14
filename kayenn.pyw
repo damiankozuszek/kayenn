@@ -7277,6 +7277,44 @@ class CaseCanvas(Canvas3D):
             p.setPen(QPen(QColor(ACCENT), 2))
             p.drawRect(QRectF(1, 1, self.width() - 2, self.height() - 2))
             p.end()
+        elif getattr(self, "_print_frame", False):
+            self._paint_print_frame()
+
+    PRINT_FRAME_COL = QColor(110, 118, 128, 150)     # discreet grey – the frame of the printout image
+
+    def print_rect(self):
+        """The part of the preview that goes to the printout image (App.snapshot): the image is drawn on a canvas
+        SNAP_W × SNAP_H with the same view – the scale zoom · min(width, height), the pan in pixels from the
+        centre – so its edges map to the preview exactly."""
+        W, H = self.width(), self.height()
+        sw, sh = App.SNAP_W, App.SNAP_H
+        r = min(W, H) / min(sw, sh)                  # preview scale / image scale
+        px, py = self.view.get("pan_x", 0.0), self.view.get("pan_y", 0.0)
+        x0, x1 = (W / 2 + px + (u - px) * r for u in (-sw / 2, sw / 2))
+        y0, y1 = (H / 2 + py + (v - py) * r for v in (-sh / 2, sh / 2))
+        return QRectF(x0, y0, x1 - x0, y1 - y0)
+
+    def _paint_print_frame(self):
+        """Dashed grey frame of the printout image and the note „obszar wydruku” in its corner (only while the
+        preview is inactive)."""
+        rc = self.print_rect()
+        vis = rc.intersected(QRectF(0, 0, self.width(), self.height()))
+        if vis.width() < 20 or vis.height() < 20:
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        pen = QPen(self.PRINT_FRAME_COL, 1, Qt.PenStyle.CustomDashLine)
+        pen.setDashPattern([6, 4])
+        p.setPen(pen)
+        p.drawRect(rc.adjusted(0.5, 0.5, -0.5, -0.5))
+        p.setFont(ui_font(FONT, 8))
+        txt = "obszar wydruku"
+        fm = p.fontMetrics()
+        tw, th = fm.horizontalAdvance(txt), fm.height()
+        m = 5                                     # the top left inside corner of the visible frame (user's choice)
+        p.drawText(QRectF(vis.left() + m, vis.top() + m, tw, th),
+                   int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), txt)
+        p.end()
 
     def hideEvent(self, e):
         if self.is_active():                         # card collapsed / removed – no redraw
@@ -22263,6 +22301,7 @@ class App:
             return
         cv.delete("all")
         cv._cube_on = False                              # the view cube – only on a drawn model on the screen
+        cv._print_frame = False                          # the printout frame – only on a drawn model in a card
         W, Hc = cv.winfo_width(), cv.winfo_height()
         if W < 50:
             return
@@ -22645,6 +22684,7 @@ class App:
             return
         cv._cube_on = True
         card_view = ctx == "view" and not (isinstance(cv, CaseCanvas) and cv.is_active())
+        cv._print_frame = card_view                # inactive card preview – the frame of the printout image
         cv.create_text(W - 10, Hc - 8, anchor="se", justify="right", fill="#8a929c", font=(FONT, 8),
                        text=("Kliknij podgląd, aby powiększać kółkiem i gestami\n" if card_view else "")
                        + "Lewy przycisk – obrót\nŚrodkowy (lub Shift + lewy) – przesuwanie\n"
