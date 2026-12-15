@@ -61,5 +61,8 @@ New nginx image: `docker compose pull && docker compose up -d`.
 - Only the static page is exposed; files are mounted read-only.
 - The page loads nothing from third parties except the GitHub API call for the latest version number
   (it works without it).
+- Version numbers: the button, the line below it and every `<span class="relver">` are filled from the latest
+  **published** GitHub release by the page script. The static number in the `relver` spans (seen without
+  JavaScript) is bumped together with `APP_VERSION` in `kayenn.pyw` – `tests.py` (`test_about`) checks it.
 - The security headers are set in `nginx.conf` (Content-Security-Policy etc.); do not duplicate them in the
   NPM *Advanced* tab.

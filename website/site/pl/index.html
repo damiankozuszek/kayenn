@@ -114,7 +114,7 @@
   <section id="pomoc">
     <div class="help">
       <h2>Wersja do testowania</h2>
-      <p>To wersja 0.2.5 – wiele błędów już wyeliminowano, ale jedna osoba nie wyłapie wszystkiego.
+      <p>To wersja <span class="relver">0.2.6</span> – wiele błędów już wyeliminowano, ale jedna osoba nie wyłapie wszystkiego.
         Przetestuj program i zgłoś problem, zwłaszcza błędny wynik obliczeń (z punktem normy).</p>
       <div class="btns">
         <a class="btn" href="https://github.com/damiankozuszek/kayenn/issues/new/choose">Zgłoś problem</a>
@@ -142,6 +142,7 @@ fetch("https://api.github.com/repos/damiankozuszek/kayenn/releases/latest")
   .then(function(r){return r.ok?r.json():null})
   .then(function(j){
     if(!j||!j.tag_name) return;
+    document.querySelectorAll(".relver").forEach(function(e){e.textContent=j.tag_name.replace(/^v/,"");});
     document.getElementById("dl").textContent="Pobierz KAYENN "+j.tag_name.replace(/^v/,"");
     document.getElementById("ver").textContent="Najnowsza wersja: "+j.tag_name+" · licencja MIT · interfejs po angielsku i po polsku";
   }).catch(function(){});
