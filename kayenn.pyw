@@ -7973,6 +7973,8 @@ class RecentWindow(QWidget):
         scr = QApplication.primaryScreen().availableGeometry()
         self.resize(min(1100, scr.width() - 120), min(860, scr.height() - 100))
         self.rebuild()
+        RECENT_WINDOWS.add(self)                     # rebuilt whenever the list changes (recent_remember)
+        self.destroyed.connect(lambda *a, w=self: RECENT_WINDOWS.discard(w))
 
     def rebuild(self):
         """The cards anew from the list in settings.json (the newest first)."""
@@ -7987,6 +7989,7 @@ class RecentWindow(QWidget):
             case = {"id": -(i + 1), "name": r.get("name", ""), "created": r.get("time", ""), "extra": ex,
                     "state": json.loads(json.dumps(r.get("state") or {}))}
             c = CaseCard(self, case, recent_add=self.add)
+            c.recent_entry = r                       # Dodaj adds this entry – not "the i-th one" of a list
             c.set_number(f"{i + 1}.")
             self.vl.insertWidget(self.vl.count() - 1, c)
             self.cards.append(c)
@@ -7996,10 +7999,7 @@ class RecentWindow(QWidget):
         """Dodaj: the case of the card (with its view, toggles and changed dimensions) to the project."""
         if card not in self.cards:
             return None
-        c = self.app.add_recent(self.cards.index(card), case=card.case)
-        if c is not None:
-            self.rebuild()                           # the case added moved to the top of the list
-        return c
+        return self.app.add_recent(self.cards.index(card), case=card.case, entry=card.recent_entry)
 
     # what CaseCard asks of its list
     def card_clicked(self, card, mods):
@@ -12203,6 +12203,16 @@ class LabRow(QFrame):
         self.val.style().polish(self.val)
 
 
+class FlatLabel(QLabel):
+    """A wrapped label placed directly in a window's layout: no height-for-width. Otherwise the whole layout of the
+    window has it and Windows places the minimised window higher – by the height the text would need at the width
+    of the minimised window (the own loads window landed above the others). QLabel sets the height-for-width of its
+    size policy again with every text, so it is switched off here, not in the policy."""
+
+    def hasHeightForWidth(self):
+        return False
+
+
 class LabWindow(QWidget):
     """Own loads window (internally: KAYENN Lab) – owned by the main window. List of items (dragging the
     ⠿ handle reorders), add buttons below the last item; summary and Dodaj do projektu;
@@ -12255,11 +12265,11 @@ class LabWindow(QWidget):
         self.add_bar = bar
         self.list.lay.insertWidget(0, bar)                   # buttons always below the last item
         root.addWidget(sc, 1)
-        self.summary = QLabel("")
+        self.summary = FlatLabel("")
         self.summary.setWordWrap(True)
         self.summary.setStyleSheet(css_pt("font-size: 11pt;"))
         root.addWidget(self.summary)
-        self.msg = QLabel("")
+        self.msg = FlatLabel("")
         self.msg.setObjectName("muted")
         self.msg.setWordWrap(True)
         self.msg.setVisible(False)
@@ -17721,6 +17731,7 @@ _ask_params("LABTODB", ("Numer pozycji:", True, "one"), ("Kategoria (Enter – d
 
 # Ostatnio dodane: cases recently added to the main window (any project, all load types) – settings.json
 RECENT_MAX = 12
+RECENT_WINDOWS = set()                               # open Ostatnio dodane windows (rebuilt after a change of the list)
 RECENT_MODES = {"śnieg": "Śnieg", "wiatr": "Wiatr", "użytkowe": "Użytkowe", "własne": "Własne",
                 "konstrukcje": "Wiatr"}
 
@@ -17744,6 +17755,11 @@ def recent_remember(case):
     rest = [r for r in recent_cases()
             if json.dumps([r.get("mode"), r.get("state"), (r.get("extra") or {}).get("snow_case")], sort_keys=True) != key]
     settings_set("recent_cases", [ent] + rest[:RECENT_MAX - 1])
+    for w in list(RECENT_WINDOWS):                   # an open window shows the list as it is now
+        try:
+            w.rebuild()
+        except RuntimeError:                         # already deleted
+            RECENT_WINDOWS.discard(w)
 
 
 def recent_label(r):
@@ -20574,18 +20590,24 @@ class App:
         if new_case:
             recent_remember(case)
 
-    def add_recent(self, i, case=None):
+    def add_recent(self, i, case=None, entry=None):
         """Ostatnio dodane → item i (0 – the newest): the case again at the top of the project. Location, altitude
         and zones – those of the project (the other cases do not change). case – the card of the Ostatnio dodane
-        window (its state and view, also when a dimension was changed there)."""
+        window (its state and view, also when a dimension was changed there); entry – the card's own item of the
+        list (its name and load type; the list may have changed since the window was built – then i is the
+        item's current position, found by its content)."""
         from datetime import datetime
         host = self.host
         lst = recent_cases()
-        if not 0 <= i < len(lst):
+        if entry is not None:
+            i = next((k for k, r in enumerate(lst) if r == entry), i)
+            r0 = entry
+        elif 0 <= i < len(lst):
+            r0 = lst[i]
+        else:
             return None
         host.echo(f"RECENTADD {i + 1}")
         host.end_editor()
-        r0 = lst[i]
         src = case if case is not None else r0
         st = json.loads(json.dumps(src["state"]))
         ex = json.loads(json.dumps(src.get("extra") or {}))
