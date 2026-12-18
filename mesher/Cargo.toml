@@ -1,0 +1,21 @@
+[package]
+name = "kayenn_mesh"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "KAYENN mesher: conforming meshes of bars, plates and solids for the finite element module"
+
+[lib]
+name = "kayenn_mesh"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py39"] }
+robust = "1.2"
+rayon = "1.12"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"

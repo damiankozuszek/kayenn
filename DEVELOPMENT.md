@@ -21,6 +21,21 @@ On Windows a double-click on `kayenn.pyw` is enough (macOS / Linux: `python3 kay
 PySide6 is missing, the program offers to install it on the first start. Without VTK (or without OpenGL 3.2, e.g. in
 a virtual machine) the models are drawn by the basic renderer – the program works the same.
 
+## The KAYENN mesher (Rust)
+
+The meshes of bars and plates of the calculation module are made by the program's own mesher – the Rust module
+`kayenn_mesh` in `mesher/` (MIT, like the program; models with solids still use Gmsh). Building it needs Rust
+(<https://rustup.rs>) and maturin:
+
+```
+py -m pip install maturin
+py -m maturin build --release -m mesher/Cargo.toml -o mesher/wheels
+py -m pip install --no-deps --force-reinstall mesher/wheels/kayenn_mesh-0.1.0-cp39-abi3-win_amd64.whl
+```
+
+(one wheel for every Python ≥ 3.9 of the system). Without the module the program meshes everything with Gmsh.
+The packages build it on every system (`.github/workflows/packages.yml`).
+
 ## 3D models
 
 `Canvas3D` paints a list of items with QPainter. The faces of a scene (ground or terrain, building, load layers)
