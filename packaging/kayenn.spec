@@ -18,14 +18,7 @@ for f in os.listdir(os.path.join(ROOT, "branding")):
     if f.endswith((".svg", ".png", ".ico")):
         datas.append((os.path.join(ROOT, "branding", f), "branding"))
 
-# the calculation module (KAYENN FEM): the Gmsh library (gmsh.py looks for it next to itself – the bundle root) and the
-# shared libraries of cvxopt (CHOLMOD with OpenBLAS; Windows wheels keep them in cvxopt/.libs)
-import glob
-import gmsh as _gmsh
-import cvxopt as _cvxopt
-binaries = [(_gmsh.libpath, ".")]
-for f in glob.glob(os.path.join(os.path.dirname(_cvxopt.__file__), ".libs", "*")):
-    binaries.append((f, os.path.join("cvxopt", ".libs")))
+binaries = []
 
 a = Analysis(
     [os.path.join(ROOT, "kayenn.pyw")],
@@ -37,9 +30,8 @@ a = Analysis(
                    "vtkmodules.vtkCommonCore", "vtkmodules.vtkCommonDataModel", "vtkmodules.vtkRenderingCore",
                    "vtkmodules.vtkRenderingOpenGL2", "vtkmodules.vtkRenderingUI",
                    # the calculation module (imported when the window opens)
-                   "kayenn_fem", "kayenn_mesh", "gmsh", "ezdxf", "ezdxf.acis.api", "ezdxf.math.triangulation", "ezdxf.render",
-                   "ezdxf.recover", "ezdxf.path", "scipy.sparse", "scipy.sparse.linalg", "cvxopt", "cvxopt.base",
-                   "cvxopt.blas", "cvxopt.lapack", "cvxopt.cholmod", "cvxopt.amd"],
+                   "kayenn_fem", "kayenn_brep", "kayenn_mats", "kayenn_mesh", "ezdxf", "ezdxf.acis.api", "ezdxf.math.triangulation", "ezdxf.render",
+                   "ezdxf.recover", "ezdxf.path", "scipy.interpolate"],
     excludes=["tkinter", "matplotlib", "PySide6.Qt3DCore", "PySide6.Qt3DRender", "PySide6.QtBluetooth", "PySide6.QtCharts",
               "PySide6.QtDataVisualization", "PySide6.QtGraphs", "PySide6.QtMultimedia", "PySide6.QtNfc",
               "PySide6.QtSensors", "PySide6.QtSerialPort", "PySide6.QtSql", "PySide6.QtTest",

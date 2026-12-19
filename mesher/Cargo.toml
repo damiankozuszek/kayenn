@@ -13,6 +13,8 @@ crate-type = ["cdylib", "rlib"]
 pyo3 = { version = "0.30", features = ["extension-module", "abi3-py39"] }
 robust = "1.2"
 rayon = "1.12"
+faer = "0.24.4"
+dyn-stack = "0.13"
 
 [profile.release]
 opt-level = 3

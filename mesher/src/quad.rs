@@ -1,8 +1,8 @@
 //! Quadrilaterals: pairs of triangles recombined (the best quadrilaterals first), then every element split into
 //! quadrilaterals (a quadrilateral into 4, a triangle into 3 – an all-quad mesh); smoothing with a quality guard.
 
-use std::collections::HashMap;
 use crate::geom::*;
+use crate::seq::{levels, pass};
 use crate::tri::{ek, Mesh2, NONE};
 
 /// An element: 3 or 4 nodes (the fourth NONE for a triangle), counter-clockwise, and its region.
@@ -13,10 +13,14 @@ fn nn(e: &[u32; 4]) -> usize { if e[3] == NONE { 3 } else { 4 } }
 
 /// The quality: a triangle – 4√3·A / Σl² (1 – equilateral); a quadrilateral – the smallest sine of its corner angles
 /// (1 – a rectangle); ≤ 0 – inverted.
-pub fn quality(p: &[V2], e: &[u32; 4]) -> f64 {
+pub fn quality(p: &[V2], e: &[u32; 4]) -> f64 { quality_of(&|v| p[v as usize], e) }
+
+/// The same for the positions given by a function.
+#[inline]
+fn quality_of(p: &impl Fn(u32) -> V2, e: &[u32; 4]) -> f64 {
     let n = nn(e);
     if n == 3 {
-        let (a, b, c) = (p[e[0] as usize], p[e[1] as usize], p[e[2] as usize]);
+        let (a, b, c) = (p(e[0]), p(e[1]), p(e[2]));
         let ar = 0.5 * cross2(sub2(b, a), sub2(c, a));
         let s = dot2(sub2(b, a), sub2(b, a)) + dot2(sub2(c, b), sub2(c, b)) + dot2(sub2(a, c), sub2(a, c));
         if s <= 0.0 { return -1.0; }
@@ -24,9 +28,9 @@ pub fn quality(p: &[V2], e: &[u32; 4]) -> f64 {
     } else {
         let mut q = f64::INFINITY;
         for i in 0..4 {
-            let o = p[e[i] as usize];
-            let a = sub2(p[e[(i + 1) % 4] as usize], o);
-            let b = sub2(p[e[(i + 3) % 4] as usize], o);
+            let o = p(e[i]);
+            let a = sub2(p(e[(i + 1) % 4]), o);
+            let b = sub2(p(e[(i + 3) % 4]), o);
             let la = dot2(a, a).sqrt();
             let lb = dot2(b, b).sqrt();
             if la <= 0.0 || lb <= 0.0 { return -1.0; }
@@ -39,7 +43,8 @@ pub fn quality(p: &[V2], e: &[u32; 4]) -> f64 {
 /// The kept triangles of the mesh recombined into quadrilaterals: a matching of the triangle pairs – the best
 /// quadrilaterals first (greedy), then augmenting paths pair the triangles left over (a pair is allowed when its
 /// quadrilateral has the smallest corner sine above qmin); returns the elements (the remaining triangles too).
-pub fn recombine(m: &Mesh2, qmin: f64) -> Vec<Elem> {
+/// tri_reg – the regions left as triangles.
+pub fn recombine(m: &Mesh2, qmin: f64, tri_reg: &[bool]) -> Vec<Elem> {
     let nt = m.t.len();
     let mut adj: Vec<Vec<(u32, f64)>> = vec![Vec::new(); nt];
     let quad_of = |t: u32, y: u32| -> Option<[u32; 4]> {
@@ -56,6 +61,7 @@ pub fn recombine(m: &Mesh2, qmin: f64) -> Vec<Elem> {
         for k in 0..3 {
             let y = m.nb[t as usize][k];
             if y == NONE || !m.alive[y as usize] || m.reg[y as usize] != m.reg[t as usize] { continue; }
+            if tri_reg.get(m.reg[t as usize] as usize).copied().unwrap_or(false) { continue; }
             let (a, b) = m.edge(t, k);
             if m.is_cons(a, b) { continue; }
             if let Some(q) = quad_of(t, y) {
@@ -126,7 +132,7 @@ pub fn recombine(m: &Mesh2, qmin: f64) -> Vec<Elem> {
 /// Every element split into quadrilaterals: the edge midpoints (`fixed_mid` – given ones, on the constrained
 /// edges) and the centre.
 pub fn subdivide(p: &mut Vec<V2>, el: &[Elem], fixed_mid: &HashMap<(u32, u32), u32>) -> Vec<Elem> {
-    let mut mids: HashMap<(u32, u32), u32> = HashMap::new();
+    let mut mids: HashMap<(u32, u32), u32> = HashMap::default();
     let mut out = Vec::with_capacity(el.len() * 4);
     for (e, r) in el {
         let n = nn(e);
@@ -161,46 +167,44 @@ pub fn smooth(p: &mut [V2], el: &[Elem], fixed: &[bool], iters: u32) {
     for (i, (e, _)) in el.iter().enumerate() {
         for j in 0..nn(e) { adj[e[j] as usize].push(i as u32); }
     }
-    let worst = |p: &[V2], ids: &[u32]| ids.iter().map(|&i| quality(p, &el[i as usize].0)).fold(f64::INFINITY, f64::min);
-    for _ in 0..iters {
-        let mut moved = 0;
-        for v in 0..p.len() {
-            if fixed.get(v).copied().unwrap_or(true) || adj[v].is_empty() { continue; }
-            let old = p[v];
-            let q0 = worst(p, &adj[v]);
-            let mut s = [0.0, 0.0];
-            let mut w = 0.0;
-            let mut nbc = [0.0, 0.0];
-            let mut nbn = 0.0;
-            for &i in &adj[v] {
-                let e = &el[i as usize].0;
-                let n = nn(e);
-                let mut c = [0.0, 0.0];
-                let mut a = 0.0;
-                for j in 0..n {
-                    let x = p[e[j] as usize];
-                    let y = p[e[(j + 1) % n] as usize];
-                    c[0] += x[0];
-                    c[1] += x[1];
-                    a += x[0] * y[1] - x[1] * y[0];
-                    if e[j] as usize != v { nbc[0] += x[0]; nbc[1] += x[1]; nbn += 1.0; }
-                }
-                let a = (0.5 * a).abs().max(1e-300);
-                s[0] += c[0] / n as f64 * a;
-                s[1] += c[1] / n as f64 * a;
-                w += a;
+    let list: Vec<u32> = (0..p.len()).filter(|&v| !fixed.get(v).copied().unwrap_or(true) && !adj[v].is_empty()).map(|v| v as u32).collect();
+    let lev = levels(&list, p.len(), |k, f| for &i in &adj[list[k] as usize] { let e = &el[i as usize].0; for &u in &e[..nn(e)] { f(u); } });
+    let best = |p: &[V2], k: usize| -> V2 {
+        let v = list[k];
+        let ids = &adj[v as usize];
+        // the worst element around with the vertex at c
+        let worst = |c: V2| ids.iter().map(|&i| quality_of(&|u| if u == v { c } else { p[u as usize] }, &el[i as usize].0)).fold(f64::INFINITY, f64::min);
+        let old = p[v as usize];
+        let mut s = [0.0, 0.0];
+        let mut w = 0.0;
+        let mut nbc = [0.0, 0.0];
+        let mut nbn = 0.0;
+        for &i in ids {
+            let e = &el[i as usize].0;
+            let n = nn(e);
+            let mut c = [0.0, 0.0];
+            let mut a = 0.0;
+            for j in 0..n {
+                let x = p[e[j] as usize];
+                let y = p[e[(j + 1) % n] as usize];
+                c[0] += x[0];
+                c[1] += x[1];
+                a += x[0] * y[1] - x[1] * y[0];
+                if e[j] != v { nbc[0] += x[0]; nbc[1] += x[1]; nbn += 1.0; }
             }
-            let c1 = [s[0] / w, s[1] / w];
-            let c2 = [nbc[0] / nbn, nbc[1] / nbn];
-            let mut best = (q0, old);
-            for c in [c1, c2, [(old[0] + c1[0]) * 0.5, (old[1] + c1[1]) * 0.5], [(old[0] + c2[0]) * 0.5, (old[1] + c2[1]) * 0.5]] {
-                p[v] = c;
-                let q = worst(p, &adj[v]);
-                if q > best.0 + 1e-9 { best = (q, c); }
-            }
-            p[v] = best.1;
-            if best.1 != old { moved += 1; }
+            let a = (0.5 * a).abs().max(1e-300);
+            s[0] += c[0] / n as f64 * a;
+            s[1] += c[1] / n as f64 * a;
+            w += a;
         }
-        if moved == 0 { break; }
-    }
+        let c1 = [s[0] / w, s[1] / w];
+        let c2 = [nbc[0] / nbn, nbc[1] / nbn];
+        let mut best = (worst(old), old);
+        for c in [c1, c2, [(old[0] + c1[0]) * 0.5, (old[1] + c1[1]) * 0.5], [(old[0] + c2[0]) * 0.5, (old[1] + c2[1]) * 0.5]] {
+            let q = worst(c);
+            if q > best.0 + 1e-9 { best = (q, c); }
+        }
+        best.1
+    };
+    for _ in 0..iters { if pass(p, &list, &lev, best) == 0 { break; } }
 }

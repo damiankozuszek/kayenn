@@ -13,9 +13,7 @@ KAYENN itself is released under the [MIT licence](LICENSE). It uses the componen
 | [VTK](https://vtk.org/) | BSD 3-Clause | 3D views on the graphics card. |
 | [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) | BSD 3-Clause | Numerical arrays, sparse matrices (calculation module). |
 | [ezdxf](https://ezdxf.mozman.at/) | MIT | Reading DXF drawings (calculation module). |
-| [PyO3](https://pyo3.rs/), [rayon](https://github.com/rayon-rs/rayon), [robust](https://github.com/georust/robust) (Rust crates, compiled into the KAYENN mesher `kayenn_mesh`) | MIT / Apache 2.0 | The Python binding, the parallel loops and the exact geometric predicates (J. R. Shewchuk) of the KAYENN mesher. |
-| [Gmsh](https://gmsh.info/) | GPL v2 or later, with exceptions | Mesh generator of the calculation module for models with solids (shared library). Source code: <https://gitlab.onelab.info/gmsh/gmsh>. |
-| [CVXOPT](https://cvxopt.org/) with CHOLMOD / AMD ([SuiteSparse](https://github.com/DrTimothyAldenDavis/SuiteSparse)) and [OpenBLAS](https://www.openblas.net/) | GPL v3 (CVXOPT), GPL v2+ / LGPL (CHOLMOD modules), BSD (AMD, OpenBLAS) | Sparse Cholesky factorisation of the calculation module. Source code: <https://github.com/cvxopt/cvxopt>. |
+| [PyO3](https://pyo3.rs/), [rayon](https://github.com/rayon-rs/rayon), [robust](https://github.com/georust/robust), [faer](https://github.com/sarah-quinones/faer-rs) (Rust crates, compiled into the KAYENN mesher `kayenn_mesh`) | MIT / Apache 2.0 | The Python binding, the parallel loops, the exact geometric predicates (J. R. Shewchuk) of the KAYENN mesher and the sparse Cholesky factorisation of the calculation module. |
 
 You may replace the Qt/PySide6 libraries with your own build, as the LGPL requires – the program is run from
 the unpacked folder (portable `.zip`, `.tar.gz`) or from source (`py kayenn.pyw`) with any compatible PySide6.

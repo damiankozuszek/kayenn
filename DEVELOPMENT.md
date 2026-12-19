@@ -24,7 +24,7 @@ a virtual machine) the models are drawn by the basic renderer – the program wo
 ## The KAYENN mesher (Rust)
 
 The meshes of bars and plates of the calculation module are made by the program's own mesher – the Rust module
-`kayenn_mesh` in `mesher/` (MIT, like the program; models with solids still use Gmsh). Building it needs Rust
+`kayenn_mesh` in `mesher/` (MIT, like the program; solids drawn as cylinders still use Gmsh). Building it needs Rust
 (<https://rustup.rs>) and maturin:
 
 ```

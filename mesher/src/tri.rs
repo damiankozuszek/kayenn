@@ -2,7 +2,7 @@
 //! of constrained edges by flips (Sloan), the regions between the constraints, the frontal–Delaunay point insertion
 //! (Rebay: every new point makes an ideal triangle on the front – regular, „crystal” triangles), smoothing.
 
-use std::collections::{BinaryHeap, HashSet};
+use std::collections::BinaryHeap;
 use std::cmp::Ordering;
 use robust::{incircle, orient2d, Coord};
 use crate::geom::*;
@@ -35,7 +35,7 @@ impl Mesh2 {
         Mesh2 {
             p: vec![[cx - 20.0 * r, cy - 10.0 * r], [cx + 20.0 * r, cy - 10.0 * r], [cx, cy + 20.0 * r]],
             t: vec![[0, 1, 2]], nb: vec![[NONE; 3]], alive: vec![true], reg: vec![0], vt: vec![0, 0, 0],
-            cons: HashSet::new(), free: Vec::new(), mark: vec![0], stamp: 0, hint: 0, new_tris: Vec::new(),
+            cons: HashSet::default(), free: Vec::new(), mark: vec![0], stamp: 0, hint: 0, new_tris: Vec::new(),
         }
     }
 
@@ -318,8 +318,7 @@ impl Mesh2 {
                         if dot2(d, e) > 0.0 && dot2(e, e) < dot2(d, d) { on = Some(x); }
                     }
                 }
-                if ou > 0.0 && ov < 0.0 { start = Some((t, u, v)); }
-                if ou < 0.0 && ov > 0.0 { start = Some((t, v, u)); }
+                if ou < 0.0 && ov > 0.0 { start = Some((t, v, u)); }      // (the other way round – the ray backwards)
             }
             if let Some(x) = on { todo.push((x, b)); todo.push((a, x)); continue; }
             let (mut t, mut l, mut r) = start.ok_or_else(|| "nie odnaleziono krawędzi".to_string())?;
@@ -445,9 +444,12 @@ impl Mesh2 {
     /// triangle on an accepted edge. size(q, region) – the local edge length.
     /// cross – the direction field for quadrilaterals (the angle of the local axes): the points are then put so
     /// that the triangles are right-angled and isosceles along the field (pairs of them – squares).
-    pub fn frontal(&mut self, size: &dyn Fn(V2, u32) -> f64, cross: Option<&dyn Fn(V2) -> f64>, max_pts: usize) -> usize {
+    /// tri_reg – the regions meshed with triangles only (the cross field not used there).
+    pub fn frontal(&mut self, size: &dyn Fn(V2, u32) -> f64, cross: Option<&dyn Fn(V2) -> f64>, tri_reg: &[bool],
+                   max_pts: usize) -> usize {
         const LIMIT: f64 = 1.4;
-        let ideal = if cross.is_some() { 2f64.sqrt() } else { 3f64.sqrt() };   // h / circumradius of the ideal
+        let quad_at = |r: u32| cross.is_some() && !tri_reg.get(r as usize).copied().unwrap_or(false);
+        let ideal_of = |r: u32| if quad_at(r) { 2f64.sqrt() } else { 3f64.sqrt() };   // h / circumradius of the ideal
         #[derive(PartialEq)]
         struct It(f64, u32, u32);
         impl Eq for It {}
@@ -459,7 +461,7 @@ impl Mesh2 {
         let mut rat: Vec<f64> = vec![0.0; self.t.len()];
         let ratio = |m: &Mesh2, t: u32| -> f64 {
             let (_, r) = m.circum(t);
-            r / (size(m.centroid(t), m.reg[t as usize]) / ideal)
+            r / (size(m.centroid(t), m.reg[t as usize]) / ideal_of(m.reg[t as usize]))
         };
         for i in 0..self.t.len() {
             if self.alive[i] { rat[i] = ratio(self, i as u32); acc[i] = rat[i] < LIMIT; }
@@ -480,7 +482,7 @@ impl Mesh2 {
         while let Some(It(_, t, v)) = heap.pop() {
             let tu = t as usize;
             if !self.alive[tu] || ver[tu] != v || acc[tu] { continue; }
-            if added >= max_pts { break; }
+            if added >= max_pts || (added % 256 == 0 && cancelled()) { break; }
             // the front edge: the one beside an accepted triangle / the boundary, its length nearest the size
             let c = self.centroid(t);
             let h = size(c, self.reg[tu]);
@@ -505,7 +507,7 @@ impl Mesh2 {
             let (cc, _) = self.circum(t);
             let qd = dot2(sub2(cc, m), n);
             let hm = size(m, self.reg[tu]);
-            let x = if let Some(cf) = cross {
+            let x = if let (Some(cf), true) = (cross, quad_at(self.reg[tu])) {
                 // along the field: an edge on an axis – the right angle at its end (a leg of the size); a diagonal
                 // edge – the right angle at the new point
                 let th = cf(m);

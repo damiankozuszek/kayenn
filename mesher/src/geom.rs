@@ -1,6 +1,41 @@
 //! Vectors, planes, bounding boxes, the vertex registry (points closer than the tolerance are one vertex).
 
-use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+
+/// Maps and sets with a quick hash of small numbers (no protection against hostile keys – not needed here).
+pub type HashMap<K, V> = std::collections::HashMap<K, V, BuildHasherDefault<Quick>>;
+pub type HashSet<K> = std::collections::HashSet<K, BuildHasherDefault<Quick>>;
+#[derive(Default, Clone, Copy)]
+pub struct Quick(u64);
+impl Quick { #[inline] fn mix(&mut self, x: u64) { self.0 = (self.0.rotate_left(5) ^ x).wrapping_mul(0x9E37_79B9_7F4A_7C15); } }
+impl Hasher for Quick {
+    #[inline] fn write(&mut self, b: &[u8]) {
+        let mut c = b.chunks_exact(8);
+        for w in &mut c { self.mix(u64::from_le_bytes(w.try_into().unwrap())); }
+        let r = c.remainder();
+        if !r.is_empty() { let mut w = [0u8; 8]; w[..r.len()].copy_from_slice(r); self.mix(u64::from_le_bytes(w)); }
+    }
+    #[inline] fn write_u32(&mut self, x: u32) { self.mix(x as u64); }
+    #[inline] fn write_u64(&mut self, x: u64) { self.mix(x); }
+    #[inline] fn write_usize(&mut self, x: usize) { self.mix(x as u64); }
+    #[inline] fn finish(&self) -> u64 { self.0 ^ self.0 >> 32 }
+}
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+
+/// Set from another thread to interrupt a meshing (it then ends with the error „przerwano”).
+pub static CANCEL: AtomicBool = AtomicBool::new(false);
+#[inline] pub fn cancelled() -> bool { CANCEL.load(Ordering::Relaxed) }
+pub const CANCELLED: &str = "przerwano";
+
+/// The progress of a meshing, read from another thread: the step (1 geometry, 2 edges, 3 surfaces, 4 nodes of the
+/// solids, 5 their surface recovered, 6 the inside, 7 quality, 8 output) and the part of the whole work (‰).
+pub static STEP: AtomicU32 = AtomicU32::new(0);
+pub static DONE: AtomicU32 = AtomicU32::new(0);
+/// f – the part of this step done (0–1), lo–hi – its share of the whole work.
+#[inline] pub fn progress(step: u32, lo: f64, hi: f64, f: f64) {
+    STEP.store(step, Ordering::Relaxed);
+    DONE.store((1000.0 * (lo + (hi - lo) * f.clamp(0.0, 1.0))) as u32, Ordering::Relaxed);
+}
 
 pub type V3 = [f64; 3];
 pub type V2 = [f64; 2];
@@ -131,7 +166,7 @@ pub fn dist_loops(q: V2, loops: &[Vec<V2>]) -> f64 {
 pub struct Verts { pub p: Vec<V3>, grid: HashMap<[i64; 3], Vec<u32>>, tol: f64, inv: f64 }
 
 impl Verts {
-    pub fn new(tol: f64) -> Verts { Verts { p: Vec::new(), grid: HashMap::new(), tol, inv: 1.0 / tol } }
+    pub fn new(tol: f64) -> Verts { Verts { p: Vec::new(), grid: HashMap::default(), tol, inv: 1.0 / tol } }
     #[inline] fn key(&self, p: V3) -> [i64; 3] {
         [(p[0] * self.inv).floor() as i64, (p[1] * self.inv).floor() as i64, (p[2] * self.inv).floor() as i64]
     }
