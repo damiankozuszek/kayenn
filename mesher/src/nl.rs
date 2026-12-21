@@ -187,7 +187,7 @@ impl<'a> Inc<'a> {
             }
             if nl.work == 0 {
                 let l = self.m.bars[i].l;
-                let q = |s: f64| if b.gone { [0.0; 3] } else { [0, 1, 2].map(|c| self.fl[i][c] * 2.0 / l * s) };
+                let q = |s: f64| if b.gone { [0.0; 3] } else { [0, 1, 2].map(|c| (self.fl[i][c] + self.fl[i][c + 6]) / l * s) };
                 let m = end_moments(&b.f, &q(self.lam), l);
                 let dm = end_moments(&r.df[i], &q(if load { 1.0 } else { 0.0 }), l);
                 for k in 0..4 {

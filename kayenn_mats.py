@@ -182,6 +182,14 @@ _RHO_S = ((2.25, 2.20, 2.10, 2.05), (2.20, 2.15, 2.10, 2.05), (2.15, 2.10, 2.05,
           (2.25, 2.20, 2.10, 2.00), (2.20, 2.15, 2.05, 1.95), (2.15, 2.10, 2.00, 1.90), (2.25, 2.15, 2.05, 1.95),
           (2.20, 2.10, 2.00, 1.90), (2.15, 2.00, 1.90, 1.80), (2.20, 2.10, 1.95, 1.80), (2.15, 2.00, 1.85, 1.75),
           (2.05, 1.90, 1.80, 1.70))
+# Tables 1, 2: the natural moisture wn [%] – the rows and columns as above – and the density of the solid particles [t/m³]
+_WN_N = (((3, 4, 5), (10, 12, 15), (14, 18, 23)), ((4, 5, 6), (12, 14, 16), (18, 22, 25)),
+         ((5, 6, 7), (14, 16, 19), (22, 24, 28)))
+_WN_S = ((6, 9, 15, 18), (10, 13, 16, 19), (14, 18, 20, 22), (18, 22, 24, 26), (9, 12, 17, 24), (13, 16, 21, 27),
+         (17, 20, 25, 32), (11, 14, 20, 30), (15, 18, 24, 35), (18, 22, 28, 42), (14, 18, 25, 40), (19, 27, 34, 50),
+         (25, 33, 42, 50))
+_RHOS_N = 2.65
+_RHOS_S = (2.65, 2.65, 2.66, 2.67, 2.67, 2.67, 2.68, 2.68, 2.69, 2.71, 2.70, 2.72, 2.75)
 # Table 3: ν and β = E0/E = M0/M
 _NU_N, _BETA_N = (0.20, 0.25, 0.30), (1.0, 0.90, 0.80)
 _NU_S = dict(A=0.25, B=0.29, C=0.32, D=0.37)
@@ -234,7 +242,8 @@ def soil_params(g):
     method B), „M0” (the primary oedometric modulus [MPa]), „M” (the secondary one), „E” (the modulus of deformation
     given); wilg – the moisture of non-cohesive soils; woda – below the water table (the buoyant unit weight); v, gamma
     – own values instead of the ones of the standard.
-    Returns dict(E, nu, gamma [kPa, kN/m³], M0, E0 [MPa], gamma_n, phi, cu, notes)."""
+    Returns dict(E, nu, gamma [kPa, kN/m³], M0, E0 [MPa], gamma_n, phi, cu, rho_s, rho [t/m³], wn [%], notes, mod –
+    the four moduli M0, M, E0, E [MPa], those that can be told)."""
     sym = g.get("sym")
     if sym not in SOIL_TYPES:
         raise MatError(f"nieznany rodzaj gruntu „{sym}”")
@@ -245,7 +254,7 @@ def soil_params(g):
     met = g.get("met") if g.get("met") in SOIL_METHODS else dflt["met"]
     if kind == "o" and met == "stan":
         met = "M0"
-    notes, phi, cu, M0n = [], None, None, None
+    notes, phi, cu, M0n, rho_s, wn = [], None, None, None, None, None
     ID, IL = get("ID"), get("IL")
     if kind == "n":
         nu, beta = _NU_N[row], _BETA_N[row]
@@ -259,7 +268,8 @@ def soil_params(g):
         w = SOIL_MOIST.index(g.get("wilg")) if g.get("wilg") in SOIL_MOIST else 0
         if g.get("woda"):
             w = 2
-        gam = _RHO_N[row][w][0 if ID > 0.67 else 1 if ID > 0.33 else 2] * G_SOIL
+        c = 0 if ID > 0.67 else 1 if ID > 0.33 else 2
+        gam, wn, rho_s = _RHO_N[row][w][c] * G_SOIL, _WN_N[row][w][c], _RHOS_N
     elif kind == "s":
         nu, beta = _NU_S[kons], _BETA_S[kons]
         if IL > 1:
@@ -269,7 +279,8 @@ def soil_params(g):
         x = min(max(IL, 0.0), 0.75)
         M0n, cu = _curve(_IL, _M0_S[kons], x), _curve(_IL, _CU_S[kons], x)
         phi = _PHI_S[kons][0] + (_PHI_S[kons][1] - _PHI_S[kons][0]) * x / 0.75
-        gam = _RHO_S[row][0 if IL < 0 else 1 if IL <= 0.25 else 2 if IL <= 0.5 else 3] * G_SOIL
+        c = 0 if IL < 0 else 1 if IL <= 0.25 else 2 if IL <= 0.5 else 3
+        gam, wn, rho_s = _RHO_S[row][c] * G_SOIL, _WN_S[row][c], _RHOS_S[row]
     else:
         nu, beta, gam = 0.3, 1.0, {"T": 11.0, "Nm": 15.0, "Gy": 14.0, "Kr": 17.0, "Gb": 17.0, "Ph": 17.0,
                                    "Sk": 24.0}.get(sym, 18.0)
@@ -295,8 +306,45 @@ def soil_params(g):
     gam_n = gam
     if g.get("woda"):
         gam = max(gam - 10.0, 0.0)
+    # the primary and the secondary moduli: E0 = δ·M0, E = δ·M, β = M0/M = E0/E (no β in the standard for other soils)
+    if kind == "o":
+        mod = dict(M=val, E=E0) if met == "M" else dict(M0=M0, E0=E0)
+    else:
+        m0 = beta * val if met == "M" else M0
+        mod = dict(M0=m0, M=m0 / beta, E0=delta * m0, E=delta * m0 / beta)
     return dict(E=E0 * 1000.0, nu=nu, gamma=gam, M0=M0, M0n=M0n, E0=E0, gamma_n=gam_n, phi=phi, cu=cu, beta=beta,
-                delta=delta, kind=kind, met=met, kons=kons, notes=notes, name=name)
+                delta=delta, kind=kind, met=met, kons=kons, notes=notes, name=name, rho_s=rho_s, wn=wn,
+                rho=gam_n / G_SOIL, mod=mod)
+
+
+def soil_table(g):
+    """The parameters of a soil as a table: [(heading, [(description, symbol (HTML), value, decimals | None, unit)])]."""
+    q = soil_params(g)
+    m = q["mod"]
+    sec = q["met"] == "M"                              # the secondary modulus given – the calculation uses E
+    calc = [("Moduł wtórnego odkształcenia" if sec else "Moduł pierwotnego odkształcenia", "E" if sec else "E<sub>0</sub>",
+             q["E"] / 1000, None, "MPa"),
+            ("Współczynnik Poissona", "ν", q["nu"], 2, "–"),
+            ("Ciężar objętościowy z wyporem wody" if g.get("woda") else "Ciężar objętościowy",
+             "γ′" if g.get("woda") else "γ", q["gamma"], 2, "kN/m³")]
+    phys = [("Gęstość właściwa", "ρ<sub>s</sub>", q["rho_s"], 2, "t/m³"),
+            ("Gęstość objętościowa", "ρ", q["rho"], 2, "t/m³"),
+            ("Wilgotność naturalna", "w<sub>n</sub>", q["wn"], 0, "%")]
+    if g.get("woda"):
+        phys.append(("Ciężar objętościowy bez wyporu", "γ", q["gamma_n"], 2, "kN/m³"))
+    strength = [("Kąt tarcia wewnętrznego", "φ", q["phi"], 1, "°"),
+                ("Współczynnik tarcia wewnętrznego", "tg φ", None if q["phi"] is None else math.tan(math.radians(q["phi"])),
+                 2, "–"),
+                ("Spójność", "c<sub>u</sub>", q["cu"], 1, "kPa")]
+    mods = [("Edometryczny moduł ściśliwości pierwotnej", "M<sub>0</sub>", m.get("M0"), None, "MPa"),
+            ("Edometryczny moduł ściśliwości wtórnej", "M", m.get("M"), None, "MPa"),
+            ("Moduł pierwotnego odkształcenia", "E<sub>0</sub>", m.get("E0"), None, "MPa"),
+            ("Moduł wtórnego odkształcenia", "E", m.get("E"), None, "MPa")]
+    if q["met"] != "stan" and q["M0n"]:
+        mods.append(("Moduł M0 z korelacji normy (do porównania)", "M<sub>0,PN</sub>", q["M0n"], None, "MPa"))
+    out = [("Przyjęte do obliczeń", calc), ("Cechy fizyczne", phys), ("Odkształcalność", mods),
+           ("Wytrzymałość (nie wpływa na wynik – analiza sprężysta)", strength)]
+    return [(h, [r for r in rows if r[2] is not None]) for h, rows in out if any(r[2] is not None for r in rows)]
 
 
 # ----------------------------------------------------------------------------------------------------------------

@@ -15,7 +15,7 @@ const TOL: f64 = 1e-8;
 pub fn geometric(m: &Fem, n: &[f64], s: &[[f64; 3]], sig: &[f64]) -> Vec<f64> {
     let _s = stage("buckling: geometric stiffness");
     let mut v = vec![0.0; m.pat.idx.len()];
-    m.add_bars(&mut v, |b| (n[b].abs() >= 1e-12).then(|| m.bars[b].kg(n[b])));
+    m.add_bars(&mut v, |b| (n[b].abs() >= 1e-12).then(|| { let k = m.bars[b].kg(n[b]); match &m.hc[b] { Some(c) => congr(&k, c), None => k } }));
     let g: Vec<Sq<4>> = m.sg.par_iter().zip(s).map(|(g, s)| g.kg(*s)).collect();
     m.pat.scatter(&mut v, g.len(), 3, |e| shell_nodes(&m.sn[e]), |e, a, b, r, c| if r == c { g[e][a][b] } else { 0.0 });
     let g: Vec<Sq<10>> = (0..m.tn.len()).into_par_iter().map(|e| tet_kg(&m.tet_x(e), &sig[60 * e..60 * e + 60])).collect();

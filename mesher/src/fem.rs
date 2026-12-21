@@ -261,6 +261,11 @@ pub struct Fem {
     pub bars: Vec<Bar>,
     pub kl: Vec<Sq<12>>,
     pub t: Vec<Sq<12>>,
+    /// bars with hinges: the displacements of the ends = hc · those of the nodes (local)
+    pub hc: Vec<Option<Box<Sq<12>>>>,
+    /// joints of two nodes at one place: the stiffness between them (global)
+    pub jn: Vec<[u32; 2]>,
+    pub jk: Vec<Sq<6>>,
     pub sn: Vec<[u32; 4]>,
     pub sp: Vec<ShellP>,
     pub sg: Vec<ShellG>,
@@ -280,15 +285,20 @@ pub fn shell_nodes(n: &[u32; 4]) -> &[u32] { if n[3] == NONE { &n[..3] } else { 
 impl Fem {
     #[allow(clippy::too_many_arguments)]
     pub fn new(x: Vec<V3>, bn: Vec<[u32; 2]>, bars: Vec<Bar>, sn: Vec<[u32; 4]>, sp: Vec<ShellP>, tn: Vec<[u32; 10]>,
-               tm: Vec<(f64, f64)>, fix: Vec<bool>, spring: Vec<f64>) -> Result<Fem, String> {
+               tm: Vec<(f64, f64)>, fix: Vec<bool>, spring: Vec<f64>, rel: Vec<[f64; 12]>, jn: Vec<[u32; 2]>, jk: Vec<Sq<6>>) -> Result<Fem, String> {
         let nn = x.len();
         if bn.len() != bars.len() || sn.len() != sp.len() || tn.len() != tm.len() || fix.len() != 6 * nn || spring.len() != 6 * nn
-            || bn.iter().flatten().chain(tn.iter().flatten()).any(|&i| i as usize >= nn)
+            || !(rel.is_empty() || rel.len() == bars.len()) || jn.len() != jk.len()
+            || bn.iter().flatten().chain(jn.iter().flatten()).chain(tn.iter().flatten()).any(|&i| i as usize >= nn)
             || sn.iter().any(|n| shell_nodes(n).iter().any(|&i| i as usize >= nn)) {
             return Err("błędny opis modelu".into());
         }
         let _s = stage("fem: model");
-        let (kl, t) = bars.par_iter().map(|b| (b.k(), b.t())).unzip();
+        let (mut kl, t): (Vec<Sq<12>>, Vec<Sq<12>>) = bars.par_iter().map(|b| (b.k(), b.t())).unzip();
+        let mut hc = vec![None; bars.len()];
+        for (b, r) in rel.iter().enumerate() {
+            if !bars[b].axial && r.iter().any(|&v| v >= 0.0) { hc[b] = Some(Box::new(hinges(&mut kl[b], r))); }
+        }
         let sg: Vec<ShellG> = sn.par_iter().map(|n| {
             let p: Vec<V3> = shell_nodes(n).iter().map(|&i| x[i as usize]).collect();
             ShellG::new(&p)
@@ -296,13 +306,14 @@ impl Fem {
         // an axial bar without an offset couples the translations only
         let (mut e3, mut e6): (Vec<&[u32]>, Vec<&[u32]>) = (tn.iter().map(|n| &n[..]).collect(), Vec::new());
         for (b, n) in bars.iter().zip(&bn) { if b.axial && b.off == [0.0; 3] { e3.push(n) } else { e6.push(n) } }
+        for n in &jn { e6.push(n); }
         for n in &sn { e6.push(shell_nodes(n)); }
         let mut act: Vec<bool> = spring.iter().map(|&k| k != 0.0).collect();
         for (el, m) in [(&e3, 3), (&e6, 6)] { for e in el { for &i in *e { for c in 0..m { act[6 * i as usize + c] = true; } } } }
         for d in 0..6 * nn { act[d] &= !fix[d]; }
         let pat = Arc::new(Pat::new(nn, &act, &e3, &e6));
         let dead = vec![false; pat.n];
-        Ok(Fem { x, bn, bars, kl, t, sn, sp, sg, tn, tm, fix, spring, pat, llt: None, dead, ready: false })
+        Ok(Fem { x, bn, bars, kl, t, hc, jn, jk, sn, sp, sg, tn, tm, fix, spring, pat, llt: None, dead, ready: false })
     }
 
     pub fn tet_x(&self, e: usize) -> [V3; 10] { self.tn[e].map(|i| self.x[i as usize]) }
@@ -340,6 +351,7 @@ impl Fem {
             let ke: Vec<Sq<24>> = (0..s.len()).into_par_iter().map(|e| self.sg[o + e].stiff(&self.sp[o + e], None)).collect();
             self.pat.scatter(&mut v, s.len(), 6, |e| shell_nodes(&s[e]), |e, a, b, r, q| ke[e][6 * a + r][6 * b + q]);
         }
+        self.pat.scatter(&mut v, self.jn.len(), 6, |e| &self.jn[e][..], |e, a, b, r, c| if a == b { self.jk[e][r][c] } else { -self.jk[e][r][c] });
         for (k, &d) in self.pat.free.iter().enumerate() { v[self.pat.ptr[k]] += self.spring[d as usize]; }
         v
     }
@@ -359,10 +371,16 @@ impl Fem {
         let _s = stage("fem: stabilise");
         let p = &self.pat;
         let d = |k: usize| v[p.ptr[k]].abs();
-        let scale = (0..p.n).map(d).fold(1.0, f64::max);
+        // the joints are stiffer than the structure by orders – the scale is that of the elements
+        let mut jd = vec![0.0; if self.jn.is_empty() { 0 } else { 6 * self.x.len() }];
+        for (n, k) in self.jn.iter().zip(&self.jk) {
+            for &n in n { for r in 0..6 { jd[6 * n as usize + r] += k[r][r]; } }
+        }
+        let own = |k: usize| if jd.is_empty() { d(k) } else { (d(k) - jd[p.free[k] as usize]).max(0.0) };
+        let scale = (0..p.n).map(own).fold(1.0, f64::max);
         self.dead = (0..p.n).map(|k| d(k) <= 1e-12 * scale).collect();
         let eps = 1e-9 * if all { scale } else {
-            (0..p.n).filter(|&k| p.free[k] % 6 >= 3 && !self.dead[k]).map(d).fold(0.0, f64::max)
+            (0..p.n).filter(|&k| p.free[k] % 6 >= 3 && !self.dead[k]).map(own).fold(0.0, f64::max)
         };
         for k in 0..p.n {
             if self.dead[k] { v[p.ptr[k]] += scale; } else if p.free[k] % 6 >= 3 { v[p.ptr[k]] += eps; }
@@ -414,6 +432,12 @@ impl Fem {
         let sf: Vec<(usize, [f64; 24])> = (0..self.sn.len()).into_par_iter().filter(|&e| h(shell_nodes(&self.sn[e])))
             .map(|e| (e, mul(&self.sg[e].stiff(&self.sp[e], sd(e)), &self.shell_u(e, u)))).collect();
         for (e, q) in &sf { for (a, &i) in shell_nodes(&self.sn[*e]).iter().enumerate() { for c in 0..6 { r[6 * i as usize + c] += q[6 * a + c]; } } }
+        for (n, k) in self.jn.iter().zip(&self.jk) {
+            if h(n) {
+                let (a, b) = (6 * n[0] as usize, 6 * n[1] as usize);
+                for r_ in 0..6 { let f: f64 = (0..6).map(|c| k[r_][c] * (u[a + c] - u[b + c])).sum(); r[a + r_] += f; r[b + r_] -= f; }
+            }
+        }
         for b in 0..self.bars.len() { if h(&self.bn[b]) { self.bar_add(&mut r, b, &bf(b), 1.0); } }
         for d in 0..r.len() { r[d] = if self.fix[d] { r[d] - f[d] } else { 0.0 } - self.spring[d] * u[d]; }
         r
@@ -421,10 +445,15 @@ impl Fem {
 
     /// The load vector: nodal forces, uniform bar loads qb (global, kN/m), shell loads qs (global, kN/m²), the weight of the
     /// solids gt [kN/m³] down; and the equivalent end loads of the bars (local, 12 each).
-    pub fn loads(&self, mut f: Vec<f64>, qb: &[V3], qs: &[V3], gt: &[f64]) -> (Vec<f64>, Vec<[f64; 12]>) {
+    pub fn loads(&self, mut f: Vec<f64>, qb: &[[f64; 6]], qs: &[V3], gt: &[f64]) -> (Vec<f64>, Vec<[f64; 12]>) {
         let _s = stage("fem: loads");
-        let fl: Vec<[f64; 12]> = self.bars.iter().zip(qb).map(|(b, q)| b.load(*q)).collect();
-        for (b, v) in fl.iter().enumerate() { if qb[b] != [0.0; 3] { self.bar_add(&mut f, b, v, 1.0); } }
+        let fl: Vec<[f64; 12]> = self.bars.iter().zip(qb).zip(&self.hc).map(|((b, q), c)| {
+            let d = [q[3], q[4], q[5]];
+            let mut f = b.load([q[0], q[1], q[2]]);
+            if d != [0.0; 3] { for (a, v) in f.iter_mut().zip(b.load_lin(d)) { *a += v; } }
+            match c { Some(c) => tmul(c, &f), None => f }
+        }).collect();
+        for (b, v) in fl.iter().enumerate() { if qb[b] != [0.0; 6] { self.bar_add(&mut f, b, v, 1.0); } }
         for (e, q) in qs.iter().enumerate() {
             if *q == [0.0; 3] { continue; }
             let a = self.sg[e].areas();

@@ -56,7 +56,8 @@ fn nlin(work: &[u8], lim: &[u8], yields: &[u8]) -> Vec<nl::Nl> {
 
 /// The model: x – nodes (f64 ×3), bn – the nodes of the bars (u32 ×2), bp – their data (f64 ×22, elem::Bar::new), sn – the
 /// nodes of the shells (u32 ×4, the last 0xFFFFFFFF – a triangle), sp – E ν t drill (f64 ×4), tn – TET10 (u32 ×10), tp – E ν
-/// (f64 ×2), fix – the held DOF (u8, 6 per node), spring – f64, 6 per node.
+/// (f64 ×2), fix – the held DOF (u8, 6 per node), spring – f64, 6 per node; rel – the hinges of the bars (f64 ×12, elem::hinges;
+/// empty – none), jn, jk – joints of two nodes (u32 ×2, f64 ×36).
 #[pyclass]
 pub struct Model { m: fem::Fem }
 
@@ -64,12 +65,14 @@ pub struct Model { m: fem::Fem }
 impl Model {
     #[new]
     #[allow(clippy::too_many_arguments)]
-    fn new(py: Python<'_>, x: &[u8], bn: &[u8], bp: &[u8], sn: &[u8], sp: &[u8], tn: &[u8], tp: &[u8], fix: &[u8], spring: &[u8]) -> PyResult<Model> {
+    fn new(py: Python<'_>, x: &[u8], bn: &[u8], bp: &[u8], sn: &[u8], sp: &[u8], tn: &[u8], tp: &[u8], fix: &[u8], spring: &[u8],
+           rel: &[u8], jn: &[u8], jk: &[u8]) -> PyResult<Model> {
         let m = run(py, || {
             let bars = rows::<f64, 22>(bp).iter().map(|p| Bar::new(p)).collect();
             let sp = rows::<f64, 4>(sp).into_iter().map(|[e, nu, t, drill]| ShellP { e, nu, t, drill }).collect();
             let tm = rows::<f64, 2>(tp).into_iter().map(|[e, nu]| elem::lame(e, nu)).collect();
-            fem::Fem::new(rows(x), rows(bn), bars, rows(sn), sp, rows(tn), tm, fix.iter().map(|&b| b != 0).collect(), nums(spring))
+            fem::Fem::new(rows(x), rows(bn), bars, rows(sn), sp, rows(tn), tm, fix.iter().map(|&b| b != 0).collect(), nums(spring), rows(rel),
+                          rows(jn), rows::<f64, 36>(jk).into_iter().map(|k| std::array::from_fn(|i| std::array::from_fn(|j| k[6 * i + j]))).collect())
         })?;
         Ok(Model { m })
     }
@@ -110,7 +113,7 @@ impl Model {
     /// (the vector, the equivalent local end loads of the bars ×12).
     fn loads<'py>(&self, py: Python<'py>, nodal: &[u8], qb: &[u8], qs: &[u8], gt: &[u8]) -> PyResult<(Bound<'py, PyByteArray>, Bound<'py, PyByteArray>)> {
         let m = &self.m;
-        if nodal.len() != 48 * m.x.len() || qb.len() != 24 * m.bars.len() || qs.len() != 24 * m.sn.len() || !(gt.is_empty() || gt.len() == 8 * m.tn.len()) {
+        if nodal.len() != 48 * m.x.len() || qb.len() != 48 * m.bars.len() || qs.len() != 24 * m.sn.len() || !(gt.is_empty() || gt.len() == 8 * m.tn.len()) {
             return Err(PyValueError::new_err("loads"));
         }
         let (f, fl) = run(py, || Ok(m.loads(nums(nodal), &rows(qb), &rows(qs), &nums(gt))))?;
@@ -194,6 +197,27 @@ impl Model {
         let r = run(py, || Ok(buck::modes(m, &buck::geometric(m, &nums(n), &rows(s), &nums(sig)), nev)))?;
         Ok(r.into_iter().map(|(mu, u)| (mu, out(py, &u))).collect())
     }
+}
+
+/// The nodal forces (f64 ×3) of a load on a part of plates (field.rs): x – nodes, sn – the elements (u32 ×4), poly – the corners,
+/// dir – the direction of laying, v – the load at p0, dv – its change over g.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+pub fn area_load<'py>(py: Python<'py>, x: &[u8], sn: &[u8], poly: &[u8], dir: V3, v: V3, p0: V3, g: V3, dv: V3) -> PyResult<Bound<'py, PyByteArray>> {
+    let (x, sn): (Vec<V3>, Vec<[u32; 4]>) = (rows(x), rows(sn));
+    if sn.iter().any(|n| fem::shell_nodes(n).iter().any(|&i| i as usize >= x.len())) { return Err(PyValueError::new_err("area_load")); }
+    let a = crate::field::Area { poly: rows(poly), dir, v, p0, g, dv };
+    Ok(out(py, &run(py, || Ok(crate::field::forces(&x, &sn, &a)))?))
+}
+
+/// Points on plates: for every point p the nodes of the element it lies in (u32 ×4, 0xFFFFFFFF – none) and their shares (f64 ×4,
+/// linear in every element: the resultant and its place are exact); a point farther than tol from the plates – no nodes.
+#[pyfunction]
+pub fn point_load<'py>(py: Python<'py>, x: &[u8], sn: &[u8], p: &[u8], tol: f64) -> PyResult<(Bound<'py, PyByteArray>, Bound<'py, PyByteArray>)> {
+    let (x, sn, p): (Vec<V3>, Vec<[u32; 4]>, Vec<V3>) = (rows(x), rows(sn), rows(p));
+    if sn.iter().any(|n| fem::shell_nodes(n).iter().any(|&i| i as usize >= x.len())) { return Err(PyValueError::new_err("point_load")); }
+    let (n, w) = run(py, || Ok(crate::field::shares(&x, &sn, &p, tol)))?;
+    Ok((out(py, &n), out(py, &w)))
 }
 
 /// det J of every TET10 (nodes x f64 ×3, t u32 ×10) at its 4 Gauss points – f64 ×4.

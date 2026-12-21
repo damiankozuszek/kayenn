@@ -120,6 +120,21 @@ impl Bar {
         f
     }
 
+    /// The part of a load linear along the bar left after its mean: from −d at the start to +d at the end (global, kN/m).
+    pub fn load_lin(&self, d: V3) -> [f64; 12] {
+        let l = self.l;
+        let d = mul(&self.r, &d);
+        let mut f = [0.0; 12];
+        f[0] = -d[0] * l / 6.0; f[6] = -f[0];
+        let c = if self.axial { 1.0 / 6.0 } else { 0.2 };
+        for k in [1, 2] { f[k] = -d[k] * l * c; f[6 + k] = -f[k]; }
+        if !self.axial {
+            f[5] = -d[1] * l * l / 60.0; f[11] = f[5];
+            f[4] = d[2] * l * l / 60.0; f[10] = f[4];
+        }
+        f
+    }
+
     /// The geometric stiffness (local) of the axial force n (+ tension): cubic deflection + the twist term; an axial
     /// bar – the matrix of the straight chord.
     pub fn kg(&self, n: f64) -> Sq<12> {
@@ -511,6 +526,31 @@ fn quad_k(x: &[f64; 4], y: &[f64; 4], dm: &Sq<3>, db: &Sq<3>, ds: &Sq<2>, gt: f6
     for i in 0..4 { r[3 * i] = -0.5 * d0[1][i]; r[3 * i + 1] = 0.5 * d0[0][i]; }
     drilling(&mut km, &r, drill * gt * dj0);
     (km, kb)
+}
+
+/// The hinges of a bar: rel – per local DOF: < 0 rigid, 0 a hinge, > 0 a spring [kN/m, kNm/rad] between the node and the end of
+/// the bar. k becomes the stiffness seen by the nodes; returns c: the displacements of the bar ends = c · those of the nodes.
+pub fn hinges(k: &mut Sq<12>, rel: &[f64; 12]) -> Sq<12> {
+    let mut c = [[0.0; 12]; 12];
+    for i in 0..12 { c[i][i] = 1.0; }
+    for d in 0..12 {
+        let ks = rel[d];
+        if ks < 0.0 || ks.is_nan() { continue; }
+        let p = k[d][d] + ks;
+        let mut t = [[0.0; 12]; 12];
+        for i in 0..12 { t[i][i] = 1.0; }
+        for j in 0..12 { t[d][j] = if p <= 0.0 { 0.0 } else if j == d { ks / p } else { -k[d][j] / p }; }
+        *k = congr(k, &t);
+        if ks > 0.0 {
+            let mut g = t[d].map(|v| -v);
+            g[d] += 1.0;
+            for i in 0..12 { for j in 0..12 { k[i][j] += ks * g[i] * g[j]; } }
+        } else { for i in 0..12 { k[i][d] = 0.0; k[d][i] = 0.0; } }
+        let mut n = [[0.0; 12]; 12];
+        for i in 0..12 { for m in 0..12 { if c[i][m] != 0.0 { for j in 0..12 { n[i][j] += c[i][m] * t[m][j]; } } } }
+        c = n;
+    }
+    c
 }
 
 /// The DOF r released (static condensation – its force stays zero); f – the load vector condensed with it.

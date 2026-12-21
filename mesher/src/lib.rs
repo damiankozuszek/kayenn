@@ -7,6 +7,7 @@ pub mod chol;
 pub mod crack;
 pub mod elem;
 pub mod fem;
+pub mod field;
 pub mod fempy;
 pub mod geom;
 pub mod group;
@@ -171,6 +172,8 @@ fn kayenn_mesh(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(threads, m)?)?;
     m.add_class::<fempy::Model>()?;
     m.add_function(wrap_pyfunction!(fempy::tet_detj, m)?)?;
+    m.add_function(wrap_pyfunction!(fempy::area_load, m)?)?;
+    m.add_function(wrap_pyfunction!(fempy::point_load, m)?)?;
     m.add_class::<Surface>()?;
     m.add_function(wrap_pyfunction!(crossings, m)?)?;
     m.add_function(wrap_pyfunction!(thickness, m)?)?;

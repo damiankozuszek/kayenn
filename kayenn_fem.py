@@ -146,6 +146,7 @@ class LoadCase:
         self.gravity = gravity
         self.nodal = {}
         self.beam_q = []
+        self.beam_lin = []                           # (bar, q at its start, q at its end) – global, kN/m
         self.shell_q = []
 
     def add_force(self, node, F):
@@ -176,6 +177,8 @@ class FeModel:
         self.tet_p = []                              # prop per tet
         self.fix = {}                                # node → 6 bools
         self.spring = {}                             # node → 6 stiffness values [kN/m, kNm/rad]
+        self.rel = {}                                # bar → 12 values: −1 rigid, 0 a hinge, > 0 a spring (local axes)
+        self.joints = []                             # (node a, node b, 6×6 stiffness between them) – two nodes in one place
         self.cases = []
         self.info = {}
         self._fact_m = None                         # the factorised model (Rust) of the last linear solution
@@ -227,11 +230,16 @@ class FeModel:
         k = np.zeros((nn, 6))
         for n, v in self.spring.items():
             k[n] += v
+        rel = np.full((nb if self.rel else 0, 12), -1.0)
+        for b, v in self.rel.items():
+            rel[b] = v
         with _rust():
             return _kayenn_mesh().Model(
                 _b(self.X), _b(np.array([b["n"] for b in self.beams]).reshape(-1, 2), np.uint32), _b(bp),
                 _b(np.array(sn, np.int64).reshape(-1, 4), np.uint32), _b(sp), _b(self.tets, np.uint32),
-                _b([(p["E"], p["nu"]) for p in self.tet_p]), _b(fix, np.uint8), _b(k))
+                _b([(p["E"], p["nu"]) for p in self.tet_p]), _b(fix, np.uint8), _b(k), _b(rel),
+                _b(np.array([j[:2] for j in self.joints], np.int64).reshape(-1, 2), np.uint32),
+                _b(np.array([j[2] for j in self.joints], float).reshape(-1, 36)))
 
     def _bar_limits(self):
         """The nonlinear bars for Rust: the behaviour, the strengths Nt, Nc, My, Mz (0 – none), yielding or failure."""
@@ -247,14 +255,17 @@ class FeModel:
         F = np.zeros((len(self.X), 6))
         for n, v in case.nodal.items():
             F[n] += v
-        qb, qs = np.zeros((len(self.beams), 3)), np.zeros((len(self.shells), 3))
+        qb, qs = np.zeros((len(self.beams), 6)), np.zeros((len(self.shells), 3))
         gt = np.zeros(0)
         if g:
             qb[:, 2] = [-g * b["p"].get("gamma", 0.0) * b["p"]["A"] for b in self.beams]
             qs[:, 2] = [-g * s["p"].get("gamma", 0.0) * s["p"]["t"] for s in self.shells]
             gt = np.array([g * p.get("gamma", 0.0) for p in self.tet_p], float)
         for bi, q in case.beam_q:
-            qb[bi] += np.asarray(q, float)
+            qb[bi, :3] += np.asarray(q, float)
+        for bi, a, b in case.beam_lin:                 # (the mean value, half the difference of the ends)
+            a, b = np.asarray(a, float), np.asarray(b, float)
+            qb[bi] += np.concatenate(((a + b) / 2, (b - a) / 2))
         for si, q in case.shell_q:
             qs[si] += np.asarray(q, float)
         with _rust():
@@ -264,7 +275,7 @@ class FeModel:
 
     def _bar_q(self, fl):
         """The uniform loads of the bars in their local axes from the equivalent end loads."""
-        return fl[:, :3] * 2 / np.array([b["L"] for b in self.beams]).reshape(-1, 1)
+        return (fl[:, :3] + fl[:, 6:9]) / np.array([b["L"] for b in self.beams]).reshape(-1, 1)
 
     def _result(self, name, d, F):
         """Results from the arrays of Rust."""
@@ -610,7 +621,7 @@ def layer_material(pr):
         return material_props(**m)
     if name in OLD_MATERIALS:
         return material_props(*OLD_MATERIALS[name])
-    raise FemError(f"nie ma materiału „{name}” w bazie – wybierz materiał warstwy")
+    raise FemError(f"nie ma materiału „{name}” w bazie – wybierz inny materiał")
 
 
 def choose_material(pr, family, name):
@@ -685,6 +696,80 @@ def section_props(sec):
     A = g("A", 0.01)
     return dict(A=A, Iy=g("Iy", 1e-4), Iz=g("Iz", 1e-4), J=g("J", 1e-5), Asy=g("Asy", 0.0), Asz=g("Asz", 0.0),
                 h=g("h", 0.0), b=g("b", 0.0))
+
+
+def section_top(sec, dy=0.0, dz=1.0):
+    """The distance [m] from the centroid of a section to its farthest fibre in the direction (dy, dz) of the axes of the
+    drawn section (dz – along h)."""
+    t = sec.get("typ", "prostokąt")
+    if t == SEC_PROFILE:
+        p = section_props(sec)
+        P = np.asarray(mats.outline(sec)[0], float) * 1e-3 - (p["yc"], p["zc"])
+        return float((P @ np.array([dy, dz])).max())
+    p = section_props(sec)
+    if t in ("koło", "rura"):
+        return p["h"] / 2 * math.hypot(dy, dz)
+    return (p["b"] * abs(dy) + p["h"] * abs(dz)) / 2
+
+
+def same_props(L):
+    """Layer → the number of its set of properties (the same for elements with equal ones – a straight bar drawn in
+    pieces works as one)."""
+    d = {}
+    return {k: d.setdefault(json.dumps({a: b for a, b in p.items() if a not in ("mesh", "rel")}, sort_keys=True, default=str), len(d))
+            for k, p in L.items()}
+
+
+def rib_offsets(md, L):
+    """Żebro pod płytą: the offsets (global vectors) of the bars of the layers with `zebro` – segment of md.beams → e.
+    The top of the section touches the lower face of the plate the bar lies in (the thickest one when several meet
+    there); a part of a straight bar beyond the plate keeps the offset of the rest. A wall standing in the plane of
+    the bar is not a plate over it; a bar without a plate – no offset."""
+    rib = [i for i, (_, _, lay) in enumerate(md.beams)
+           if L[lay].get("zebro") and L[lay].get("praca", "pręt") not in BAR_WORK[1:]]
+    if not rib:
+        return {}
+    cls = same_props(L)
+    X = np.asarray(md.X, float)
+    want = {tuple(sorted(md.beams[i][:2])) for i in rib}
+    over = {}
+    for nd, lay in md.shells:
+        n = None
+        for k in range(len(nd)):
+            e = tuple(sorted((nd[k - 1], nd[k])))
+            if e in want:
+                if n is None:
+                    n = np.cross(X[nd[1]] - X[nd[0]], X[nd[-1]] - X[nd[0]])
+                    n /= np.linalg.norm(n)
+                over.setdefault(e, []).append((float(L[lay].get("t", 0.2) or 0.2), n))
+    out, at, axis = {}, {}, {}
+    for i in rib:
+        a, b, lay = md.beams[i]
+        R, _ = frame_axes(X[a], X[b])
+        axis[i] = R[0]
+        for n_ in (a, b):
+            at.setdefault((cls[lay], n_), []).append(i)
+        best = None
+        for t, n in over.get(tuple(sorted((a, b))), ()):
+            c = float(n @ R[2])
+            if abs(c) >= 0.5 and (best is None or t > best[0]):
+                best = (t, n if c > 0 else -n)
+        if best is None or math.hypot(R[0][0], R[0][1]) < 1e-6:      # (no plate over a column)
+            continue
+        t, n = best
+        ang = math.radians(float(L[lay].get("angle", 0.0) or 0.0))
+        D, _ = frame_axes(X[a], X[b], ang)
+        out[i] = -n * (t / 2 + section_top(L[lay].get("sec") or {}, float(n @ D[1]), float(n @ D[2])))
+    todo = list(out)
+    while todo:                                          # the straight continuation beyond the plate
+        i = todo.pop()
+        a, b, lay = md.beams[i]
+        for n_ in (a, b):
+            for j in at[(cls[lay], n_)]:
+                if j not in out and abs(axis[i] @ axis[j]) > 0.9999:
+                    out[j] = out[i]
+                    todo.append(j)
+    return out
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -980,13 +1065,13 @@ def default_spec(raw):
     return dict(geom=raw, layers=layers,
                 mesh=dict(size=size, quads=True, tol=0.001, order2=True),
                 cases=[dict(name="Ciężar własny", gravity=1.0)],
-                combos=[], layer_loads=[], auto_soil=soil)    # the boundaries of soil supported, not of a beam
+                combos=[], auto_soil=soil)    # the boundaries of soil supported, not of a beam
 
 
 def layer_defaults(role):
     d = dict(role=role)
     if role == "pręty":
-        d.update(mat="C30/37", sec=dict(typ="prostokąt", b=0.3, h=0.5), angle=0.0, ey=0.0, ez=0.0, praca="pręt")
+        d.update(mat="C30/37", sec=dict(typ="prostokąt", b=0.3, h=0.5), angle=0.0, ey=0.0, ez=0.0, zebro=False, praca="pręt")
     elif role == "płyty":
         d.update(mat="C30/37", t=0.2)
     elif role == "bryły":
@@ -1143,7 +1228,7 @@ def _tet10_detj(X, T):
 def _mesh_error(ex, layer="", hint=""):
     if str(ex) == "przerwano":
         return FemError("obliczenia przerwane")
-    where = f" – warstwa {layer}" if layer else ""
+    where = f" – element {layer}" if layer else ""
     return FemError(f"siatkowanie nie powiodło się ({ex}{where}) – sprawdź geometrię lub zmień rozmiar elementu{hint}")
 
 
@@ -1208,7 +1293,7 @@ def build_mesh_kayenn(spec, progress=None):
     for layer, loops in regions:
         c, n, u, v, dev = _plane([q for lp in loops for q in lp])
         if dev > 10 * tol:
-            warn.append(f"warstwa {layer}: pominięto powierzchnię (wielokąt nie jest płaski)")
+            warn.append(f"element {layer}: pominięto powierzchnię (wielokąt nie jest płaski)")
             continue
         lps = [[tuple(float(x) for x in (np.asarray(q, float) - n * ((np.asarray(q, float) - c) @ n))) for q in lp]
                for lp in loops]
@@ -1253,7 +1338,7 @@ def build_mesh_kayenn(spec, progress=None):
             raise _mesh_error(ex, layer) from ex
         curved.append((b, owner("solid", layer, vol), min(h, float(L[layer].get("mesh") or h)), layer))
     if not any(k in ("bar", "plate", "solid") for k, *_ in owners):
-        raise FemError("model nie zawiera elementów konstrukcji – nadaj warstwom rolę pręty, płyty lub bryły")
+        raise FemError("model nie zawiera elementów konstrukcji – zaznacz geometrię i wybierz Pręt, Płyta lub Bryła")
     osize = [float(L[o[1]].get("mesh") or 0.0) if o[0] in ("bar", "plate", "solid") else 0.0 for o in owners]
     est = sum(o[2] / max(min(h, osize[i] or h), 1e-9) ** 2 for i, o in enumerate(owners) if o[0] == "plate") + \
         sum(o[2] / max(min(h, osize[i] or h), 1e-9) for i, o in enumerate(owners) if o[0] == "bar") + \
@@ -1515,7 +1600,7 @@ def solve_model(spec, md=None, progress=None):
 # ---------------------------------------------------------------------------------------------- the results cache
 # A solved model (mesh, element model, results) is kept on the disk under a key made of the model spec and the code
 # of this module: opening a calculation that was solved before and not changed since shows the results at once.
-CACHE_VER = "3"
+CACHE_VER = "4"
 
 
 def _code_tag():
@@ -1675,12 +1760,26 @@ def build_fe(spec, md):
     fe.seg_beam = []                                  # md.beams segment → fe bar
     fe.dropped = {}                                   # node inside a straight cable → (end a, end b, t)
     chains = _truss_chains(md, L, lambda lay: props(lay).get("work", "pręt") != "pręt")
-    for i, j, layer in md.beams:
+    ribs = rib_offsets(md, L)
+    rib_p = {}
+
+    def bar_props(si, i, j, layer):
+        """The properties of a bar; a rib under a plate – with the offset of its place."""
+        p = props(layer)
+        if si not in ribs:
+            return p if not L[layer].get("zebro") or p["work"] != "pręt" else rib_p.setdefault(layer, dict(p, ez=0.0))
+        R, _ = frame_axes(md.X[i], md.X[j], p["angle"])
+        e = R @ ribs[si]
+        key = (layer, round(float(e[1]), 9), round(float(e[2]), 9))
+        if key not in rib_p:
+            rib_p[key] = dict(p, ey=p["ey"] + float(e[1]), ez=float(e[2]))
+        return rib_p[key]
+    for si, (i, j, layer) in enumerate(md.beams):
         if (i, j, layer) in chains["skip"]:
             fe.seg_beam.append(chains["skip"][(i, j, layer)])
             continue
         fe.seg_beam.append(len(fe.beams))
-        fe.add_beam(i, j, props(layer))
+        fe.add_beam(i, j, bar_props(si, i, j, layer))
         fe.layer_of_beam.append(layer)
     for (a, b, layer), segs in chains["merged"].items():
         k = len(fe.beams)
@@ -1702,6 +1801,7 @@ def build_fe(spec, md):
             fe.add_tets(conn, props(layer))
             fe.layer_of_tet += [layer] * len(conn)
     fe.info["mesh_size"] = float((spec.get("mesh") or {}).get("size") or 0.0)
+    _hinges(spec, md, fe)
     # supports
     for layer, pr in L.items():
         if pr.get("role") != "podpory" or layer not in md.layer_nodes:
@@ -1736,8 +1836,14 @@ def build_fe(spec, md):
             if any(f):
                 fe.support(int(n), f)
     if not fe.fix and not fe.spring:
-        raise FemError("model nie ma podpór – nadaj warstwie rolę „podpory” albo włącz podparcie brzegów brył")
+        raise FemError("model nie ma podpór – zaznacz punkty, krawędzie lub ściany i wybierz Podpora albo włącz podparcie brzegów brył")
     # load cases
+    on_layer = {}                                    # layer → its segments of md.beams / its shells
+    if spec.get("parts"):
+        for si, (_, _, layer) in enumerate(md.beams):
+            on_layer.setdefault(layer, []).append(si)
+        for si, layer in enumerate(fe.layer_of_shell):
+            on_layer.setdefault(layer, []).append(si)
     beam_pairs = {}
     for si, (i, j, _) in enumerate(md.beams):
         beam_pairs[(i, j)] = beam_pairs[(j, i)] = fe.seg_beam[si]
@@ -1762,14 +1868,9 @@ def build_fe(spec, md):
                         lc.add_force(n, np.concatenate((v[:3] * l_, [0, 0, 0])))
             for n, a in ln["areas"].items():
                 lc.add_force(n, np.concatenate((v[:3] * a, [0, 0, 0])))
-        for ll in spec.get("layer_loads", []):
-            if ll.get("case") != c["name"]:
-                continue
-            q = np.array([float(x or 0.0) for x in ll.get("q", [0, 0, 0])][:3])
-            if not np.any(q):
-                continue
-            lc.beam_q += [(bi, q) for bi, lay in enumerate(fe.layer_of_beam) if lay == ll.get("layer")]
-            lc.shell_q += [(si, q) for si, lay in enumerate(fe.layer_of_shell) if lay == ll.get("layer")]
+        for x in spec.get("parts") or ():
+            if x["case"] == c["name"]:
+                _part_load(x, md, fe, lc, on_layer)
         for n, (a, b, t) in fe.dropped.items():     # a force on a node inside a straight cable → its ends
             v = lc.nodal.pop(n, None)
             if v is not None:
@@ -1779,11 +1880,159 @@ def build_fe(spec, md):
     return fe
 
 
+RIGID = 1e4            # the stiffness of a joint across its free directions, times that of the plate
+
+
+def _hinges(spec, md, fe):
+    """Hinges and springs at the ends of bars (`rel` of a layer: {"1" | "2": {at, k: 6 values}}, −1 rigid) and along the edges of
+    plates (`rel`: [{p: (a, b), k}] – the rotation about the edge free or on a spring [kNm/rad per m]): the elements of the plate
+    get their own nodes there, joined with those of the model."""
+    L, X = spec["layers"], np.asarray(md.X, float)
+    tol = max(float((spec.get("mesh") or {}).get("tol", 0.001) or 0.001), 1e-6)
+    bars = {lay: [e for e in pr["rel"].values()] for lay, pr in L.items() if pr["role"] == "pręty" and pr.get("rel")}
+    if bars:
+        for si, (i, j, lay) in enumerate(md.beams):
+            for e in bars.get(lay, ()):
+                for k, n in ((0, i), (6, j)):
+                    if np.linalg.norm(X[n] - e["at"]) <= tol and fe.beams[fe.seg_beam[si]]["p"]["work"] == "pręt":
+                        fe.rel.setdefault(fe.seg_beam[si], np.full(12, -1.0))[k:k + 6] = e["k"]
+    for lay, pr in L.items():
+        if pr["role"] != "płyty" or not pr.get("rel"):
+            continue
+        mine = [s for s, l_ in zip(fe.shells, fe.layer_of_shell) if l_ == lay]
+        nodes = np.array(sorted({n for s in mine for n in s["n"]}), int)
+        if not len(nodes):
+            continue
+        p = mine[0]["p"]
+        free = {}                                       # node → [(the axis of the edge, spring)]
+        for h in pr["rel"]:
+            a, b = (np.asarray(q, float) for q in h["p"])
+            d = b - a
+            ln = float(np.linalg.norm(d))
+            u = d / ln
+            t = (X[nodes] - a) @ u
+            on = (np.linalg.norm(X[nodes] - a - t[:, None] * u, axis=1) <= tol) & (t >= -tol) & (t <= ln + tol)
+            k = np.nonzero(on)[0]
+            k = k[np.argsort(t[k])]
+            s = t[k]
+            w = np.zeros(len(k))
+            w[:-1] += np.diff(s) / 2
+            w[1:] += np.diff(s) / 2
+            for n, w_ in zip(nodes[k], w):
+                free.setdefault(int(n), []).append((u, float(h["k"] or 0.0) * w_))
+        new = {n: len(fe.X) + k for k, n in enumerate(free)}
+        fe.X = np.vstack([fe.X, X[list(new)]])
+        for s in mine:
+            s["n"] = tuple(new.get(n, n) for n in s["n"])
+        kt, kr = RIGID * p["E"] * p["t"], RIGID * p["E"] * p["t"] ** 3
+        for n, ax in free.items():
+            K = np.zeros((6, 6))
+            K[:3, :3] = kt * np.eye(3)
+            q, sv, _ = np.linalg.svd(np.array([u for u, _ in ax]).T, full_matrices=False)
+            q = q[:, sv > 1e-6]
+            K[3:, 3:] = kr * (np.eye(3) - q @ q.T) + sum(k * np.outer(u, u) for u, k in ax)
+            fe.joints.append((n, new[n], K))
+
+
+def along(path, closed, P):
+    """The distances along a line (its points) of the points P."""
+    A = np.asarray(path, float)
+    if closed:
+        A = np.vstack([A, A[:1]])
+    d = np.diff(A, axis=0)
+    ln = np.linalg.norm(d, axis=1)
+    s = np.concatenate(([0.0], np.cumsum(ln)))
+    P = np.asarray(P, float).reshape(-1, 3)
+    t = np.clip(np.einsum("pkc,kc->pk", P[:, None] - A[None, :-1], d) / ln ** 2, 0.0, 1.0)
+    far = np.linalg.norm(A[None, :-1] + t[:, :, None] * d - P[:, None], axis=2)
+    k = far.argmin(axis=1)
+    r = np.arange(len(P))
+    return s[k] + t[r, k] * ln[k]
+
+
+def _part_load(x, md, fe, lc, on_layer):
+    """A load on a part of an element (compile_model of kayenn_model: `parts`)."""
+    v = np.array([float(c or 0.0) for c in (list(x["v"]) + [0.0] * 6)[:6]])
+    kind = x["kind"]
+    if kind == "bar":
+        w = np.array([float(c or 0.0) for c in (x.get("w") or v[:3])])
+        s0, s1 = x["s"]
+        X = np.asarray(md.X, float)
+        seg = on_layer.get(x["on"], [])
+        if not seg:
+            return
+        ij = np.array([md.beams[si][:2] for si in seg])
+        sa, sb = along(x["path"], x.get("closed"), X[ij[:, 0]]), along(x["path"], x.get("closed"), X[ij[:, 1]])
+        sm = along(x["path"], x.get("closed"), (X[ij[:, 0]] + X[ij[:, 1]]) / 2)
+        h = np.linalg.norm(X[ij[:, 1]] - X[ij[:, 0]], axis=1)
+        for si, (i, j), a, b, m, l_ in zip(seg, ij, sa, sb, sm, h):
+            up = b > a if abs(abs(b - a) - l_) < 0.5 * l_ else b < a     # (over the start of a closed line)
+            a, b = (m - l_ / 2, m + l_ / 2) if up else (m + l_ / 2, m - l_ / 2)
+            lo, hi = max(min(a, b), s0), min(max(a, b), s1)
+            if hi - lo <= 1e-6:
+                continue
+            at = lambda s: v[:3] + (w - v[:3]) * min(max((s - s0) / max(s1 - s0, 1e-12), 0.0), 1.0)
+            if hi - lo < l_ * (1 - 1e-3):                      # (no node at the end of the load – its mean value)
+                qa = qb = (at(lo) + at(hi)) / 2 * (hi - lo) / l_
+            else:
+                qa, qb = at(a), at(b)
+            bi = fe.seg_beam[si]
+            if fe.beams[bi]["p"]["work"] != "pręt":            # cables, pinned bars – to the nodes
+                lc.add_force(i, np.concatenate(((2 * qa + qb) * l_ / 6, [0, 0, 0])))
+                lc.add_force(j, np.concatenate(((qa + 2 * qb) * l_ / 6, [0, 0, 0])))
+            elif np.allclose(qa, qb):
+                lc.beam_q.append((bi, qa))
+            else:
+                lc.beam_lin.append((bi, qa, qb))
+        return
+    if kind == "force":
+        for n in (md.layer_nodes.get(x["layer"]) or {}).get("points", ())[:1]:
+            lc.add_force(n, v)
+        return
+    shells = on_layer.get(x["on"], [])
+    if not shells:
+        return
+    sn = np.array([(*n, NO_NODE) if len(n) == 3 else n for n in (fe.shells[k]["n"] for k in shells)], np.int64)
+    used, inv = np.unique(sn[sn != NO_NODE], return_inverse=True)
+    lo = np.full(sn.shape, NO_NODE, np.int64)
+    lo[sn != NO_NODE] = inv.reshape(-1)
+    X = np.asarray(fe.X, float)[used]
+    M = _kayenn_mesh()
+    if kind == "area":
+        w = np.array([float(c or 0.0) for c in (x.get("w") or v[:3])])
+        g0, g1 = (np.asarray(q, float) for q in x.get("g") or ((0, 0, 0), (0, 0, 0)))
+        with _rust():
+            f = _a(M.area_load(_b(X), _b(lo, np.uint32), _b(x["p"]), list(x["dir"]), v[:3].tolist(), g0.tolist(),
+                               (g1 - g0).tolist(), (w - v[:3]).tolist()), -1, 3)
+        for k in np.nonzero(np.any(f != 0, axis=1))[0]:
+            lc.add_force(int(used[k]), np.concatenate((f[k], [0, 0, 0])))
+        return
+    if kind == "line":
+        a, b = (np.asarray(q, float) for q in x["p"])
+        w = np.array([float(c or 0.0) for c in (x.get("w") or v[:3])])
+        ln = float(np.linalg.norm(b - a))
+        n = max(8, int(math.ceil(4 * ln / max(fe.info["mesh_size"], 1e-6))))
+        c = (np.arange(n)[:, None] + 0.5 + np.array([-1, 1]) * 0.5 / math.sqrt(3)).reshape(-1) / n
+        P = a + c[:, None] * (b - a)
+        V = np.zeros((2 * n, 6))
+        V[:, :3] = (v[:3] + c[:, None] * (w - v[:3])) * ln / (2 * n)
+    else:
+        P, V = np.asarray(x["p"], float).reshape(1, 3), v.reshape(1, 6)
+    with _rust():
+        nd, sh = M.point_load(_b(X), _b(lo, np.uint32), _b(P), 0.01)
+    nd, sh = _a(nd, -1, 4, t=np.uint32), _a(sh, -1, 4)
+    for k in range(len(P)):
+        for n, w_ in zip(nd[k], sh[k]):
+            if n != NO_NODE and w_:
+                lc.add_force(int(used[n]), w_ * V[k])
+
+
 def _truss_chains(md, L, is_truss):
     """Straight runs of pinned bars / cables of one layer whose inner nodes touch nothing else: one bar each (a chain
     of pinned bars would be a mechanism across its axis). Runs crossing at a node where only such straight runs meet
     (X bracing) pass each other – they are not connected there. Returns skip – {segment: None (filled later)},
     merged – {(first node, last node, layer): [segment indices]}, dropped – {inner node: (a, b, t)}."""
+    cls = same_props(L)
     deg = {}
     for i, j, _ in md.beams:
         deg[i] = deg.get(i, 0) + 1
@@ -1820,7 +2069,7 @@ def _truss_chains(md, L, is_truss):
             if a in pairs:
                 continue
             for b in segs:
-                if b != a and b not in pairs and md.beams[a][2] == md.beams[b][2] and \
+                if b != a and b not in pairs and cls[md.beams[a][2]] == cls[md.beams[b][2]] and \
                         float(np.dot(unit(a, n), unit(b, n))) < -1 + 1e-6:
                     pairs[a], pairs[b] = b, a
                     break

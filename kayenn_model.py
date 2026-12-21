@@ -1,0 +1,2194 @@
+"""The model of a calculation as the user sees it (KAYENN FEM): elements (points, lines, surfaces, solids) with their own
+properties, supports / loads / mesh refinements assigned to elements, their edges, faces and points, groups of
+elements. No Qt. `compile_model` turns it into the input of kayenn_fem (a „layer” of properties per element).
+
+The model (JSON, the file key „obliczenia”):
+  ver 2, next – the number of the next element,
+  els    – {id: {"g": "line" | "face" | "solid" | "cyl" | "brep" | "point", "p": geometry [m], "c": closed line,
+            "role": "" | "pręty" | "płyty" | "bryły" | "otwory", the properties of the role (mat, sec, t …),
+            "layer": the layer of the drawing (only for selecting), "src": the drawing, "key": [marks of its source],
+            "own": {src, key, no} – the source of an element changed here (it no longer follows the drawing)}}
+  sup    – {ref: {"fix": [6], "k": [6]}}      loads – [{"on": ref, "case": name, "v": [6]}]
+  ref    – {ref: {"size", "radius"}}          groups – [{"name", "els": [id]}]
+  mesh, cases, combos, auto_soil, buckling, file, units – as before.
+A reference (ref): "12" – the element, "12/e3" – its 3rd edge, "12/v1" – its 1st point, "12/f2" – a face of a solid."""
+
+import hashlib
+import json
+import math
+
+import numpy as np
+
+import kayenn_fem as K
+
+VER = 2
+STRUCT = ("pręty", "płyty", "bryły")
+ROLES_OF = {"line": ("pręty",), "face": ("płyty", "otwory"), "solid": ("bryły",), "cyl": ("bryły",),
+            "brep": ("bryły",), "point": ()}
+OWN_KEYS = ("g", "p", "c", "role", "layer", "src", "key", "no", "own")       # not the properties of a role
+
+
+def new_model(case="Ciężar własny"):
+    return dict(ver=VER, next=1, els={}, sup={}, loads=[], ref={}, groups=[],
+                mesh=dict(size=0.5, quads=True, tol=0.001, order2=True), cases=[dict(name=case, gravity=1.0)],
+                combos=[], auto_soil=False, file="", units="")
+
+
+def weight_case(m):
+    """The load case with the self weight of the structure (None – no case has it)."""
+    return next((c["name"] for c in m["cases"] if float(c.get("gravity") or 0)), None)
+
+
+def set_weight(m, name):
+    """The self weight – always the whole one – is in one load case only (None – in none)."""
+    for c in m["cases"]:
+        c["gravity"] = 1.0 if c["name"] == name else 0.0
+
+
+def ids(m):
+    """The numbers of the elements in their order (the order of the dict is lost in a sorted JSON)."""
+    return sorted(m["els"], key=int)
+
+
+def is_solid(e):
+    return e["g"] in ("solid", "cyl", "brep")
+
+
+def roles_for(e):
+    """The roles an element can have (a closed line – also a plate or an opening, a surface – bars along its edges)."""
+    if e["g"] == "line" and e.get("c"):
+        return ("pręty", "płyty", "otwory")
+    if e["g"] == "face":
+        return ("płyty", "otwory", "pręty")
+    return ROLES_OF[e["g"]]
+
+
+def props(e):
+    return {k: v for k, v in e.items() if k not in OWN_KEYS}
+
+
+# ------------------------------------------------------------------------------------------------ geometry
+def _pt(p):
+    return [float(p[0]), float(p[1]), float(p[2])]
+
+
+def _mark(kind, p):
+    """The mark of a source entity: its geometry rounded to 0.01 mm (the same entity read again)."""
+    def rnd(x):
+        if isinstance(x, (list, tuple)):
+            return [rnd(y) for y in x]
+        return round(float(x), 5) + 0.0 if isinstance(x, (int, float)) and not isinstance(x, bool) else x
+    if kind == "brep":
+        p = [[q for q in p["v"]], [[e[0], e[1]] for e in p["e"]], [[s[0], s[1]] for s in p["s"]]]
+    return hashlib.md5(json.dumps([kind, rnd(p)], ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def elements_of(raw, path=""):
+    """The entities of a drawing (kayenn_fem.read_drawing) → plain elements: geometry only, no roles."""
+    out = []
+
+    def add(g, p, layer, **kw):
+        out.append(dict(g=g, p=p, role="", layer=str(layer), src=path, key=[_mark(g, p)], no=len(out), **kw))
+    for layer, a, b in raw["lines"]:
+        add("line", [_pt(a), _pt(b)], layer, c=False)
+    for layer, pts, closed in raw["polys"]:
+        add("line", [_pt(q) for q in pts], layer, c=bool(closed and len(pts) >= 3))
+    for layer, loops in raw["faces"]:
+        add("face", [[_pt(q) for q in lp] for lp in loops], layer)
+    for layer, faces in raw.get("solids") or []:
+        add("solid", [[[_pt(q) for q in lp] for lp in f] for f in faces], layer)
+    for layer, a, b, r in raw.get("cyls") or []:
+        add("cyl", [_pt(a), _pt(b), float(r)], layer)
+    for layer, b in raw.get("breps") or []:
+        add("brep", json.loads(json.dumps(b)), layer)
+    for layer, p in raw["points"]:
+        add("point", _pt(p), layer)
+    return out
+
+
+def _brep(e):
+    import kayenn_brep as kb
+    return kb.cylinder_brep(*e["p"]) if e["g"] == "cyl" else e["p"]
+
+
+def edges(e):
+    """[(points, closed)] of the edges of an element: the segments of a line, the sides of a surface, the edges of a
+    solid (a curved one – a polyline)."""
+    g, p = e["g"], e["p"]
+    if g == "line":
+        n = len(p)
+        return [([p[i], p[(i + 1) % n]], False) for i in range(n if e.get("c") else n - 1)]
+    if g == "face":
+        return [([lp[i], lp[(i + 1) % len(lp)]], False) for lp in p for i in range(len(lp))]
+    if g == "solid":
+        out, seen = [], set()
+        for f in p:
+            for lp in f:
+                for i in range(len(lp)):
+                    a, b = lp[i], lp[(i + 1) % len(lp)]
+                    k = tuple(sorted((tuple(round(x, 6) for x in a), tuple(round(x, 6) for x in b))))
+                    if k not in seen:
+                        seen.add(k)
+                        out.append(([a, b], False))
+        return out
+    if g in ("cyl", "brep"):
+        import kayenn_brep as kb
+        out = []
+        for E in _brep(e)["e"]:
+            q = kb.curve_points(E, np.linspace(0, 1, 2 if E[0] == "line" else 49)).tolist()
+            out.append((q, False))
+        return out
+    return []
+
+
+def points(e):
+    """The points of an element that can be chosen (ends, corners)."""
+    g, p = e["g"], e["p"]
+    if g == "point":
+        return [p]
+    if g == "line":
+        return list(p)
+    if g == "face":
+        return [q for lp in p for q in lp]
+    out, seen = [], set()
+    if g == "solid":
+        src = [q for f in p for lp in f for q in lp]
+    elif g == "brep":
+        src = p["v"]
+    else:
+        src = p[:2]
+    for q in src:
+        k = tuple(round(x, 6) for x in q)
+        if k not in seen:
+            seen.add(k)
+            out.append(list(q))
+    return out
+
+
+def faces(e):
+    """The flat faces of a solid with straight edges [[outer loop, holes …]] (for loads and supports)."""
+    if e["g"] == "solid":
+        return e["p"]
+    if e["g"] == "brep":
+        import kayenn_brep as kb
+        b, out = e["p"], []
+        for f in b["f"]:
+            if b["s"][f[0]][0] == "plane" and all(b["e"][k][0] == "line" for lp in f[2] for k, _ in lp):
+                out += kb.planar_faces(dict(b, f=[f]), 1.0)
+        return out
+    return []
+
+
+def parse_ref(ref):
+    """"12/e3" → ("12", "e", 3); "12" → ("12", "", 0)."""
+    i, _, s = str(ref).partition("/")
+    return (i, s[0], int(s[1:])) if s else (i, "", 0)
+
+
+def ref_geo(m, ref):
+    """The geometry of a reference: ("point", p) | ("line", points, closed) | ("face", loops) | ("solid", None) – None
+    when there is no such element / edge / point."""
+    i, s, n = parse_ref(ref)
+    e = m["els"].get(i)
+    if e is None:
+        return None
+    if not s:
+        return {"point": lambda: ("point", e["p"]), "line": lambda: ("line", e["p"], bool(e.get("c"))),
+                "face": lambda: ("face", e["p"])}.get(e["g"], lambda: ("solid", None))()
+    lst = {"e": edges, "v": points, "f": faces}[s](e)
+    if not 1 <= n <= len(lst):
+        return None
+    q = lst[n - 1]
+    return ("line", q[0], q[1]) if s == "e" else ("point", q) if s == "v" else ("face", q)
+
+
+# ------------------------------------------------------------------------------------------------ hinges
+DOFS = ("ux", "uy", "uz", "φx", "φy", "φz")            # the end of a bar – in its local axes
+RIGID, HINGE = -1.0, 0.0                                # a value of a direction (> 0 – a spring, kN/m, kNm/rad)
+
+
+def hinge(e, at):
+    """The connection of an end of a bar ("1", "2"): 6 values, or of an edge of a plate ("e3"): a value; None – rigid."""
+    return (e.get("rel") or {}).get(at)
+
+
+def set_hinge(m, i, at, v):
+    """The connection of an end of a bar / an edge of a plate: v None – rigid."""
+    e = m["els"][i]
+    rel = dict(e.get("rel") or {})
+    if v is None or (isinstance(v, (list, tuple)) and all(float(x) < 0 for x in v)):
+        rel.pop(at, None)
+    else:
+        rel[at] = [float(x) for x in v] if isinstance(v, (list, tuple)) else float(v)
+    if rel:
+        e["rel"] = rel
+    else:
+        e.pop("rel", None)
+
+
+def hinge_places(m, i):
+    """Where the element i can have hinges: [(its place, the point / the ends of the edge)]."""
+    e = m["els"][i]
+    if e.get("role") == "pręty" and e["g"] == "line" and not e.get("c"):
+        return [("1", [e["p"][0]]), ("2", [e["p"][-1]])]
+    if e.get("role") == "płyty" and e["g"] == "face":
+        return [(f"e{n}", q) for n, (q, _) in enumerate(edges(e), 1)]
+    return []
+
+
+def _clean_hinges(m):
+    for i, e in m["els"].items():
+        if e.get("rel"):
+            ok = {k for k, _ in hinge_places(m, i)}
+            e["rel"] = {k: v for k, v in e["rel"].items() if k in ok}
+            if not e["rel"]:
+                del e["rel"]
+
+
+# ------------------------------------------------------------------------------------------------ loads on parts of elements
+# m["parts"]: [{"nr", "case", "on" – the element, "kind", "v" – 6 values, "w" – 3 values at the other end (varying)}] and
+#   bar    "s": [from, to] – along the bar from its start [m] (to None – to its end)
+#   force  "s": [where]
+#   area   "p": the corners (None – the whole plate), "g": [a, b] – v at a, w at b (or "x" | "y" | "z" – across the area
+#          along this axis), "plan": True – per area of the horizontal projection
+#   line   "p": [a, b]
+#   point  "p": [a]
+# Loads made from the cases of the project: "src" (see kayenn.pyw).
+PART_ROLE = {"bar": "pręty", "force": "pręty", "area": "płyty", "line": "płyty", "point": "płyty"}
+PART_UNIT = {"bar": "kN/m", "force": "kN", "area": "kN/m²", "line": "kN/m", "point": "kN"}
+
+
+def parts(m, case=None, on=None):
+    return [x for x in m.get("parts") or () if (case is None or x["case"] == case) and (on is None or x["on"] in on)]
+
+
+def part(m, nr):
+    return next((x for x in m.get("parts") or () if x["nr"] == int(nr)), None)
+
+
+def add_part(m, on, case, kind, v, **kw):
+    """A load on a part of an element; returns it (FemError – a wrong place)."""
+    e = m["els"].get(on)
+    if e is None or e.get("role") != PART_ROLE[kind]:
+        raise K.FemError("to obciążenie można położyć tylko na " + ("pręcie" if PART_ROLE[kind] == "pręty" else "płycie"))
+    x = dict(nr=1 + max((y["nr"] for y in m.get("parts") or ()), default=0), on=on, case=case, kind=kind,
+             v=[float(c or 0) for c in (list(v) + [0] * 6)[:6]])
+    x.update({k: json.loads(json.dumps(c)) for k, c in kw.items() if c is not None})
+    check_part(m, x)
+    m.setdefault("parts", []).append(x)
+    return x
+
+
+def check_part(m, x):
+    e, tol = m["els"][x["on"]], _tol(m)
+    if x["kind"] in ("bar", "force"):
+        L, s = length(e["p"], e.get("c")), x["s"]
+        if x["kind"] == "force" and not -tol <= s[0] <= L + tol:
+            raise K.FemError(f"pręt {x['on']} ma długość {K_num(L)} m – siła leżałaby poza nim")
+        if x["kind"] == "bar" and not (s[0] >= -tol and part_span(e, x)[1] - part_span(e, x)[0] > tol):
+            raise K.FemError(f"odcinek obciążenia musi leżeć na pręcie (jego długość to {K_num(L)} m)")
+        return
+    P = x.get("p")
+    if P is None:
+        return
+    c, n, u, w, _ = K._plane([q for lp in e["p"] for q in lp])
+    if x["kind"] == "area":
+        if len(P) < 3 or area([P]) < tol * tol or _crosses(P):
+            raise K.FemError("obszar obciążenia musi mieć co najmniej trzy różne narożniki, a jego boki nie mogą się przecinać")
+        if x.get("plan"):
+            if abs(n[2]) < 1e-3:
+                raise K.FemError("obciążenia na rzut poziomy nie można położyć na pionowej płycie")
+            return
+    if max(abs(float((np.asarray(q, float) - c) @ n)) for q in P) > 10 * tol:
+        raise K.FemError(f"obciążenie musi leżeć w płaszczyźnie płyty {x['on']}")
+
+
+def K_num(x):
+    return f"{x:.3f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def part_span(e, x):
+    """(from, to) of a load on a part of a bar, within the bar."""
+    L = length(e["p"], e.get("c"))
+    s = x["s"]
+    return max(float(s[0]), 0.0), min(L if s[1] is None else float(s[1]), L)
+
+
+def part_poly(e, x):
+    """The corners of the loaded area (on the plate)."""
+    if x.get("p") is None:
+        return e["p"][0]
+    if not x.get("plan"):
+        return x["p"]
+    c, n, _, _, _ = K._plane(e["p"][0])                      # (an area in plan – put on the plate)
+    return [[q[0], q[1], float(c[2] - (n[0] * (q[0] - c[0]) + n[1] * (q[1] - c[1])) / n[2])] for q in x["p"]]
+
+
+def part_grad(x, P):
+    """The points between which a load varies linearly (None – constant)."""
+    g = x.get("g")
+    if x.get("w") is None or g is None:
+        return None
+    if isinstance(g, str):
+        k = "xyz".index(g)
+        a, b = min(P, key=lambda q: q[k]), max(P, key=lambda q: q[k])
+        lo = [0.0, 0.0, 0.0]
+        hi = list(lo)
+        lo[k], hi[k] = a[k], b[k]
+        return None if hi[k] - lo[k] < 1e-9 else [lo, hi]
+    return g
+
+
+def part_value(x, P, q):
+    """The load (3 values) of an area at the point q."""
+    v = np.asarray(x["v"][:3], float)
+    g = part_grad(x, P)
+    if g is None:
+        return v
+    a, d = np.asarray(g[0], float), np.subtract(g[1], g[0])
+    return v + (np.asarray(x["w"], float) - v) * float(np.subtract(q, a) @ d) / float(d @ d)
+
+
+def part_total(m, x):
+    """The resultant force of a load on a part [kN] (openings of the plate not taken out)."""
+    e = m["els"][x["on"]]
+    v = np.asarray(x["v"][:3], float)
+    if x["kind"] in ("force", "point"):
+        return v
+    if x["kind"] in ("bar", "line"):
+        w = np.asarray(x["w"], float) if x.get("w") else v
+        s = part_span(e, x) if x["kind"] == "bar" else (0.0, math.dist(*x["p"]))
+        return (v + w) / 2 * (s[1] - s[0])
+    P = part_poly(e, x)
+    c, n, u, v, _ = K._plane(e["p"][0])
+    f = lambda Q: np.column_stack([(np.asarray(Q, float) - c) @ u, (np.asarray(Q, float) - c) @ v])
+    k = abs(float(n[2])) if x.get("plan") else 1.0
+    out = np.zeros(3)
+    q, o = f(P), f(e["p"][0])
+    whole = x.get("p") is None
+    for a in _tris(q):                                   # the area ∩ the plate, both cut into triangles
+        for T in [a] if whole else [clip_convex(a, b) for b in _tris(o)]:
+            T = np.asarray(T, float).reshape(-1, 2)
+            for j in range(1, len(T) - 1):
+                d, g = T[j] - T[0], T[j + 1] - T[0]
+                m_ = (T[0] + T[j] + T[j + 1]) / 3
+                out += abs(d[0] * g[1] - d[1] * g[0]) / 2 * k * part_value(x, P, c + m_[0] * u + m_[1] * v)
+    return out
+
+
+def _tris(P):
+    """A flat polygon (2D) as triangles."""
+    P = np.asarray(P, float)
+    if len(P) == 3 or is_convex(P):
+        return [P[[0, j, j + 1]] for j in range(1, len(P) - 1)]
+    from ezdxf.math.triangulation import mapbox_earcut_2d
+    return [np.array([(p[0], p[1]) for p in t], float) for t in mapbox_earcut_2d([tuple(p) for p in P.tolist()])]
+
+
+def move_part(x, T):
+    if x.get("p") is not None:
+        x["p"] = _apply(T, x["p"])
+    if isinstance(x.get("g"), list):
+        x["g"] = _apply(T, x["g"])
+
+
+def _clean_parts(m):
+    if m.get("parts"):
+        def ok(x):
+            e = m["els"].get(x["on"])
+            if e is None or e.get("role") != PART_ROLE[x["kind"]]:
+                return False
+            if x["kind"] == "force":
+                return x["s"][0] <= length(e["p"], e.get("c")) + _tol(m)
+            if x["kind"] == "bar":
+                a, b = part_span(e, x)
+                return b - a > _tol(m)
+            return True
+        m["parts"] = [x for x in m["parts"] if ok(x)]
+    if not m.get("parts"):
+        m.pop("parts", None)
+    if m.get("codes"):                                    # (snow and wind of the project – nothing of it left)
+        have = {x.get("src") for x in m.get("parts") or ()}
+        m["codes"] = [r for r in m["codes"] if r["id"] in have]
+    if not m.get("codes"):
+        m.pop("codes", None)
+
+
+def _part_pieces(m, x, spans, L):
+    """A load on a part of a bar that is now several bars: spans – [(the new bar, its start and end along the old one)]."""
+    out = []
+    if x.get("w") and x.get("f"):                        # (other values at the ends of the pieces)
+        x = {k: q for k, q in x.items() if k != "f"}
+    v = np.asarray(x["v"][:3], float)
+    if x["kind"] == "force":
+        for n, a, b in spans:
+            if a - 1e-6 <= x["s"][0] <= b + 1e-6:
+                return [dict(json.loads(json.dumps(x)), on=n, s=[x["s"][0] - a])]
+        return []
+    s0, s1 = float(x["s"][0]), L if x["s"][1] is None else float(x["s"][1])
+    w = np.asarray(x["w"], float) if x.get("w") else v
+    for n, a, b in spans:
+        lo, hi = max(s0, a), min(s1, b)
+        if x.get("w") is None and x["s"][1] is None and b >= L - 1e-6:
+            hi = b
+        if hi - lo <= _tol(m):
+            continue
+        at = lambda s: (v + (w - v) * (s - s0) / (s1 - s0)).tolist()
+        y = dict(json.loads(json.dumps(x)), on=n, s=[lo - a, None if hi >= b - 1e-9 else hi - a])
+        if x.get("w"):
+            y["v"], y["w"] = at(lo) + y["v"][3:], at(hi)
+        out.append(y)
+    return out
+
+
+def _new_parts(m, new):
+    """Copies of loads on parts put into the model with their own numbers."""
+    n = 1 + max((y["nr"] for y in m.get("parts") or ()), default=0)
+    for k, x in enumerate(new):
+        x["nr"] = n + k
+        m.setdefault("parts", []).append(x)
+
+
+REF_UNIT = {"point": "kN", "line": "kN/m", "face": "kN/m²"}
+
+
+def length(pts, closed=False):
+    P = np.asarray(pts, float)
+    if closed:
+        P = np.vstack([P, P[:1]])
+    return float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum())
+
+
+def area(loops):
+    """The area of a flat surface with holes."""
+    def one(lp):
+        P = np.asarray(lp, float)
+        return float(np.linalg.norm(np.cross(P - P[0], np.roll(P, -1, axis=0) - P[0]).sum(axis=0))) / 2
+    return one(loops[0]) - sum(one(lp) for lp in loops[1:])
+
+
+def all_points(m):
+    """Every point of the geometry (for the box of the model)."""
+    out = []
+    for e in m["els"].values():
+        if e["g"] == "cyl":
+            a, b, r = np.asarray(e["p"][0]), np.asarray(e["p"][1]), e["p"][2]
+            u = (b - a) / max(float(np.linalg.norm(b - a)), 1e-30)
+            s = r * np.sqrt(np.maximum(1 - u * u, 0))
+            out += [(a - s).tolist(), (a + s).tolist(), (b - s).tolist(), (b + s).tolist()]
+        elif e["g"] == "brep":
+            out += [q for E, _ in edges(e) for q in E]
+        else:
+            out += points(e)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ changes
+def add(m, e):
+    i = str(m["next"])
+    m["next"] += 1
+    m["els"][i] = e
+    return i
+
+
+def _spot(pts):
+    return tuple(sorted(tuple(round(float(c), 5) + 0.0 for c in q) for q in pts))
+
+
+def places(m):
+    """{the place of a point / a straight edge: its first reference} – several elements meeting at a point or an edge
+    share one assignment there."""
+    at = {}
+    for i in ids(m):
+        e = m["els"][i]
+        if e["g"] == "point":
+            at.setdefault(_spot([e["p"]]), i)
+            continue
+        for n, q in enumerate(points(e), 1):
+            at.setdefault(_spot([q]), f"{i}/v{n}")
+        ed = edges(e)
+        for n, (q, _) in enumerate(ed, 1):
+            if len(q) == 2:
+                at.setdefault(_spot(q), i if e["g"] == "line" and len(ed) == 1 else f"{i}/e{n}")
+    return at
+
+
+def _place(m, ref):
+    q = ref_geo(m, ref)
+    if q is None or q[0] not in ("point", "line") or q[0] == "line" and (len(q[1]) != 2 or q[2]):
+        return None
+    return _spot([q[1]] if q[0] == "point" else q[1])
+
+
+def canon(m, refs):
+    """The references with the points and edges shared by several elements named once (by the first element)."""
+    at = places(m)
+    return list(dict.fromkeys(at.get(_place(m, r), r) for r in refs))
+
+
+def remove(m, which, remember=True):
+    """Elements removed with everything assigned to them; an assignment on a point or an edge shared with an element that
+    stays – moved to it. remember – the entities of the drawing do not come back when it is read again."""
+    which = {i for i in which if i in m["els"]}
+    used = set(m["sup"]) | set(m["ref"]) | {x["on"] for x in m["loads"]}
+    lost = {r: _place(m, r) for r in used if parse_ref(r)[0] in which}
+    for i in which:
+        e = m["els"].pop(i)
+        key = e.get("key") or (e.get("own") or {}).get("key")
+        if remember and key:
+            m.setdefault("skip", []).extend(key)
+    if any(v is not None for v in lost.values()):
+        at = places(m)
+        to = {r: at[v] for r, v in lost.items() if v in at}
+        for k in ("sup", "ref"):
+            for r, n in to.items():
+                if r in m[k]:
+                    m[k].setdefault(n, m[k][r])
+        for x in m["loads"]:
+            x["on"] = to.get(x["on"], x["on"])
+    clean(m)
+
+
+def clean(m):
+    """References to elements that are gone dropped; empty groups too."""
+    ok = {}
+
+    def good(ref):
+        if ref not in ok:
+            ok[ref] = ref_geo(m, ref) is not None
+        return ok[ref]
+    m["sup"] = {r: v for r, v in m["sup"].items() if good(r)}
+    m["ref"] = {r: v for r, v in m["ref"].items() if good(r)}
+    m["loads"] = [x for x in m["loads"] if good(x["on"])]
+    for g in m["groups"]:
+        g["els"] = [i for i in g["els"] if i in m["els"]]
+    m["groups"] = [g for g in m["groups"] if g["els"]]
+    _clean_hinges(m)
+    _clean_parts(m)
+
+
+def set_role(m, which, role):
+    """The role of the elements; the properties – the defaults of the role. Closed lines made plates: those lying inside
+    another one of the same plane become its openings (one element with holes). Returns the elements that have the
+    role now."""
+    which = [i for i in which if i in m["els"]]
+    if role:
+        which = [i for i in which if role in roles_for(m["els"][i])]
+    if role == "płyty":
+        loops = {i: m["els"][i]["p"] for i in which if m["els"][i]["g"] == "line"}
+        if loops:
+            tol = float(m["mesh"].get("tol", 0.001) or 0.001)
+            for i, lp in loops.items():
+                if K._plane(lp)[4] > 10 * tol:
+                    raise K.FemError(f"kontur elementu {i} nie jest płaski – płyta musi leżeć w jednej płaszczyźnie")
+            who = {id(lp): i for i, lp in loops.items()}
+            for outer, holes in K.plate_regions(list(loops.values()), tol):
+                i = who[id(outer)]
+                e = m["els"][i]
+                e.pop("c", None)
+                e.update(g="face", p=[outer] + holes)
+                for h in holes:
+                    j = who[id(h)]
+                    e["key"] = list(e.get("key") or []) + list(m["els"][j].get("key") or [])
+                    del m["els"][j]
+            which = [i for i in which if i in m["els"]]
+            clean(m)
+    for i in which:
+        e = m["els"][i]
+        if e.get("role", "") == role:
+            continue
+        if role == "otwory" and e["g"] == "line":
+            e.pop("c", None)
+            e.update(g="face", p=[e["p"]])
+        if role == "pręty" and e["g"] == "face":
+            e.update(g="line", p=e["p"][0], c=True)
+        mesh = e.get("mesh")
+        for k in props(e):
+            del e[k]
+        e["role"] = role
+        if role:
+            e.update({k: v for k, v in K.layer_defaults(role).items() if k != "role"})
+            if mesh and role in STRUCT:
+                e["mesh"] = mesh
+    clean(m)
+    return which
+
+
+def _scaled(e, f):
+    """The geometry in another unit (a curved solid – as it is)."""
+    def go(p):
+        return [go(q) for q in p] if isinstance(p, (list, tuple)) else round(float(p) * f, 9)
+    return e["p"] if e["g"] == "brep" else go(e["p"])
+
+
+def reimport(m, new, path, scale=1.0):
+    """The drawing `path` read again (or for the first time): the elements that are still there keep their number and
+    everything assigned; new ones are added, those gone from the drawing removed. scale – the new unit of the
+    drawing against the old one (the elements then matched by their order). Returns (kept, added, removed)."""
+    old = {}
+    by_no = {}
+    for i in ids(m):
+        e = m["els"][i]
+        if e.get("src") != path:
+            continue
+        for k in e.get("key") or []:
+            old.setdefault(k, []).append(i)
+        by_no[e.get("no")] = i
+    mine = [i for i in ids(m) if m["els"][i].get("src") == path]
+    if not mine:
+        marks = {k for e in new for k in e["key"]}
+        m["skip"] = [k for k in m.get("skip") or [] if k not in marks]
+    skip = list(m.get("skip") or [])                     # (removed in the program – they do not come back)
+    own = {i: e["own"] for i, e in m["els"].items() if (e.get("own") or {}).get("src") == path}
+    if abs(scale - 1.0) > 1e-9:                          # (the elements changed here – the new unit too)
+        by_own = {o.get("no"): o for o in own.values() if len(o["key"]) == 1}
+        for i in own:
+            m["els"][i]["p"] = _scaled(m["els"][i], scale)
+        for e in new:
+            if e["no"] in by_own:
+                by_own[e["no"]]["key"] = list(e["key"])
+    skip += [k for o in own.values() for k in o["key"]]
+    seen, added = set(), 0
+    if abs(scale - 1.0) > 1e-9 and len(new) >= len(mine):
+        for e in new:
+            i = by_no.get(e["no"])
+            if i is not None and m["els"][i]["g"] == e["g"] and len(m["els"][i].get("key") or []) == 1:
+                m["els"][i].update({k: e[k] for k in ("p", "layer", "key", "no")})
+                seen.add(i)
+            elif e["key"][0] in skip:
+                skip.remove(e["key"][0])
+            else:
+                add(m, e)
+                added += 1
+    else:
+        hit = {}                                       # element → its source marks found
+        rest = []
+        for e in new:
+            lst = old.get(e["key"][0])
+            if lst:
+                i = lst.pop(0)
+                hit[i] = hit.get(i, 0) + 1
+                m["els"][i]["layer"] = e["layer"]
+                if len(m["els"][i].get("key") or []) == 1:
+                    m["els"][i]["no"] = e["no"]
+            elif e["key"][0] in skip:
+                skip.remove(e["key"][0])
+            else:
+                rest.append(e)
+        seen = {i for i, n in hit.items() if n >= len(m["els"][i].get("key") or [1])}
+        for i in set(hit) - seen:                      # (one of the openings of a plate changed – the contours again)
+            for e in new:
+                if e["key"][0] in m["els"][i]["key"]:
+                    rest.append(e)
+        for e in sorted(rest, key=lambda e: e["no"]):
+            add(m, e)
+            added += 1
+    gone = [i for i in mine if i not in seen]
+    remove(m, gone, remember=False)
+    return len(seen), added, len(gone)
+
+
+def similar(m, which, how):
+    """The elements like the chosen ones: how – "layer" (the layer of the drawing), "role" (the role and the kind of the
+    geometry), "props" (the role, the material, the section / thickness), "parallel" (lines of the same direction,
+    surfaces of parallel planes), "size" (the same length / area ± 1 %)."""
+    def sig(e):
+        g = "solid" if is_solid(e) else e["g"]
+        if how == "layer":
+            return e.get("layer")
+        if how == "role":
+            return (g, e.get("role"))
+        if how == "props":
+            return (e.get("role"), json.dumps({k: v for k, v in props(e).items() if k != "mesh"}, sort_keys=True))
+        if how == "parallel":
+            if g == "line":
+                d = np.subtract(e["p"][1], e["p"][0])
+            elif g == "face":
+                d = K._plane(e["p"][0])[1]
+            else:
+                return (g,)
+            d = np.asarray(d, float) / max(float(np.linalg.norm(d)), 1e-30)
+            k = int(np.argmax(np.abs(d)))
+            return (g, *(np.round(d * np.sign(d[k]), 3) + 0.0).tolist())
+        return None
+    if how == "size":
+        def size(e):
+            return length(e["p"], e.get("c")) if e["g"] == "line" else area(e["p"]) if e["g"] == "face" else None
+        want = [(m["els"][i]["g"], size(m["els"][i])) for i in which]
+        out = []
+        for i in ids(m):
+            s, g = size(m["els"][i]), m["els"][i]["g"]
+            if i in which or any(g == g0 and s is not None and s0 is not None and abs(s - s0) <= 0.01 * s0
+                                 for g0, s0 in want):
+                out.append(i)
+        return out
+    want = {sig(m["els"][i]) for i in which}
+    return [i for i in ids(m) if sig(m["els"][i]) in want]
+
+
+# ------------------------------------------------------------------------------------------------ drawing and editing
+def _tol(m):
+    return max(float(m["mesh"].get("tol", 0.001) or 0.001), 1e-6)
+
+
+def shift(v):
+    """A transformation (R, t): x → R·x + t."""
+    return np.eye(3), np.asarray(v, float)
+
+
+def turn(at, axis, deg):
+    """The turn by deg [°] about the axis through the point `at`."""
+    k = np.asarray(axis, float)
+    k = k / np.linalg.norm(k)
+    a = math.radians(deg)
+    X = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    R = np.eye(3) + math.sin(a) * X + (1 - math.cos(a)) * X @ X
+    return R, np.asarray(at, float) - R @ np.asarray(at, float)
+
+
+def mirror(at, normal):
+    """The reflection in the plane through `at` with the given normal."""
+    n = np.asarray(normal, float)
+    n = n / np.linalg.norm(n)
+    return np.eye(3) - 2 * np.outer(n, n), 2 * float(n @ np.asarray(at, float)) * n
+
+
+def _apply(T, p):
+    if isinstance(p[0], (list, tuple)):
+        return [_apply(T, q) for q in p]
+    return [round(float(c), 9) + 0.0 for c in T[0] @ np.asarray(p, float) + T[1]]
+
+
+def _brep_moved(b, T):
+    """A boundary representation (kayenn_brep) turned / shifted / mirrored."""
+    R, t = T
+    flip = np.linalg.det(R) < 0
+
+    def P(a):
+        return (np.asarray(a, float).reshape(-1, 3) @ R.T + t).ravel().tolist()
+
+    def D(a):
+        return (np.asarray(a, float).reshape(-1, 3) @ R.T).ravel().tolist()
+
+    def poles(a):
+        q = np.array(a, float).reshape(-1, 4)
+        q[:, :3] = q[:, :3] @ R.T + t
+        return q.ravel().tolist()
+
+    def surf(k, d):
+        if k == "nurbs":
+            n = 4 + int(d[2]) + int(d[3])
+            return [k, list(d[:n]) + poles(d[n:])]
+        v = {"plane": 6, "cone": 9, "sphere": 3, "torus": 6}[k]
+        return [k, P(d[:3]) + D(d[3:v]) + list(d[v:])]
+
+    def edge(e):
+        k, d = e[0], e[1]
+        if k == "nurbs":
+            n = 3 + int(d[1])
+            q = list(d[:n]) + poles(d[n:])
+        else:
+            q = P(d) if k == "line" else P(d[:3]) + D(d[3:])
+        return [k, q] + list(e[2:])
+
+    def face(f):
+        lps = f[2]
+        if flip:
+            lps = [[[k, int(not back)] for k, back in reversed(lp)] for lp in lps]
+        return [f[0], int(bool(f[1]) != (flip and b["s"][f[0]][0] == "nurbs")), lps]
+    return dict(b, s=[surf(k, d) for k, d in b["s"]], e=[edge(e) for e in b["e"]], v=[P(v) for v in b["v"]],
+                f=[face(f) for f in b["f"]])
+
+
+def _moved(e, T):
+    """The geometry of an element after a transformation."""
+    if e["g"] == "brep":
+        return _brep_moved(e["p"], T)
+    if e["g"] == "cyl":
+        return [_apply(T, e["p"][0]), _apply(T, e["p"][1]), e["p"][2]]
+    return _apply(T, e["p"])
+
+
+SYMMETRIC = ("prostokąt", "koło", "rura", "dwuteownik", "rura prostokątna")
+
+
+def _turn_section(e, p0, T):
+    """The section of a bar turns with it: the angle about its axis such that the local z axis follows (in a mirror
+    image – the eccentricity ey to the other side)."""
+    if e.get("role") != "pręty" or e["g"] != "line":
+        return
+    A0 = K.frame_axes(p0[0], p0[1], math.radians(float(e.get("angle", 0.0) or 0.0)))[0]
+    A1 = K.frame_axes(e["p"][0], e["p"][1])[0]
+    z = T[0] @ A0[2]
+    a = math.degrees(math.atan2(-float(z @ A1[1]), float(z @ A1[2])))
+    typ = (e.get("sec") or {}).get("typ", "prostokąt")
+    ecc = any(float(e.get(k, 0.0) or 0.0) for k in ("ey", "ez"))
+    if typ in SYMMETRIC and not ecc:
+        a = 0.0 if typ in ("koło", "rura") else (a + 90 - 1e-7) % 180 - 90 + 1e-7
+    a = round(a, 6) + 0.0
+    if abs(a - float(e.get("angle", 0.0) or 0.0)) > 1e-6:
+        e["angle"] = a
+    if np.linalg.det(T[0]) < 0 and float(e.get("ey", 0.0) or 0.0):
+        e["ey"] = -float(e["ey"])
+
+
+def _own(e):
+    """An element changed here no longer follows the drawing: reading the drawing again leaves it as it is (and does not
+    bring the original back)."""
+    if e.get("key"):
+        e["own"] = dict(src=e.get("src") or "", key=e.pop("key"), no=e.pop("no", None))
+        e["src"] = ""
+
+
+def _used(m):
+    return list(dict.fromkeys(list(m["sup"]) + list(m["ref"]) + [x["on"] for x in m["loads"]]))
+
+
+def _rename(m, to):
+    """The assignments put on other references (two of them in one place – the first support / refinement stays)."""
+    for k in ("sup", "ref"):
+        out = {}
+        for r, v in m[k].items():
+            out.setdefault(to.get(r, r), v)
+        m[k] = out
+    for x in m["loads"]:
+        x["on"] = to.get(x["on"], x["on"])
+
+
+def normalize(m):
+    """After a change of the geometry: every assignment named by the first element of its place; the lost ones dropped."""
+    clean(m)
+    at = places(m)
+    _rename(m, {r: at.get(_place(m, r), r) for r in _used(m)})
+
+
+def _sig(x):
+    """What makes two elements the same one: the function and the place (None – a solid, not compared)."""
+    if x["g"] == "line":
+        s = frozenset(_spot(q) for q, _ in edges(x))
+    elif x["g"] in ("face", "point"):
+        s = _spot(points(x))
+    else:
+        return None
+    return x["g"], x.get("role") or "", s
+
+
+def _same(m, e):
+    """An element of the same function in the same place (drawn twice, it would count twice)."""
+    s = _sig(e)
+    if s is None:
+        return None
+    first = _spot([points(e)[0]])
+    for i, x in m["els"].items():
+        if x["g"] == e["g"] and (x.get("role") or "") == (e.get("role") or "") and \
+                any(_spot([q]) == first for q in points(x)) and _sig(x) == s:
+            return i
+    return None
+
+
+def _crosses(lp):
+    """Does a flat closed line cross itself?"""
+    c, _, u, v, _ = K._plane(lp)
+    P = np.array([[(np.asarray(q) - c) @ u, (np.asarray(q) - c) @ v] for q in lp])
+    n = len(P)
+
+    def cr(a, b):
+        return a[0] * b[1] - a[1] * b[0]
+    for i in range(n):
+        a, b = P[i], P[(i + 1) % n]
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue
+            q, r = P[j], P[(j + 1) % n]
+            if cr(b - a, q - a) * cr(b - a, r - a) < 0 and cr(r - q, a - q) * cr(r - q, b - q) < 0:
+                return True
+    return False
+
+
+def check(m, e, name=""):
+    """The geometry of a line / a surface: nothing of zero length, flat, not crossing itself (FemError)."""
+    tol = _tol(m)
+    who = f" {name}" if name else ""
+    if e["g"] == "line":
+        if len(e["p"]) < 2 or any(length(q) < tol for q, _ in edges(e)):
+            raise K.FemError(f"linia{who} miałaby odcinek zerowej długości")
+    elif e["g"] == "face":
+        for lp in e["p"]:
+            if len(lp) < 3 or area([lp]) < tol * tol or any(math.dist(a, b) < tol for a, b in zip(lp, lp[1:] + lp[:1])):
+                raise K.FemError(f"kontur{who} musi mieć co najmniej trzy różne narożniki, nie na jednej prostej")
+        if K._plane([q for lp in e["p"] for q in lp])[4] > tol:
+            raise K.FemError(f"płyta{who} musi leżeć w jednej płaszczyźnie")
+        if any(_crosses(lp) for lp in e["p"]):
+            raise K.FemError(f"kontur{who} przecinałby sam siebie")
+
+
+def new(m, g, p, role="", props_=None, closed=False):
+    """An element drawn by the user; returns its number (None – there already is one like it in this place)."""
+    p = _apply((np.eye(3), np.zeros(3)), p)
+    if g == "face":                                      # (corners given twice)
+        p = [[q for k, q in enumerate(lp) if math.dist(q, lp[k - 1]) > _tol(m)] for lp in p]
+    e = dict(g=g, p=p, role=role, layer="", src="")
+    if g == "line":
+        e["c"] = bool(closed and len(p) >= 3)
+    if role:
+        e.update({k: v for k, v in K.layer_defaults(role).items() if k != "role"})
+        e.update(json.loads(json.dumps(props_ or {})))
+    check(m, e)
+    if _same(m, e) is not None:
+        return None
+    i = add(m, e)
+    normalize(m)
+    return i
+
+
+def _sub_at(m, els):
+    """{the place of a point / a straight edge: (the element, "/v1" …)} of the given elements."""
+    out = {}
+    for s, r in places(dict(m, els={i: m["els"][i] for i in els})).items():
+        i, k, n = parse_ref(r)
+        out[s] = (i, f"/{k}{n}" if k else "")
+    return out
+
+
+def transform(m, els, T):
+    """The elements moved / turned / mirrored with what is assigned to them; an assignment in a point or an edge shared
+    with an element that stays – stays there."""
+    els = [i for i in els if i in m["els"]]
+    mine = set(els)
+    rest = _sub_at(m, [i for i in m["els"] if i not in mine])
+    to = {}
+    for r in _used(m):
+        if parse_ref(r)[0] in mine:
+            s = rest.get(_place(m, r))
+            if s is not None:
+                to[r] = s[0] + s[1]
+    _rename(m, to)
+    for i in els:
+        e = m["els"][i]
+        p0, e["p"] = e["p"], _moved(e, T)
+        _turn_section(e, p0, T)
+        _own(e)
+    for x in parts(m, on=mine):
+        move_part(x, T)
+    normalize(m)
+    return els
+
+
+def copy(m, els, Ts):
+    """Copies of the elements (one per transformation) with their properties, supports, loads and refinements, in the
+    groups of the originals. A copy that would lie on the same element is left out. Returns the new numbers."""
+    els = [i for i in els if i in m["els"]]
+    at = _sub_at(m, els)
+    mine, have_el = set(els), {_sig(e) for e in m["els"].values()} - {None}
+    ing = [(g["els"], set(g["els"])) for g in m["groups"]]
+    marks = []
+    for r in _used(m):
+        i, s, n = parse_ref(r)
+        w = (i, f"/{s}{n}" if s else "") if i in mine else at.get(_place(m, r))
+        if w is not None:
+            marks.append((r, w))
+    sup, ref, loads = dict(m["sup"]), dict(m["ref"]), list(m["loads"])
+    out, todo, own_parts = [], [], []
+    for T in Ts:
+        num = {}
+        for i in els:
+            e = json.loads(json.dumps({k: v for k, v in m["els"][i].items() if k not in ("key", "no", "own", "src")}))
+            p0, e["p"], e["src"] = e["p"], _moved(e, T), ""
+            _turn_section(e, p0, T)
+            q = _sig(e)
+            if q is not None and q in have_el:
+                continue
+            have_el.add(q)
+            num[i] = add(m, e)
+            for lst, was in ing:
+                if i in was:
+                    lst.append(num[i])
+        out += num.values()
+        todo += [(r, num[i] + s) for r, (i, s) in marks if i in num]
+        for x in parts(m, on=num):
+            own_parts.append(dict(json.loads(json.dumps(x)), on=num[x["on"]]))
+            move_part(own_parts[-1], T)
+    _new_parts(m, own_parts)
+    pl = places(m)
+
+    def name(r):
+        return pl.get(_place(m, r), r)
+    have = {(name(x["on"]), x["case"]) for x in loads}
+    seen = set()
+    for r, n in todo:
+        n = name(n)
+        if r in sup:
+            m["sup"].setdefault(n, json.loads(json.dumps(sup[r])))
+        if r in ref:
+            m["ref"].setdefault(n, dict(ref[r]))
+        for k, x in enumerate(loads):
+            if x["on"] == r and (n, x["case"]) not in have and (n, k) not in seen:
+                seen.add((n, k))
+                m["loads"].append(dict(x, on=n, v=list(x["v"])))
+    normalize(m)
+    return out
+
+
+def move_points(m, spots, T, only=None):
+    """The points moved with everything that ends in them (only – these elements alone). Returns the changed elements."""
+    keys = {_spot([q]) for q in spots}
+
+    def go(p):
+        if isinstance(p[0], (list, tuple)):
+            return [go(q) for q in p]
+        return _apply(T, p) if _spot([p]) in keys else p
+    new_p = {}
+    for i in (only if only is not None else ids(m)):
+        e = m["els"][i]
+        if e["g"] not in ("line", "face", "point"):
+            if only is not None:
+                raise K.FemError("punktów brył nie można jeszcze przesuwać – przesuń całą bryłę")
+            continue
+        q = go(e["p"])
+        if q != e["p"]:
+            check(m, dict(e, p=q), i)
+            new_p[i] = q
+    for i, q in new_p.items():
+        e = m["els"][i]
+        if e["g"] == "face" and all(_spot([a]) in keys for a in points(e)):
+            for x in parts(m, on=(i,)):                      # (the whole plate moved)
+                move_part(x, T)
+        e["p"] = q
+        _own(e)
+    normalize(m)
+    return list(new_p)
+
+
+def _on_seg(q, a, b, tol):
+    a, b, q = np.asarray(a, float), np.asarray(b, float), np.asarray(q, float)
+    d = b - a
+    t = min(max(float((q - a) @ d) / max(float(d @ d), 1e-30), 0.0), 1.0)
+    return float(np.linalg.norm(a + t * d - q)) <= tol
+
+
+def replace(m, i, pieces):
+    """A line replaced by its pieces [points]: the first one keeps the number; the properties, the groups and the whole
+    assignments go to every piece, those of its edges and points – to the pieces they lie on."""
+    e, tol = m["els"][i], _tol(m)
+    subs = [(r, ref_geo(m, r)) for r in _used(m) if parse_ref(r)[0] == i]
+    sup, ref, loads = m["sup"], m["ref"], m["loads"]
+    base = {k: v for k, v in e.items() if k not in ("p", "key", "no", "own", "src", "c", "rel")}
+    old, rel, mine = dict(e), e.pop("rel", None) or {}, parts(m, on=(i,))
+    _own(e)
+    e.update(p=pieces[0], c=False)
+    out = [i]
+    for p in pieces[1:]:
+        n = add(m, dict(json.loads(json.dumps(base)), p=p, c=False, src=""))
+        out.append(n)
+        for g in m["groups"]:
+            if i in g["els"]:
+                g["els"].append(n)
+    m["sup"] = {r: v for r, v in sup.items() if parse_ref(r)[0] != i}
+    m["ref"] = {r: v for r, v in ref.items() if parse_ref(r)[0] != i}
+    m["loads"] = [x for x in loads if parse_ref(x["on"])[0] != i]
+    if not old.get("c"):                                 # the hinges stay at the ends of the whole
+        for n, at, q in ((out[0], "1", old["p"][0]), (out[-1], "2", old["p"][-1])):
+            if at in rel and math.dist(m["els"][n]["p"][0 if at == "1" else -1], q) <= tol:
+                m["els"][n]["rel"] = dict(m["els"][n].get("rel") or {}, **{at: rel[at]})
+    if mine:
+        L, spans = length(old["p"], old.get("c")), []
+        for n in out:
+            P = m["els"][n]["p"]
+            a = _along(old, P[0])[0]
+            if old.get("c") and _along(old, P[0])[1] <= tol and abs(a - L) < 1e-9:
+                a = 0.0
+            spans.append((n, a, a + length(P)))
+            if spans[-1][2] > L + tol:                   # (over the start of a closed line)
+                spans.append((n, a - L, a - L + length(P)))
+        nr = {x["nr"] for x in mine}
+        m["parts"] = [x for x in m["parts"] if x["nr"] not in nr]
+        new_ = []
+        for x in mine:
+            got = _part_pieces(m, x, spans, L)
+            for y in got:
+                if y["s"][0] < 0:                        # (never – the pieces start on the line)
+                    y["s"][0] = 0.0
+            if got:
+                m["parts"].append(dict(got[0], nr=x["nr"]))
+                new_ += got[1:]
+        _new_parts(m, new_)
+    for r, q in subs:
+        s = parse_ref(r)[1]
+        to = []
+        for n in out:
+            x = m["els"][n]
+            if not s:
+                to.append(n)
+            elif s == "v":
+                to += [f"{n}/v{k}" for k, a in enumerate(points(x), 1) if math.dist(a, q[1]) <= tol]
+            else:
+                to += [f"{n}/e{k}" for k, (a, _) in enumerate(edges(x), 1)
+                       if all(_on_seg(c, q[1][0], q[1][-1], tol) for c in a)]
+        if s == "v":
+            to = to[:1]                                  # (a force in the cut – once)
+        for t in to:
+            if r in sup:
+                m["sup"].setdefault(t, json.loads(json.dumps(sup[r])))
+            if r in ref:
+                m["ref"].setdefault(t, dict(ref[r]))
+            m["loads"] += [dict(z, on=t, v=list(z["v"])) for z in loads if z["on"] == r]
+    normalize(m)
+    return out
+
+
+def _path(e):
+    """The points of a line (a closed one – its start again at the end) and their distances along it."""
+    P = [list(q) for q in e["p"]] + ([list(e["p"][0])] if e.get("c") else [])
+    return P, np.concatenate([[0.0], np.cumsum([math.dist(a, b) for a, b in zip(P[:-1], P[1:])])])
+
+
+def _along(e, q):
+    """(the distance along the line of its point nearest to q, how far q lies from it)."""
+    P, s = _path(e)
+    best = (math.inf, 0.0)
+    for k, (a, b) in enumerate(zip(P[:-1], P[1:])):
+        a, d = np.asarray(a, float), np.subtract(b, a)
+        t = min(max(float(np.subtract(q, a) @ d) / float(d @ d), 0.0), 1.0)
+        best = min(best, (float(np.linalg.norm(a + t * d - q)), float(s[k] + t * (s[k + 1] - s[k]))))
+    return best[1], best[0]
+
+
+def _cut(e, s0, s1):
+    """The part of a line between two distances along it (s1 ≤ s0 – over the start of a closed line)."""
+    P, s = _path(e)
+    if s1 <= s0:
+        head = _cut(e, s0, float(s[-1]))
+        return head[:-1] + _cut(e, 0.0, s1) if s1 > 1e-9 else head
+
+    def at(x):
+        k = int(min(max(np.searchsorted(s, x, side="right") - 1, 0), len(s) - 2))
+        t = (x - s[k]) / (s[k + 1] - s[k])
+        return [round(float(a + t * (b - a)), 9) + 0.0 for a, b in zip(P[k], P[k + 1])]
+    return [at(s0)] + [P[k] for k in range(len(P)) if s0 + 1e-9 < s[k] < s1 - 1e-9] + [at(s1)]
+
+
+def _line_of(m, i, what):
+    e = m["els"].get(i)
+    if e is None or e["g"] != "line":
+        raise K.FemError(what + " można tylko pręty i linie")
+    return e
+
+
+def split(m, i, pts):
+    """A bar / a line divided in the points (those lying on it). Returns the numbers of the parts."""
+    e, tol = _line_of(m, i, "podzielić"), _tol(m)
+    L = float(_path(e)[1][-1])
+    s = sorted({round(a, 9) for a, d in (_along(e, q) for q in pts) if d <= tol})
+    if e.get("c"):
+        s = [x for k, x in enumerate(s) if x < L - tol and (k == 0 or x - s[k - 1] > tol)]
+        if not s:
+            raise K.FemError("punkt podziału musi leżeć na elemencie")
+        return replace(m, i, [_cut(e, a, b) for a, b in zip(s, s[1:] + s[:1])])
+    cut = [0.0]
+    for x in s:
+        if tol < x < L - tol and x - cut[-1] > tol:
+            cut.append(x)
+    if len(cut) == 1:
+        raise K.FemError("punkt podziału musi leżeć na elemencie, między jego końcami")
+    return replace(m, i, [_cut(e, a, b) for a, b in zip(cut, cut[1:] + [L])])
+
+
+def split_equal(m, i, n):
+    """A bar / a line divided into n equal parts."""
+    e = _line_of(m, i, "podzielić")
+    L = float(_path(e)[1][-1])
+    return replace(m, i, [_cut(e, L * k / n, L * (k + 1) / n) for k in range(n)])
+
+
+def meets(m, a, b, skip=(), els=None):
+    """Where the straight line through a and b meets the other elements: the sorted distances from a (also beyond b and
+    before a)."""
+    tol = _tol(m)
+    a, d = np.asarray(a, float), np.subtract(b, a).astype(float)
+    d /= np.linalg.norm(d)
+    S, out = [], []
+    for i in (els if els is not None else m["els"]):
+        e = m["els"][i]
+        if i in skip:
+            continue
+        for q, closed in edges(e):
+            q = list(q) + ([q[0]] if closed else [])
+            S += list(zip(q[:-1], q[1:]))
+        for lps in ([e["p"]] if e["g"] == "face" else faces(e) if is_solid(e) else []):
+            c, n, u, v, _ = K._plane([q for lp in lps for q in lp])
+            if abs(float(n @ d)) < 1e-9:
+                continue
+            t = float(n @ (c - a)) / float(n @ d)
+            w = a + t * d - c
+            uv = [np.array([[(np.asarray(q) - c) @ u, (np.asarray(q) - c) @ v] for q in lp]) for lp in lps]
+            if K._inside2d((w @ u, w @ v), uv[0]) and not any(K._inside2d((w @ u, w @ v), h) for h in uv[1:]):
+                out.append(t)
+    if S:
+        P = np.asarray(S, float)
+        c, f = P[:, 0], P[:, 1] - P[:, 0]
+        ff, df, w = (f * f).sum(axis=1), f @ d, c - a
+        den = ff - df * df
+        ok = den > 1e-12 * ff
+        u = np.clip((df * (w @ d) - (w * f).sum(axis=1)) / np.where(ok, den, 1.0), 0.0, 1.0)
+        for u_, k in ((u, ok), (np.zeros(len(P)), ~ok), (np.ones(len(P)), ~ok)):       # (parallel ones – their ends)
+            Q = c + u_[:, None] * f - a
+            t = Q @ d
+            hit = k & (np.linalg.norm(Q - t[:, None] * d, axis=1) <= tol)
+            out += t[hit].tolist()
+    res = []
+    for t in sorted(out):
+        if not res or t - res[-1] > tol:
+            res.append(float(t))
+    return res
+
+
+def _meets_along(m, i, els=None):
+    """The distances along the line i where other elements meet it."""
+    e, tol = m["els"][i], _tol(m)
+    P, s = _path(e)
+    out = []
+    for k, (a, b) in enumerate(zip(P[:-1], P[1:])):
+        out += [float(s[k]) + t for t in meets(m, a, b, (i,), els) if -tol <= t <= s[k + 1] - s[k] + tol]
+    return sorted(out)
+
+
+def neighbours(m, els=None):
+    """near(i) – the elements whose boxes touch the box of i (a big model: only they can meet it)."""
+    k = [i for i in (els if els is not None else m["els"]) if points(m["els"][i])]
+    if not k:
+        return lambda i: []
+    box = [np.asarray(points(m["els"][i]), float) for i in k]
+    lo, hi, tol = np.array([b.min(axis=0) for b in box]), np.array([b.max(axis=0) for b in box]), 10 * _tol(m)
+    for j, i in enumerate(k):
+        if is_solid(m["els"][i]):                        # (a curved one reaches beyond its corners)
+            lo[j], hi[j] = -np.inf, np.inf
+
+    def near(i):
+        p = np.asarray(points(m["els"][i]), float)
+        ok = (lo <= p.max(axis=0) + tol).all(axis=1) & (hi >= p.min(axis=0) - tol).all(axis=1)
+        return [k[j] for j in np.nonzero(ok)[0]]
+    return near
+
+
+def crossing_points(m, i, els=None):
+    """The points where other elements meet the line i (between its ends)."""
+    e, tol = _line_of(m, i, "podzielić"), _tol(m)
+    L = float(_path(e)[1][-1])
+    return [_cut(e, 0.0, x)[-1] for x in _meets_along(m, i, els) if tol < x < L - tol]
+
+
+def trim_part(m, i, q, els=None):
+    """The part of the line i round the point q between the nearest elements meeting it: (s0, s1) along the line."""
+    e, tol = _line_of(m, i, "uciąć"), _tol(m)
+    L = float(_path(e)[1][-1])
+    s, x = _along(e, q)[0], _meets_along(m, i, els)
+    if e.get("c"):
+        x = [v for v in x if v < L - tol]
+        if len(x) < 2:
+            raise K.FemError("nic nie przecina tego elementu w dwóch miejscach")
+        return max([v for v in x if v <= s] or [x[-1]]), min([v for v in x if v > s] or [x[0]])
+    x = [v for v in x if tol < v < L - tol]
+    if not x:
+        raise K.FemError("nic nie przecina tego elementu – nie ma gdzie go uciąć")
+    return max([v for v in x if v <= s] or [0.0]), min([v for v in x if v > s] or [L])
+
+
+def part_points(m, i, part):
+    """The points of a part (s0, s1) of the line i."""
+    return _cut(m["els"][i], *part)
+
+
+def trim(m, i, q, els=None):
+    """The part of a bar / a line chosen by the point q cut off at the nearest elements meeting it."""
+    lo, hi = trim_part(m, i, q, els)
+    e = m["els"][i]
+    L = float(_path(e)[1][-1])
+    if e.get("c"):
+        return replace(m, i, [_cut(e, hi, lo)])
+    return replace(m, i, ([_cut(e, 0.0, lo)] if lo > 0 else []) + ([_cut(e, hi, L)] if hi < L else []))
+
+
+def extend_to(m, i, q, els=None):
+    """(which end of the line lies nearer to q: 0 / -1, the point where its extension meets the first element)."""
+    e, tol = _line_of(m, i, "wydłużyć"), _tol(m)
+    if e.get("c"):
+        raise K.FemError("zamkniętej linii nie można wydłużyć")
+    k = 0 if math.dist(q, e["p"][0]) < math.dist(q, e["p"][-1]) else -1
+    b, a = np.asarray(e["p"][k], float), np.asarray(e["p"][1 if k == 0 else -2], float)
+    L = float(np.linalg.norm(b - a))
+    t = [x for x in meets(m, a, b, (i,), els) if x > L + tol]
+    if not t:
+        raise K.FemError("na przedłużeniu tego elementu nic nie leży")
+    return k, [round(float(c), 9) + 0.0 for c in a + (b - a) / L * t[0]]
+
+
+def extend(m, i, q, els=None):
+    """The end of a bar / a line nearer to q extended to the first element on its line."""
+    k, p = extend_to(m, i, q, els)
+    e = m["els"][i]
+    pts = list(e["p"])
+    if k == 0:                                           # (the loads on its parts stay in their places)
+        for x in parts(m, on=(i,)):
+            d = math.dist(p, pts[0])
+            x["s"] = [x["s"][0] + d if x["kind"] == "force" or x["s"][0] > 0 or x.get("w") else 0.0] + \
+                [None if c is None else c + d for c in x["s"][1:]]
+    pts[k] = p
+    e["p"] = pts
+    _own(e)
+    normalize(m)
+    return i
+
+
+def offset_line(m, i, dist, normal, side=None):
+    """The points of the line parallel to i at the distance (its corners stay corners): side – a point on the wanted
+    side, None – to the left of its direction seen against the normal."""
+    e = _line_of(m, i, "odsunąć")
+    P, closed = [np.asarray(q, float) for q in e["p"]], bool(e.get("c"))
+    n = np.asarray(normal, float)
+    if len(P) > 2 and area([e["p"]]) > _tol(m) ** 2:
+        _, q, _, _, dev = K._plane(e["p"])
+        if dev > _tol(m):
+            raise K.FemError("linia nie leży w jednej płaszczyźnie")
+        n = q if q @ n >= 0 else -q
+    seg = [(P[k], P[(k + 1) % len(P)]) for k in range(len(P) if closed else len(P) - 1)]
+    left = []
+    for a, b in seg:
+        w = np.cross(n, b - a)
+        if np.linalg.norm(w) < 1e-6 * np.linalg.norm(b - a):
+            raise K.FemError("element jest prostopadły do płaszczyzny roboczej – użyj kopiowania")
+        left.append(w / np.linalg.norm(w))
+    if side is not None:
+        q = np.asarray(side, float)
+        d = [np.linalg.norm(a + min(max(float((q - a) @ (b - a) / ((b - a) @ (b - a))), 0), 1) * (b - a) - q)
+             for a, b in seg]
+        k = int(np.argmin(d))
+        if (q - seg[k][0]) @ left[k] < 0:
+            dist = -dist
+    off = [(a + dist * w, b + dist * w) for (a, b), w in zip(seg, left)]
+    out = []
+    for k in range(len(P)):
+        s1 = off[k - 1] if closed or k > 0 else None
+        s2 = off[k] if closed or k < len(off) else None
+        if s1 is None or s2 is None:
+            out.append(s2[0] if s1 is None else s1[1])
+            continue
+        d1, d2 = s1[1] - s1[0], s2[1] - s2[0]
+        c = np.cross(d1, d2)
+        cc = float(c @ c)
+        if cc < 1e-12 * float(d1 @ d1) * float(d2 @ d2):
+            out.append(s1[1])
+            continue
+        out.append(s1[0] + float(np.cross(s2[0] - s1[0], d2) @ c) / cc * d1)
+    for k, (a, b) in enumerate(seg):
+        if (out[(k + 1) % len(out)] - out[k]) @ (b - a) <= 0:
+            raise K.FemError("za duża odległość – odsunięta linia nie mieści się w narożach")
+    return _apply((np.eye(3), np.zeros(3)), [q.tolist() for q in out])
+
+
+def offset(m, i, dist, normal, side=None):
+    """A parallel copy of a bar / a line (the same function and properties). Returns its number."""
+    p = offset_line(m, i, dist, normal, side)
+    e = m["els"][i]
+    return new(m, "line", p, e.get("role") or "", props(e) if e.get("role") else None, bool(e.get("c")))
+
+
+def extrude_parts(m, refs, v):
+    """[(kind, geometry)] made by pulling points (bars) and straight lines and edges (walls) along the vector v."""
+    v = np.asarray(v, float)
+    if np.linalg.norm(v) < _tol(m):
+        raise K.FemError("podaj wysokość różną od zera")
+    out, seen = [], set()
+
+    def up(q):
+        return [float(c) for c in np.asarray(q, float) + v]
+    for r in refs:
+        q = ref_geo(m, r)
+        if q is None:
+            continue
+        if q[0] == "point":
+            if _spot([q[1]]) not in seen:
+                seen.add(_spot([q[1]]))
+                out.append(("line", [list(q[1]), up(q[1])]))
+        elif q[0] in ("line", "face"):
+            for pts, closed in ([(q[1], q[2])] if q[0] == "line" else [(lp, True) for lp in q[1]]):
+                pts = list(pts) + ([pts[0]] if closed else [])
+                for a, b in zip(pts[:-1], pts[1:]):
+                    if _spot([a, b]) in seen:
+                        continue
+                    seen.add(_spot([a, b]))
+                    if np.linalg.norm(np.cross(np.subtract(b, a), v)) < 1e-6 * math.dist(a, b) * np.linalg.norm(v):
+                        raise K.FemError("linia równoległa do kierunku wyciągnięcia – nie powstanie z niej ściana")
+                    out.append(("face", [[list(a), list(b), up(b), up(a)]]))
+    if not out:
+        raise K.FemError("wyciągnąć można punkty (powstaną pręty) oraz linie i krawędzie (powstaną ściany)")
+    return out
+
+
+def extrude(m, refs, v, bar=None, plate=None):
+    """Points pulled along v – bars, lines and edges – walls. bar, plate – the properties. Returns the numbers."""
+    out = [new(m, g, p, "pręty" if g == "line" else "płyty", bar if g == "line" else plate)
+           for g, p in extrude_parts(m, refs, v)]
+    return [i for i in out if i is not None]
+
+
+# --- the axes of the building and the storeys: {"x": [positions], "y": …, "z": …}
+def axis_positions(text):
+    """"3x6 5,4" – the spacings [m] from 0; "@1,5 2x6" – from 1.5. None – not understood."""
+    pos, out = 0.0, []
+    for k, w in enumerate(str(text).replace(";", " ").split()):
+        w = w.lower().replace(",", ".").replace("×", "x").replace("*", "x")
+        try:
+            if w.startswith("@"):
+                if k:
+                    return None
+                pos = float(w[1:])
+                continue
+            n, _, d = w.rpartition("x")
+            n, d = int(n) if n else 1, float(d)
+        except ValueError:
+            return None
+        if not (0 < d < 1e5 and 0 < n <= 500):
+            return None
+        if not out:
+            out = [pos]
+        for _ in range(n):
+            pos = round(pos + d, 9)
+            out.append(pos)
+    return out if out else [pos] if str(text).strip().startswith("@") else []
+
+
+def axis_text(pos):
+    """The positions as they are typed."""
+    def f(v):
+        return f"{v:.6g}".replace(".", ",")
+    if not pos:
+        return ""
+    out = [] if abs(pos[0]) < 1e-9 and len(pos) > 1 else ["@" + f(pos[0])]
+    d = [round(b - a, 6) for a, b in zip(pos[:-1], pos[1:])]
+    k = 0
+    while k < len(d):
+        n = 1
+        while k + n < len(d) and d[k + n] == d[k]:
+            n += 1
+        out.append((f"{n}x" if n > 1 else "") + f(d[k]))
+        k += n
+    return " ".join(out)
+
+
+def axis_name(which, k):
+    """The label of an axis: 1, 2, 3 … across X, A, B, C … across Y."""
+    if which == "x":
+        return str(k + 1)
+    s = ""
+    k += 1
+    while k:
+        k, r = divmod(k - 1, 26)
+        s = chr(65 + r) + s
+    return s
+
+
+# ------------------------------------------------------------------------------------------------ the calculation input
+def compile_model(m):
+    """The input of kayenn_fem: raw geometry and „layers” – every element of the structure its own layer (its number, so
+    the results know the element), every support, refinement and loaded place too (named after its reference – a change
+    of the values does not need a new mesh)."""
+    raw = dict(lines=[], polys=[], faces=[], solids=[], cyls=[], breps=[], points=[], layers={})
+    L = {}
+    for i in ids(m):
+        e = m["els"][i]
+        role = e.get("role")
+        if not role:
+            continue
+        L[i] = dict(props(e), role=role)
+        if e.get("rel"):
+            at = dict(hinge_places(m, i))
+            L[i]["rel"] = ({k: dict(at=at[k][0], k=v) for k, v in e["rel"].items() if k in at} if role == "pręty" else
+                           [dict(p=at[k], k=v) for k, v in e["rel"].items() if k in at])
+        g, p = e["g"], e["p"]
+        if g == "line":
+            if len(p) == 2:
+                raw["lines"].append((i, p[0], p[1]))
+            else:
+                raw["polys"].append((i, p, bool(e.get("c"))))
+        elif g == "face":
+            raw["faces"].append((i, p))
+        elif g == "solid":
+            raw["solids"].append((i, p))
+        elif g == "cyl":
+            raw["cyls"].append((i, *p))
+        elif g == "brep":
+            raw["breps"].append((i, p))
+
+    def put(name, ref):
+        q = ref_geo(m, ref)
+        if q is None or q[0] == "solid":
+            return
+        if q[0] == "point":
+            raw["points"].append((name, q[1]))
+        elif q[0] == "line":
+            p = q[1]
+            for a, b in zip(p[:-1], p[1:]):
+                raw["lines"].append((name, a, b))
+            if q[2]:
+                raw["lines"].append((name, p[-1], p[0]))
+        else:
+            raw["faces"].append((name, q[1]))
+
+    order = lambda d: sorted(d, key=lambda r: (int(parse_ref(r)[0]), r))
+    for r in order(m["sup"]):
+        v = m["sup"][r]
+        L[f"podpora:{r}"] = dict(role="podpory", fix=[int(bool(x)) for x in v.get("fix") or [0] * 6],
+                                 k=[float(x or 0) for x in v.get("k") or [0] * 6])
+        put(f"podpora:{r}", r)
+    for r in order(m["ref"]):
+        v = m["ref"][r]
+        L[f"zagęszczenie:{r}"] = dict(role="zagęszczenie", size=v["size"], radius=v["radius"])
+        put(f"zagęszczenie:{r}", r)
+    by = {}
+    for x in m["loads"]:                                 # (several loads of a case in one place add up)
+        c = by.setdefault(x["on"], {}).setdefault(x["case"], [0.0] * 6)
+        for k, f in enumerate(x["v"][:6]):
+            c[k] += float(f or 0)
+    for r in order(by):
+        L[f"obciążenie:{r}"] = dict(role="obciążenia", loads=by[r])
+        put(f"obciążenie:{r}", r)
+    out = dict(geom=raw, layers=L, mesh=dict(m["mesh"]), cases=[dict(c) for c in m["cases"]],
+               combos=json.loads(json.dumps(m.get("combos") or [])), auto_soil=bool(m.get("auto_soil")))
+    todo = []
+    for x in m.get("parts") or ():
+        e = m["els"].get(x["on"])
+        if e is None or not e.get("role"):
+            continue
+        y = {k: x.get(k) for k in ("on", "case", "kind", "v", "w")}
+        if x["kind"] in ("bar", "force"):                    # nodes at the ends of the loaded part
+            s = part_span(e, x) if x["kind"] == "bar" else (min(float(x["s"][0]), length(e["p"], e.get("c"))),)
+            y.update(s=list(s), path=e["p"], closed=bool(e.get("c")), layer=f"odcinek:{x['nr']}")
+            L[y["layer"]] = dict(role="obciążenia", loads={})
+            for c in s:
+                raw["points"].append((y["layer"], _cut(e, 0.0, c)[-1] if c > 1e-9 else list(e["p"][0])))
+        elif x["kind"] == "area":
+            P = part_poly(e, x)
+            y.update(p=P, g=part_grad(x, P), dir=[0.0, 0.0, 1.0] if x.get("plan") else K._plane(e["p"][0])[1].tolist())
+            if y["g"] is None:
+                y["w"] = None
+        else:
+            y["p"] = x["p"]
+        todo.append(y)
+    if todo:
+        out["parts"] = todo
+    if m.get("buckling"):
+        out["buckling"] = dict(m["buckling"])
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ older calculations
+def is_old(spec):
+    return "els" not in spec
+
+
+def from_layers(old):
+    """A calculation saved with roles on the layers of the drawing → the model of elements: the entities of a layer
+    get its role and properties; those of the support, load and refinement layers – the assignments (on the element,
+    edge or point lying exactly there, else on their own geometry). The layers of the structure – groups."""
+    m = new_model()
+    for k in ("mesh", "cases", "combos", "auto_soil", "buckling", "file", "units"):
+        if old.get(k) is not None:
+            m[k] = json.loads(json.dumps(old[k]))
+    raw = old.get("geom")
+    if not raw:
+        return m
+    L = old.get("layers") or {}
+    tol = float(m["mesh"].get("tol", 0.001) or 0.001)
+    path = m.get("file") or ""
+    els = elements_of(json.loads(json.dumps(raw)), path)
+    role = lambda e: (L.get(e["layer"]) or {}).get("role", "pomiń")
+    bulk = {}
+    marks = []
+    for e in els:
+        r = role(e)
+        i = add(m, e)
+        if r in ("pręty", "płyty", "bryły", "otwory") and r in roles_for(e) and not (r == "pręty" and e["g"] == "face"):
+            bulk.setdefault((e["layer"], r), []).append(i)
+        elif r in ("podpory", "obciążenia", "zagęszczenie") and not is_solid(e):
+            marks.append((i, r))
+    for (layer, r), lst in bulk.items():
+        for i in set_role(m, lst, r):
+            m["els"][i].update({k: json.loads(json.dumps(v)) for k, v in L[layer].items() if k != "role"})
+        lst[:] = [i for i in lst if i in m["els"]]
+    # areas of the assignments: closed lines of a layer nested in each other – with holes
+    for lay in {m["els"][i]["layer"] for i, _ in marks}:
+        loops = {i: m["els"][i]["p"] for i, _ in marks if m["els"][i]["layer"] == lay and m["els"][i].get("c")}
+        who = {id(lp): i for i, lp in loops.items()}
+        for outer, holes in K.plate_regions(list(loops.values()), tol) if loops else ():
+            e = m["els"][who[id(outer)]]
+            e.pop("c", None)
+            e.update(g="face", p=[outer] + holes)
+            for h in holes:
+                del m["els"][who[id(h)]]
+    # the element / edge / point of the structure in the same place
+    at = {}
+    spot = _spot
+    for i in ids(m):
+        e = m["els"][i]
+        if not e.get("role") or e["role"] == "otwory":
+            continue
+        if e["g"] == "face":
+            at.setdefault(("face", spot([q for lp in e["p"] for q in lp])), i)
+        for n, q in enumerate(points(e), 1):
+            at.setdefault(("point", spot([q])), f"{i}/v{n}")
+        ed = edges(e)
+        for n, (q, _) in enumerate(ed, 1):
+            if len(q) == 2:
+                at.setdefault(("line", spot(q)), i if e["g"] == "line" and len(ed) == 1 else f"{i}/e{n}")
+    for i, r in marks:
+        e = m["els"].get(i)
+        if e is None:
+            continue
+        g = e["g"]
+        pts = [e["p"]] if g == "point" else e["p"] if g == "line" else [q for lp in e["p"] for q in lp]
+        ref = at.get((g, spot(pts))) if g != "line" or len(pts) == 2 else None
+        if ref is not None:
+            m.setdefault("skip", []).extend(e.get("key") or [])
+            del m["els"][i]
+        else:
+            ref = i
+        pr = L[e["layer"]]
+        if r == "podpory":
+            m["sup"][ref] = dict(fix=list(pr.get("fix") or [1, 1, 1, 0, 0, 0]), k=list(pr.get("k") or [0.0] * 6))
+        elif r == "zagęszczenie":
+            m["ref"][ref] = dict(size=float(pr.get("size", 0.1) or 0.1), radius=float(pr.get("radius", 1.0) or 0.0))
+        else:
+            for c in m["cases"]:
+                v = (pr.get("loads") or {}).get(c["name"])
+                if v and any(float(x or 0) for x in v):
+                    m["loads"].append(dict(on=ref, case=c["name"], v=[float(x or 0) for x in (list(v) + [0] * 6)[:6]]))
+    for (layer, r), lst in bulk.items():
+        if lst:
+            m["groups"].append(dict(name=layer, els=lst))
+    return m
+
+
+def guess_size(m):
+    """The element size of a new model: 0.5 m, smaller for a thin solid – about a third of its smallest dimension
+    (1 / 2 / 5 · 10ⁿ)."""
+    import kayenn_brep as kb
+    size = 0.5
+    for e in m["els"].values():
+        if e["g"] == "solid":
+            size = min(size, float(np.ptp(np.array(points(e)), axis=0).min()) / 3)
+        elif e["g"] == "cyl":
+            size = min(size, 2 * e["p"][2] / 3)
+        elif e["g"] == "brep":
+            try:
+                d = kb.display(K._kayenn_mesh(), e["p"])
+            except (RuntimeError, kb.BrepError):
+                continue
+            size = min(size, float((d["hi"] - d["lo"]).min()) / 3, 4 * d["volume"] / max(d["area"], 1e-12) / 3)
+    if 0 < size < 0.5:
+        x = 10 ** math.floor(math.log10(size))
+        size = max(q * x for q in (1, 2, 5) if q * x <= size + 1e-12)
+    return size if size > 0 else 0.5
+
+
+def support_spots(m, which):
+    """Where the chosen elements can be supported – the ready choices: [(name, [ref])]."""
+    out = {}
+    order = ("na dolnym końcu", "na obu końcach", "na całej długości", "na dolnej krawędzi", "na krawędziach",
+             "na całej powierzchni", "na dolnej ścianie", "w punkcie")
+    for i in which:
+        e = m["els"][i]
+        g = e["g"]
+        if g == "point":
+            out.setdefault("w punkcie", []).append(i)
+        elif g == "line":
+            P = e["p"]
+            z = [q[2] for q in P]
+            if not e.get("c"):
+                if abs(z[0] - z[-1]) > 1e-6:
+                    out.setdefault("na dolnym końcu", []).append(f"{i}/v{1 if z[0] < z[-1] else len(P)}")
+                out.setdefault("na obu końcach", []).extend((f"{i}/v1", f"{i}/v{len(P)}"))
+            out.setdefault("na całej długości", []).append(i)
+        elif g == "face":
+            ed = edges(e)
+            lo = min(q[2] for q in e["p"][0])
+            hi = max(q[2] for q in e["p"][0])
+            if hi - lo > 1e-6:
+                out.setdefault("na dolnej krawędzi", []).extend(
+                    f"{i}/e{n}" for n, (q, _) in enumerate(ed, 1) if all(abs(c[2] - lo) < 1e-6 for c in q))
+            out.setdefault("na krawędziach", []).extend(f"{i}/e{n}" for n in range(1, len(e["p"][0]) + 1))
+            out.setdefault("na całej powierzchni", []).append(i)
+        else:
+            fs = faces(e)
+            if fs:
+                lo = min(q[2] for f in fs for q in f[0])
+                got = [f"{i}/f{n}" for n, f in enumerate(fs, 1) if all(abs(q[2] - lo) < 1e-6 for q in f[0])]
+                if got:
+                    out.setdefault("na dolnej ścianie", []).extend(got)
+    # storeys: a lower end standing on another chosen element (one that reaches lower) is not supported
+    at = {}
+    for i in which:
+        P = points(m["els"][i]) or [m["els"][i]["p"]]
+        lo = min(q[2] for q in P)
+        for q in P:
+            k = _spot([q])
+            at[k] = min(at.get(k, lo), lo)
+
+    def ground(ref):
+        q = ref_geo(m, ref)
+        P = [q[1]] if q[0] == "point" else q[1] if q[0] == "line" else q[1][0]
+        return any(at.get(_spot([c]), c[2]) > c[2] - 1e-6 for c in P)
+    for k in ("na dolnym końcu", "na dolnej krawędzi", "na dolnej ścianie"):
+        if k in out:
+            out[k] = [r for r in out[k] if ground(r)]
+    return [(k, out[k]) for k in order if out.get(k)]
+
+
+# ------------------------------------------------------------------------------------------------ targets of the commands
+def fmt_refs(refs):
+    """The references as typed in a command: "1-4,7,12/e3"."""
+    nums = sorted(int(r) for r in refs if "/" not in r)
+    out = []
+    k = 0
+    while k < len(nums):
+        j = k
+        while j + 1 < len(nums) and nums[j + 1] == nums[j] + 1:
+            j += 1
+        out += [str(x) for x in nums[k:j + 1]] if j - k < 2 else [f"{nums[k]}-{nums[j]}"]
+        k = j + 1
+    return ",".join(out + [r for r in refs if "/" in r])
+
+
+def parse_refs(m, text):
+    """The references of a target: numbers and ranges "1-4,7,12/e3", the name of a group or of a layer of the drawing.
+    None – nothing like this in the model."""
+    text = str(text).strip()
+    g = next((g for g in m["groups"] if g["name"].casefold() == text.casefold()), None)
+    if g is not None:
+        return list(g["els"])
+    lay = [i for i in ids(m) if m["els"][i].get("layer", "").casefold() == text.casefold()] if text else []
+    if lay:
+        return lay
+    out = []
+    for t in text.replace(";", ",").replace(" ", ",").split(","):
+        if not t:
+            continue
+        a, sep, b = t.partition("-")
+        if sep and a.isdigit() and b.isdigit():
+            got = [i for i in ids(m) if int(a) <= int(i) <= int(b)]
+        else:
+            try:
+                got = [t] if ref_geo(m, t) is not None else []
+            except (ValueError, KeyError):
+                got = []
+        if not got:
+            return None
+        out += got
+    return list(dict.fromkeys(out)) or None
+
+
+def set_load(m, ref, case, v):
+    """The load of a place in a case (v – 6 values, None / zeros – no load)."""
+    old = next((x for x in m["loads"] if x["on"] == ref and x["case"] == case), None)
+    m["loads"] = [x for x in m["loads"] if not (x["on"] == ref and x["case"] == case)]
+    if v is not None and any(float(c or 0) for c in v):
+        x = dict(on=ref, case=case, v=[float(c or 0) for c in (list(v) + [0] * 6)[:6]])
+        keep_links(old, x)
+        m["loads"].append(x)
+
+
+# The values taken from a case of the project (a „field”): x["f"] = {"v2": {"case": the id of the case, "name", "val": the key of the
+# value, "k": the multiplier}} – "v" / "w" (the value at the end) and the number of the component
+def keep_links(old, new):
+    """The links to values of the project of a changed load: those of the values that stayed."""
+    f = {k: q for k, q in ((old or {}).get("f") or {}).items() if new.get(k[0]) and
+         abs(float(new[k[0]][int(k[1:])]) - float(old[k[0]][int(k[1:])])) < 1e-9}
+    new.pop("f", None)
+    if f:
+        new["f"] = f
+
+
+def links(m):
+    """[(load, "v2", the link)] – every value taken from the project."""
+    return [(x, k, q) for x in list(m["loads"]) + list(m.get("parts") or ()) for k, q in (x.get("f") or {}).items()]
+
+
+def get_load(m, ref, case):
+    out = [0.0] * 6
+    for x in m["loads"]:
+        if x["on"] == ref and x["case"] == case:
+            out = [a + float(b or 0) for a, b in zip(out, x["v"])]
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ snow and wind on the model
+# zones: [{"p": corners, "n": the outward normal, "v": the load at the corners or one [kN/m²], "plan": snow – per area of the
+# horizontal projection, downwards; else – along the normal (+ pressure), "name"}]
+def clip_convex(P, Q):
+    """The part of the flat polygon P (2D) inside the convex polygon Q."""
+    Q = np.asarray(Q, float)
+    if K._poly_area2d(Q) < 0:
+        Q = Q[::-1]
+    P = [np.asarray(p, float) for p in P]
+    for k in range(len(Q)):
+        a, d = Q[k], Q[(k + 1) % len(Q)] - Q[k]
+        side = lambda p: d[0] * (p[1] - a[1]) - d[1] * (p[0] - a[0])
+        out = []
+        for i, p in enumerate(P):
+            q = P[(i + 1) % len(P)]
+            s, t = side(p), side(q)
+            if s >= 0:
+                out.append(p)
+            if (s >= 0) != (t >= 0):
+                out.append(p + s / (s - t) * (q - p))
+        P = [p for i, p in enumerate(out) if np.linalg.norm(p - out[i - 1]) > 1e-9]
+        if len(P) < 3:
+            return []
+    return P
+
+
+def is_convex(P):
+    P = np.asarray(P, float)
+    d = np.roll(P, -1, axis=0) - P
+    e = np.roll(d, -1, axis=0)
+    c = d[:, 0] * e[:, 1] - d[:, 1] * e[:, 0]
+    tol = 1e-9 * max(float(np.abs(c).max()), 1e-30)
+    return bool((c >= -tol).all() or (c <= tol).all())
+
+
+def flat_zones(zones):
+    """The zones with a load linear over them: g, v, w (kN/m²; one not linear – cut into triangles) and their planes."""
+    out = []
+
+    def put(z, P, val):
+        P = np.asarray(P, float)
+        n = np.asarray(z["n"], float)
+        n = n / np.linalg.norm(n)
+        A = np.column_stack([np.ones(len(P)), P[:, :2]]) if z.get("plan") else None
+        x = dict(p=P, n=n, c=P.mean(axis=0), plan=bool(z.get("plan")), name=z.get("name", ""), v=float(val[0]), w=None, g=None)
+        if np.ptp(val) > 1e-9:
+            if A is None:                                # (wind – constant in every zone)
+                x["v"] = float(np.mean(val))
+                out.append(x)
+                return True
+            k, *_ = np.linalg.lstsq(A, val, rcond=None)
+            if np.abs(A @ k - val).max() > 1e-6 * max(np.abs(val).max(), 1e-9):
+                return False
+            d = np.array([k[1], k[2], 0.0])
+            t = P @ d
+            a, b = P[int(t.argmin())], P[int(t.argmax())]
+            u = d / float(d @ d)
+            g0 = np.array([a[0], a[1], 0.0])
+            x.update(g=[g0.tolist(), (g0 + u * float(t.max() - t.min())).tolist()], v=float(val.min()), w=float(val.max()))
+        out.append(x)
+        return True
+    for z in zones:
+        P, v = z["p"], np.broadcast_to(np.asarray(z["v"], float), (len(z["p"]),)).astype(float)
+        if len(P) < 3 or not np.any(np.abs(v) > 1e-9):
+            continue
+        if not put(z, P, v):
+            for k in range(1, len(P) - 1):
+                put(z, [P[0], P[k], P[k + 1]], v[[0, k, k + 1]])
+    return out
+
+
+def match_map(pairs):
+    """The building of the project fitted to the model by points: pairs – [(a point of the building, the point of the model)], at
+    least three not in one line in plan. In plan – the best affine map (turned, stretched, mirrored, skewed), the heights –
+    linear between the levels of the points, beyond them unstretched; verticals stay vertical. → (map(points), the largest
+    distance of a mapped point from the one shown [m])."""
+    if len(pairs) < 3:
+        raise K.FemError("wskaż co najmniej trzy punkty na budynku i tyle samo na modelu")
+    P, Q = (np.asarray([p[k] for p in pairs], float) for k in (0, 1))
+    for X, what in ((P, "budynku"), (Q, "modelu")):
+        d = X[:, :2] - X[:, :2].mean(axis=0)
+        w = np.linalg.svd(d, compute_uv=False)
+        if w[1] < 1e-3 * max(w[0], 1e-9):
+            raise K.FemError(f"punkty {what} leżą w rzucie na jednej linii – wskaż też punkt obok niej")
+    A = np.linalg.lstsq(np.column_stack([P[:, :2], np.ones(len(P))]), Q[:, :2], rcond=None)[0]
+    lev = []
+    for z in sorted(P[:, 2]):
+        if not lev or z - lev[-1] > 1e-3:
+            lev.append(float(z))
+    to = [float(np.mean(Q[np.abs(P[:, 2] - z) <= 1e-3, 2])) for z in lev]
+    if any(b - a < 1e-3 for a, b in zip(to[:-1], to[1:])):
+        raise K.FemError("wysokości punktów nie pasują do siebie – punkt wyższy na budynku musi być wyższy także na modelu")
+
+    def f(X):
+        X = np.asarray(X, float).reshape(-1, 3)
+        z = np.interp(X[:, 2], lev, to) + np.minimum(X[:, 2] - lev[0], 0) + np.maximum(X[:, 2] - lev[-1], 0)
+        return np.column_stack([np.column_stack([X[:, :2], np.ones(len(X))]) @ A, z])
+    return f, float(np.linalg.norm(f(P) - Q, axis=1).max())
+
+
+def match_zones(zones, pairs):
+    """The zones of a building fitted by points (match_map)."""
+    f, _ = match_map(pairs)
+    out = []
+    for z in zones:
+        P, n = np.asarray(z["p"], float), np.asarray(z["n"], float)
+        R = f(P)
+        n1 = K._plane(R)[1]
+        c = P.mean(axis=0)                               # the outward side: a point pushed out of the building stays outside
+        d = (f([c + 1e-3 * n]) - f([c]))[0]
+        out.append(dict(z, p=R, n=n1 if float(n1 @ d) >= 0 else -n1))
+    return out
+
+
+def surfaces(zones):
+    """The surfaces of the building the zones lie on: [(the outward normal, corners)] – zones of one plane together."""
+    g = []
+    for z in zones:
+        P, n = np.asarray(z["p"], float), np.asarray(z["n"], float)
+        n = n / np.linalg.norm(n)
+        s = next((s for s in g if float(s[0] @ n) > 1 - 1e-6 and abs(float((P[0] - s[1]) @ n)) < 1e-3), None)
+        s[2].append(P) if s else g.append((n, P[0], [P]))
+    out = []
+    for n, c, Ps in g:
+        u = np.cross(n, [0, 0, 1.0] if abs(n[2]) < 0.9 else [0, 1.0, 0])
+        u /= np.linalg.norm(u)
+        v = np.cross(n, u)
+        X = np.vstack(Ps) - c
+        q = sorted({(round(float(a @ u), 6), round(float(a @ v), 6)) for a in X})
+        h = []
+        for way in (q, q[::-1]):                         # the convex outline
+            k = []
+            for p in way:
+                while len(k) > 1 and (k[-1][0] - k[-2][0]) * (p[1] - k[-2][1]) - (k[-1][1] - k[-2][1]) * (p[0] - k[-2][0]) <= 1e-6:
+                    k.pop()
+                k.append(p)
+            h += k[:-1]
+        if len(h) > 2:
+            out.append((n, np.array([c + a * u + b * v for a, b in h])))
+    return out
+
+
+def body_points(zones, box):
+    """The corners of the building of the project (to be matched with points of the model): of its roof and walls, on the ground."""
+    P = [q for _, S in surfaces(zones) for q in S]
+    L, B = box
+    P += [np.array([x, y, 0.0]) for x in (0.0, float(L)) for y in (0.0, float(B))]
+    out = []
+    for q in P:
+        if not any(np.linalg.norm(q - o) < 1e-3 for o in out):
+            out.append(np.asarray(q, float).round(6) + 0.0)
+    return out
+
+
+def place_zones(zones, box, rot, at):
+    """The zones of a building box = (L, B) put on the model: turned by rot [°] about the middle of its plan, the middle and the
+    ground level in the point at."""
+    a = math.radians(rot)
+    R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1.0]]).round(12)
+    c = np.array([box[0] / 2, box[1] / 2, 0.0])
+    at = np.asarray(at, float)
+    return [dict(z, p=((np.asarray(z["p"], float) - c) @ R.T + at), n=R @ np.asarray(z["n"], float)) for z in zones]
+
+
+def _plate_frames(m, els):
+    out = []
+    for i in els:
+        lp = m["els"][i]["p"][0]
+        c, n, u, v, _ = K._plane(lp)
+        out.append((i, np.asarray(lp, float), c, n, u, v))
+    return out
+
+
+def zone_loads(m, zones, els, tol):
+    """The loads of the zones on the elements: [dict(on, kind, v, w, p, g, plan, s, name)] – on the plates lying in the plane of a
+    zone (up to tol from it) areas; the bars lying in it take the load of a strip up to half of the distance to the next bar."""
+    Z = flat_zones(zones)
+    out = []
+    plates = _plate_frames(m, [i for i in els if m["els"][i].get("role") == "płyty" and m["els"][i]["g"] == "face"])
+    for z in Z:
+        lo, hi = z["p"].min(axis=0) - tol, z["p"].max(axis=0) + tol
+        for i, lp, c, n, u, v in plates:
+            if (lp.max(axis=0) < lo).any() or (lp.min(axis=0) > hi).any() or \
+                    abs(float(n @ z["n"])) < (0.85 if z["plan"] else 0.985) or \
+                    not z["plan"] and abs(float((c - z["c"]) @ z["n"])) > tol:
+                continue
+            nz = z["n"] if float(n @ z["n"]) >= 0 else -z["n"]
+            if z["plan"]:
+                if abs(n[2]) < 0.05:
+                    continue
+                q, o = z["p"][:, :2], lp[:, :2]
+                back = lambda p: [p[0], p[1], float(c[2] - (n[0] * (p[0] - c[0]) + n[1] * (p[1] - c[1])) / n[2])]
+            else:
+                f = lambda P: np.column_stack([(P - c) @ u, (P - c) @ v])
+                q, o = f(z["p"]), f(lp)
+                back = lambda p: (c + p[0] * u + p[1] * v).tolist()
+            if is_convex(o):
+                q = clip_convex(q, o)
+            elif is_convex(q):
+                q = clip_convex(o, q)
+            if len(q) < 3 or abs(K._poly_area2d(np.asarray(q))) < 1e-4:
+                continue
+            P = [[round(x, 6) + 0.0 for x in back(p)] for p in q]
+            if z["plan"]:                                # snow falls from above: what counts is the height over the plate
+                g = np.mean(P, axis=0)
+                if abs(float((g - z["c"]) @ z["n"]) / float(z["n"][2])) > tol:
+                    continue
+            d = np.array([0, 0, -1.0]) if z["plan"] else -(n if float(n @ z["n"]) >= 0 else -n)
+            out.append(dict(on=i, kind="area", p=P, v=(d * z["v"]).tolist(), w=None if z["w"] is None else (d * z["w"]).tolist(),
+                            g=z["g"], plan=z["plan"] or None, name=z["name"]))
+    bars = [i for i in els if m["els"][i].get("role") == "pręty"]
+    if bars:
+        out += _zone_bars(m, Z, bars, tol)
+    return out
+
+
+def _zone_bars(m, Z, els, tol):
+    surf = []                                            # the surfaces: zones of one plane
+    for z in Z:
+        s = next((s for s in surf if float(s[0]["n"] @ z["n"]) > 1 - 1e-6 and s[0]["plan"] == z["plan"] and
+                  abs(float((z["c"] - s[0]["c"]) @ z["n"])) < 1e-3), None)
+        s.append(z) if s else surf.append([z])
+    seg = []                                             # the straight parts of the bars: (bar, start along it, a, b)
+    for i in els:
+        P, s = _path(m["els"][i])
+        seg += [(i, float(s0), np.asarray(a, float), np.asarray(b, float)) for a, b, s0 in zip(P[:-1], P[1:], s)]
+    out = []
+    for zs in surf:
+        n, c = zs[0]["n"], zs[0]["c"]
+        mine = []
+        for i, s0, a, b in seg:
+            ln = float(np.linalg.norm(b - a))
+            if ln > 1e-9 and abs(float((b - a) @ n)) / ln < 0.09 and max(abs(float((a - c) @ n)), abs(float((b - c) @ n))) <= tol:
+                mine.append((i, s0, a, b, ln))
+        if abs(n[2]) < 0.3:                              # a wall: columns and girts, not the rafters along its top
+            mine = [x for x in mine if abs(x[3][2] - x[2][2]) / x[4] < 0.05 or abs(x[3][2] - x[2][2]) / x[4] > 0.995]
+        if not mine:
+            continue
+        u = max(mine, key=lambda x: x[4])
+        u = u[3] - u[2]
+        u -= (u @ n) * n
+        u /= np.linalg.norm(u)
+        if any(abs(float((b - a) @ u)) < 0.995 * ln for _, _, a, b, ln in mine):
+            raise K.FemError("zaznaczone pręty jednej połaci lub ściany mają różne kierunki – zaznacz tylko te, na które "
+                             "obciążenie działa bezpośrednio (np. same krokwie albo same płatwie)")
+        v = np.cross(n, u)
+        f = lambda P: np.column_stack([(np.asarray(P) - c) @ u, (np.asarray(P) - c) @ v])
+        at = [float(f([(a + b) / 2])[0, 1]) for _, _, a, b, _ in mine]
+        rows = []
+        for y in sorted(at):
+            if not rows or y - rows[-1] > 0.02:
+                rows.append(y)
+        for (i, s0, a, b, ln), y in zip(mine, at):
+            k = min(range(len(rows)), key=lambda j: abs(rows[j] - y))
+            y0 = (rows[k - 1] + rows[k]) / 2 if k else -1e6
+            y1 = (rows[k + 1] + rows[k]) / 2 if k + 1 < len(rows) else 1e6
+            xa, xb = f([a, b])[:, 0]
+            strip = [(min(xa, xb), y0), (max(xa, xb), y0), (max(xa, xb), y1), (min(xa, xb), y1)]
+            got = []
+            for z in zs:
+                P = np.asarray(clip_convex(f(z["p"]), strip))
+                if len(P) < 3:
+                    continue
+                xs = sorted(set(P[:, 0].round(6)))
+                xs = [x for j, x in enumerate(xs) if not j or x - xs[j - 1] > 1e-4]
+
+                def q(x):                                # the load of the strip at x: the width · the mean value
+                    ys = []
+                    for p, r in zip(P, np.roll(P, -1, axis=0)):
+                        if (p[0] - x) * (r[0] - x) < 0:
+                            ys.append(p[1] + (x - p[0]) / (r[0] - p[0]) * (r[1] - p[1]))
+                    if len(ys) < 2:
+                        return 0.0
+                    y_, w_ = (min(ys) + max(ys)) / 2, max(ys) - min(ys)
+                    val = z["v"]
+                    if z["w"] is not None:
+                        d = np.subtract(z["g"][1], z["g"][0])
+                        r = c + x * u + y_ * v
+                        val += (z["w"] - z["v"]) * float((r - z["g"][0]) @ d) / float(d @ d)
+                    return w_ * val
+                for x0, x1 in zip(xs[:-1], xs[1:]):
+                    e = 1e-6 * (x1 - x0)
+                    p0, p1 = q(x0 + e), q(x1 - e)
+                    if max(abs(p0), abs(p1)) > 1e-9:
+                        got.append((x0, x1, p0, p1, z["name"]))
+            dir_ = np.array([0, 0, -1.0]) * abs(float(n[2])) if zs[0]["plan"] else -n
+            join = []
+            for x0, x1, p0, p1, name in sorted(got):     # equal neighbours – one load
+                o = join[-1] if join else None
+                if o and abs(o[1] - x0) < 1e-6 and max(abs(o[2] - o[3]), abs(p0 - p1), abs(o[3] - p0)) < 1e-6 * abs(p0):
+                    o[1] = x1
+                    if name not in o[4]:
+                        o[4].append(name)
+                else:
+                    join.append([x0, x1, p0, p1, [name]])
+            for x0, x1, p0, p1, name in join:
+                if xb > xa:
+                    s, q0, q1 = (x0 - xa, x1 - xa), p0, p1
+                else:
+                    s, q0, q1 = (xa - x1, xa - x0), p1, p0
+                t = [s0 + min(max(k_ * ln / abs(xb - xa), 0.0), ln) for k_ in s]
+                const = abs(q0 - q1) < 1e-6 * max(abs(q0), abs(q1))
+                out.append(dict(on=i, kind="bar", s=[round(k_, 6) for k_ in t], v=(dir_ * q0).tolist(),
+                                w=None if const else (dir_ * q1).tolist(), name=", ".join(dict.fromkeys(name))))
+    return out
+
+
+def zones_total(zones):
+    """The resultant of the zones [kN]."""
+    out = np.zeros(3)
+    for z in flat_zones(zones):
+        P = z["p"]
+        a = np.cross(P - P[0], np.roll(P, -1, axis=0) - P[0]) / 2
+        a = np.sign(float(a.sum(axis=0) @ z["n"])) * a
+        d = np.array([0, 0, -1.0]) if z["plan"] else -z["n"]
+        t = a @ (np.array([0, 0, 1.0]) if z["plan"] else z["n"])
+        c = (P + np.roll(P, -1, axis=0) + P[0]) / 3
+        for a_, q in zip(t, c):
+            val = z["v"]
+            if z["w"] is not None:
+                g = np.subtract(z["g"][1], z["g"][0])
+                val += (z["w"] - z["v"]) * float((q - z["g"][0]) @ g) / float(g @ g)
+            out += a_ * val * d
+    return out
+
+
+def fit_zones(m, zones, box, els, tol, body=None, more=()):
+    """(rot, at, the caught part of the load 0…1) – how the building lies on the elements. zones – of the building itself, more –
+    those of what stands beside it, body – the zones giving its height and plan (a drift covers only a part of the roof).
+    First the middle of the plan and the top put in those of the elements; when much of the load misses them – the edges
+    and the tops of single elements (e.g. a higher building drawn too)."""
+    ends = [np.array(points(m["els"][i]), float) for i in els]
+    P = np.vstack(ends)
+    lo, hi = P.min(axis=0), P.max(axis=0)
+    top = max(float(np.max(np.asarray(z["p"], float)[:, 2])) for z in body or zones)
+    size = lambda zs: sum(float(np.linalg.norm(zones_total([z]))) for z in zs)
+    want, extra = max(size(zones), 1e-9), max(size(more), 1e-9)
+
+    def caught(zs, rot, at):
+        try:
+            got = zone_loads(m, place_zones(zs, box, rot, at), els, tol)
+        except K.FemError:
+            return 0.0
+        return sum(float(np.linalg.norm(part_total(m, x))) for x in got)
+    best = None
+
+    def look(xs, ys, zs):
+        nonlocal best
+        for z in zs:
+            for rot in (0, 90, 180, 270):
+                L, B = box if rot % 180 == 0 else box[::-1]
+                for x in xs(L):
+                    for y in ys(B):
+                        at = [round(float(c), 4) + 0.0 for c in (x, y, z - top)]
+                        a = min(caught(zones, rot, at) / want, 1.0)
+                        b = min(caught(more, rot, at) / extra, 1.0) if len(more) and a > 0.5 else 0.0
+                        k = (round(a, 2), round(b, 2), -round(abs(hi[0] - lo[0] - L) + abs(hi[1] - lo[1] - B), 3))
+                        if best is None or k > best[0]:
+                            best = (k, rot, at, a)
+    look(lambda L: [(lo[0] + hi[0]) / 2], lambda B: [(lo[1] + hi[1]) / 2], [hi[2]])
+    if best[0][0] < 0.9 and len(els) <= 60:
+        tops = []
+        for z in sorted((float(p[:, 2].max()) for p in ends), reverse=True):
+            if all(abs(z - t) > 0.05 for t in tops):
+                tops.append(z)
+        mid = lambda k: [(lo[k] + hi[k]) / 2]
+        look(lambda L: mid(0), lambda B: mid(1), tops[1:5])
+        if best[0][0] < 0.9:
+            look(lambda L: mid(0), lambda B: [lo[1] + B / 2, hi[1] - B / 2], tops[:4])
+        if best[0][0] < 0.9:
+            look(lambda L: [lo[0] + L / 2, hi[0] - L / 2], lambda B: mid(1) + [lo[1] + B / 2, hi[1] - B / 2], tops[:4])
+    return best[1], best[2], best[3]
