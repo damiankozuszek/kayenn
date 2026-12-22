@@ -160,6 +160,25 @@ impl Bar {
         }
         k
     }
+
+    /// The consistent mass matrix, m – the mass of 1 m (the translations only: no inertia of the twist about the axis – a
+    /// bar held against the twist by nothing but the tiny spring of stabilise would get a false mode).
+    pub fn mass(&self, m: f64) -> Sq<12> {
+        let mut k = [[0.0; 12]; 12];
+        let l = self.l;
+        let c = m * l / 6.0;
+        for d in if self.axial { 0..3 } else { 0..1 } { k[d][d] = 2.0 * c; k[6 + d][6 + d] = 2.0 * c; k[d][6 + d] = c; k[6 + d][d] = c; }
+        if self.axial { return k; }
+        let c = m * l / 420.0;
+        let h = [[156.0, 22.0 * l, 54.0, -13.0 * l], [22.0 * l, 4.0 * l * l, 13.0 * l, -3.0 * l * l],
+                 [54.0, 13.0 * l, 156.0, -22.0 * l], [-13.0 * l, -3.0 * l * l, -22.0 * l, 4.0 * l * l]];
+        let sg = [1.0, -1.0, 1.0, -1.0];
+        for i in 0..4 { for j in 0..4 {
+            k[[1, 5, 7, 11][i]][[1, 5, 7, 11][j]] = h[i][j] * c;
+            k[[2, 4, 8, 10][i]][[2, 4, 8, 10][j]] = h[i][j] * c * sg[i] * sg[j];
+        } }
+        k
+    }
 }
 
 // ------------------------------------------------------------------------------------------------ shells
@@ -226,6 +245,19 @@ impl ShellG {
             add(&[[b[0], b[1], b[2], 0.0], [c[0], c[1], c[2], 0.0]], a2.abs() / 2.0, 3);
         } else {
             for (xi, eta) in Q4_GP { let (_, _, _, dj, d) = q4(x, y, xi, eta); add(&d, dj.abs(), 4); }
+        }
+        g
+    }
+
+    /// The consistent mass of the translations (the same for each direction), m – the mass of 1 m².
+    pub fn mass(&self, m: f64) -> Sq<4> {
+        let (x, y) = (&self.x, &self.y);
+        let mut g = [[0.0; 4]; 4];
+        if self.k == 3 {
+            let c = tri_bc(x, y).2.abs() / 2.0 * m / 12.0;
+            for i in 0..3 { for j in 0..3 { g[i][j] = if i == j { 2.0 * c } else { c }; } }
+        } else {
+            for (xi, eta) in Q4_GP { let (n, _, _, dj, _) = q4(x, y, xi, eta); for i in 0..4 { for j in 0..4 { g[i][j] += m * dj.abs() * n[i] * n[j]; } } }
         }
         g
     }
@@ -730,6 +762,23 @@ pub fn tet_kg(x: &[V3; 10], sig: &[f64]) -> Sq<10> {
             for a in 0..10 { o[a][b] += dj / 24.0 * (g[a][0] * f[0] + g[a][1] * f[1] + g[a][2] * f[2]); }
         }
     }
+    o
+}
+
+/// The consistent mass of a TET10 (the same for each direction), rho – the mass of 1 m³ (exact for straight edges).
+pub fn tet_mass(x: &[V3; 10], rho: f64) -> Sq<10> {
+    let c = rho * tab().gp.iter().map(|d| tet_det(x, d).1).sum::<f64>().abs() / 24.0 / 420.0;
+    let ends = |n: usize| if n < 4 { [n, n] } else { let (i, j) = TET_E[n - 4]; [i, j] };
+    let mut o = [[0.0; 10]; 10];
+    for a in 0..10 { for b in 0..10 {
+        let (p, q) = (ends(a), ends(b));
+        let met = p.contains(&q[0]) || p.contains(&q[1]);
+        o[a][b] = c * match (a < 4, b < 4) {
+            (true, true) => if a == b { 6.0 } else { 1.0 },
+            (false, false) => if a == b { 32.0 } else if met { 16.0 } else { 8.0 },
+            _ => if met { -4.0 } else { -6.0 },
+        };
+    } }
     o
 }
 

@@ -515,10 +515,16 @@ impl Mesh2 {
                 let q4 = std::f64::consts::FRAC_PI_2;
                 phi = phi.rem_euclid(q4);
                 if phi > q4 / 2.0 { phi -= q4; }
+                // the axes of the field at the edge: u – the one nearest the edge, w – across it, into the inside
+                // (the new points go along the field, not along the normal of the edge: a slightly turned edge does
+                // not pass its turn on – the front comes back to the field instead of drifting)
+                let u = { let a = e[1].atan2(e[0]) - phi; [a.cos(), a.sin()] };
+                let mut w = [-u[1], u[0]];
+                if dot2(w, n) < 0.0 { w = [-w[0], -w[1]]; }
                 if phi.abs() < q4 / 4.0 {
                     let leg = hm.min(2.0 * pl).max(0.5 * pl);
-                    let xa = [pa[0] + n[0] * leg, pa[1] + n[1] * leg];
-                    let xb = [pb[0] + n[0] * leg, pb[1] + n[1] * leg];
+                    let xa = [pa[0] + w[0] * leg, pa[1] + w[1] * leg];
+                    let xb = [pb[0] + w[0] * leg, pb[1] + w[1] * leg];
                     // the end whose candidate is farther from the existing points
                     let free = |q: V2| -> f64 {
                         match self.locate(q, t, true) {
@@ -528,7 +534,14 @@ impl Mesh2 {
                     };
                     if free(xa) >= free(xb) { xa } else { xb }
                 } else {
-                    [m[0] + n[0] * pl / 2.0, m[1] + n[1] * pl / 2.0]
+                    // a diagonal edge: the corner of the field square over it – from a along one axis, from b along
+                    // the other (the one on the inside)
+                    let c1 = [pa[0] + u[0] * dot2(e, u), pa[1] + u[1] * dot2(e, u)];
+                    let c2 = [pa[0] + w[0] * dot2(e, w), pa[1] + w[1] * dot2(e, w)];
+                    let h1 = dot2(sub2(c1, m), n);
+                    let h2 = dot2(sub2(c2, m), n);
+                    let (x, hh) = if h1 >= h2 { (c1, h1) } else { (c2, h2) };
+                    if hh > 0.45 * pl { x } else { [m[0] + n[0] * pl / 2.0, m[1] + n[1] * pl / 2.0] }
                 }
             } else {
                 let rhat = hm / s3;

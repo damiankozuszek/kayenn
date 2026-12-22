@@ -109,6 +109,8 @@ def von_mises(s):
 # solution, the forces, nl.rs the nonlinear bars, crack.rs the cracking, buck.rs the buckling; faer – the sparse
 # Cholesky factorisation). Here: the description of the model, the loads of the cases and the meaning of the results.
 
+MECH_NL, LOST_NL = "mechanizm", "część konstrukcji odpadła"   # (the collapses of nl.rs)
+FREE_NAMES = ("przesuw X", "przesuw Y", "przesuw Z", "obrót wokół osi X", "obrót wokół osi Y", "obrót wokół osi Z")
 VARIABLE = "model jest geometrycznie zmienny (za mało podpór lub nie połączone elementy)"
 NO_NODE = 0xFFFFFFFF
 
@@ -299,6 +301,7 @@ class FeModel:
         m = self._model()
         if not m.n:
             raise FemError("model nie ma swobodnych stopni swobody")
+        self.check_free(m)
         if not (crack or nl):
             say(progress, "factor", f"rozkład układu równań ({m.n} niewiadomych)")
             with _rust():
@@ -334,6 +337,36 @@ class FeModel:
             out.append(r)
         self.results = out
         return out
+
+    def check_free(self, m=None):
+        """The rigid-body motions no support resists (Rust rigid_free – the same answer for every mesh and order of the
+        nodes): a part that can move – FemError naming its free directions. A twist about a straight line of bars alone
+        (e.g. a beam on two pinned supports) is held by the tiny spring of stabilise, as before – not an error."""
+        m = m or self._model()
+        with _rust():
+            got = m.free_motions()
+        bad = []
+        for n, c, free in got:
+            names = []
+            for v, tshare in free:
+                if tshare < 1e-6:                    # (a twist about the line of the bars: no load turns it)
+                    continue
+                v = np.asarray(v, float)
+                top = np.abs(v).max()
+                for k in np.argsort(-np.abs(v)):
+                    if abs(v[k]) >= 0.35 * top and FREE_NAMES[k] not in names:
+                        names.append(FREE_NAMES[k])
+            if names:
+                names.sort(key=FREE_NAMES.index)
+                bad.append((n, c, names))
+        if bad:
+            bad.sort(key=lambda b: -b[0])
+            n, c, names = bad[0]
+            more = f"; podobnie {len(bad) - 1} " + ("inna część" if len(bad) == 2 else "inne części") if len(bad) > 1 else ""
+            w = "węzeł" if n == 1 else "węzły" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "węzłów"
+            raise FemError(f"model jest geometrycznie zmienny – część konstrukcji ({n} {w}, w okolicy x = {c[0]:.2f}, "
+                           f"y = {c[1]:.2f}, z = {c[2]:.2f} m) może się swobodnie przemieszczać: {', '.join(names)}{more}; "
+                           f"dodaj podpory (albo połączenia) blokujące te kierunki")
 
     def _solve_jobs(self, m, jobs, run, progress, need):
         """Independent nonlinear analyses jobs [(name, loads)] at the same time, each with its own copy of the model m (as
@@ -393,11 +426,29 @@ class FeModel:
         return [None if f.exception() else f.result() for f in fs]
 
     def _nonlinear(self, m, L, name, report=None):
-        """Cables, compression-only bars and bar strengths: one load solved event by event (see below)."""
-        with _rust():
-            d = m.nonlinear(_b(L[0]), _b(L[2]), *self._bar_limits(), report and (lambda lam, _, n: report(
-                lam, f"{name}: {lam * 100:.0f} % obciążenia, zmiany stanu prętów: {n}")))
+        """Cables, compression-only bars and bar strengths: one load solved event by event (see below). Large
+        displacements of the axial bars (gnl.rs – Newton's method): always with self.large, otherwise when the event by
+        event analysis finds a mechanism a model with cables can carry once it has sagged (a straight cable)."""
+        cb = report and (lambda lam, _, n: report(lam, f"{name}: {lam * 100:.0f} % obciążenia, zmiany stanu prętów: {n}"))
+        large = bool(getattr(self, "large", False))
+        d = None
+        if not large:
+            with _rust():
+                d = m.nonlinear(_b(L[0]), _b(L[2]), *self._bar_limits(), cb)
+            large = d["collapse"] in (MECH_NL, LOST_NL) and any(b["p"].get("work") == "cięgno" for b in self.beams)
+            auto = large
+        else:
+            auto = False
+        if large:
+            with _rust():
+                d = m.large(_b(L[0]), _b(L[2]), *self._bar_limits(), cb)
         r = self._result(name, d, _a(d["F"], -1))
+        r.large = large
+        r.notes = (["cięgna i pręty osiowe policzone z uwzględnieniem dużych przemieszczeń" +
+                    (" (analiza zdarzeń wskazała mechanizm – proste cięgno przenosi obciążenie dopiero po ugięciu)"
+                     if auto else "")] if large else []) + (
+            ["nośność prętów na zginanie (My, Mz) nie jest uwzględniana przy dużych przemieszczeniach"]
+            if large and any((b["p"].get("limits") or {}).keys() & {"My", "Mz"} for b in self.beams) else [])
         r.beam_q = self._bar_q(L[2]) * d["lam"] * ~_a(d["gone"], -1, 1, t=bool)
         r.nonlinear = True
         r.lam, r.collapse = d["lam"], d["collapse"]
@@ -502,7 +553,8 @@ def _nl_model(fe):
 
 # --- the progress of a calculation: the stages in their order; a stage that a model does not need is never reported
 STAGES = (("mesh", "Siatkowanie"), ("matrix", "Macierz sztywności"), ("factor", "Układ równań"),
-          ("solve", "Przypadki obciążeń"), ("buckling", "Wyboczenie"))
+          ("solve", "Przypadki obciążeń"), ("buckling", "Wyboczenie"),
+          ("modal", "Drgania własne"))
 MESH_STEPS = {1: "geometria i przecięcia elementów", 2: "podział krawędzi", 3: "siatka powierzchni",
               4: "węzły powierzchni brył", 5: "odtwarzanie powierzchni brył", 6: "wnętrze brył",
               7: "poprawa jakości elementów"}
@@ -1076,6 +1128,8 @@ def layer_defaults(role):
         d.update(mat="C30/37", t=0.2)
     elif role == "bryły":
         d.update(mat="C30/37")
+    elif role == "okładziny":
+        d.update(way=2)
     elif role == "podpory":
         d.update(fix=[1, 1, 1, 0, 0, 0], k=[0.0] * 6)
     elif role == "obciążenia":
@@ -1528,14 +1582,36 @@ def crack_points(fe, results):
 # shells: the membrane forces, solids: the stresses); α_cr – the factor of that load at which the structure buckles
 # (EN 1993-1-1 5.2.1: αcr), φ – the buckling mode. Solved as the largest μ = 1/α of −K_G φ = μ K φ (K positive
 # definite – Lanczos with the factorised K).
-BUCKLING_MODES = (0, 1, 3, 5, 10)
+MODES = 3                                          # the number of modes of the buckling / vibration analysis by default
+MODES_MAX = 50
+# the analyses added to the statics: spec["analyses"] = {"buckling" | "modal": the number of modes}; spec["mass"] – load_masses
+GRAVITY = 9.81                                     # [m/s²] the masses from the unit weights
+
+
+def _mode_shape(fe, phi, name):
+    """Results of a mode: the shape phi with the largest translation 1 mm, no forces."""
+    nn, nb, ns = len(fe.X), len(fe.beams), len(fe.shells)
+    U6 = _a(phi, nn, 6)
+    big = np.sqrt((U6[:, :3] ** 2).sum(axis=1).max())
+    if big > 0:
+        U6 = U6 * (1e-3 / big)
+        i = np.unravel_index(np.argmax(np.abs(U6[:, :3])), (nn, 3))
+        if U6[i] < 0:
+            U6 = -U6
+    r = Results(name, U6.copy(), np.zeros((nn, 6)))
+    r.F = np.zeros((nn, 6))
+    r.beam_end = np.zeros((nb, 12))
+    r.beam_q = np.zeros((nb, 3))
+    r.shell = np.zeros((ns, 8))
+    r.solid = None if not len(fe.tets) else np.zeros((len(fe.tets), 10, 6))
+    fe._fill_dropped(r)
+    return r
 
 
 def buckling(fe, loads, nmodes=3, progress=None):
     """The buckling modes of every load: loads – [Results] (cases and combinations of a linear solution). Returns
     [Results] of the modes: U – the mode (the largest translation 1 mm), r.buckling = dict(alpha, load, mode);
     a load with no compression – no modes (r.buckling of a None alpha)."""
-    nn = len(fe.X)
     say(progress, "buckling", "przygotowanie", 0.0)
     m = fe._fact_m
     if m is None or not m.ready:
@@ -1544,38 +1620,184 @@ def buckling(fe, loads, nmodes=3, progress=None):
             m.factor()
     L = np.array([b["L"] for b in fe.beams])
     out = []
-    nb, ns = len(fe.beams), len(fe.shells)
     for ri, r in enumerate(loads):
         say(progress, "buckling", r.name, ri / len(loads))
         N = -r.beam_end[:, 0] - r.beam_q[:, 0] * L / 2.0             # the mean axial forces (+ tension)
         with _rust():
             modes = m.buckling(_b(N), _b(r.shell[:, :3]), _b(r.solid) if len(fe.tets) else b"", int(max(nmodes, 1)))
         for got, (mu, phi) in enumerate(modes, 1):
-            U6 = _a(phi, nn, 6)
-            big = np.abs(U6[:, :3]).max()
-            if big > 0:
-                U6 *= 1e-3 / big                                 # the largest translation 1 mm
-                i = np.unravel_index(np.argmax(np.abs(U6[:, :3])), (nn, 3))
-                if U6[i] < 0:
-                    U6 *= -1.0
-            out_r = Results(f"αcr,{got} – {r.name}", U6.copy(), np.zeros((nn, 6)))
-            out_r.F = np.zeros((nn, 6))
-            out_r.beam_end = np.zeros((nb, 12))
-            out_r.beam_q = np.zeros((nb, 3))
-            out_r.shell = np.zeros((ns, 8))
-            out_r.solid = None if not len(fe.tets) else np.zeros((len(fe.tets), 10, 6))
+            out_r = _mode_shape(fe, phi, f"αcr,{got} – {r.name}")
             out_r.buckling = dict(alpha=1.0 / mu, load=r.name, mode=got)
-            fe._fill_dropped(out_r)
             out.append(out_r)
         if not modes:
             fe.buckling_none = getattr(fe, "buckling_none", []) + [r.name]
     return out
 
 
-def solve_model(spec, md=None, progress=None):
-    """Mesh (unless md is given), build and solve the model: (md, fe, results). A model with cracking concrete is
+# ------------------------------------------------------------------------------------------------ natural vibrations
+def load_masses(fe, factors):
+    """The masses of the vertical loads of the cases, factors {case name: factor} – the self weight of a case left out (the
+    mass of the elements is always whole): (of 1 m of the bars, of 1 m² of the shells, at the nodes, upward) [t]. The loads
+    of one place are summed first; what then acts upwards has no mass (upward – True, there was such a load)."""
+    qb, qs, P = np.zeros(len(fe.beams)), np.zeros(len(fe.shells)), np.zeros(len(fe.X))
+    for c in fe.cases:
+        k = float(factors.get(c.name, 0.0) or 0.0)
+        if not k:
+            continue
+        for bi, q in c.beam_q:
+            qb[bi] -= k * q[2]
+        for bi, a, b in c.beam_lin:                      # (a trapezoid – to the ends of the bar)
+            i, j = fe.beams[bi]["n"]
+            L = fe.beams[bi]["L"]
+            P[i] -= k * L * (2 * a[2] + b[2]) / 6
+            P[j] -= k * L * (a[2] + 2 * b[2]) / 6
+        for si, q in c.shell_q:
+            qs[si] -= k * q[2]
+        for n, v in c.nodal.items():
+            P[n] -= k * v[2]
+    top = max((float(np.abs(a).max()) for a in (qb, qs, P) if len(a)), default=0.0)
+    up = any(bool(np.any(a < -1e-9 * top)) for a in (qb, qs, P))
+    return (*(np.maximum(a, 0.0) / GRAVITY for a in (qb, qs, P)), up)
+
+
+class NoMass(FemError):
+    """The vibrations of a model without a mass."""
+
+
+def modal(fe, nmodes=MODES, progress=None, factors=None):
+    """The natural vibrations K φ = ω² M φ (undamped, the unloaded structure): M – the consistent mass of the elements
+    from their unit weights and of the vertical loads of the cases (factors – load_masses). fe.mass = (the mass of the
+    elements, of the loads) [t]. Returns [Results] of the modes, the lowest first: U – the shape (the largest translation
+    1 mm), r.modal = dict(freq [Hz], omega [rad/s], period [s], mode)."""
+    say(progress, "modal", "macierze sztywności i mas", 0.0)
+    m = fe._fact_m if fe._fact_m is not None else fe._model()
+    if not m.n:
+        raise FemError("model nie ma swobodnych stopni swobody")
+    mb = np.array([b["p"].get("gamma", 0.0) * b["p"]["A"] / GRAVITY for b in fe.beams], float)
+    ms = np.array([s["p"].get("gamma", 0.0) * s["p"]["t"] / GRAVITY for s in fe.shells], float)
+    mt = np.array([p.get("gamma", 0.0) / GRAVITY for p in fe.tet_p], float)
+    lb, ls, mp, up = load_masses(fe, factors or {})
+    if not any(np.any(a > 0) for a in (mb, ms, mt, lb, ls, mp)):
+        raise NoMass("drgania własne: model nie ma masy – podaj ciężar objętościowy materiału albo masę z obciążeń")
+    own = -float(fe.case_loads(m, LoadCase("", 1.0))[1].reshape(-1, 6)[:, 2].sum()) / GRAVITY
+    extra = LoadCase("")
+    extra.beam_q = [(i, (0, 0, -v)) for i, v in enumerate(lb) if v]
+    extra.shell_q = [(i, (0, 0, -v)) for i, v in enumerate(ls) if v]
+    fe.mass = (own, float(mp.sum()) - float(fe.case_loads(m, extra)[1].reshape(-1, 6)[:, 2].sum()))
+    mb, ms = mb + lb, ms + ls
+    if not m.ready:
+        fe.check_free(m)
+        say(progress, "modal", f"rozkład układu równań ({m.n} niewiadomych)", 0.1)
+        with _rust():
+            m.factor()
+    say(progress, "modal", "częstotliwości i postacie drgań", 0.4)
+    with _rust():
+        got = m.modal(_b(mb), _b(ms), _b(mt), _b(mp), int(max(nmodes, 1)))
+    if not got:
+        raise NoMass("drgania własne: nie znaleziono postaci drgań")
+    out = []
+    for k, (mu, phi) in enumerate(got, 1):
+        om = 1.0 / math.sqrt(mu)
+        f = om / (2 * math.pi)
+        r = _mode_shape(fe, phi, f"f{k}")
+        r.modal = dict(freq=f, omega=om, period=1.0 / f, mode=k)
+        out.append(r)
+    notes = []
+    if any(b["p"].get("work", "pręt") in ("cięgno", "ściskany") for b in fe.beams):
+        notes.append("cięgna i pręty tylko ściskane – jak zwykłe pręty osiowe (pracują w obie strony, bez wstępnego "
+                     "naciągu)")
+    if _crack_model(fe):
+        notes.append("materiał niezarysowany")
+    if up:
+        notes.append("obciążenia skierowane w górę nie dają masy – pominięte")
+    fe.modal_notes = notes
+    return out
+
+
+def solve_model(spec, md=None, progress=None, done=None):
+    """Mesh (unless md is given), build and solve the model: (md, fe, results) – the load cases, then the modes of the
+    analyses added (spec["analyses"]). done = (fe, results) of this model solved before: only what is missing is computed."""
+    if done is not None:
+        fe, res = done
+    else:
+        md, fe, res = _solve_static(spec, md, progress)
+        fe.extra_done = {}
+    res = settle(spec, fe, res)
+    try:
+        return md, fe, _add_analyses(spec, fe, res, progress)
+    finally:
+        fe._fact_m = None                            # (the factorisation of a large model takes gigabytes)
+
+
+def wanted(spec):
+    """The analyses added to the statics with everything their results depend on: {kind: a text}."""
+    out = {}
+    for k, n in sorted((spec.get("analyses") or {}).items()):
+        out[k] = json.dumps([int(n), sorted((spec.get("mass") or {}).items()) if k == "modal" else
+                             [[c["name"], sorted((c.get("f") or {}).items())] for c in _buckling_combos(spec)]])
+    return out
+
+
+def _buckling_combos(spec):
+    """The combinations the buckling is computed for – not those of the serviceability limit states."""
+    return [c for c in spec.get("combos") or () if c.get("ls") not in ("char", "freq", "quasi")]
+
+
+def combos_ready(fe, spec):
+    """Are the combinations of the spec there without a new solution: a linear model – always (sums of the cases), a
+    nonlinear or cracking one – those solved together with the cases."""
+    if not (_nl_model(fe) or _crack_model(fe)):
+        return True
+    keys = {fe._combo_key(c.get("f") or {}) for c in spec.get("combos") or ()} - {()}
+    return keys <= set(getattr(fe, "_combos", None) or {})
+
+
+def settle(spec, fe, res):
+    """The results without the modes of the analyses not wanted (any more, or with other data)."""
+    want = wanted(spec)
+    fe.extra_done = {k: v for k, v in (getattr(fe, "extra_done", None) or {}).items() if want.get(k) == v}
+    return [r for r in res if not (getattr(r, "buckling", None) and "buckling" not in fe.extra_done or
+                                   getattr(r, "modal", None) and "modal" not in fe.extra_done)]
+
+
+def _add_analyses(spec, fe, res, progress=None):
+    """The results res with the missing modes. What cannot be analysed (a nonlinear model – no buckling, no mass – no
+    vibrations) – a note (fe.buckling_none, fe.modal_error), the statics stay."""
+    want, n = wanted(spec), spec.get("analyses") or {}
+    stat = [r for r in res if not getattr(r, "buckling", None) and not getattr(r, "modal", None)]
+    got = {k: [r for r in res if getattr(r, k, None)] for k in ("buckling", "modal")}
+    for k in ("buckling", "modal"):
+        if k not in want or k in fe.extra_done:
+            continue
+        nm = min(max(int(n[k]), 1), MODES_MAX)
+        if k == "buckling":
+            fe.buckling_none = []
+            if _nl_model(fe) or _crack_model(fe):
+                fe.buckling_none = ["nonlinear"]
+            else:
+                got[k] = _buckling_of(spec, fe, stat, nm, progress)
+        else:
+            fe.modal_error = None
+            try:
+                got[k] = modal(fe, nm, progress, spec.get("mass"))
+            except NoMass as ex:
+                fe.modal_error = str(ex)
+        fe.extra_done[k] = want[k]
+    return stat + got["buckling"] + got["modal"]
+
+
+def _check_bare(spec):
+    if spec.get("bare"):
+        n = ", ".join(str(i) for i in spec["bare"][:8]) + (" …" if len(spec["bare"]) > 8 else "")
+        raise FemError(f"okładzina {n} ma obciążenie, ale nie leży na żadnym pręcie, który mógłby je przejąć – dodaj w jej płaszczyźnie "
+                       "rygle albo płatwie")
+
+
+def _solve_static(spec, md=None, progress=None):
+    """The load cases: (md, fe, results). A model with cracking concrete is
     solved again on a mesh refined at the cracks of the previous pass (spec mesh "crack_refine" passes; the size at
     the cracked elements halved each time) – the cracks localise in small elements."""
+    _check_bare(spec)
     mo = spec.setdefault("mesh", {})
     passes = int(mo.get("crack_refine", CRACK_REFINE) or 0)
     for k in range(passes + 1):
@@ -1583,10 +1805,9 @@ def solve_model(spec, md=None, progress=None):
             md = build_mesh(spec, progress)
         say(progress, "matrix", f"model: {len(md.X)} węzłów" + (f" (zagęszczenie przy rysach {k}/{passes})" if k else ""))
         fe = build_fe(spec, md)
+        fe.large = bool(spec.get("large"))
         res = fe.solve(progress, spec.get("combos") if k == passes else ())
         if k == passes or not _crack_model(fe):
-            res = res + _buckling_of(spec, fe, res, progress)
-            fe._fact_m = None                        # (the factorisation of a large model takes gigabytes)
             return md, fe, res
         pts = crack_points(fe, [r for r in res if getattr(r, "cracking", False)])
         if not pts:
@@ -1600,7 +1821,7 @@ def solve_model(spec, md=None, progress=None):
 # ---------------------------------------------------------------------------------------------- the results cache
 # A solved model (mesh, element model, results) is kept on the disk under a key made of the model spec and the code
 # of this module: opening a calculation that was solved before and not changed since shows the results at once.
-CACHE_VER = "4"
+CACHE_VER = "8"
 
 
 def _code_tag():
@@ -1618,6 +1839,8 @@ def _code_tag():
 
 def cache_key(spec):
     """The key of the results of a model: the spec (sorted JSON) and the code that solves it."""
+    spec = {k: v for k, v in spec.items() if k not in ("analyses", "mass", "combos")}  # (settle, combos_ready)
+    spec = dict(spec, cases=sorted(spec.get("cases") or (), key=lambda c: c["name"]))    # (their order changes nothing)
     txt = json.dumps(spec, sort_keys=True, default=str, ensure_ascii=False)
     for name, pr in sorted((spec.get("layers") or {}).items()):     # (a material may come from the database)
         if pr.get("role") in ("pręty", "płyty", "bryły"):
@@ -1681,23 +1904,18 @@ def cache_load(folder, spec):
             d = pickle.load(f)
         if d.get("ver") != CACHE_VER:
             return None
+        if not combos_ready(d["fe"], spec):
+            return None
         os.utime(path)                                  # (recently used – kept longest)
-        return d["md"], d["fe"], d["res"]
+        return d["md"], d["fe"], settle(spec, d["fe"], d["res"])
     except Exception:
         return None
 
 
-def _buckling_of(spec, fe, res, progress=None):
-    """The buckling modes asked for in the spec (spec["buckling"]["modes"]) of every case and combination of a
-    linear model; a nonlinear model (cables, strengths, cracking) – none, with a note."""
-    nm = int((spec.get("buckling") or {}).get("modes", 0) or 0)
-    if nm <= 0 or not res:
-        return []
-    if getattr(res[0], "nonlinear", False) or getattr(res[0], "cracking", False):
-        fe.buckling_none = ["nonlinear"]
-        return []
+def _buckling_of(spec, fe, res, nm, progress=None):
+    """The buckling modes of every case and combination (res – the results of the cases)."""
     loads = list(res)
-    for cmb in spec.get("combos", []):
+    for cmb in _buckling_combos(spec):
         try:
             loads.append(combine(fe, res, cmb["name"], cmb.get("f") or {}))
         except Exception:
@@ -1950,10 +2168,67 @@ def along(path, closed, P):
     return s[k] + t[r, k] * ln[k]
 
 
+def _map_load(x, md, fe, lc, on_layer):
+    """The pressures of a computed wind / snow (kayenn_envelope: "map") on a bar or a plate."""
+    from kayenn_envelope import map_values
+    P, q, a = map_values(x)
+    seg = on_layer.get(x["on"], [])
+    if not seg:
+        return
+    if P is None:                                        # a bar: every segment of the mesh its mean load
+        X = np.asarray(md.X, float)
+        ij = np.array([md.beams[si][:2] for si in seg])
+        h = np.linalg.norm(X[ij[:, 1]] - X[ij[:, 0]], axis=1)
+        L = float(h.sum())
+        m = along(x["path"], x.get("closed"), (X[ij[:, 0]] + X[ij[:, 1]]) / 2)
+        s = np.linspace(0, L, len(q) + 1)
+        C = np.vstack([np.zeros(3), np.cumsum(q * L / len(q), axis=0)])
+        at = lambda t: np.stack([np.interp(t, s, C[:, j]) for j in range(3)], axis=1)
+        Q = (at(m + h / 2) - at(m - h / 2)) / h[:, None]
+        for si, (i, j), v, l_ in zip(seg, ij, Q, h):
+            bi = fe.seg_beam[si]
+            if fe.beams[bi]["p"]["work"] != "pręt":
+                for n in (i, j):
+                    lc.add_force(n, np.concatenate((v * l_ / 2, [0, 0, 0])))
+            else:
+                lc.beam_q.append((bi, v))
+        return
+    # a plate: the cells cut into pieces not larger than a half of the finite elements
+    du, dv = np.asarray(x["du"], float), np.asarray(x["dv"], float)
+    k = max(int(math.ceil(2 * max(np.linalg.norm(du), np.linalg.norm(dv)) / max(fe.info["mesh_size"], 1e-6))), 1)
+    k = min(k, 12)
+    t = (np.arange(k) + 0.5) / k - 0.5
+    P = (P[:, None] + np.stack([b * du + c * dv for b in t for c in t])[None]).reshape(-1, 3)
+    F = np.repeat(q * (a / k ** 2)[:, None], k * k, axis=0)
+    on = np.any(F != 0, axis=1)
+    P, F = P[on], F[on]
+    sn = np.array([(*n, NO_NODE) if len(n) == 3 else n for n in (fe.shells[i]["n"] for i in seg)], np.int64)
+    used, inv = np.unique(sn[sn != NO_NODE], return_inverse=True)
+    lo = np.full(sn.shape, NO_NODE, np.int64)
+    lo[sn != NO_NODE] = inv.reshape(-1)
+    X = np.asarray(fe.X, float)[used]
+    with _rust():
+        nd, sh = _kayenn_mesh().point_load(_b(X), _b(lo, np.uint32), _b(P), 0.01)
+    nd, sh = _a(nd, -1, 4, t=np.uint32).astype(np.int64), _a(sh, -1, 4)
+    ok = nd != NO_NODE
+    out = np.zeros((len(used), 3))
+    for c in range(4):
+        i = ok[:, c]
+        np.add.at(out, nd[i, c], sh[i, c, None] * F[i])
+    miss = np.nonzero(~np.any(ok, axis=1) | (np.abs(np.where(ok, sh, 0).sum(axis=1)) < 1e-9))[0]
+    if len(miss):                                        # over an opening, beyond the edge – to the nearest node
+        from scipy.spatial import cKDTree
+        np.add.at(out, cKDTree(X).query(P[miss])[1], F[miss])
+    for n in np.nonzero(np.any(out != 0, axis=1))[0]:
+        lc.add_force(int(used[n]), np.concatenate((out[n], [0, 0, 0])))
+
+
 def _part_load(x, md, fe, lc, on_layer):
     """A load on a part of an element (compile_model of kayenn_model: `parts`)."""
     v = np.array([float(c or 0.0) for c in (list(x["v"]) + [0.0] * 6)[:6]])
     kind = x["kind"]
+    if kind == "map":
+        return _map_load(x, md, fe, lc, on_layer)
     if kind == "bar":
         w = np.array([float(c or 0.0) for c in (x.get("w") or v[:3])])
         s0, s1 = x["s"]
@@ -2043,7 +2318,7 @@ def _truss_chains(md, L, is_truss):
     for nd, _ in md.tets:
         busy |= set(nd)
     for layer, pr in L.items():
-        if pr.get("role") == "podpory" and layer in md.layer_nodes:
+        if pr.get("role") in ("podpory", "obciążenia") and layer in md.layer_nodes:   # (a load point – a node of its own)
             ln = md.layer_nodes[layer]
             busy |= set(ln["points"]) | set(ln["areas"]) | {n for _, w in ln["lines"] for n in w}
     by_node = {}
@@ -2142,6 +2417,7 @@ def combine(fe, results, name, factors):
 
 def analyse(spec, progress=None):
     """Mesh + model + solution: (MeshData, FeModel, [Results])."""
+    _check_bare(spec)
     md = build_mesh(spec, progress)
     fe = build_fe(spec, md)
     if progress:

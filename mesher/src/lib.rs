@@ -3,6 +3,7 @@
 
 pub mod buck;
 pub mod bvh;
+pub mod cfdpy;
 pub mod chol;
 pub mod crack;
 pub mod elem;
@@ -10,8 +11,11 @@ pub mod fem;
 pub mod field;
 pub mod fempy;
 pub mod geom;
+pub mod gnl;
 pub mod group;
 pub mod kd;
+pub mod lbm;
+pub mod snow;
 pub mod mesh;
 pub mod nl;
 pub mod order;
@@ -175,6 +179,11 @@ fn kayenn_mesh(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(fempy::area_load, m)?)?;
     m.add_function(wrap_pyfunction!(fempy::point_load, m)?)?;
     m.add_class::<Surface>()?;
+    m.add_class::<cfdpy::WindFlow>()?;
+    m.add_function(wrap_pyfunction!(cfdpy::flow_done, m)?)?;
+    m.add_function(wrap_pyfunction!(snow::snow_drift, m)?)?;
+    m.add_function(wrap_pyfunction!(snow::snow_settle, m)?)?;
+    m.add_function(wrap_pyfunction!(snow::snow_blow, m)?)?;
     m.add_function(wrap_pyfunction!(crossings, m)?)?;
     m.add_function(wrap_pyfunction!(thickness, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;

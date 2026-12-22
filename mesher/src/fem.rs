@@ -282,6 +282,41 @@ pub struct Fem {
 
 pub fn shell_nodes(n: &[u32; 4]) -> &[u32] { if n[3] == NONE { &n[..3] } else { &n[..] } }
 
+/// The eigenvalues and eigenvectors (columns) of a symmetric 6 × 6 matrix (cyclic Jacobi).
+pub fn jacobi6(mut a: [[f64; 6]; 6]) -> ([f64; 6], [[f64; 6]; 6]) {
+    let mut v = [[0.0; 6]; 6];
+    for (i, r) in v.iter_mut().enumerate() { r[i] = 1.0; }
+    for _ in 0..100 {
+        let off: f64 = (0..6).flat_map(|i| (0..6).filter(move |&j| j != i).map(move |j| (i, j))).map(|(i, j)| a[i][j] * a[i][j]).sum();
+        let tot: f64 = (0..6).map(|i| a[i][i] * a[i][i]).sum::<f64>() + off;
+        if off <= 1e-30 * tot.max(1e-300) { break; }
+        for p in 0..6 { for q in p + 1..6 {
+            if a[p][q].abs() < 1e-300 { continue; }
+            let th = (a[q][q] - a[p][p]) / (2.0 * a[p][q]);
+            let t = th.signum() / (th.abs() + (th * th + 1.0).sqrt());
+            let t = if th == 0.0 { 1.0 } else { t };
+            let c = 1.0 / (t * t + 1.0).sqrt();
+            let s = t * c;
+            for k in 0..6 {
+                let (akp, akq) = (a[k][p], a[k][q]);
+                a[k][p] = c * akp - s * akq;
+                a[k][q] = s * akp + c * akq;
+            }
+            for k in 0..6 {
+                let (apk, aqk) = (a[p][k], a[q][k]);
+                a[p][k] = c * apk - s * aqk;
+                a[q][k] = s * apk + c * aqk;
+            }
+            for k in 0..6 {
+                let (vkp, vkq) = (v[k][p], v[k][q]);
+                v[k][p] = c * vkp - s * vkq;
+                v[k][q] = s * vkp + c * vkq;
+            }
+        } }
+    }
+    (std::array::from_fn(|i| a[i][i]), v)
+}
+
 impl Fem {
     #[allow(clippy::too_many_arguments)]
     pub fn new(x: Vec<V3>, bn: Vec<[u32; 2]>, bars: Vec<Bar>, sn: Vec<[u32; 4]>, sp: Vec<ShellP>, tn: Vec<[u32; 10]>,
@@ -354,6 +389,122 @@ impl Fem {
         self.pat.scatter(&mut v, self.jn.len(), 6, |e| &self.jn[e][..], |e, a, b, r, c| if a == b { self.jk[e][r][c] } else { -self.jk[e][r][c] });
         for (k, &d) in self.pat.free.iter().enumerate() { v[self.pat.ptr[k]] += self.spring[d as usize]; }
         v
+    }
+
+    /// The rigid-body motions no support resists – a certain check, the same for every mesh and node order (the
+    /// factorisation of such a matrix succeeds or fails by round-off). Every connected part of the model (the nodes joined
+    /// by elements and joints): its six rigid motions (translations X Y Z, rotations about X Y Z through its centre,
+    /// scaled by its size) R, the matrix G = Rᵀ K R + the held DOF (a large stiffness), its eigenvalues; a motion with
+    /// an energy below FREE_TOL × the stiffest DOF is free. v – the values of K without the tiny springs of stabilise.
+    /// Returns per part with a free motion: (nodes, centre, [(the motion – 6 coefficients, the share of translations)]).
+    pub fn rigid_free(&self, v: &[f64]) -> Vec<(usize, V3, Vec<([f64; 6], f64)>)> {
+        const FREE_TOL: f64 = 1e-9;
+        let _s = stage("fem: rigid motions");
+        let nn = self.x.len();
+        let p = &self.pat;
+        // the parts
+        let mut up: Vec<u32> = (0..nn as u32).collect();
+        fn root(up: &mut [u32], mut a: u32) -> u32 {
+            while up[a as usize] != a { let g = up[up[a as usize] as usize]; up[a as usize] = g; a = g; }
+            a
+        }
+        let join = |up: &mut Vec<u32>, ns: &[u32]| {
+            if let Some(&a) = ns.first() { for &b in &ns[1..] { let (ra, rb) = (root(up, a), root(up, b)); if ra != rb { up[ra as usize] = rb; } } }
+        };
+        let mut used = vec![false; nn];
+        for n in &self.bn { join(&mut up, n); for &i in n { used[i as usize] = true; } }
+        for n in &self.sn { let s = shell_nodes(n); join(&mut up, s); for &i in s { used[i as usize] = true; } }
+        for n in &self.tn { join(&mut up, n); for &i in n { used[i as usize] = true; } }
+        for n in &self.jn { join(&mut up, n); for &i in n { used[i as usize] = true; } }
+        let mut part = vec![NONE; nn];
+        let mut np = 0usize;
+        let mut rid = vec![NONE; nn];
+        for i in 0..nn {
+            if !used[i] { continue; }
+            let r = root(&mut up, i as u32) as usize;
+            if rid[r] == NONE { rid[r] = np as u32; np += 1; }
+            part[i] = rid[r];
+        }
+        if np == 0 { return Vec::new(); }
+        // the centre and the size of every part
+        let mut cen = vec![[0.0f64; 3]; np];
+        let mut cnt = vec![0usize; np];
+        let mut lo = vec![[f64::INFINITY; 3]; np];
+        let mut hi = vec![[f64::NEG_INFINITY; 3]; np];
+        for i in 0..nn {
+            let q = part[i];
+            if q == NONE { continue; }
+            let q = q as usize;
+            cnt[q] += 1;
+            for d in 0..3 { cen[q][d] += self.x[i][d]; lo[q][d] = lo[q][d].min(self.x[i][d]); hi[q][d] = hi[q][d].max(self.x[i][d]); }
+        }
+        let mut all_lo = [f64::INFINITY; 3];
+        let mut all_hi = [f64::NEG_INFINITY; 3];
+        for q in 0..np { for d in 0..3 { all_lo[d] = all_lo[d].min(lo[q][d]); all_hi[d] = all_hi[d].max(hi[q][d]); } }
+        let big = (0..3).map(|d| all_hi[d] - all_lo[d]).fold(0.0, f64::max).max(1e-9);
+        let size: Vec<f64> = (0..np).map(|q| (0..3).map(|d| hi[q][d] - lo[q][d]).fold(0.0, f64::max).max(1e-3 * big)).collect();
+        for q in 0..np { for d in 0..3 { cen[q][d] /= cnt[q] as f64; } }
+        // the rigid motions: the component d of the motion k at the node i
+        let mode = |i: usize, k: usize, d: usize| -> f64 {
+            let q = part[i] as usize;
+            if k < 3 { return if d == k { 1.0 } else { 0.0 }; }
+            let a = k - 3;
+            let s = size[q];
+            if d >= 3 { return if d - 3 == a { 1.0 / s } else { 0.0 }; }
+            let r = [self.x[i][0] - cen[q][0], self.x[i][1] - cen[q][1], self.x[i][2] - cen[q][2]];
+            // (e_a × r)_d / s
+            let e = [(a == 0) as u8 as f64, (a == 1) as u8 as f64, (a == 2) as u8 as f64];
+            let c = [e[1] * r[2] - e[2] * r[1], e[2] * r[0] - e[0] * r[2], e[0] * r[1] - e[1] * r[0]];
+            c[d] / s
+        };
+        let n = p.n;
+        let mut x = vec![0.0; 6 * n];
+        for (f, &dof) in p.free.iter().enumerate() {
+            let (i, d) = (dof as usize / 6, dof as usize % 6);
+            if part[i] == NONE { continue; }
+            for k in 0..6 { x[k * n + f] = mode(i, k, d); }
+        }
+        let y = p.mul(v, &x, 6);
+        let scale = (0..n).map(|k| v[p.ptr[k]].abs()).fold(0.0, f64::max).max(1e-300);
+        let mut g = vec![[[0.0f64; 6]; 6]; np];
+        let mut tsum = vec![[[0.0f64; 6]; 6]; np];        // Rᵀ R of the translations
+        let mut asum = vec![[[0.0f64; 6]; 6]; np];        // Rᵀ R of all the components
+        for (f, &dof) in p.free.iter().enumerate() {
+            let i = dof as usize / 6;
+            if part[i] == NONE { continue; }
+            let q = part[i] as usize;
+            for k in 0..6 { for l in 0..6 { g[q][k][l] += x[k * n + f] * y[l * n + f]; } }
+        }
+        for i in 0..nn {
+            if part[i] == NONE { continue; }
+            let q = part[i] as usize;
+            for d in 0..6 {
+                let m: [f64; 6] = std::array::from_fn(|k| mode(i, k, d));
+                for k in 0..6 { for l in 0..6 {
+                    let w = m[k] * m[l];
+                    asum[q][k][l] += w;
+                    if d < 3 { tsum[q][k][l] += w; }
+                    if self.fix[6 * i + d] { g[q][k][l] += scale * w; }
+                } }
+            }
+        }
+        let mut out = Vec::new();
+        for q in 0..np {
+            let mut a = g[q];
+            for k in 0..6 { for l in 0..k { let s = 0.5 * (a[k][l] + a[l][k]); a[k][l] = s; a[l][k] = s; } }
+            let (lam, vec) = jacobi6(a);
+            let mut free = Vec::new();
+            for j in 0..6 {
+                if lam[j] < FREE_TOL * scale {
+                    let c: [f64; 6] = std::array::from_fn(|k| vec[k][j]);
+                    let quad = |m: &[[f64; 6]; 6]| (0..6).map(|k| (0..6).map(|l| c[k] * m[k][l] * c[l]).sum::<f64>()).sum::<f64>();
+                    let all = quad(&asum[q]).max(1e-300);
+                    free.push((c, quad(&tsum[q]) / all));
+                }
+            }
+            if !free.is_empty() { out.push((cnt[q], cen[q], free)); }
+        }
+        out
     }
 
     /// Adds the bars with the local stiffness k(b) (None – nothing).

@@ -1,5 +1,6 @@
 //! Linear buckling: (K + α·K_G) φ = 0. The largest μ = 1/α of −K_G φ = μ K φ by the block Lanczos method in the inner
-//! product of K (full orthogonalisation, thick restarts); the factorisation of K comes from the linear solution.
+//! product of K (full orthogonalisation, thick restarts); the factorisation of K comes from the linear solution. The natural
+//! vibrations – the same solver with the mass matrix.
 
 use crate::elem::*;
 use crate::fem::*;
@@ -20,6 +21,20 @@ pub fn geometric(m: &Fem, n: &[f64], s: &[[f64; 3]], sig: &[f64]) -> Vec<f64> {
     m.pat.scatter(&mut v, g.len(), 3, |e| shell_nodes(&m.sn[e]), |e, a, b, r, c| if r == c { g[e][a][b] } else { 0.0 });
     let g: Vec<Sq<10>> = (0..m.tn.len()).into_par_iter().map(|e| tet_kg(&m.tet_x(e), &sig[60 * e..60 * e + 60])).collect();
     m.pat.scatter(&mut v, g.len(), 3, |e| &m.tn[e][..], |e, a, b, r, c| if r == c { g[e][a][b] } else { 0.0 });
+    v
+}
+
+/// −M: the consistent mass matrix (K φ = ω² M φ is the same problem with K_G = −M: μ = 1/ω²); b – the mass of 1 m of the
+/// bars, s – of 1 m² of the shells, t – of 1 m³ of the solids, p – the masses at the nodes.
+pub fn minus_mass(m: &Fem, b: &[f64], s: &[f64], t: &[f64], p: &[f64]) -> Vec<f64> {
+    let _s = stage("modes: mass matrix");
+    let mut v = vec![0.0; m.pat.idx.len()];
+    m.add_bars(&mut v, |i| (b[i] > 0.0).then(|| { let k = m.bars[i].mass(-b[i]); match &m.hc[i] { Some(c) => congr(&k, c), None => k } }));
+    let g: Vec<Sq<4>> = m.sg.par_iter().zip(s).map(|(g, s)| g.mass(-s)).collect();
+    m.pat.scatter(&mut v, g.len(), 3, |e| shell_nodes(&m.sn[e]), |e, a, b, r, c| if r == c { g[e][a][b] } else { 0.0 });
+    let g: Vec<Sq<10>> = (0..m.tn.len()).into_par_iter().map(|e| tet_mass(&m.tet_x(e), -t[e])).collect();
+    m.pat.scatter(&mut v, g.len(), 3, |e| &m.tn[e][..], |e, a, b, r, c| if r == c { g[e][a][b] } else { 0.0 });
+    for (k, &d) in m.pat.free.iter().enumerate() { if d % 6 < 3 { v[m.pat.ptr[k]] -= p[d as usize / 6]; } }      // (the diagonal comes first)
     v
 }
 

@@ -23,6 +23,7 @@ Copyright (c) 2026 Damian Kozuszek. MIT licence – see LICENSE; third-party com
 import copy
 import hashlib
 import html
+import itertools
 import json
 import math
 import os
@@ -31,6 +32,7 @@ import shutil
 import sys
 import time
 
+import kayenn_combos
 import kayenn_mats
 
 APP_VERSION = "0.2.6"
@@ -4375,7 +4377,8 @@ try:
                                    QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QProgressBar,
                                    QMessageBox, QMenu, QPushButton, QScrollArea, QSplitter, QStackedWidget, QTabWidget, QTextBrowser,
                                    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget, QFileDialog, QDialogButtonBox, QStyle, QStyledItemDelegate,
-                                   QStyleOptionViewItem)
+                                   QStyleOptionViewItem,
+                                   QTableWidget)
 except ImportError:
     if __name__ == "__main__":
         _no_qt()
@@ -12338,7 +12341,7 @@ class _LazyNumpy:
 np = _LazyNumpy()
 FEM_NAME = "Obliczenia"
 FEM_ROLE_COL = {"pręty": "#374151", "płyty": "#93c5fd", "bryły": "#c8a97e", "podpory": "#16a34a",
-                "obciążenia": "#ea580c", "otwory": "#9ca3af", "zagęszczenie": "#c026d3", "pomiń": "#d1d5db"}
+                "obciążenia": "#ea580c", "otwory": "#9ca3af", "zagęszczenie": "#c026d3", "pomiń": "#d1d5db", "okładziny": "#2dd4bf"}
 FEM_PLATE_COLS = ("#93c5fd", "#a7f3d0", "#fde68a", "#c4b5fd", "#fbcfe8", "#bae6fd", "#d9f99d")
 FEM_SOLID_COLS = ("#c8a97e", "#a3a380", "#d6b88a", "#b08968", "#9ca3af", "#cbb994")
 # (key, label, kind, unit, factor to the unit, column)
@@ -12373,6 +12376,18 @@ FEM_QUANTS = (
     ("svm", "Bryły – naprężenie zredukowane (Huber–Mises)", "solid", "kPa", 1.0, None),
 )
 FEM_QUANT = {q[0]: q for q in FEM_QUANTS}
+# the categories of the quantities (the list Wielkość, the menus): (title, kinds, the prefix of the labels left out)
+FEM_QUANT_CATS = (("Przemieszczenia", ("disp",), ""), ("Pręty", ("beam", "bstate"), "Pręty – "),
+                  ("Płyty", ("shell",), "Płyty – "), ("Bryły", ("solid",), "Bryły – "), ("Beton", ("crack",), ""))
+
+
+def fem_quant_groups():
+    """[(category title, [(key, the label within the category)])] – the quantities with values (no „Model”)."""
+    out = []
+    for title, kinds, pre in FEM_QUANT_CATS:
+        qs = [(q[0], q[1][len(pre):] if pre and q[1].startswith(pre) else q[1]) for q in FEM_QUANTS if q[2] in kinds]
+        out.append((title, qs))
+    return out
 FEM_BANDS = 14
 # the bar work of a layer (kayenn_fem.BAR_WORK) and the behaviour after the strength is exceeded (FAIL_MODES)
 FEM_WORK_LABELS = {"pręt": "pręt zginany", "przegubowy": "przegubowy – tylko siła osiowa",
@@ -12788,6 +12803,7 @@ class FemCanvas(Canvas3D):
             self.paint_cursor(p)
             self.paint_section(p)
             self.paint_tools(p)
+            self.paint_load_sel(p)
         if self._cube_on:
             self._paint_cube(p)
         p.setPen(QColor("#d5d9df"))
@@ -13121,11 +13137,34 @@ class FemCanvas(Canvas3D):
             k = near[int(np.argmin(d2[near]))]
         return int(idx[k])
 
+    def paint_load_sel(self, p):
+        """The load chosen (a click on it, a row of the list of the case): its places ringed."""
+        w = self.win
+        k, sc_ = getattr(w, "load_sel", None), self.scene
+        pr = getattr(self, "_proj", None)
+        if k is None or w.mode != "loads" or sc_ is None or pr is None:
+            return
+        P = [np.asarray(q, float).reshape(-1, 3) for q, key in sc_.get("load_hits", ()) if
+             key == k or k[0] == "c" and key[0] == "p" and w.part_src(key[1]) == k[1]]
+        if not P:
+            return
+        x, y, _ = self.project(pr, np.concatenate(P))
+        p.save()
+        p.setPen(QPen(QColor("#ffffff"), 1.2))
+        p.setBrush(QBrush(QColor(ACCENT)))
+        for a, b in zip(x, y):
+            p.drawEllipse(QPointF(a, b), 4.0, 4.0)
+        p.restore()
+
     def paint_tools(self, p):
         """The readings (Odczyt wartości) and measurements (Pomiar odległości) on the view: a ring at the node, a
         label with the values; a dashed line between two measured nodes, the label at its middle."""
         w = self.win
-        if not w.marks_valid() or not (w.probes or w.measures or w._m_first is not None):
+        w.marks_valid()
+        self._mark_rects = []
+        probes = w.probes if w.mode == "results" else []
+        snap = getattr(self, "_msnap", None) if w.tool == "measure" else None
+        if not (probes or w.measures or w._m_first is not None or snap is not None):
             return
         pr = getattr(self, "_proj", None)
         if pr is None:
@@ -13140,7 +13179,7 @@ class FemCanvas(Canvas3D):
             p.setBrush(QBrush(QColor(255, 255, 255, 230)))
             p.drawEllipse(QPointF(x, y), 4.0, 4.0)
 
-        def label(x, y, lines, dx=10, dy=-10):
+        def label(x, y, lines, dx=10, dy=-10, key=None):
             lines = [tr(t) for t in lines]
             wd = max(fm.horizontalAdvance(t) for t in lines) + 12
             ht = lh * len(lines) + 6
@@ -13151,29 +13190,45 @@ class FemCanvas(Canvas3D):
                 r.moveLeft(min(24.0, max(self.width() - 4 - wd, 4.0)))
             if r.top() < 4:
                 r.moveTop(y - dy)
-            p.setPen(QPen(QColor(ACCENT), 1))
-            p.setBrush(QBrush(QColor(255, 255, 255, 235)))
+            on = key is not None and key in w.mark_sel
+            p.setPen(QPen(QColor(ACCENT), 2.2 if on else 1))
+            p.setBrush(QBrush(QColor(219, 234, 254, 245) if on else QColor(255, 255, 255, 235)))
             p.drawRoundedRect(r, 4, 4)
+            if key is not None:
+                self._mark_rects.append((QRectF(r), key))
             p.setPen(QColor(TEXT))
             for i, t in enumerate(lines):
                 p.drawText(QRectF(r.left() + 6, r.top() + 3 + i * lh, wd - 12, lh),
                            int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), t)
-        for a, b in w.measures:
-            x, y, _ = self.project(pr, w.node_pos([a, b]))
+        for k, (a, b) in enumerate(w.measures):
+            x, y, _ = self.project(pr, np.array([w.mark_xyz(a, True), w.mark_xyz(b, True)]))
             pen = QPen(QColor(ACCENT), 1.6, Qt.PenStyle.DashLine)
             p.setPen(pen)
             p.drawLine(QPointF(x[0], y[0]), QPointF(x[1], y[1]))
             ring(x[0], y[0])
             ring(x[1], y[1])
-            label((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, w.measure_lines(a, b), dx=8, dy=-6)
+            label((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, w.measure_lines(a, b), dx=8, dy=-6, key=("m", k))
         if w._m_first is not None:
-            x, y, _ = self.project(pr, w.node_pos([w._m_first]))
+            a = w._m_first
+            P = w.mark_xyz(a, True)
+            x, y, _ = self.project(pr, np.array([P]))
+            if snap is not None:                         # the line to the point under the cursor
+                x1, y1, _ = self.project(pr, np.array([w.mark_xyz(snap, True)]))
+                p.setPen(QPen(QColor(ACCENT), 1.2, Qt.PenStyle.DotLine))
+                p.drawLine(QPointF(x[0], y[0]), QPointF(x1[0], y1[0]))
             ring(x[0], y[0])
-            label(x[0], y[0], [f"Węzeł {w._m_first + 1}"])
-        for n in w.probes:
+            P0 = w.mark_xyz(a)
+            label(x[0], y[0], [f"Węzeł {a + 1}"] if isinstance(a, (int, np.integer)) else
+                  [f"X = {fem_fmt(P0[0], 'm', 3)}   Y = {fem_fmt(P0[1], 'm', 3)}   Z = {fem_fmt(P0[2], 'm', 3)}"])
+        if snap is not None:                             # the point a click would take
+            x, y, _ = self.project(pr, np.array([w.mark_xyz(snap, True)]))
+            p.setPen(QPen(QColor(ACCENT), 1.6))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRect(QRectF(x[0] - 5, y[0] - 5, 10, 10))
+        for n in probes:
             x, y, _ = self.project(pr, w.node_pos([n]))
             ring(x[0], y[0])
-            label(x[0], y[0], w.probe_lines(n))
+            label(x[0], y[0], w.probe_lines(n), key=("p", n))
         p.restore()
 
     # --- the range sliders beside the legend of a map (the track = the whole range of the values)
@@ -13434,6 +13489,14 @@ class FemCanvas(Canvas3D):
             return
         w = self.win
         p.save()
+        if w.filter == "points" and w.mode != "results" and w.cad is None and w.spec["els"]:
+            V = w._pick_index()["V"]                     # the nodes that can be selected
+            if len(V):
+                x, y, _ = self.project(pr, V)
+                p.setPen(QPen(QColor("#ffffff"), 1.0))
+                p.setBrush(QBrush(QColor("#475569")))
+                for a_, b_ in zip(x, y):
+                    p.drawEllipse(QPointF(a_, b_), 3.0, 3.0)
         if not w.animating:
             col = QColor("#db2777" if w.mode == "results" else ACCENT)     # (a colour out of the scale of the maps)
             sets = [(w.highlight(tuple(w.sel)), col, 3.2, 0 if w.mode == "results" else 46)] if w.sel else []
@@ -13462,6 +13525,13 @@ class FemCanvas(Canvas3D):
                     p.setBrush(QBrush(col))
                     for a_, b_ in zip(x, y):
                         p.drawEllipse(QPointF(a_, b_), 5.5, 5.5)
+        if getattr(self, "lasso", None) and len(self.lasso) > 1:  # the free selection: blue window, green crossing
+            inside = not fem_lasso_cross(self.lasso)
+            col = QColor(ACCENT) if inside else QColor("#16a34a")
+            p.setPen(QPen(col, 1.2, Qt.PenStyle.SolidLine if inside else Qt.PenStyle.DashLine))
+            col.setAlpha(28)
+            p.setBrush(QBrush(col))
+            p.drawPolygon(QPolygonF([QPointF(a_, b_) for a_, b_ in self.lasso]))
         if self.rubber is not None and self._cur is not None:
             (x0, y0), (x1, y1) = self.rubber, self._cur
             inside = x1 >= x0
@@ -13536,6 +13606,12 @@ class FemCanvas(Canvas3D):
             self.win.grip_start(grip, bool(e.modifiers() & Qt.KeyboardModifier.ControlModifier))
             self._drag, self._last, self._moved = "grip", (x, y), False
             return
+        if b == Qt.MouseButton.LeftButton and e.modifiers() & Qt.KeyboardModifier.ControlModifier and \
+                self.win.cad is None and self.win.tool is None and self.rubber is None and self.scene is not None:
+            # Ctrl + drag: the free selection (lasso) as in AutoCAD – to the left crossing, to the right window; only a
+            # click – Ctrl + click as before
+            self._drag, self._last, self._moved, self.lasso = "lasso", (x, y), False, [(x, y)]
+            return
         shift = bool(e.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         self._drag = "pan" if (b == Qt.MouseButton.MiddleButton or (b == Qt.MouseButton.LeftButton and shift)) \
             else ("rot" if b == Qt.MouseButton.LeftButton else None)
@@ -13551,6 +13627,11 @@ class FemCanvas(Canvas3D):
             elif self.win.cad is not None:
                 if self.scene is not None:
                     self.win.cad_move(x, y)
+            elif not e.buttons() and self.win.tool == "measure":
+                q = self.win.measure_at(x, y) if self.cube_hit(x, y) is None else None
+                if q != getattr(self, "_msnap", None):
+                    self._msnap = q
+                    self.update()
             elif not e.buttons():
                 self.set_hover(self.win.hover_ref(x, y) if self.cube_hit(x, y) is None else None)
                 if self.win.sel and self.win.mode == "model":
@@ -13572,6 +13653,15 @@ class FemCanvas(Canvas3D):
                     self.unsetCursor()
             return
         lx, ly = self._last
+        if self._drag == "lasso":
+            if not self._moved and abs(x - lx) + abs(y - ly) < 5:
+                return
+            self._moved = True
+            q = self.lasso[-1]
+            if abs(x - q[0]) + abs(y - q[1]) >= 3:
+                self.lasso.append((x, y))
+                self.update()
+            return
         if self._drag == "grip":
             if self._moved or abs(x - lx) + abs(y - ly) > 4:
                 self._moved = True
@@ -13607,6 +13697,15 @@ class FemCanvas(Canvas3D):
                 self.rubber = None
                 self.win.context_menu(x, y, e.globalPosition().toPoint())
             self._rb = None
+            return
+        if drag == "lasso":
+            pts, self.lasso = self.lasso, None
+            x, y = self._xy(e)
+            if moved and len(pts) > 2:
+                self.win.select(self.win.pick_window(pts[0], (x, y), poly=pts, cross=fem_lasso_cross(pts)), add=True)
+            else:
+                self.win.view_click(x, y, True, window=True)
+            self.update()
             return
         if drag == "grip":                               # dragged – placed; only clicked – it waits for the next click
             if moved and self.win.cad is not None:
@@ -13724,18 +13823,37 @@ class FemCanvas(Canvas3D):
         return pm
 
 
-FEM_BUCKLING_MODES = (0, 1, 3, 5, 10)          # as kayenn_fem.BUCKLING_MODES
-FEM_BUCKLING_LABELS = ("bez analizy wyboczeniowej", "1 postać", "3 postacie", "5 postaci", "10 postaci")
+# the analyses added to the statics (spec "analyses"), their names, the keywords of CALCANALYSIS
+FEM_GROUP_TIP = ("Które przypadki jednego rodzaju działają razem (wpisz krótką nazwę, np. A). Śnieg, wiatr, temperatura: "
+                 "bez grupy – zawsze tylko jeden naraz, wspólna grupa – działają razem. Użytkowe: bez grupy – dowolnie, "
+                 "wspólna grupa – razem, różne grupy – nigdy razem. Stałe: wspólna grupa – wspólny współczynnik γG")
+FEM_COMBO_SETS = (("str", "Nośność (STR)", "Stan graniczny nośności: γG = 1,35 albo 1,0, γQ = 1,5; w wyrażeniu 6.10b ξ·γG = 1,15"),
+                  ("char", "Charakterystyczna", "Stan graniczny użytkowalności, wyrażenie 6.14b"),
+                  ("equ", "Równowaga (EQU)", "Równowaga statyczna: γG = 1,1 albo 0,9, γQ = 1,5 (Tablica A1.2(A)); część "
+                   "stabilizująca i destabilizująca – przypadki stałe w różnych grupach"),
+                  ("freq", "Częsta", "Stan graniczny użytkowalności, wyrażenie 6.15b"),
+                  ("geo", "Podłoże (GEO)", "Zestaw C: γG = 1,0, γQ = 1,3 (Tablica A1.2(C))"),
+                  ("quasi", "Quasi-stała", "Stan graniczny użytkowalności, wyrażenie 6.16b"),
+                  ("acc", "Wyjątkowa", "Sytuacja wyjątkowa, wyrażenie 6.11b, z ψ1 głównego oddziaływania zmiennego; powstaje, "
+                   "gdy jest przypadek wyjątkowy"))
+FEM_ANALYSES = (("buckling", "Dodaj wyboczenie", "BUCKLING"), ("modal", "Dodaj częstotliwość drgań własnych", "MODAL"))
+FEM_MODES_N, FEM_MODES_MAX = 3, 50             # the number of modes: by default, the most (kayenn_fem.MODES, MODES_MAX)
+
+
+def fem_mode(r):
+    """The data of a buckling / vibration mode (None – a result of a load)."""
+    return getattr(r, "buckling", None) or getattr(r, "modal", None)
+
 
 FEM_OUT_COL = (205, 208, 213)                       # the values out of the colour scale
 
 # the elements other than those whose values are shown – faded (0–255): plates and solids, their mesh, bars
 FEM_FADE, FEM_FADE_MESH, FEM_FADE_BAR = 38.0, 26, 90
 
-FEM_VIS_KINDS = {"bars": "Pręty", "plates": "Płyty", "solids": "Bryły", "supports": "Podpory",
+FEM_VIS_KINDS = {"bars": "Pręty", "plates": "Płyty", "solids": "Bryły", "clads": "Okładziny", "supports": "Podpory",
                  "loads": "Obciążenia"}
-FEM_VIS_CMD = {"bars": "BARS", "plates": "PLATES", "solids": "SOLIDS", "supports": "SUPPORTS", "loads": "LOADS"}
-FEM_VIS_ROLE = {"pręty": "bars", "płyty": "plates", "bryły": "solids", "podpory": "supports", "obciążenia": "loads"}
+FEM_VIS_CMD = {"bars": "BARS", "plates": "PLATES", "solids": "SOLIDS", "clads": "CLADDINGS", "supports": "SUPPORTS", "loads": "LOADS"}
+FEM_VIS_ROLE = {"pręty": "bars", "płyty": "plates", "bryły": "solids", "okładziny": "clads", "podpory": "supports", "obciążenia": "loads"}
 
 
 def fem_num(v):
@@ -14059,9 +14177,137 @@ def fem_paint_basic(p, sc, pr):
             p.drawLine(QPointF(x[i], y[i]), QPointF(x[i + 1], y[i + 1]))
 
 
-def fem_support_faces(sc):
+FEM_AXIS_COLS = ("#dc2626", "#16a34a", "#2563eb")      # X, Y, Z – as the axes in the corner of the view
+FEM_SHOW = {"profile": "PROFILE", "axes": "AXES", "elnum": "ELEMENTNUMBERS", "nodenum": "NODENUMBERS",
+            "loads": "LOADS", "barloads": "CLADDINGLOADS"}
+FEM_SHOW_BTNS = (("profile", "Profile prętów – przekroje na widoku modelu", "vprofile", ("model", "loads")),
+                 ("axes", "Lokalne układy współrzędnych elementów (x czerwona, y zielona, z niebieska)", "vaxes",
+                  ("model", "loads", "results")),
+                 ("elnum", "Numery elementów (pręty, płyty, bryły)", "velnum", ("model", "loads", "results")),
+                 ("nodenum", "Numery węzłów konstrukcji (końce prętów, naroża płyt i brył)", "vnodenum", ("model", "loads", "results")),
+                 ("loads", "Obciążenia na widoku", "vloads", ("loads",)),
+                 ("barloads", "Obciążenia okładzin pokazane na prętach, które je przejmują", "vbarloads", ("loads",)))
+FEM_NUM_MAX = 3000                                        # the most numbers / axes on one view
+FEM_NUM_COLS = ("#1e3a8a", "#047857", "#92400e")         # bars, plates, solids
+
+
+FEM_REF_DEG = (2, 4, 8)                                   # the degrees of a refinement (of the base mesh)
+
+
+def fem_ref_col(deg):
+    """The colour of a refinement on the view by its degree (stronger – darker); an own size – the basic one."""
+    return {2: "#e879f9", 4: "#c026d3", 8: "#701a75"}.get(deg, FEM_REF_COL)
+
+
+def fem_ref_icon(deg):
+    pm = QPixmap(28, 28)
+    pm.setDevicePixelRatio(2.0)
+    pm.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    c = QColor(fem_ref_col(deg))
+    p.setPen(QPen(c, 1.0))
+    n = {2: 2, 4: 3, 8: 5}.get(deg, 3)
+    for k in range(n + 1):
+        t = 1 + 12 * k / n
+        p.drawLine(QPointF(1, t), QPointF(13, t))
+        p.drawLine(QPointF(t, 1), QPointF(t, 13))
+    p.end()
+    return QIcon(pm)
+
+
+def fem_section_poly(sec, n=20):
+    """The outline of a bar section in its axes (y, z) [m] round the centroid – the view Profile prętów."""
+    t = sec.get("typ", "prostokąt")
+    K = fem_core()
+    if t == K.SEC_PROFILE:
+        p = K.section_props(sec)
+        P = np.asarray(kayenn_mats.outline(sec)[0], float) * 1e-3 - (p["yc"], p["zc"])
+        return [tuple(q) for q in P]
+    g = lambda k, d: float(sec.get(k, d) or d)
+    if t in ("koło", "rura"):
+        r = g("d", 0.3) / 2
+        return [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    if t == "dwuteownik":
+        h, b, tw, tf = g("h", 0.3), g("b", 0.15), g("tw", 0.0071), g("tf", 0.0107)
+        q = [(b / 2, -h / 2), (b / 2, -h / 2 + tf), (tw / 2, -h / 2 + tf), (tw / 2, h / 2 - tf), (b / 2, h / 2 - tf),
+             (b / 2, h / 2)]
+        return q + [(-y, z) for y, z in reversed(q)]
+    p = K.section_props(sec)
+    b, h = (p.get("b") or 0.0), (p.get("h") or 0.0)
+    if b <= 0 or h <= 0:
+        s = math.sqrt(max(p["A"], 1e-8))
+        b = h = s
+    return [(-b / 2, -h / 2), (b / 2, -h / 2), (b / 2, h / 2), (-b / 2, h / 2)]
+
+
+def fem_draw_support(p, x, y, dirs, fix, k=None, s=1.0):
+    """The mark of a support at the point (x, y) of the screen – what it blocks, all six degrees of freedom: along each
+    axis (dirs – the screen directions of X, Y, Z, the colours of the axes) a short stem; a blocked displacement – a
+    filled triangle pointing at the node, a spring – an empty one; a blocked rotation – a square at the end of the
+    stem. An axis seen end-on: a ring (displacement), a square round the node (rotation)."""
+    fix = list(fix or [0] * 6)
+    k = list(k or [0.0] * 6)
+    p.save()
+    for i in range(3):
+        d = np.asarray(dirs[i], float)
+        n = float(np.hypot(*d))
+        col = QColor(FEM_AXIS_COLS[i])
+        u, r = bool(fix[i]), bool(fix[3 + i])
+        spring = not u and float(k[i] or 0) > 0
+        if not (u or r or spring):
+            continue
+        if n < 0.3:                                      # (the axis along the line of sight)
+            p.setPen(QPen(col, 1.4))
+            p.setBrush(QBrush(col) if u else Qt.BrushStyle.NoBrush)
+            if u or spring:
+                p.drawEllipse(QPointF(x, y), 7 * s, 7 * s)
+            if r:
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                p.drawRect(QRectF(x - 9 * s, y - 9 * s, 18 * s, 18 * s))
+            continue
+        d = -d / n                                       # (away from the node, against the axis)
+        e = np.array([-d[1], d[0]])
+        q = lambda t, w=0.0: QPointF(x + d[0] * t * s + e[0] * w * s, y + d[1] * t * s + e[1] * w * s)
+        p.setPen(QPen(col, 1.3))
+        p.drawLine(q(3), q(21))
+        if u or spring:
+            p.setBrush(QBrush(col) if u else QBrush(QColor("#ffffff")))
+            p.drawPolygon(QPolygonF([q(3), q(13, 5), q(13, -5)]))
+        if r:
+            p.setBrush(QBrush(col))
+            c = q(20)
+            p.drawRect(QRectF(c.x() - 3.6 * s, c.y() - 3.6 * s, 7.2 * s, 7.2 * s))
+    p.setPen(QPen(QColor("#ffffff"), 1.0))
+    p.setBrush(QBrush(QColor("#1f2937")))
+    p.drawEllipse(QPointF(x, y), 2.6 * s, 2.6 * s)
+    p.restore()
+
+
+FEM_ICON_DIRS = ((-0.866, 0.5), (0.866, 0.5), (0.0, -1.0))  # X, Y, Z of an icon (isometric)
+
+
+def fem_support_icon(fix, k=None, size=30):
+    """The icon of a kind of support: its mark seen from an isometric corner."""
+    pm = QPixmap(size * 2, size * 2)
+    pm.setDevicePixelRatio(2.0)
+    pm.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    fem_draw_support(p, size / 2, size / 2 - 3, FEM_ICON_DIRS, fix, k, s=size / 36)
+    p.end()
+    return QIcon(pm)
+
+
+def fem_support_faces(sc, sups=None):
     """The supports of a scene (sc["sup"] – points) as small green pyramids under the points, a part of the 3D
     scene: hidden behind the model like everything else (painted over the picture they showed through it)."""
+    if sups is not None:                                 # the marks of what is blocked (painted over the picture)
+        got = [(np.asarray(p, float), sups[r].get("fix"), sups[r].get("k")) for p, r in sc.get("sup_refs") or ()
+               if r in sups]
+        sc["sup_g"] = got if len(got) <= 600 else got[::max(1, len(got) // 600)]
+        sc["sup"] = []
+        return
     P = np.asarray(sc.get("sup") or [], float).reshape(-1, 3)
     sc["sup"] = []
     if not len(P):
@@ -14117,6 +14363,15 @@ def fem_paint_overlay(p, sc, pr, W, H, live=None):
     """Painted over the 3D picture: supports, load arrows, the extreme values, the legend of the map; live – the
     canvas (its range sliders drawn beside the legend; not on the pictures of the report)."""
     top, left = sc.get("top", 0), sc.get("left", 0)
+    if sc.get("sup_g"):
+        P = np.asarray([q[0] for q in sc["sup_g"]], float)
+        x, y, _ = FemCanvas.project(pr, P)
+        o = P[0]
+        ox, oy, _ = FemCanvas.project(pr, np.array([o] + [o + e for e in np.eye(3)]))
+        L = max(max(np.hypot(ox[1:] - ox[0], oy[1:] - oy[0])), 1e-9)
+        dirs = [((ox[i + 1] - ox[0]) / L, (oy[i + 1] - oy[0]) / L) for i in range(3)]
+        for i, (_, fix, k) in enumerate(sc["sup_g"]):
+            fem_draw_support(p, float(x[i]), float(y[i]), dirs, fix, k)
     if sc.get("sup"):
         P = np.asarray(sc["sup"], float)
         x, y, _ = FemCanvas.project(pr, P)
@@ -14151,6 +14406,30 @@ def fem_paint_overlay(p, sc, pr, W, H, live=None):
             p.fillRect(r, QColor(255, 255, 255, 215))
             p.setPen(QColor(col))
             p.drawText(r, int(Qt.AlignmentFlag.AlignCenter), txt)
+    for c, R, L in sc.get("axes3", ()):                   # the local axes: x red, y green, z blue
+        Q = np.asarray([c, c + R[0] * L, c + R[1] * L, c + R[2] * L], float)
+        x, y, _ = FemCanvas.project(pr, Q)
+        for k in range(3):
+            p.setPen(QPen(QColor(FEM_AXIS_COLS[k]), 1.6))
+            a, b = QPointF(x[0], y[0]), QPointF(x[k + 1], y[k + 1])
+            p.drawLine(a, b)
+            ang = math.atan2(y[k + 1] - y[0], x[k + 1] - x[0])
+            for s_ in (-0.45, 0.45):
+                p.drawLine(b, QPointF(b.x() - 6 * math.cos(ang + s_), b.y() - 6 * math.sin(ang + s_)))
+    if sc.get("nums"):                                    # the numbers of the elements, of the nodes
+        p.setFont(ui_font(FONT, 7.5, True))
+        fm = p.fontMetrics()
+        P = np.asarray([q[0] for q in sc["nums"]], float)
+        x, y, _ = FemCanvas.project(pr, P)
+        for (xyz, txt, col), a, b in zip(sc["nums"], x, y):
+            wd = fm.horizontalAdvance(txt) + 4
+            r = QRectF(float(a) - wd / 2, float(b) - fm.height() / 2, wd, fm.height())
+            p.fillRect(r, QColor(255, 255, 255, 200))
+            p.setPen(QColor(col))
+            p.drawText(r, int(Qt.AlignmentFlag.AlignCenter), txt)
+        if sc.get("nums_cut"):
+            p.setPen(QColor(MUTED))
+            p.drawText(QPointF(14 + left, H - 14), f"pokazano pierwsze {FEM_NUM_MAX} – zawęź widok (Zakres widoku)")
     if sc.get("hinges"):                                  # hinges: white circles, springs – grey
         x, y, _ = FemCanvas.project(pr, np.array([q for q, _ in sc["hinges"]]))
         p.setPen(QPen(QColor("#111827"), 1.4))
@@ -14173,11 +14452,13 @@ def fem_paint_overlay(p, sc, pr, W, H, live=None):
             if len(it) > 2 and it[2] == "dot":
                 p.setPen(QPen(QColor("#ffffff"), 1.4))
                 p.setBrush(QBrush(QColor(col)))
-                p.drawEllipse(QPointF(25, y + 6.5), 4.5, 4.5)
+                p.drawEllipse(QPointF(25 + left, y + 6.5), 4.5, 4.5)
+            elif sc.get("bands"):                        # (the colours of a scale: one bar)
+                p.fillRect(QRectF(14 + left, y - 2, 22, 18), QColor(col))
             else:
-                p.fillRect(QRectF(14, y + 4, 22, 5), QColor(col))
+                p.fillRect(QRectF(14 + left, y + 4, 22, 5), QColor(col))
             p.setPen(QColor(TEXT))
-            p.drawText(QPointF(44, y + 10), txt)
+            p.drawText(QPointF(44 + left, y + 10), txt)
     p.setFont(ui_font(FONT, 8.5))
     fm = p.fontMetrics()
     for xyz, txt, col in sc.get("marks", []):
@@ -14257,18 +14538,29 @@ def fem_paint_overlay(p, sc, pr, W, H, live=None):
     if sc.get("note"):
         p.setFont(ui_font(FONT, 8))
         p.setPen(QColor(MUTED))
-        p.drawText(QRectF(14, H - 24, W - 28, 18), int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-                   sc["note"])
+        if live is None:                                 # (a picture of the report)
+            p.drawText(QRectF(14, H - 24, W - 28, 18), int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
+                       sc["note"])
+        else:                                            # on the screen – under the legend (below – the command line)
+            if sc.get("range"):
+                _, y0, bh, n = fem_legend_geom(sc, H)
+                y = y0 + n * bh + 12 + (bh + 4) * sum(v is not None for v in sc.get("outside") or ())
+            else:
+                y = 36 + top + 18 * (len(sc.get("legend") or ()) + bool(sc.get("comment")))
+            p.drawText(QRectF(14, y, 250, 60), int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop |
+                                                   Qt.TextFlag.TextWordWrap), sc["note"])
 
 
 FEM_NO_WEIGHT = "Nie uwzględniono ciężaru własnego. Czy chcesz kontynuować?"
 FEM_MODES = (("model", "Model", "MODEL"), ("loads", "Obciążenia", "LOADS"), ("results", "Wyniki", "RESULTS"))
-FEM_FILTERS = (("elements", "Elementy", "ELEMENTS"), ("edges", "Krawędzie", "EDGES"), ("points", "Punkty", "POINTS"),
+FEM_FILTERS = (("elements", "Elementy", "ELEMENTS"), ("edges", "Krawędzie", "EDGES"), ("points", "Węzły", "POINTS"),
                ("faces", "Ściany", "FACES"))
 FEM_FILTER_TIP = {"elements": "Klik na widoku zaznacza całe elementy", "edges": "Klik zaznacza pojedyncze krawędzie",
-                  "points": "Klik zaznacza końce i narożniki", "faces": "Klik zaznacza płaskie ściany brył"}
+                  "points": "Klik zaznacza węzły modelu – końce i narożniki elementów (w Modelu – np. pod podporę, "
+                            "w Obciążeniach – pod siłę skupioną)", "faces": "Klik zaznacza płaskie ściany brył"}
 FEM_KIND = {"pręty": ("Pręt", "pręt", "pręty", "prętów"), "płyty": ("Płyta", "płyta", "płyty", "płyt"),
             "bryły": ("Bryła", "bryła", "bryły", "brył"), "otwory": ("Otwór", "otwór", "otwory", "otworów"),
+            "okładziny": ("Okładzina", "okładzina", "okładziny", "okładzin"),
             "line": ("Linia", "linia", "linie", "linii"), "area": ("Kontur", "kontur", "kontury", "konturów"),
             "face": ("Powierzchnia", "powierzchnia", "powierzchnie", "powierzchni"),
             "solid": ("Bryła 3D", "bryła 3D", "bryły 3D", "brył 3D"), "point": ("Punkt", "punkt", "punkty", "punktów"),
@@ -14276,7 +14568,7 @@ FEM_KIND = {"pręty": ("Pręt", "pręt", "pręty", "prętów"), "płyty": ("Pły
             "f": ("Ściana", "ściana", "ściany", "ścian")}
 # the function of an element: (role, button, icon, the word of the console command)
 FEM_TYPES = (("pręty", "Pręt", "bar", "BAR"), ("płyty", "Płyta", "plate", "PLATE"), ("bryły", "Bryła", "solid", "SOLID"),
-             ("otwory", "Otwór", "hole", "OPENING"), ("", "Bez funkcji", "geom", "NONE"))
+             ("okładziny", "Okładzina", "clad", "CLADDING"), ("otwory", "Otwór", "hole", "OPENING"), ("", "Bez funkcji", "geom", "NONE"))
 FEM_SIMILAR = (("props", "O tych samych własnościach", "PROPS"), ("role", "Tego samego rodzaju", "KIND"),
                ("size", "O tej samej długości / polu", "SIZE"), ("parallel", "Równoległe", "PARALLEL"),
                ("layer", "Z tej samej warstwy rysunku", "LAYER"))
@@ -14334,6 +14626,13 @@ def fem_icon(name, color="#374151", size=20):
         line((2, 12), (10, 16.5), (18, 9), (10, 4.5), close=True, f=name == "plate")
         if name == "hole":
             line((7.5, 11), (10.5, 12.7), (13, 10), (10, 8.3), close=True, w=1.3, f=True)
+    elif name == "clad":                                 # a thin surface with the sign of the transfer
+        line((2, 4), (18, 4), (18, 16), (2, 16), close=True, w=1.2, style=Qt.PenStyle.DashLine)
+        line((5, 10), (15, 10), w=1.4)
+        line((10, 6), (10, 14), w=1.4)
+        for a in (((6.6, 8.4), (5, 10), (6.6, 11.6)), ((13.4, 8.4), (15, 10), (13.4, 11.6)), ((8.6, 7.4), (10, 6), (11.4, 7.4)),
+                  ((8.6, 12.6), (10, 14), (11.4, 12.6))):
+            line(*a, w=1.2)
     elif name == "solid":
         line((3, 6.5), (10, 3), (17, 6.5), (17, 13.5), (10, 17), (3, 13.5), close=True, f=True)
         line((3, 6.5), (10, 10), (17, 6.5))
@@ -14355,6 +14654,40 @@ def fem_icon(name, color="#374151", size=20):
     elif name == "support":
         line((10, 5), (4.5, 14), (15.5, 14), close=True, f=True)
         line((3, 17), (17, 17))
+    elif name == "vprofile":                             # a bar with the outline of its section
+        line((3, 15), (13, 5), w=1.0, style=Qt.PenStyle.DashLine)
+        line((2, 10), (8, 10), (8, 11.6), (5.8, 11.6), (5.8, 17), (8, 17), (8, 18.6), (2, 18.6), (2, 17), (4.2, 17),
+             (4.2, 11.6), (2, 11.6), close=True, w=1.1, f=True)
+        line((12, 1.4), (18, 1.4), (18, 3), (15.8, 3), (15.8, 8.4), (18, 8.4), (18, 10), (12, 10), (12, 8.4),
+             (14.2, 8.4), (14.2, 3), (12, 3), close=True, w=1.1, f=True)
+    elif name == "vaxes":                                # the local axes
+        for (dx, dy), col in (((9, 0), "#dc2626"), ((0, -9), "#2563eb"), ((5.5, 4.5), "#16a34a")):
+            q = QPen(QColor(col), 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+            p.setPen(q)
+            p.drawLine(QPointF(6, 13), QPointF(6 + dx, 13 + dy))
+        dot(6, 13, 1.6)
+    elif name in ("velnum", "vnodenum"):
+        if name == "velnum":
+            line((2, 15), (18, 15), w=2.2)
+        else:
+            dot(10, 15.5, 2.2)
+        p.setPen(QPen(c))
+        f_ = QFont(FONT)
+        f_.setPixelSize(9)
+        f_.setBold(True)
+        p.setFont(f_)
+        p.drawText(QRectF(0, 1, 20, 11), int(Qt.AlignmentFlag.AlignCenter), "12")
+    elif name == "vloads":
+        for x0 in (5, 10, 15):
+            line((x0, 3), (x0, 12), w=1.4)
+            line((x0 - 2.5, 9.5), (x0, 12.5), (x0 + 2.5, 9.5), w=1.4)
+        line((2, 16), (18, 16), w=2.2)
+    elif name == "vbarloads":
+        line((2, 3), (18, 3), (18, 10), (2, 10), close=True, w=1.1, style=Qt.PenStyle.DashLine, f=True)
+        for x0 in (5, 10, 15):
+            line((x0, 6), (x0, 14), w=1.4)
+            line((x0 - 2, 12), (x0, 14.2), (x0 + 2, 12), w=1.4)
+        line((2, 17), (18, 17), w=2.4)
     elif name == "refine":
         line((3, 3), (17, 3), (17, 17), (3, 17), close=True, w=1.3)
         for k in (6.5, 10):
@@ -14532,11 +14865,56 @@ QFrame#femSep {{ background: #dfe3e8; border: none; }}
 """
 
 
+def fem_lasso_cross(pts):
+    """The kind of a free selection from its start: drawn to the left – crossing (also what it touches), to the right –
+    window (only what lies wholly inside)."""
+    x0 = pts[0][0]
+    for x, _ in pts[1:]:
+        if abs(x - x0) >= 6:
+            return x < x0
+    return pts[-1][0] < x0
+
+
+def fem_in_poly(a, b, poly):
+    """Which of the points (a, b) lie inside the polygon poly [(x, y)] (the even-odd rule)."""
+    P = np.asarray(poly, float)
+    xi, yi = P[:, 0], P[:, 1]
+    xj, yj = np.roll(xi, 1), np.roll(yi, 1)
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    out = np.zeros(len(a), bool)
+    for s in range(0, len(a), 20000):
+        A, B = a[s:s + 20000, None], b[s:s + 20000, None]
+        dy = np.where(yj == yi, 1e-300, yj - yi)
+        c = ((yi > B) != (yj > B)) & (A < (xj - xi) * (B - yi) / dy + xi)
+        out[s:s + 20000] = c.sum(axis=1) % 2 == 1
+    return out
+
+
+def fem_seg_hits_poly(a, b, poly):
+    """Which of the segments (a[:, 0], b[:, 0]) – (a[:, 1], b[:, 1]) cross an edge of the polygon poly."""
+    P = np.asarray(poly, float)
+    E0, E1 = P, np.roll(P, -1, axis=0)
+    out = np.zeros(len(a), bool)
+
+    def orient(px, py, qx, qy, rx, ry):
+        return (qx - px) * (ry - py) - (qy - py) * (rx - px)
+    for s in range(0, len(a), 5000):
+        p0x, p0y = a[s:s + 5000, 0, None], b[s:s + 5000, 0, None]
+        p1x, p1y = a[s:s + 5000, 1, None], b[s:s + 5000, 1, None]
+        d1 = orient(p0x, p0y, p1x, p1y, E0[:, 0], E0[:, 1])
+        d2 = orient(p0x, p0y, p1x, p1y, E1[:, 0], E1[:, 1])
+        d3 = orient(E0[:, 0], E0[:, 1], E1[:, 0], E1[:, 1], p0x, p0y)
+        d4 = orient(E0[:, 0], E0[:, 1], E1[:, 0], E1[:, 1], p1x, p1y)
+        out[s:s + 5000] = ((d1 * d2 < 0) & (d3 * d4 < 0)).any(axis=1)
+    return out
+
+
 def fem_panel(parent, horizontal=False, margins=(5, 5, 5, 5), spacing=3):
     """A panel floating over the 3D view and its layout."""
     f = QFrame(parent)
     f.setObjectName("femPanel")
     f.setStyleSheet(FEM_PANEL_CSS)
+    f.setAttribute(Qt.WidgetAttribute.WA_NoMousePropagation, True)    # (a click on a panel never reaches the model)
     lay = QHBoxLayout(f) if horizontal else QVBoxLayout(f)
     lay.setContentsMargins(*margins)
     lay.setSpacing(spacing)
@@ -14550,6 +14928,160 @@ def fem_fit_table(t, most=8):
     t.setFixedHeight(t.horizontalHeader().sizeHint().height() + n * h + 6)
 
 
+TREE_KEY = Qt.ItemDataRole.UserRole                      # what a row of the trees below is
+TREE_EDIT = Qt.ItemDataRole.UserRole + 1                 # the cell can be edited
+
+
+class FemCellDelegate(QStyledItemDelegate):
+    """Only the cells marked with TREE_EDIT can be edited (a tree item has one flag for the whole row)."""
+
+    def createEditor(self, parent, option, index):
+        return super().createEditor(parent, option, index) if index.data(TREE_EDIT) else None
+
+    def sizeHint(self, option, index):
+        q = super().sizeHint(option, index)
+        return QSize(q.width(), max(q.height(), 24))
+
+
+class FemTree(QTreeWidget):
+    """A table with rows that open: as high as its visible rows (at most `most`)."""
+
+    def __init__(self, heads, most):
+        super().__init__()
+        no_tr(self)
+        self.most = most
+        self.setColumnCount(len(heads))
+        self.setHeaderLabels(heads)
+        self.setIndentation(14)
+        self.setUniformRowHeights(True)
+        self.setExpandsOnDoubleClick(False)
+        self.setItemDelegate(FemCellDelegate(self))
+        self.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.header().setStretchLastSection(False)
+        self.header().setSectionsMovable(False)
+        self.header().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.header().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
+
+    def tops(self):
+        return [self.topLevelItem(i) for i in range(self.topLevelItemCount())]
+
+    def rows(self):
+        """The visible rows from the top."""
+        out, it = [], self.topLevelItem(0)
+        while it is not None:
+            out.append(it)
+            it = self.itemBelow(it)
+        return out
+
+    def find(self, key):
+        """The row of the key (None – not made: its parent closed)."""
+        todo = self.tops()
+        while todo:
+            it = todo.pop()
+            if it.data(0, TREE_KEY) == key:
+                return it
+            todo += [it.child(i) for i in range(it.childCount())]
+        return None
+
+    def fit(self):
+        n = max(min(len(self.rows()), self.most), 2)
+        h = self.sizeHintForRow(0) if self.topLevelItemCount() else 24
+        self.setFixedHeight(self.header().sizeHint().height() + n * max(h, 20) + 6)
+
+
+class FemCaseTree(FemTree):
+    """The table of the load cases; a case opens – its loads. A case dragged to another place – moved(from, to: the
+    case it lands before, as counted before the move). The place – a blue line."""
+    moved = Signal(int, int)
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self._press = self._from = self._to = None
+
+    def _span(self, i):
+        """The top and bottom of the i-th case with its open rows."""
+        it = self.topLevelItem(i)
+        r = self.visualItemRect(it)
+        b = r.bottom()
+        if it.isExpanded() and it.childCount():
+            b = self.visualItemRect(it.child(it.childCount() - 1)).bottom()
+        return r.top(), b + 1, r.height()
+
+    def mousePressEvent(self, e):
+        p = e.position().toPoint()
+        i = self.indexOfTopLevelItem(self.itemAt(p)) if self.itemAt(p) is not None else -1
+        self._press = (i, p.y()) if i >= 0 and e.button() == Qt.MouseButton.LeftButton else None
+        super().mousePressEvent(e)
+
+    def mouseMoveEvent(self, e):
+        if self._press is None or not e.buttons() & Qt.MouseButton.LeftButton:
+            super().mouseMoveEvent(e)
+            return
+        y = e.position().y()
+        n = self.topLevelItemCount()
+        if self._from is None:
+            if abs(y - self._press[1]) < QApplication.startDragDistance() or n < 2:
+                return
+            self._from = self._press[0]
+        sp = [self._span(i) for i in range(n)]
+        self._to = next((i for i, (a, b, h) in enumerate(sp) if y < (a + b) / 2), n)
+        sb = self.verticalScrollBar()                    # (a long list scrolls at its edges)
+        if sb.maximum() and (y < 6 or y > self.viewport().height() - 6):
+            sb.setValue(sb.value() + (-1 if y < 6 else 1))
+        self.viewport().update()
+
+    def mouseReleaseEvent(self, e):
+        a, b, self._press, self._from, self._to = self._from, self._to, None, None, None
+        super().mouseReleaseEvent(e) if a is None else self.setState(QAbstractItemView.State.NoState)
+        if a is not None:
+            self.viewport().update()
+            if b not in (a, a + 1):
+                self.moved.emit(a, b)
+
+    def paintEvent(self, e):
+        super().paintEvent(e)
+        if self._from is None or self._to is None or self._from >= self.topLevelItemCount():
+            return
+        p = QPainter(self.viewport())
+        w, n = self.viewport().width(), self.topLevelItemCount()
+        col = QColor(ACCENT)
+        col.setAlpha(36)
+        a, b, _ = self._span(self._from)
+        p.fillRect(QRectF(0, a, w, b - a), col)
+        y = self._span(self._to)[0] if self._to < n else self._span(n - 1)[1]
+        p.setPen(QPen(QColor(ACCENT), 3))
+        y = clamp(y, 1, self.viewport().height() - 2)
+        p.drawLine(QPointF(0, y), QPointF(w, y))
+        p.end()
+
+
+def fem_grip_icon():
+    """The dots of a row that can be dragged."""
+    if "grip" not in _FEM_GRIP:
+        pm = QPixmap(20, 32)
+        pm.setDevicePixelRatio(2)
+        pm.fill(Qt.GlobalColor.transparent)
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#9aa1ab"))
+        for x in (3, 7):
+            for y in (4, 8, 12):
+                p.drawEllipse(QPointF(x, y), 1.2, 1.2)
+        p.end()
+        _FEM_GRIP["grip"] = QIcon(pm)
+    return _FEM_GRIP["grip"]
+
+
+_FEM_GRIP = {}
+
+
+def fem_soft_breaks(path):
+    """A path as HTML that may wrap after every separator (a long one does not widen the palette)."""
+    return re.sub(r"([\\/_.\- ])", "\\1\u200b", html.escape(path))
+
+
 def fem_sep():
     s = QFrame()
     s.setObjectName("femSep")
@@ -14557,28 +15089,71 @@ def fem_sep():
     return s
 
 
-class FemChips(QScrollArea):
-    """The row of the load cases and combinations: the wheel – the next / previous one."""
+class FemCaseBox(QComboBox):
+    """The drop-down list of the load cases, combinations and modes over the view. The wheel over it – the next / previous
+    one; a fast turn draws only the last one (a large model takes a while)."""
 
-    def __init__(self, parent, step):
+    def __init__(self, parent, choose):
         super().__init__(parent)
-        self.step = step
-        self.setStyleSheet(FEM_PANEL_CSS + "QScrollArea, QWidget#chips { background: transparent; border: none; }")
-        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.setWidgetResizable(True)
-        self.viewport().setAutoFillBackground(False)
-        w = QWidget()
-        w.setObjectName("chips")
-        self.lay = QHBoxLayout(w)
-        self.lay.setContentsMargins(0, 0, 0, 0)
-        self.lay.setSpacing(5)
-        self.setWidget(w)
+        no_tr(self)
+        self.choose, self._turn, self._key = choose, 0, None
+        self.setAttribute(Qt.WidgetAttribute.WA_NoMousePropagation, True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)      # (typing stays in the command line)
+        self.setMaxVisibleItems(25)
+        self.setFixedHeight(32)
+        self.setStyleSheet("QComboBox { border-radius: 8px; padding: 2px 8px; }")
+        self.setToolTip("Wyświetlany przypadek, kombinacja albo postać; kółko myszy nad listą albo ← → – następny i "
+                        "poprzedni")
+        self.wait = QTimer(self)
+        self.wait.setSingleShot(True)
+        self.wait.setInterval(80)
+        self.wait.timeout.connect(self._chosen)
+        self.activated.connect(self._chosen)
+
+    def fill(self, groups, name):
+        """groups – [(title, [(name, label)])]; the titles only with more groups than one."""
+        groups = [g for g in groups if g[1]]
+        key = [(tr(t), list(its)) for t, its in groups]
+        if key != self._key:
+            self._key = key
+            self.wait.stop()
+            self.clear()
+            for t, its in key:
+                if len(key) > 1:
+                    self.addItem(t, None)
+                    it = self.model().item(self.count() - 1)
+                    it.setFlags(Qt.ItemFlag.NoItemFlags)
+                    it.setFont(ui_font(FONT, 9, True))
+                for n, lab in its:
+                    self.addItem(lab, n)
+            fm = self.fontMetrics()
+            self.text_w = max((fm.horizontalAdvance(self.itemText(i)) for i in range(self.count())), default=0)
+            self.view().setMinimumWidth(min(self.text_w + 50, 700))
+        if not self.wait.isActive():                     # (not while the wheel turns)
+            self.setCurrentIndex(self.findData(name))
+
+    def names(self):
+        return [self.itemData(i) for i in range(self.count()) if self.itemData(i) is not None]
+
+    def step(self, d):
+        i = self.currentIndex() + d
+        while 0 <= i < self.count() and self.itemData(i) is None:
+            i += d
+        if 0 <= i < self.count():
+            self.setCurrentIndex(i)
+            self.wait.start()
+
+    def _chosen(self, *_):
+        self.wait.stop()
+        if self.currentData() is not None:
+            self.choose(self.currentData())
 
     def wheelEvent(self, e):
-        d = e.angleDelta().y()
-        if d:
-            self.step(-1 if d > 0 else 1)
+        self._turn += e.angleDelta().y()                 # (a touchpad gives small parts of a step)
+        n = int(self._turn / 120)
+        self._turn -= 120 * n
+        for _ in range(abs(n)):
+            self.step(-1 if n > 0 else 1)
         e.accept()
 
 
@@ -14591,6 +15166,7 @@ class FemGroups(QFrame):
         self.win = win
         self.setObjectName("femPanel")
         self.setStyleSheet(FEM_PANEL_CSS)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoMousePropagation, True)
         self.setFixedWidth(212)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(8, 6, 6, 6)
@@ -14765,7 +15341,7 @@ class FemStatus:
 # --- drawing and editing on the view: (tool, name, icon, the word of the command)
 FEM_DRAW = (("bar", "Pręt", "bar", "BAR"), ("column", "Słup", "column", "COLUMN"), ("plate", "Płyta", "plate", "PLATE"),
             ("rect", "Płyta prostokątna", "rect", "RECT"), ("wall", "Ściana", "wall", "WALL"),
-            ("opening", "Otwór", "hole", "OPENING"), ("line", "Linia", "line", "LINE"), ("point", "Punkt", "pointel", "POINT"))
+            ("clad", "Okładzina", "clad", "CLADDING"), ("opening", "Otwór", "hole", "OPENING"), ("line", "Linia", "line", "LINE"), ("point", "Punkt", "pointel", "POINT"))
 FEM_EDIT = (("move", "Przesuń", "move", "CALCMOVE"), ("copy", "Kopiuj", "copy", "CALCCOPY"),
             ("rotate", "Obróć", "rotate", "CALCROTATE"), ("mirror", "Lustro", "mirror", "CALCMIRROR"),
             ("offset", "Odsuń", "offset", "CALCOFFSET"), ("extrude", "Wyciągnij", "extrude", "CALCEXTRUDE"),
@@ -14780,14 +15356,15 @@ FEM_CAD_TIP = {
     "column": "Słup o podanej wysokości – jedno kliknięcie w jego dolnym końcu",
     "plate": "Płyta o dowolnym konturze – kolejne narożniki, Enter zamyka",
     "rect": "Płyta prostokątna – dwa przeciwległe narożniki", "wall": "Ściana o podanej wysokości – od punktu do punktu",
-    "opening": "Prostokątny otwór w płycie – dwa przeciwległe narożniki",
+    "clad": "Okładzina o dowolnym konturze – kolejne narożniki, Enter zamyka; tylko przekazuje obciążenia na pręty",
+    "opening": "Prostokątny otwór w płycie albo okładzinie – dwa przeciwległe narożniki",
     "line": "Linia bez funkcji – np. miejsce obciążenia albo zagęszczenia siatki",
     "point": "Punkt – np. miejsce siły skupionej na płycie",
     "move": "Przesuwa zaznaczone elementy, krawędzie albo punkty", "copy": "Kopiuje zaznaczone elementy z ich własnościami, "
     "podporami i obciążeniami – także kilka kopii w równych odstępach", "rotate": "Obraca zaznaczone wokół punktu",
     "mirror": "Odbicie lustrzane zaznaczonych", "offset": "Pręt albo linia równoległa w podanej odległości",
     "extrude": "Z zaznaczonych punktów tworzy słupy, z krawędzi i linii – ściany",
-    "trim": "Obcina wskazaną część pręta do najbliższych przecięć", "extend": "Wydłuża wskazany koniec pręta do najbliższego "
+    "trim": "Obcina wskazaną część pręta do najbliższych przecięć albo część okładziny wydzieloną liniami na niej", "extend": "Wydłuża wskazany koniec pręta do najbliższego "
     "elementu", "split": "Dzieli pręt w kliknięciu"}
 FEM_NEEDS_SEL = ("move", "copy", "rotate", "mirror", "extrude")
 FEM_PLANES = (("XY", "Pozioma XY", "Poziom Z"), ("XZ", "Pionowa XZ", "Położenie Y"), ("YZ", "Pionowa YZ", "Położenie X"))
@@ -14839,7 +15416,7 @@ class FemCad:
         self._hold = None                                # ("EL", element); _hold – the projection to keep
         d = K.layer_defaults
         self.draft = {"@bar": d("pręty"), "@column": dict(d("pręty"), sec=dict(typ="prostokąt", b=0.3, h=0.3)),
-                      "@plate": d("płyty"), "@wall": d("płyty")}
+                      "@plate": d("płyty"), "@wall": d("płyty"), "@clad": d("okładziny")}
         self.cad_opt = dict(h=3.0, n=1, dist=1.0, keep=True, points=True, grid=True, step=None)
         self._parts_init()
 
@@ -14850,7 +15427,7 @@ class FemCad:
 
     def draft_id(self):
         t = self.cad["tool"] if self.cad else None
-        return {"bar": "@bar", "column": "@column", "plate": "@plate", "rect": "@plate", "wall": "@wall"}.get(t)
+        return {"bar": "@bar", "column": "@column", "plate": "@plate", "rect": "@plate", "wall": "@wall", "clad": "@clad"}.get(t)
 
     def _done(self, els, mesh=True):
         """After a change of properties: of the model, or only of what is going to be drawn."""
@@ -14994,7 +15571,7 @@ class FemCad:
             base = np.asarray(base, float)
             o = base
         pts = [np.asarray(q, float) for q in (self.cad or {}).get("pts") or []]
-        if self.cad and self.cad["tool"] == "plate" and len(pts) > 2:
+        if self.cad and self.cad["tool"] in ("plate", "clad") and len(pts) > 2:
             n0 = np.cross(pts[1] - pts[0], pts[2] - pts[0])
             if np.linalg.norm(n0) > 1e-9:
                 n = n0 / np.linalg.norm(n0)
@@ -15177,8 +15754,9 @@ class FemCad:
             "bar": go if n else first, "line": go if n else first, "wall": go if n else first,
             "column": "Wskaż dolny koniec słupa; liczba – wysokość słupa [m].",
             "plate": first if not n else "Wskaż kolejny narożnik albo wpisz długość lub przesunięcie. Enter zamyka kontur.",
+            "clad": first if not n else "Wskaż kolejny narożnik okładziny. Enter zamyka kontur.",
             "rect": two if n else "Wskaż pierwszy narożnik albo wpisz współrzędne x;y;z.",
-            "opening": two if n else "Wskaż pierwszy narożnik otworu na płycie.",
+            "opening": two if n else "Wskaż pierwszy narożnik otworu na płycie albo okładzinie.",
             "point": "Wskaż miejsce punktu albo wpisz współrzędne x;y;z.",
             "move": "Wskaż nowe miejsce albo wpisz przesunięcie, np. 0;0;3." if n else
                     "Wskaż punkt bazowy albo od razu wpisz przesunięcie, np. 0;0;3.",
@@ -15190,7 +15768,7 @@ class FemCad:
             "offset": "Kliknij po stronie, na którą odsunąć; liczba – odległość [m]." if st["line"] else
                       "Kliknij pręt albo linię; liczba – odległość [m].",
             "extrude": "Wskaż wysokość albo wpisz ją [m] (ujemna – w dół); przesunięcie, np. 1;0;3 – ukośnie.",
-            "trim": "Kliknij część pręta do odcięcia (Esc – koniec).",
+            "trim": "Kliknij część pręta albo okładziny do odcięcia (Esc – koniec).",
             "extend": "Kliknij pręt przy końcu, który wydłużyć (Esc – koniec).",
             "split": "Kliknij miejsce podziału pręta; liczba – podział zaznaczonych na równe części.",
             "stretch": "Wskaż nowe miejsce punktu albo wpisz długość lub przesunięcie."}[t]
@@ -15211,6 +15789,18 @@ class FemCad:
         st = self.cad
         return st["pts"][-1] if st["pts"] else None
 
+    def _split_line(self, i, q):
+        """The line to divide at the point q: at the end of the picked one (nothing to divide) – another line going
+        through that point."""
+        M, E, ix = fem_core_model(), self.spec["els"], self._pick_index()
+
+        def inside(n):
+            s, d = M._along(E[n], q)
+            return d < 1e-3 and 1e-3 < s < float(M._path(E[n])[1][-1]) - 1e-3
+        if inside(i):
+            return i
+        return next((n for n, ln in zip(ix["els"], ix["line"]) if ln and n != i and inside(n)), i)
+
     def cad_move(self, x, y):
         """The cursor moved: where it snaps to."""
         st = self.cad
@@ -15219,7 +15809,7 @@ class FemCad:
             self.canvas.set_hover(self.hover_ref(x, y))
             return
         if t in ("trim", "extend", "split") or t == "offset" and not st["line"]:
-            st["at"] = self.line_at(x, y)
+            st["at"] = self.trim_at(x, y) if t == "trim" else self.line_at(x, y)
             self.canvas.set_hover(st["at"][0] if st["at"] and t in ("offset", "extend", "split") else None)
             if t == "split" and st["at"]:                # a point of the model on the bar comes first
                 s = self.snap(x, y)
@@ -15230,7 +15820,10 @@ class FemCad:
                     st["cur"] = s
                 else:
                     st["cur"] = dict(p=np.array(q), kind="na linii", label=tr("na linii"))
-                st["at"] = (i, q)
+                on = self._split_line(i, q)
+                if on != i:
+                    self.canvas.set_hover(on)
+                st["at"] = (on, q)
             else:
                 st["cur"] = None
         elif t == "extrude":
@@ -15238,8 +15831,8 @@ class FemCad:
             st["cur"] = self.snap(x, y, st["pts"][0], [("Z" if abs(n[2]) > 0.999 else "", np.array([0, 0, 1.0]) if
                                                         abs(n[2]) > 0.999 else n)], True) if st["pts"] else None
         else:
-            if t in FEM_LOAD_AS:
-                self._load_host(x, y)
+            if t in FEM_LOAD_AS or t in ("opening", "line"):
+                self._load_host(x, y, ("płyty", "okładziny") if t != "line" else ("okładziny",))
             st["cur"] = self.snap(x, y, self._base())
             if t == "match" and st["cur"] is not None and st["cur"]["kind"] in ("grid", "axis"):
                 st["cur"] = None                         # (only points and lines of the model)
@@ -15254,7 +15847,7 @@ class FemCad:
         self.cad_move(x, y)
         if t in ("trim", "extend", "split") or t == "offset" and not st["line"]:
             if st["at"] is None:
-                self.msg("W tym miejscu nie ma pręta ani linii.")
+                self.msg("W tym miejscu nie ma pręta ani linii." if t != "trim" else "W tym miejscu nie ma pręta, linii ani okładziny.")
                 return
             i, q = st["at"]
             if t == "offset":
@@ -15302,7 +15895,7 @@ class FemCad:
             self.add_element("column", [p, p + np.array([0, 0, o["h"]])])
         elif t == "point":
             self.add_element("point", [p])
-        elif t == "plate":
+        elif t in ("plate", "clad"):
             if len(pts) > 2 and (same or np.linalg.norm(p - pts[0]) < 1e-4):
                 self.cad_enter()
                 return
@@ -15411,7 +16004,7 @@ class FemCad:
                 self.split_els(self.sel_els("pręty") or [i for i in self.sel_els() if self.spec["els"][i]["g"] == "line"],
                                n=int(x) if x == int(x) else 0)
             elif base is not None and st["cur"] is not None and np.linalg.norm(st["cur"]["p"] - base) > 1e-9 and \
-                    t in ("bar", "line", "wall", "plate", "move", "copy", "stretch", "lline", "larea"):
+                    t in ("bar", "line", "wall", "plate", "clad", "move", "copy", "stretch", "lline", "larea"):
                 d = st["cur"]["p"] - base
                 self.cad_point(base + x * d / np.linalg.norm(d))
             else:
@@ -15443,9 +16036,9 @@ class FemCad:
         if not t:
             self._try(self.cad_enter)
             return True
-        if _fold(t) in ("c", "z") and st["tool"] in ("bar", "line", "wall", "plate") and (st["first"] is not None or
+        if _fold(t) in ("c", "z") and st["tool"] in ("bar", "line", "wall", "plate", "clad") and (st["first"] is not None or
                                                                                            len(st["pts"]) > 2):
-            self._try(self.cad_enter if st["tool"] == "plate" else lambda: self.cad_point(st["first"]))
+            self._try(self.cad_enter if st["tool"] in ("plate", "clad") else lambda: self.cad_point(st["first"]))
             if self.cad is st:
                 st["pts"], st["first"] = [], None
                 self.cad_sync()
@@ -15467,10 +16060,10 @@ class FemCad:
             st["need"] = False
             if t == "extrude":
                 self._extrude_base()
-        elif t in ("plate", "larea") and len(st["pts"]) > 2:
+        elif t in ("plate", "clad", "larea") and len(st["pts"]) > 2:
             P, st["pts"] = st["pts"], []
-            self.add_drawn(t, P) if t == "larea" else self.add_element("plate", P)
-        elif st["pts"] and t in ("bar", "line", "wall", "plate", "rect", "opening", *FEM_LOAD_AS):
+            self.add_drawn(t, P) if t == "larea" else self.add_element(t, P)
+        elif st["pts"] and t in ("bar", "line", "wall", "plate", "clad", "rect", "opening", *FEM_LOAD_AS):
             st["pts"], st["first"] = [], None
         elif st["line"]:
             st["line"] = None
@@ -15481,7 +16074,7 @@ class FemCad:
 
     def cad_escape(self):
         st = self.cad
-        if st["line"] or st["pts"] and st["tool"] in ("bar", "line", "wall", "plate", "rect", "opening", *FEM_LOAD_AS):
+        if st["line"] or st["pts"] and st["tool"] in ("bar", "line", "wall", "plate", "clad", "rect", "opening", *FEM_LOAD_AS):
             st["pts"], st["first"], st["line"] = [], None, None
             self.cad_sync()
         else:
@@ -15522,13 +16115,22 @@ class FemCad:
         M, m = fem_core_model(), self.spec
         P = [[float(c) for c in q] for q in pts]
         cmd = {"bar": "BAR", "column": "COLUMN", "line": "LINE", "plate": "PLATE", "opening": "OPENING", "point": "POINT",
-               "wall": f"WALL {fem_num(self.cad_opt['h'])}"}[kind]
+               "clad": "CLADDING", "wall": f"WALL {fem_num(self.cad_opt['h'])}"}[kind]
         prop = {k: v for k, v in self.draft.get("@" + kind, {}).items() if k != "role"}
         out = []
         if kind == "point":
             out = [M.new(m, "point", q) for q in P]
-        elif kind in ("plate", "opening"):
-            out = [M.new(m, "face", [P], "płyty" if kind == "plate" else "otwory", prop)]
+        elif kind == "opening":                          # (cut out of a cladding at once; for a plate – an element)
+            clads, plates = self._under(P)
+            for i in clads:                              # (nothing changed when one of them cannot be cut)
+                fem_clad().region(m, i, None, [P])
+            for i in clads:
+                fem_clad().cut(m, i, None, [P])
+            out = clads + ([M.new(m, "face", [P], "otwory", prop)] if plates or not clads else [])
+        elif kind in ("plate", "clad"):
+            out = [M.new(m, "face", [P], "płyty" if kind == "plate" else "okładziny", prop)]
+            if kind == "clad" and out[0] and prop.get("way") == 1:
+                m["els"][out[0]]["span"] = fem_clad().default_span(m, m["els"][out[0]])
         elif kind == "wall":
             for a, b in zip(P[:-1], P[1:]):
                 out += [M.new(m, g, p, "płyty", prop) for g, p in
@@ -15647,6 +16249,10 @@ class FemCad:
         """CALCTRIM, CALCEXTEND, CALCSPLIT: a bar / a line cut off, extended, divided at the points."""
         M = fem_core_model()
         els = self.shown_ids()                           # (what is hidden does not cut)
+        if self.clads([i]):
+            if how != "trim":
+                raise fem_core().FemError("wybierz pręt albo linię")
+            return self.cut_clad(i, list(pts[0]), echo=echo)
         if how == "trim":
             got = M.trim(self.spec, i, pts[0], els)
         elif how == "extend":
@@ -15783,7 +16389,12 @@ class FemCad:
         try:
             if t in ("trim", "extend") and st["at"]:
                 i, q = st["at"]
-                if t == "trim":
+                if self.clads([i]):
+                    C = fem_clad()
+                    P, _, T = C.region(self.spec, i, q, (), self.shown_ids())
+                    for g in C.shapes(self.spec, i, P, T):
+                        out += [(chain(lp, True), "#dc2626", False) for lp in g]
+                elif t == "trim":
                     out.append((chain(M.part_points(self.spec, i, M.trim_part(self.spec, i, q, self.shown_ids()))),
                                 "#dc2626", False))
                 else:
@@ -15795,14 +16406,14 @@ class FemCad:
             if t == "column":
                 out.append((chain([p, p + np.array([0, 0, o["h"]])]), ACCENT, False))
                 lab = f"h = {fem_fmt(o['h'], 'm')}"
-            elif t in ("bar", "line", "wall", "plate") and pts:
+            elif t in ("bar", "line", "wall", "plate", "clad") and pts:
                 d = p - pts[-1]
                 if t == "wall":
                     h = np.array([0, 0, o["h"]])
                     out.append((chain([pts[-1], p, p + h, pts[-1] + h], True), ACCENT, False))
                 else:
                     out.append((chain(pts + [p]), ACCENT, False))
-                    if t == "plate" and len(pts) > 1:
+                    if t in ("plate", "clad") and len(pts) > 1:
                         out.append((chain([p, pts[0]]), ACCENT, True))
                 lab = fem_fmt(float(np.linalg.norm(d)), "m")
                 if cur["kind"] != "axis" and np.linalg.norm(d) > 1e-9:
@@ -15901,6 +16512,8 @@ class FemCad:
                      ("Podziel w przecięciach", lambda: self.split_els(self.sel_els()))], 1)
         d = self.draft_id()
         snap = t not in ("trim", "extend", "split")
+        if t == "clad":
+            self._clad_auto_rows(title, info, buttons)
         if t in FEM_LOAD_AS:
             self._load_tool_rows(add, title, info)
         elif snap:
@@ -15998,7 +16611,7 @@ def code_zones(app, case, sub=None, cpi=None):
         fit = [put(pt, x["base"]) for pt in x["patches"]]
         more = [] if x["acc"] else [put(pt, s["base"]) for pt in s["extra"]]
         return dict(kind="śnieg", zones=fit + more, fit=fit, body=[put(pt, 1.0) for pt in s["cases"][0]["patches"]], box=(g.L, g.B), subs=subs, sub=sub, cpis=[], cpi=None,
-                    name=f"{tr('Śnieg')} {sub}")
+                    acc=bool(x["acc"]), name=f"{tr('Śnieg')} {sub}")
     w, g = c.get("wind"), c.get("wgeo")
     if c["mode"] != "wiatr" or not w:
         return None
@@ -16283,6 +16896,9 @@ def fem_number_mark(p, x, y, n, col="#c2410c"):
     p.drawText(QRectF(x - 9, y - 9, 18, 18), Qt.AlignmentFlag.AlignCenter, str(n))
 
 
+FEM_CODE_NAME = {"śnieg": "Śnieg zgodnie z normą", "wiatr": "Wiatr zgodnie z normą"}
+
+
 def code_sig(d):
     """What the loads made from a case of the project were made of (another one – they are out of date)."""
     def r(x):
@@ -16441,6 +17057,8 @@ class FemParts:
     def part_tail(self, x):
         """A load on a part as the arguments of CALCPARTLOAD."""
         k = x["kind"]
+        if k == "map":
+            return f"CFD {self.part_values(x)}"
 
         def nums(v):
             return " ".join(fem_num(round(float(c), 6) + 0.0) for c in v)
@@ -16474,6 +17092,8 @@ class FemParts:
         """A load on a part changed (None – the key removed)."""
         M = fem_core_model()
         x, old = M.part(self.spec, nr), self._part_mesh()
+        if x["kind"] == "map":
+            raise fem_core().FemError("obciążenie z symulacji zmienia się tylko razem z całym obliczeniem")
         y = json.loads(json.dumps({k: v for k, v in dict(x, **kw).items() if v is not None}))
         if not y.get("w"):
             y.pop("g", None)
@@ -16501,6 +17121,9 @@ class FemParts:
         """„0–3 m: 5 → 8 kN/m” – a load on a part in one line."""
         M = fem_core_model()
         e, k = self.spec["els"][x["on"]], x["kind"]
+        if k == "map":
+            r = next((r for r in self.flow_recs() if r["id"] == x.get("src")), None)
+            return f"{r['name'] if r else 'CFD'}: {self.part_values(x)} {'kN/m²' if x.get('o') else 'kN/m'}"
         if k == "area":
             P = M.part_poly(e, x)
             at = tr("cała płyta") if x.get("p") is None else (
@@ -16519,6 +17142,11 @@ class FemParts:
         return bool(np.linalg.norm(P[0] + P[2] - P[1] - P[3]) < 1e-5 and abs(float((P[1] - P[0]) @ (P[3] - P[0]))) < 1e-5)
 
     def part_values(self, x, f=1.0):
+        if x["kind"] == "map":
+            from kayenn_envelope import map_values
+            q = np.linalg.norm(map_values(x)[1], axis=1) * abs(f)
+            return f"{fem_short(round(float(q.min()), 2))} … {fem_short(round(float(q.max()), 2))}"
+
         def one(v):
             v = np.asarray(v[:3], float) * f
             k = np.nonzero(np.abs(v) > 1e-9)[0]
@@ -16533,7 +17161,7 @@ class FemParts:
         """The loads on parts of the selected bars and plates: the list, the fields of the chosen one, the ways of adding."""
         M, m, case = fem_core_model(), self.spec, self.load_case()
         self.part_eds, self.part_btns = {}, {}
-        roles = {m["els"][i].get("role") for i in els} & {"pręty", "płyty"}
+        roles = {m["els"][i].get("role") for i in els} & {"pręty", "płyty", "okładziny"}
         if not roles:
             return
         title("Obciążenia części elementu")
@@ -16560,7 +17188,7 @@ class FemParts:
         elif len(els) == 1:
             buttons([("Prostokąt", lambda: self.set_tool("lrect")), ("Dowolny obszar", lambda: self.set_tool("larea")),
                      ("Linia", lambda: self.set_tool("lline")), ("Siła w punkcie", lambda: self.set_tool("lforce")),
-                     ("Zmienne na całej płycie", lambda: self.add_part(one, "area", lv[:3], w=[2 * c for c in lv[:3]], g="x"))])
+                     ("Zmienne na całej płycie" if roles == {"płyty"} else "Zmienne na całej okładzinie", lambda: self.add_part(one, "area", lv[:3], w=[2 * c for c in lv[:3]], g="x"))])
 
     def pick_part(self, nr):
         self.part_cur = nr
@@ -16571,6 +17199,12 @@ class FemParts:
         M = fem_core_model()
         nr, k = x["nr"], x["kind"]
         e, unit = self.spec["els"][x["on"]], M.PART_UNIT[k]
+        if k == "map":
+            info("Obciążenie z symulacji – zmienisz je tylko razem z całym obliczeniem.")
+            r = next((r for r in self.flow_recs() if r["id"] == x.get("src")), None)
+            if r:
+                buttons([("Zmień obliczenie…", lambda: self.flow_start(r["kind"], r["cfd"]["run"]))], 1)
+            return
 
         def num(key, label, v, fn, u, tip="", ph=""):
             w = self._num_edit(v, fn, tip=tip)
@@ -16774,13 +17408,13 @@ class FemParts:
         self.cad_opt["lf"] = lf
         self._page_later()
 
-    def _load_host(self, x, y):
-        """The plate under the cursor gives the working plane of a load; over a bar or beside the model – none."""
+    def _load_host(self, x, y, roles=("płyty", "okładziny")):
+        """The plate or the cladding under the cursor gives the working plane; over a bar or beside the model – none."""
         st = self.cad
         if not st["pts"]:
             r = self.pick(x, y, "elements")
             i = r.partition("/")[0] if r else None
-            st["host"] = i if i and self.spec["els"][i].get("role") == "płyty" else None
+            st["host"] = i if i and self.spec["els"][i].get("role") in roles else None
 
     def load_hosts(self, tool, P):
         """Where a load drawn through the points P lies: ("bar", [(bar, distances)]) or ("plate", [plates])."""
@@ -16797,7 +17431,7 @@ class FemParts:
         got = []
         for i in ids:
             e = m["els"][i]
-            if e.get("role") != "płyty":
+            if e.get("role") not in ("płyty", "okładziny"):
                 continue
             c, n, u, v, _ = K._plane(e["p"][0])
             if max(abs(float((q - c) @ n)) for q in P) > 2e-3:
@@ -16824,8 +17458,8 @@ class FemParts:
         """A load drawn on the view: on the bar the points lie on, else on every plate it covers."""
         kind, hosts = self.load_hosts(tool, P)
         if not hosts:
-            raise fem_core().FemError("w tym miejscu nie ma pręta ani płyty – kliknij element, który ma być obciążony"
-                                      if tool == "lforce" else "obciążenie musi leżeć na pręcie albo na płycie")
+            raise fem_core().FemError("w tym miejscu nie ma pręta, płyty ani okładziny – kliknij element, który ma być obciążony"
+                                      if tool == "lforce" else "obciążenie musi leżeć na pręcie, płycie albo okładzinie")
         v, P = self.cad_opt["lv"], [[round(float(c), 6) + 0.0 for c in q] for q in P]
         out = []
         for h in hosts:
@@ -16889,6 +17523,14 @@ class FemParts:
         """The loads on parts of elements: arrows proportional to the value over the loaded place, the value."""
         M, m = fem_core_model(), self.spec
         xs = [x for x in M.parts(m) if f.get(x["case"]) and self.vis_layer(x["on"], None)]
+        if self.disp["barloads"]:                        # (what the bars get from the claddings instead of the loads on them)
+            c = set(self.clads(list(m["els"])))
+            if getattr(self, "_barloads", (None,))[0] != self._rev:
+                self._barloads = (self._rev, fem_clad().bar_loads(m)[0])
+            xs = [x for x in xs if x["on"] not in c] + [dict(x, nr=None) for x in self._barloads[1] if f.get(x["case"]) and
+                                                        self.vis_layer(x["on"], None)]
+        self.scene_maps(sc, [x for x in xs if x["kind"] == "map"], f, fill, segs, size)
+        xs = [x for x in xs if x["kind"] != "map"]
         top = {}
         for x in xs:
             u = M.PART_UNIT[x["kind"]]
@@ -16921,6 +17563,7 @@ class FemParts:
             if not len(Q):
                 continue
             A = V / max(top[u], 1e-12) * 0.075 * size
+            sc.setdefault("load_hits", []).append((Q - A, ("p", x["nr"])))
             sc["arrows"] += [(p - d, p, "") for p, d, n in zip(Q, A, np.linalg.norm(V, axis=1)) if n > 0.04 * top[u]]
             if x["kind"] in ("bar", "line") and len(Q) > 1:
                 segs(list(zip(Q[:-1] - A[:-1], Q[1:] - A[1:])), FEM_LOAD_COL, 1.2)
@@ -16931,9 +17574,18 @@ class FemParts:
                 sc["tags"].append((Q[j] - A[j], txt, FEM_LOAD_COL))
 
     # ------------------------------------------------------------------ snow and wind of the project
-    def code_cases(self):
-        """The snow and wind cases of the project (of buildings – those with zones)."""
-        return [c for c in self.app.project["cases"] if c["extra"].get("mode") in ("śnieg", "wiatr")]
+    def code_cases(self, kind=None):
+        """The snow and wind cases of the project (of buildings – those with zones); kind "śnieg" | "wiatr" – only those."""
+        return [c for c in self.app.project["cases"] if c["extra"].get("mode") in ((kind,) if kind else ("śnieg", "wiatr"))]
+
+    def flow_items(self):
+        """The four ways of the snow and the wind: [(key, label, tip, function)]."""
+        return [(("code", "śnieg"), "Śnieg zgodnie z normą", "Śnieg z listy projektu (Obciążenia normowe): strefy na płytach, okładzinach i prętach modelu",
+                 lambda: self.code_start(kind="śnieg")),
+                (("code", "wiatr"), "Wiatr zgodnie z normą", "Wiatr z listy projektu (Obciążenia normowe): strefy na płytach, okładzinach i prętach modelu",
+                 lambda: self.code_start(kind="wiatr")),
+                (("cfd", "śnieg"), "Śnieg CFD", "Śnieg z symulacji opadu i zawiewania na tym modelu", lambda: self.flow_start("śnieg")),
+                (("cfd", "wiatr"), "Wiatr CFD", "Wiatr z symulacji opływu tego modelu", lambda: self.flow_start("wiatr"))]
 
     def code_case(self, cid):
         return next((c for c in self.code_cases() if c["id"] == cid), None)
@@ -16941,16 +17593,20 @@ class FemParts:
     def code_label(self, c):
         return f"{case_no(self.app, c)} {c['name']}"
 
-    def code_start(self, edit=None):
-        """Śnieg lub wiatr z projektu: the palette of putting a case of the project on the model; edit – loads given before."""
+    def code_start(self, edit=None, kind=None):
+        """Śnieg / Wiatr zgodnie z normą: the palette of putting a case of the project on the model; edit – loads given before."""
         if self.mode != "loads":
             self.set_mode("loads")
         if self.tool is not None:
             self.set_tool(None)
-        lst = self.code_cases()
         rec = next((r for r in self.spec.get("codes") or () if r["id"] == edit), None)
+        if rec and rec.get("cfd"):
+            self.flow_start(rec["kind"], rec["cfd"]["run"])
+            return
+        kind = rec["kind"] if rec else kind or "śnieg"
+        lst = self.code_cases(kind)
         cid = rec["case"] if rec and self.code_case(rec["case"]) else lst[0]["id"] if lst else None
-        self.code = dict(edit=rec["id"] if rec else None, case=cid, sub=rec and rec.get("sub"), cpi=rec and rec.get("cpi"),
+        self.code = dict(kind=kind, edit=rec["id"] if rec else None, case=cid, sub=rec and rec.get("sub"), cpi=rec and rec.get("cpi"),
                          to=rec and rec.get("to"), by="points" if rec and rec.get("pairs") else "auto",
                          src=[list(p[0]) for p in rec.get("pairs") or ()] if rec else [],
                          dst=[list(p[1]) for p in rec.get("pairs") or ()] if rec else [], rot=rec["rot"] if rec else 0, at=list(rec["at"]) if rec else None,
@@ -16964,16 +17620,22 @@ class FemParts:
         self.canvas.update()
 
     def code_stop(self):
+        flow = self.code is not None and self.code.get("flow")
         self.code = None
         self._sync_tools()
         self.sync_page()
-        self.canvas.update()
+        self.redraw() if flow else self.canvas.update()
+
+    def code_window(self):
+        """Obciążenia normowe on the page of the snow or the wind."""
+        self.app.open_codes()
+        self.app.nb.setCurrentIndex(TAB_WIND if self.code and self.code["kind"] == "wiatr" else TAB_SNOW)
 
     def code_els(self, els=None):
-        """The elements taking the load: the selected plates and bars, else all plates."""
+        """The elements taking the load: the selected plates, claddings and bars, else all plates and claddings."""
         E = self.spec["els"]
-        got = [i for i in (self.sel_els() if els is None else els) if i in E and E[i].get("role") in ("płyty", "pręty")]
-        return got or [i for i in fem_core_model().ids(self.spec) if E[i].get("role") == "płyty"]
+        got = [i for i in (self.sel_els() if els is None else els) if i in E and E[i].get("role") in ("płyty", "okładziny", "pręty")]
+        return got or [i for i in fem_core_model().ids(self.spec) if E[i].get("role") in ("płyty", "okładziny")]
 
     def code_data(self, s):
         c = self.code_case(s["case"])
@@ -16991,7 +17653,7 @@ class FemParts:
         s = self.code
         els = self.code_els()
         if not els:
-            raise fem_core().FemError("zaznacz płyty albo pręty, na które działa obciążenie")
+            raise fem_core().FemError("zaznacz płyty, okładziny albo pręty, na które działa obciążenie")
         d = self.code_data(s)
         s["rot"], s["at"], s["part"] = self.code_place(d, els, s["tol"])
 
@@ -17119,6 +17781,14 @@ class FemParts:
                 to, k = f"{d['name']} ({k})", k + 1
         if to not in names:
             m["cases"].append(dict(name=to, gravity=0.0))
+        c = next(c for c in m["cases"] if c["name"] == to)
+        if not c.get("kind"):                            # (the exceptional snow – an accidental action)
+            if d["kind"] == "wiatr":
+                c["kind"] = "W"
+            else:
+                c["kind"] = "XS" if d.get("acc") else "SH" if (parse_num((self.code_case(s["case"])["state"].get("pola") or {}).get(
+                    "A") or "") or 0) > 1000 else "S"
+            self._auto_combos()
         cid = s.get("edit") or 1 + max((r["id"] for r in m.get("codes") or ()), default=0)
         m["parts"] = [x for x in m.get("parts") or () if x.get("src") != cid]
         for g in got:
@@ -17170,6 +17840,8 @@ class FemParts:
 
     def code_old(self, r):
         """Did the case of the project change since the loads were made? (None – it is gone)."""
+        if r.get("cfd"):
+            return self.flow_old(r)
         c = self.code_case(r["case"])
         if c is None:
             return None
@@ -17178,7 +17850,7 @@ class FemParts:
 
     def code_refresh(self, ids=None, echo=True):
         """The loads of the project cases made again (after a change of the project or of the geometry)."""
-        recs = [r for r in self.spec.get("codes") or () if ids is None or r["id"] in ids]
+        recs = [r for r in self.spec.get("codes") or () if (ids is None or r["id"] in ids) and not r.get("cfd")]
         old = self._part_mesh()
         for r in recs:                                   # the matched corners must still be corners of the building
             d = self.code_data(r) if r.get("pairs") else None
@@ -17195,6 +17867,10 @@ class FemParts:
         return recs
 
     def code_delete(self, cid, echo=True):
+        rec = next((r for r in self.flow_recs() if r["id"] == cid), None)
+        if rec:
+            self.flow_delete(rec["cfd"]["run"], echo)
+            return
         old = self._part_mesh()
         self.spec["parts"] = [x for x in self.spec.get("parts") or () if x.get("src") != cid]
         self.spec["codes"] = [r for r in self.spec.get("codes") or () if r["id"] != cid]
@@ -17205,6 +17881,8 @@ class FemParts:
         self.changed(mesh=old != self._part_mesh())
 
     def code_text(self, r):
+        if r.get("cfd"):
+            return r["name"] + ("" if r["name"] == r["to"] else f" → {r['to']}")
         c = self.code_case(r["case"])
         return (self.code_label(c) if c else r["name"]) + (f", {tr('układ')} {r['sub']}" if r.get("sub") else "") + \
             (f", cpi = {fem_short(r['cpi'])}" if r.get("cpi") is not None else "") + f" → {r['to']}"
@@ -17225,14 +17903,16 @@ class FemParts:
         self.canvas.update()
 
     def build_code(self, add, title, info, buttons):
-        """The palette Śnieg lub wiatr z projektu."""
+        """The palette Śnieg / Wiatr zgodnie z normą."""
         s, m = self.code, self.spec
-        lst = self.code_cases()
+        lst = self.code_cases(s["kind"])
         self.code_eds = {}
         if not lst:
-            info("W projekcie nie ma jeszcze śniegu ani wiatru. Dodaj je w oknie „Obciążenia normowe” przyciskiem „Dodaj do "
+            info("W projekcie nie ma jeszcze przypadku ze śniegiem. Dodaj go w oknie „Obciążenia normowe” przyciskiem „Dodaj do "
+                 "projektu”, a potem wróć tutaj." if s["kind"] == "śnieg" else
+                 "W projekcie nie ma jeszcze przypadku z wiatrem. Dodaj go w oknie „Obciążenia normowe” przyciskiem „Dodaj do "
                  "projektu”, a potem wróć tutaj.")
-            buttons([("Otwórz obciążenia normowe", self.app.open_codes), ("Zamknij", self.code_stop)], 1)
+            buttons([("Otwórz obciążenia normowe", self.code_window), ("Odśwież", self.code_again), ("Zamknij", self.code_stop)], 1)
             return
 
         def combo(key, label, items, cur, tip=""):
@@ -17312,6 +17992,10 @@ class FemParts:
                 ([("Dodaj wszystkie układy" if d["subs"] else "Dodaj oba ciśnienia cpi", self.code_all)]
                  if n > 1 and not s["edit"] else []) + [("Zamknij", self.code_stop)])
 
+    def code_again(self):
+        """The cases of the project looked for again."""
+        self.code_start(kind=self.code["kind"])
+
     def code_add(self):
         r = self.code_apply()
         self.msg(f"Dodano obciążenie w przypadku „{r['to']}”.")
@@ -17325,7 +18009,27 @@ class FemParts:
             return
         _clear_layout(lay)
         self.code_rows = {}
+        for run in dict.fromkeys(r["cfd"]["run"] for r in self.flow_recs()):
+            R = self.flow_recs(run)
+            old = self.flow_old(R[0])
+            t = no_tr(QLabel(f"{tr(FLOW_NAME[R[0]['kind']])} – {tr('przypadki')}: {len(R)}" + (
+                f" – {tr('geometria modelu zmieniła się')}" if old else "")))
+            t.setWordWrap(True)
+            if old:
+                t.setStyleSheet(f"color: {MANUAL_COL};")
+            lay.addWidget(t)
+            h = QHBoxLayout()
+            for text, fn in (("Zmień", lambda run=run, k=R[0]["kind"]: self.flow_start(k, run)),
+                             ("Usuń", lambda run=run: self.flow_delete(run))):
+                b = QPushButton(text)
+                b.clicked.connect(lambda checked=False, fn=fn: QTimer.singleShot(0, lambda: self._try(fn)))
+                h.addWidget(b)
+                self.code_rows[("cfd", run, text)] = b
+            h.addStretch(1)
+            lay.addLayout(h)
         for r in self.spec.get("codes") or ():
+            if r.get("cfd"):
+                continue
             old = self.code_old(r)
             t = no_tr(QLabel(self.code_text(r) + ("" if old is False else " – " + tr(
                 "przypadku nie ma już w projekcie" if old is None else "zmieniony w projekcie"))))
@@ -17378,6 +18082,8 @@ class FemParts:
         if x is None or x["on"] not in self.sel or x["case"] != self.load_case():
             return
         e = self.spec["els"][x["on"]]
+        if x["kind"] == "map":
+            return
         if x["kind"] in ("bar", "force"):
             a, b = M.part_span(e, x) if x["kind"] == "bar" else (float(x["s"][0]),) * 2
             P = M._cut(e, a, b) if b > a else [M._cut(e, 0.0, a)[-1] if a > 1e-9 else e["p"][0]]
@@ -17412,13 +18118,15 @@ class FemParts:
             out += table("Wartości z projektu", ("Przypadek", "Element", "Wartość", "Źródło"), rows)
         rows = []
         for r in m.get("codes") or ():
+            if r.get("cfd"):
+                continue
             n = len([x for x in M.parts(m) if x.get("src") == r["id"]])
             F = ", ".join(f"F{'xyz'[j]} = {fem_fmt(c, dec=1)}" for j, c in enumerate(r["sum"][0]) if abs(c) > 0.05)
             rows.append((esc(r["to"]), esc(self.code_text(r).rpartition(" → ")[0]), str(n), esc(F)))
         if rows:
             out += table("Śnieg i wiatr z projektu", ("Przypadek", "Obciążenie normowe", "Liczba obciążeń części", "Wypadkowa [kN]"),
                          rows)
-        return out
+        return out + self.flow_report(table, esc)
 
 
 class CheckCellDelegate(QStyledItemDelegate):
@@ -17430,6 +18138,9 @@ class CheckCellDelegate(QStyledItemDelegate):
         return r
 
     def paint(self, p, option, index):
+        if index.data(Qt.ItemDataRole.CheckStateRole) is None:      # (a row of the tree without a box)
+            super().paint(p, option, index)
+            return
         o = QStyleOptionViewItem(option)
         self.initStyleOption(o, index)
         on = o.checkState == Qt.CheckState.Checked
@@ -17443,6 +18154,8 @@ class CheckCellDelegate(QStyledItemDelegate):
         st.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorItemViewItemCheck, box, p, o.widget)
 
     def editorEvent(self, e, model, option, index):
+        if index.data(Qt.ItemDataRole.CheckStateRole) is None:
+            return False
         T = e.type()
         if T == QEvent.Type.MouseButtonRelease and e.button() == Qt.MouseButton.LeftButton and \
                 option.rect.contains(e.position().toPoint()) or \
@@ -17453,7 +18166,977 @@ class CheckCellDelegate(QStyledItemDelegate):
         return False
 
 
-class FemWindow(FemCad, FemParts, QWidget):
+FLOW_WIND_COLS = ("#1d4ed8", "#5b8def", "#b9cdf5", "#f1f3f6", "#f6c6bd", "#ea7f6c", "#c81e1e")      # suction … pressure
+FLOW_SNOW_COLS = ("#f3f7fb", "#d3e6f7", "#a6cdef", "#72aee2", "#4189cd", "#1f62ab", "#123f78")      # none … the most
+FLOW_QUALITY = (("fast", "szybkie", "FAST"), ("normal", "dokładne", "NORMAL"), ("fine", "bardzo dokładne", "FINE"))
+FLOW_CMD = {"wiatr": "CALCWINDCFD", "śnieg": "CALCSNOWCFD"}
+FLOW_NAME = {"wiatr": "Wiatr CFD", "śnieg": "Śnieg CFD"}
+FLOW_NO_SNOW = "śnieg CFD wymaga powierzchni – okładzin, płyt albo brył; konstrukcja z samych prętów nie zatrzymuje śniegu"
+
+
+FLOW_OWN = "założenie twórcy programu"
+
+
+def flow_basis(kind, c, face, bars):
+    """The basis of a computed wind / snow for the report: [(the quantity, what was taken, the clause, the paper or FLOW_OWN)]. c – the record
+    `cfd`, face – with surfaces, bars – {the kind of section: the number of bars with a wind of their own}."""
+    F, p = fem_flow(), c["p"]
+    W, N, own = "PN-EN 1991-1-4", "PN-EN 1991-1-3", FLOW_OWN
+    n = lambda x: fem_short(x)
+    cells, time_, most = F.QUALITY[p["quality"]]
+    flow = [
+        ("Zastosowanie symulacji (CFD)", "zamiast współczynników z tablic normy", f"{W}, 1.5(1): metody numeryczne sprawdzone lub odpowiednio uzasadnione"),
+        ("Profil średniej prędkości wiatru", f"vm(z) = cr(z)·c₀·vb, teren kategorii {p['cat']}", f"{W}, 4.3.1 (4.3), Tabl. NA.3"),
+        ("Orografia", "c₀ = 1 (teren płaski)", own + f"; w terenie pagórkowatym {W}, 4.3.3"),
+        ("Turbulencja napływu", "Iv(z) wg kategorii terenu", f"{W}, 4.4 (4.7)"),
+        ("Skala turbulencji", "L(z) dla wysokości modelu", f"{W}, Zał. B, (B.1)"),
+        ("Widmo podmuchów", "turbulencja izotropowa von Kármána", own),
+        ("Równania przepływu", "symulacja dużych wirów (LES), metoda siatkowa Boltzmanna D3Q27 z kumulantami", "Geier i in. 2015; połączenie siatek: Rohde i in. 2006"),
+        ("Model małych wirów", f"Smagorinsky, stała {n(F.SMAG)}", own),
+        ("Siatka i czas uśredniania", f"około {cells} komórek na wysokość modelu (dla kratownic – zależnie od szerokości), do {n(time_)}·h/v", own),
+        ("Obszar obliczeń", "od 3 h przed modelem do 6 h za nim, model na płaskim terenie bez sąsiednich budynków", own)]
+    if face:
+        flow.append(("Szorstkość ścian i dachu", f"z₀ = {n(F.Z0_WALL * 1000)} mm, logarytmiczny rozkład prędkości przy ścianie; brzegi: Bouzidi i in. 2001", own))
+    if kind == "wiatr":
+        out = [flow[0], ("Bazowa prędkość wiatru", f"strefa {p['zone']}, A = {n(p['A'])} m", f"{W}, 4.2, Tabl. NA.1"),
+               ("Współczynnik kierunkowy i sezonowy", "cdir = cseason = 1", f"{W}, 4.2(2), wartości zalecane"), *flow[1:],
+               ("Szczytowe ciśnienie prędkości", f"qp(h) = {fem_fmt(c['qp'], 'kN/m²')}", f"{W}, 4.5 (4.8), Tabl. NA.3"),
+               ("Wartość szczytowa", f"średnia i {n(F.PEAK)} odchylenia standardowego", f"{W}, 4.5 (4.8): 1 + 7·Iv = 1 + 2·3,5·Iv; dla ciśnienia na modelu – {own}"),
+               ("Podmuchy większe od obszaru obliczeń", "dodane wg teorii quasi-ustalonej", "Asghari Mooneghi, Irwin, Gan Chowdhury 2016")]
+        if face and c.get("inside"):
+            out.append(("Ciśnienie wewnętrzne", "cpi = +0,2 i −0,3", f"{W}, 7.2.9(6), Uwaga 2"))
+        if face:
+            out.append(("Siły tarcia", "pominięte", f"{own}; {W}, 5.3(4) pozwala na to, gdy pole powierzchni równoległych do wiatru nie "
+                                                    "przekracza czterokrotności pola prostopadłych"))
+        if bars:
+            R = fem_flow().R
+            out += [("Pręty w symulacji", "zamiast wycinać przekrój z powietrza, program hamuje je siłą oporu pręta; osłanianie prętów przez inne wynika z opływu",
+                     "metoda sił wzdłuż linii (actuator line): Sørensen, Shen 2002; użycie jej do konstrukcji prętowych – " + own),
+                    ("Szerokość pasma hamowanego powietrza", f"±{n(R.WIDE)} komórki, nie mniej niż ±{n(R.WIDE_BAR / 2)}·cf·b, z poprawką na własne "
+                     "wyhamowanie pręta", own)]
+            if bars.get("sharp"):
+                out.append((f"Profile o ostrych krawędziach ({bars['sharp']})", f"cf,0 = {n(R.SHARP)}", f"{W}, 7.7(1), Uwaga 1"))
+            if bars.get("rect"):
+                out.append((f"Przekroje prostokątne ({bars['rect']})", "cf,0 zależnie od d/b, bez zmniejszenia za zaokrąglone naroża; dla d/b < 0,2 "
+                            "zwiększone o 25 %", f"{W}, 7.6, Rys. 7.23, 7.6(3)"))
+            if bars.get("round"):
+                out.append((f"Przekroje okrągłe ({bars['round']})", f"cf,0 zależnie od Re i k/b; k = {n(R.K_STEEL)} mm (stal), {n(R.K_OTHER)} mm (inne)",
+                            f"{W}, 7.9.2, Rys. 7.28, Tabl. 7.13; wybór k – {own}"))
+            if bars.get("sharp") or bars.get("rect"):
+                out.append(("Wiatr ukośny do przekroju", "siły na oba boki przekroju osobno, z kwadratu prędkości prostopadłej do pręta", own))
+            out += [("Smukłość prętów", "ψλ = 1 (bez zmniejszenia)", f"{W}, 7.13; po stronie bezpiecznej – {own}"),
+                    ("Podmuchy przy prętach", "nie słabsze niż w wietrze nieosłoniętym", own)]
+            if face:
+                out.append(("Pręty osłonięte", "leżące w okładzinie lub płycie, wewnątrz bryły albo zamkniętego budynku – bez własnego obciążenia", own))
+        out.append(("Współczynnik konstrukcyjny", "cₛcd = 1", f"{own}; {W}, 6.2(1) pozwala na to m.in. dla budynków do 15 m – inne sprawdź wg 6.3"))
+        return out
+    lo, hi = float(F.SPEEDS[0]), float(F.SPEEDS[-1])
+    flow[0] = ("Zastosowanie symulacji (CFD)", "zamiast współczynników kształtu z normy", f"{N}, 1.5: po uzgodnieniu z inwestorem i właściwymi władzami")
+    return [flow[0], ("Obciążenie śniegiem gruntu", f"strefa {p['zone']}, A = {n(p['A'])} m, sk = {fem_fmt(p['sk'], 'kN/m²')}", f"{N}, Tabl. NB.1"),
+            ("Układ równomierny", "s = μ₁(α)·Ce·Ct·sk, Ce = Ct = 1", f"{N}, 5.2, 5.3, Tabl. 5.2; Ce = Ct = 1 – {own}"),
+            ("Barierki przeciwśnieżne", "są – śnieg się nie zsuwa" if p.get("guard") else "nie ma – śnieg zsuwa się wg μ₁(α)",
+             f"{N}, 5.3.2" + ("" if p.get("guard") else f"; droga zsuwania – {own}")), *flow[1:],
+            ("Opad", f"płatki opadają {n(F.FALL)} m/s, natężenie {n(F.RATE * 3600)} mm wody na godzinę", own),
+            ("Zwiewanie śniegu przy powierzchni", "strumień śniegu zależny od prędkości tarcia", "Pomeroy, Gray 1990"),
+            ("Próg zwiewania", f"prędkość tarcia {n(F.U_T)} m/s (świeży śnieg), szorstkość śniegu {n(F.Z0_SNOW * 1000)} mm", own),
+            ("Ciężar śniegu w zaspie", f"{n(F.GAMMA)} kN/m³", f"{N}, 5.3.6"),
+            ("Wiatr w czasie opadu", f"prędkości {n(lo)}–{n(hi)} m/s (średnia, 10 m nad terenem)",
+             f"dolna granica – próg zwiewania około 4,5 m/s (O'Rourke i in. 2005); górna granica – {own}"),
+            ("Wybór najgorszego wiatru", "najwięcej śniegu w zaspach; drugi przypadek, gdy przy innej prędkości zaspa jest wyższa o ponad 15 %", own)]
+
+
+def fem_flow():
+    import kayenn_cfd
+    return kayenn_cfd
+
+
+def flow_scale(vals, snow):
+    """The colours of a computed wind / snow: (function values → the index of the colour, the colours, the legend rows)."""
+    top = max((float(np.max(np.abs(v))) for v in vals if len(v)), default=0.0) or 1.0
+    top = next(s * 10.0 ** k for k in range(-4, 6) for s in (1, 1.5, 2, 3, 4, 5, 7) if s * 10.0 ** k >= top * 0.999)
+    n = 10 if snow else 12
+    base = np.array([QColor(c).getRgb()[:3] for c in (FLOW_SNOW_COLS if snow else FLOW_WIND_COLS)], float)
+    at = np.linspace(0, len(base) - 1, n)
+    cols = [QColor(*(int(round(np.interp(t, range(len(base)), base[:, j]))) for j in range(3))).name() for t in at]
+    lo = 0.0 if snow else -top
+    d = (top - lo) / n
+    leg = [(cols[k], f"{fem_short(round(lo + k * d, 2))} … {fem_short(round(lo + (k + 1) * d, 2))} kN/m²") for k in range(n - 1, -1, -1)]
+    return (lambda v: np.clip(((np.asarray(v) - lo) / d).astype(int), 0, n - 1)), cols, leg
+
+
+class FemFlow:
+    """Wiatr CFD, Śnieg CFD – the wind and the snow computed for the model itself (kayenn_cfd), a part of FemWindow. The state
+    of the palette is `code` with the key "flow"; the records of the loads made – `codes` with the key "cfd": run – the
+    number of the calculation (all its load cases), kind, key – the case of the study, p – the parameters, geo – the geometry."""
+
+    def flow_p(self, kind):
+        """The parameters to start with: the place of the project, else its snow and wind cases."""
+        app = self.app
+        loc = next((c["state"].get("lokalizacja") for c in app.project["cases"] if c["state"].get("lokalizacja")), None) or app.loc.get()
+        au = app._auto_values(loc)
+        c = next((c for k in (kind, "wiatr", "śnieg") for c in self.code_cases(k)), None)
+        pola, op = (c["state"].get("pola") or {}, c["state"].get("opcje") or {}) if c else ({}, {})
+        p = dict(kind=kind, closed=True, ground=None, els=[], axis=0.0, dirs=[0, 90, 180, 270], quality="normal",
+                 A=parse_num(au["A"] or pola.get("A") or "") or 200.0, cat=op.get("terrain") if op.get("terrain") in TERRAIN else "II")
+        if kind == "wiatr":
+            z = au["wind_zone"] or op.get("wind_zone")
+            p["zone"] = z if z in WIND_ZONES else "1"
+        else:
+            z = au["snow_zone"] or op.get("snow_zone")
+            p.update(zone=z if z in SNOW_ZONES else "2", guard=False)
+        return p
+
+    def flow_start(self, kind, run=None):
+        """Wiatr CFD / Śnieg CFD: the palette; run – the loads of an earlier calculation, computed again."""
+        if kind == "śnieg" and not self.flow_faces():
+            raise fem_core().FemError(FLOW_NO_SNOW)
+        if self.mode != "loads":
+            self.set_mode("loads")
+        if self.tool is not None:
+            self.set_tool(None)
+        old = next((r["cfd"] for r in self.flow_recs(run)), None) if run else None
+        p = copy.deepcopy(old["p"]) if old else self.flow_p(kind)
+        E = self.spec["els"]
+        if old:
+            p["els"] = [i for i in p["els"] if i in E]
+        else:
+            p["els"] = [i for i in self.sel_els() if E[i].get("role") in ("okładziny", "płyty", "bryły") + (("pręty",) if kind == "wiatr" else ())]
+        self.code = dict(flow=kind, case=None, edit=None, kind=kind, by="auto", src=[], dst=[], at=None, run=run, p=p, res=None, show=0)
+        self.select([], echo=False)
+        self._sync_tools()
+        self.sync_page()
+        self.redraw()
+
+    def flow_recs(self, run=None):
+        return [r for r in self.spec.get("codes") or () if r.get("cfd") and (run is None or r["cfd"]["run"] == run)]
+
+    def flow_faces(self, els=()):
+        """Is there a surface for the snow (a cladding, a plate, a solid)?"""
+        import kayenn_envelope as V
+        return any(V.surfaces(self.spec, els))
+
+    def flow_geo(self):
+        """The geometry the wind and the snow depend on: the surfaces | the bars with their sections."""
+        E = self.spec["els"]
+        r = lambda x: [r(y) for y in x] if isinstance(x, (list, tuple)) else round(x, 4) + 0.0 if isinstance(x, float) else x
+        ids = fem_core_model().ids(self.spec)
+        h = lambda x: hashlib.md5(json.dumps(x, default=str, sort_keys=True).encode()).hexdigest()[:12]
+        g = lambda i: [i, E[i]["g"], E[i].get("role"), r(E[i]["p"]), bool(E[i].get("c"))]
+        return h([g(i) for i in ids if E[i].get("role") in ("okładziny", "płyty", "bryły", "otwory")] + [round(self._ground(), 3)]) + "|" + h(
+            [g(i) + [E[i].get("sec"), E[i].get("angle")] for i in ids if E[i].get("role") == "pręty"])
+
+    def _ground(self):
+        import kayenn_envelope as V
+        return float(V.ground_level(self.spec))
+
+    def flow_surface(self, p):
+        """The surface the wind blows on (kept until the model or its choice changes)."""
+        wind = p["kind"] == "wiatr"
+        key = (self.flow_geo(), wind, str([p.get(k) for k in ("els", "ground", "closed")]))
+        if getattr(self, "_flow_surf", (None,))[0] != key:
+            import kayenn_envelope as V
+            self._flow_surf = (key, V.envelope(self.spec, p["els"], p["ground"], p["closed"], bars=wind, bare=wind))
+        return self._flow_surf[1]
+
+    def flow_site(self, p, h):
+        """The wind of the place: PN-EN 1991-1-4 with the National Annex (cdir = cseason = c0 = 1)."""
+        s = wind_site(dict(zone=p["zone"] if p["kind"] == "wiatr" else "1", cat=p["cat"], cdir=1.0, cseason=1.0), p["A"], h)
+        return dict(vm=s["vm"], qp=s["qp"], iv=lambda z: wind_iv(p["cat"], z), z0=TERRAIN_Z0[p["cat"]], rect=rect_cf0, cyl=cyl_cf0)
+
+    @staticmethod
+    def flow_sk(p):
+        return SNOW_ZONES[p["zone"]][1](p["A"])
+
+    def flow_set(self, key, v):
+        """A field of the palette changed: the results of the other parameters are dropped."""
+        s = self.code
+        if s["p"].get(key) != v:
+            s["p"][key] = v
+            s["res"] = None
+        self._page_later()
+        QTimer.singleShot(0, self.redraw)
+
+    def flow_run(self, p=None, done=None):
+        """The calculation in the background, one direction after another. done(result) – at the end (default – shown in the
+        palette)."""
+        if self._job is not None:
+            raise fem_core().FemError("trwają inne obliczenia – poczekaj na ich koniec albo je przerwij")
+        import threading
+        import queue
+        F, s = fem_flow(), self.code
+        p = copy.deepcopy(p or s["p"])
+        if not p["dirs"]:
+            raise fem_core().FemError("wybierz przynajmniej jeden kierunek wiatru")
+        if p["kind"] == "śnieg" and not self.flow_faces(p["els"]):
+            raise fem_core().FemError(FLOW_NO_SNOW)
+        S = self.flow_surface(p)
+        h = S.top - S.ground
+        site = self.flow_site(p, h)
+        if p["kind"] == "śnieg":
+            p["sk"] = self.flow_sk(p)
+        spec, geo = copy.deepcopy(self.spec), self.flow_geo()
+        q = queue.Queue()
+        cancel = self._cancel = threading.Event()
+        if not hasattr(self, "_flow_keep"):
+            self._flow_keep = {}
+        keep = self._flow_keep
+        last = [None, 0.0]
+
+        def tell(stage, text, frac):
+            if stage != last[0] or time.time() - last[1] > 0.2 or frac >= 1.0:
+                last[:] = [stage, time.time()]
+                q.put(("msg", (stage, frac)))
+
+        def job():
+            try:
+                q.put(("done", F.study(spec, p, site, tell, cancel.is_set, keep)))
+            except InterruptedError:
+                q.put(("stop", None))
+            except (fem_core().FemError, F.CfdError) as e:
+                q.put(("err", str(e)))
+            except Exception as e:
+                import traceback
+                q.put(("err", f"{type(e).__name__}: {e}\n{traceback.format_exc(limit=4)}"))
+        self._job = threading.Thread(target=job, daemon=True)
+        t0 = time.time()
+        self._sync_tools()
+        self.act_stop.setEnabled(True)
+        degs = F.directions(p["axis"], p["dirs"])
+        pn = self.progress
+        pn.start("Opływ modelu", [(f"d{k}", f"{tr('Wiatr')} {fem_short(d)}°") for k, d in enumerate(degs)])
+        QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
+        self._job.start()
+        tm = QTimer(self)
+
+        def poll():
+            dt = int(time.time() - t0)
+            pn.time.setText(f"{dt // 60}:{dt % 60:02d}")
+            while True:
+                try:
+                    kind, val = q.get_nowait()
+                except queue.Empty:
+                    return
+                if kind == "msg":
+                    k, x = int(val[0][1:]), (int(val[0][1:]) + val[1]) / len(degs)
+                    left = (time.time() - t0) * (1 - x) / x if x > 0.03 else None
+                    pn.set(val[0], tr("Kierunek") + f" {k + 1}/{len(degs)}" + (
+                        "" if left is None or left < 5 else ", " + tr("zostało około") + f" {fem_short(max(round(left / 60), 1))} min"
+                        if left > 60 else ", " + tr("zostało około") + f" {int(math.ceil(left / 10) * 10)} s"), val[1])
+                    continue
+                tm.stop()
+                pn.hide()
+                self._job = None
+                QApplication.restoreOverrideCursor()
+                self._sync_tools()
+                self.act_stop.setEnabled(False)
+                if kind == "stop" or cancel.is_set():
+                    self.msg("Obliczenia przerwane.")
+                    return
+                if kind == "err":
+                    self.msg("Obliczenia przerwane.")
+                    self.flow_error = val
+                    QMessageBox.warning(self, FEM_NAME, val[:1].upper() + val[1:] + ".")
+                    return
+                if self.flow_geo() != geo:
+                    self.msg("Model zmieniono w czasie obliczeń – policz ponownie.")
+                    return
+                val.update(p=p, geo=geo, time=time.time() - t0)
+                self.msg(f"Policzono w {time.time() - t0:.0f} s.")
+                if done is not None:
+                    self._try(lambda: done(val))
+                elif self.code is not None and self.code.get("flow") == p["kind"]:
+                    self.code["res"], self.code["show"] = val, 0
+                    self.sync_page()
+                    self.redraw()
+                return
+        tm.timeout.connect(poll)
+        tm.start(100)
+
+    @staticmethod
+    def flow_case_name(kind, c):
+        """The name of a case of the study: „Wiatr CFD 90° cpi +0,2”, „Śnieg CFD zaspy 90°”."""
+        t = tr(FLOW_NAME[kind])
+        if kind == "wiatr":
+            return f"{t} {fem_short(c['deg'])}°" + ("" if c["cpi"] is None else f" cpi {'+' if c['cpi'] > 0 else '−'}{fem_short(abs(c['cpi']))}")
+        return f"{t} {tr('równomierny')}" if c["deg"] is None else f"{t} {tr('zaspy')} {fem_short(c['deg'])}°" + (
+            f" – {tr('najwyższe')}" if c.get("n") == 2 else "")
+
+    def flow_line(self, p, run=None):
+        """The command making the loads."""
+        hit = lambda T, v: next(c for k, _, c in T if k == v)
+        t = FLOW_CMD[p["kind"]]
+        if p["els"]:
+            t += f" ON {self.tgt(p['els'])}"
+        t += " DIRS " + " ".join(fem_num(d) for d in p["dirs"]) + (f" AXIS {fem_num(p['axis'])}" if p["axis"] else "")
+        if p["kind"] == "śnieg":
+            t += " GUARDS ON" if p["guard"] else ""
+        t += f" ZONE {p['zone']} ALTITUDE {fem_num(p['A'])} TERRAIN {p['cat']}"
+        if not p["closed"]:
+            t += " OPENINGS OPEN"
+        if p["ground"] is not None:
+            t += f" GROUND {fem_num(p['ground'])}"
+        return t + f" QUALITY {hit(FLOW_QUALITY, p['quality'])}" + (f" REPLACE {run}" if run else "")
+
+    def flow_apply(self, res, run=None, echo=True):
+        """The load cases of a finished calculation; run – instead of those of an earlier one (the same names stay)."""
+        M, m, p = fem_core_model(), self.spec, res["p"]
+        kind = p["kind"]
+        had = {r["cfd"]["key"]: r["to"] for r in self.flow_recs(run)} if run else {}
+        if run:
+            self._flow_drop(run, keep=[had[c["key"]] for c in res["cases"] if c["key"] in had])
+        run = run or 1 + max((r["cfd"]["run"] for r in self.flow_recs()), default=0)
+        first, nr = None, 1 + max((x["nr"] for x in m.get("parts") or ()), default=0)
+        cid = max((r["id"] for r in m.get("codes") or ()), default=0)
+        for c in res["cases"]:
+            if not c["parts"]:
+                continue
+            to = had.get(c["key"])
+            if to is None:
+                base = to = self.flow_case_name(kind, c)
+                k = 2
+                while any(x["name"] == to for x in m["cases"] + (m.get("combos") or [])):
+                    to, k = f"{base} ({k})", k + 1
+            if not any(x["name"] == to for x in m["cases"]):
+                m["cases"].append(dict(name=to, gravity=0.0, kind="W" if kind == "wiatr" else "SH" if p["A"] > 1000 else "S"))
+            cid += 1
+            F = np.zeros(3)
+            for x in c["parts"]:
+                y = {k: v for k, v in dict(x, nr=nr, case=to, v=[0.0] * 6, src=cid).items() if v is not None}
+                nr += 1
+                m.setdefault("parts", []).append(y)
+                F += M.part_total(m, y)
+            m.setdefault("codes", []).append(dict(
+                id=cid, case=None, name=self.flow_case_name(kind, c), kind=kind, sub=None, cpi=None, rot=0, at=[0.0, 0.0, 0.0], pairs=None,
+                tol=0.0, els=p["els"] or None, to=to, sig=res["geo"], sum=[[round(float(q), 3) + 0.0 for q in v] for v in (F, c["sum"])],
+                bars=[[k, len(v)] for k, v in res.get("bars") or ()], qmax=round(self._bar_max(c), 3),
+                cfd=dict(run=run, key=c["key"], v10=c.get("v10"), calm=res.get("calm") or [], p=copy.deepcopy(p), h=round(res["h"], 3), qp=round(res["qp"], 4),
+                         lo=round(float(np.min(c["val"])), 3) if len(c["val"]) else None, hi=round(float(np.max(c["val"])), 3) if len(c["val"]) else None, inside=res.get("inside"))))
+            first = first or to
+        self._auto_combos()
+        if first:
+            self.result_name = first
+        if echo:
+            self.echo(self.flow_line(p, run if had else None))
+        if self.code is not None:
+            self.code = None
+            self._sync_tools()
+        self.refresh_loads()
+        self.changed(mesh=False)
+        self.msg("Dodano przypadki" + f": {sum(1 for c in res['cases'] if c['parts'])}.")
+        return run
+
+    @staticmethod
+    def _bar_max(c):
+        """The highest load of a bar in a case of the study [kN/m]."""
+        return float(np.linalg.norm(c["bars"]["q"], axis=1).max()) if c.get("bars") else 0.0
+
+    def _flow_drop(self, run, keep=()):
+        """The loads of a calculation removed with its load cases, when nothing else is in them."""
+        m = self.spec
+        recs = self.flow_recs(run)
+        ids, to = {r["id"] for r in recs}, {r["to"] for r in recs} - set(keep)
+        m["parts"] = [x for x in m.get("parts") or () if x.get("src") not in ids]
+        m["codes"] = [r for r in m.get("codes") or () if r["id"] not in ids]
+        used = {x["case"] for x in m["loads"] + m["parts"]} | {c["name"] for c in m["cases"] if float(c.get("gravity") or 0.0)} | set(m.get("mass") or {})
+        gone = [c["name"] for c in m["cases"] if c["name"] in to - used][:max(len(m["cases"]) - 1, 0)]
+        m["cases"] = [c for c in m["cases"] if c["name"] not in gone]
+        for cmb in m.get("combos") or ():
+            for n in gone:
+                (cmb.get("f") or {}).pop(n, None)
+        for x in kayenn_combos.settings(m)["skip"]:
+            for n in gone:
+                x[1].pop(n, None)
+        fem_core_model().clean(m)
+        self._auto_combos()
+
+    def flow_delete(self, run, echo=True):
+        kind = self.flow_recs(run)[0]["kind"]
+        self._flow_drop(run)
+        if echo:
+            self.echo(f"{FLOW_CMD[kind]} OFF {run}")
+        self.refresh_loads()
+        self.changed(mesh=False)
+
+    def flow_old(self, r):
+        """Did the geometry change since the loads were computed?"""
+        a, b = self.flow_geo().split("|"), r["sig"].split("|")
+        return a[0] != b[0] or bool(r.get("bars")) and a[1:] != b[1:]
+
+    def build_flow(self, add, title, info, buttons):
+        """The palette Wiatr CFD / Śnieg CFD."""
+        s = self.code
+        p, wind = s["p"], s["flow"] == "wiatr"
+        self.flow_eds = {}
+        err = fem_core().FemError
+
+        def combo(key, label, items, cur, tip=""):
+            cb = QComboBox()
+            for t, v in items:
+                cb.addItem(t, v)
+            cb.setCurrentIndex(max(next((n for n, (_, v) in enumerate(items) if v == cur), 0), 0))
+            if tip:
+                cb.setToolTip(tip)
+            cb.activated.connect(lambda n, key=key: self.flow_set(key, cb.itemData(n)))
+            self.flow_eds[key] = cb
+            add(label, cb)
+
+        def num(key, label, v, unit, tip="", ok=lambda v: v is not None, ph=""):
+            e = self._num_edit(v, lambda v: ok(v) and self.flow_set(key, v), tip=tip)
+            if ph:
+                e.setPlaceholderText(tr(ph))
+            add(label, e, unit)
+            self.flow_eds[key] = e
+
+        def check(key, label, v, fn=None):
+            cb = QCheckBox(label)
+            cb.setChecked(bool(v))
+            cb.toggled.connect(fn or (lambda on, key=key: self.flow_set(key, on)))
+            self.flow_eds[key] = cb
+            add("", cb)
+        info("Program sam liczy opływ modelu przez wiatr (symulacja numeryczna), a z niego ciśnienie na powierzchniach i obciążenie "
+             "odsłoniętych prętów według ich profili." if wind else
+             "Program liczy opływ modelu przez wiatr, a w nim opad, zwiewanie, odkładanie i zsuwanie się śniegu.")
+        title("Co opływa wiatr" if wind else "Bryła budynku")
+        import kayenn_envelope as V
+        E = self.spec["els"]
+        have = V.surfaces(self.spec, p["els"])
+        bars = [i for i, e in E.items() if e.get("role") == "pręty" and (not p["els"] or i in p["els"])]
+        if not any(have) and not (wind and bars):
+            info("Model jest pusty – narysuj pręty, płyty albo okładziny." if wind else FLOW_NO_SNOW[:1].upper() + FLOW_NO_SNOW[1:] + ".")
+            buttons([("Zamknij", self.code_stop)])
+            return
+        no_tr(info("")).setText(tr("Tylko zaznaczone wcześniej" if p["els"] else "Model") + ": " + ", ".join(
+            fem_plural(len(x), FEM_KIND[k][1:]) for x, k in zip((*have, bars if wind else ()), ("okładziny", "płyty", "bryły", "pręty")) if x) + ".")
+        if wind and bars and any(have):
+            info("Pręty leżące w powierzchni albo zamknięte w budynku są osłonięte. Pozostałe dostaną własne obciążenie według profilu.")
+        elif wind and bars:                              # (nothing is clad without the user)
+            info("Model nie ma okładzin ani płyt: wiatr działa na same pręty, według ich profili. Jeśli budynek ma mieć dach i ściany, "
+                 "obłóż najpierw szkielet.")
+            buttons([("Okładziny: dach i ściany", lambda: self.flow_clads(True)), ("Okładziny: tylko dach", lambda: self.flow_clads(False)),
+                     ("Narysuj okładziny", lambda: self.set_tool("clad"))])
+        S = None
+        try:
+            S = self.flow_surface(p)
+        except err as ex:
+            info(str(ex)[:1].upper() + str(ex)[1:] + ".")
+        if have[1] and any(e.get("role") == "otwory" or e.get("role") == "płyty" and e["g"] == "face" and len(e["p"]) > 1 for e in E.values()):
+            check("closed", "Otwory w płytach zamknięte (okna, bramy)", p["closed"])
+        num("ground", "Poziom terenu Z", p["ground"], "m", "Puste pole – najniższy punkt modelu", lambda v: True, "najniższy punkt")
+        title("Miejsce")
+        combo("zone", "Strefa wiatru" if wind else "Strefa śniegu", [(z, z) for z in (WIND_ZONES if wind else SNOW_ZONES)], p["zone"])
+        num("A", "Wysokość n.p.m.", p["A"], "m", ok=lambda v: v is not None and -10 <= v <= 2500)
+        combo("cat", "Teren", [(z, z) for z in TERRAIN], p["cat"], "Kategoria terenu wg PN-EN 1991-1-4")
+        if not wind:
+            check("guard", "Barierki przeciwśnieżne (śnieg się nie zsuwa)", p["guard"])
+        title("Kierunki wiatru")
+        num("axis", "Obrót układu kierunków", p["axis"], "°", "0° – wiatr wieje w stronę +X, 90° – w stronę +Y")
+        w = QWidget()
+        h = QHBoxLayout(w)
+        h.setContentsMargins(0, 0, 0, 0)
+        h.setSpacing(10)
+        for d in (0, 90, 180, 270):
+            cb = no_tr(QCheckBox(f"{fem_short((p['axis'] + d) % 360)}°"))
+            cb.setChecked(d in p["dirs"])
+            cb.toggled.connect(lambda on, d=d: self.flow_set("dirs", sorted(set(p["dirs"]) | {d} if on else set(p["dirs"]) - {d})))
+            self.flow_eds[f"d{d}"] = cb
+            h.addWidget(cb)
+        h.addStretch(1)
+        add("", w)
+        combo("quality", "Obliczenia", [(t, k) for k, t, _ in FLOW_QUALITY], p["quality"],
+              "Szybkie – do pierwszego przybliżenia. Dokładne i bardzo dokładne – gęstsza siatka powietrza i dłuższe uśrednianie")
+        if S is not None:
+            hh = S.top - S.ground
+            if wind:
+                info(f"Wysokość h = {fem_short(hh, 'm')}, szczytowe ciśnienie prędkości qp(h) = {fem_fmt(self.flow_site(p, hh)['qp'](hh), 'kN/m²')}.")
+            else:
+                info(f"Śnieg na gruncie sk = {fem_fmt(self.flow_sk(p), 'kN/m²')}.")
+                info("Powstanie przypadek równomierny (opad bez wiatru, najwięcej śniegu) i osobno zaspy dla każdego kierunku. Prędkość "
+                     "wiatru, przy której zaspy są największe, program znajduje sam w zakresie 4–10 m/s.")
+        r = s["res"]
+        if r is None:
+            buttons([("Policz", self.flow_run), ("Zamknij", self.code_stop)])
+            self._flow_note(info, wind)
+            return
+        title("Wynik")
+        cb = no_tr(QComboBox())
+        for c in r["cases"]:
+            cb.addItem(self.flow_case_name(s["flow"], c))
+        cb.setCurrentIndex(s["show"])
+        cb.currentIndexChanged.connect(self.flow_show)
+        self.flow_eds["show"] = cb
+        add("", cb)
+        c = r["cases"][s["show"]]
+        if len(c["val"]):
+            info(f"Od {fem_fmt(float(c['val'].min()), dec=2)} do {fem_fmt(float(c['val'].max()), dec=2)} kN/m²" + (
+                " (minus – ssanie)." if wind else " rzutu poziomego."))
+        if c.get("bars"):
+            info(f"Pręty: do {fem_fmt(self._bar_max(c), dec=2)} kN/m.")
+        elif wind and bars and any(have):
+            info("Wszystkie pręty są osłonięte.")
+        info("Wypadkowa [kN]: " + ", ".join(f"F{'xyz'[j]} = {fem_fmt(float(c['sum'][j]), dec=1)}" for j in range(3)) + ".")
+        if c.get("v10"):
+            info(f"Najbardziej niekorzystny wiatr w czasie opadu: {fem_short(c['v10'])} m/s" + (" (najwyższa zaspa)." if c.get("n") == 2 else
+                                                                                             " (najwięcej śniegu w zaspach)."))
+        if r.get("calm"):
+            info(tr("Kierunki, przy których zaspy nie powstają") + ": " + ", ".join(f"{fem_short(d)}°" for d in r["calm"]) + ". " +
+                 tr("Decyduje przypadek równomierny."))
+        n = sum(1 for x in r["cases"] if x["parts"])
+        buttons([(tr("Zastąp przypadki") if s["run"] else f"{tr('Dodaj przypadki obciążenia')} ({n})", self.flow_add)], 1)
+        buttons([("Policz ponownie", self.flow_run), ("Zamknij", self.code_stop)])
+        self._flow_note(info, wind)
+
+    @staticmethod
+    def _flow_note(info, wind):
+        if wind:
+            info("Obliczenia numeryczne zamiast współczynników z tablic dopuszcza PN-EN 1991-1-4, 1.5(1), gdy metoda jest sprawdzona. "
+                 "Wynik porównaj z przypadkiem „Wiatr zgodnie z normą”. Bez współczynnika cₛcd i bez tarcia (7.5).")
+        else:
+            info("Takie obliczenia PN-EN 1991-1-3, 1.5 dopuszcza po uzgodnieniu z inwestorem i właściwymi władzami. "
+                 "Wynik porównaj z przypadkiem „Śnieg zgodnie z normą”.")
+
+    def flow_clads(self, walls):
+        """The frame clad from the palette of the wind / the snow, then back to it."""
+        kind = self.code["flow"]
+        self.auto_clads(walls, [])
+        self.flow_start(kind)
+
+    def flow_show(self, n):
+        """The case of the result shown on the model."""
+        if self.code is None or not self.code.get("res"):
+            return
+        self.code["show"] = n
+        self._page_later()
+        QTimer.singleShot(0, self.redraw)
+
+    def flow_add(self):
+        s = self.code
+        if s["res"]["geo"] != self.flow_geo():
+            s["res"] = None
+            self._page_later()
+            raise fem_core().FemError("model zmienił się od obliczeń – policz ponownie")
+        self.flow_apply(s["res"], s["run"])
+
+    def scene_flow(self, sc, size):
+        """The surface in the wind (before the calculation), the pressures or the snow on it (after it)."""
+        s = self.code
+        wind = s["flow"] == "wiatr"
+        try:
+            S = self.flow_surface(s["p"])
+        except fem_core().FemError:
+            return
+        r = s["res"]
+        off = 0.0025 * size
+        if r is None:
+            if len(S.tri):
+                T = S.tri + (off * S.nrm * S.out[:, None])[S.panel][:, None]
+                sc["faces"].append(dict(P=T.reshape(-1, 3), c=np.tile([148.0, 184.0, 214.0, 120.0], (len(T), 1)), alpha=120))
+            sc["title"] = tr(FLOW_NAME[s["flow"]]) + " – " + tr("model do obliczeń")
+        else:
+            c = r["cases"][s["show"]]
+            sc["title"] = self.flow_case_name(s["flow"], c)
+            if c.get("bars"):                            # (arrows along the bars)
+                b, on = c["bars"], np.array(c["bars"]["on"])
+                n = np.linalg.norm(b["q"], axis=1)
+                top = max(float(n.max()), 1e-9)
+                A = b["q"] / top * 0.075 * size
+                for e in dict.fromkeys(b["on"]):
+                    k = np.nonzero(on == e)[0]
+                    k = k[::max(int(size / 45 / max(float(b["L"][k].mean()), 1e-9)), 1)]
+                    sc["arrows"] += [(b["P"][j] - A[j], b["P"][j], "") for j in k if n[j] > 0.04 * top]
+                j = int(np.argmax(n))
+                sc["tags"].append((b["P"][j] - A[j], f"max {fem_fmt(top, dec=2)} kN/m", FEM_LOAD_COL))
+        if r is not None and len(r["T"]):
+            of, cols, leg = flow_scale([x["val"] for x in r["cases"]], not wind)
+            up = np.where(r["S"].nrm[:, 2:] < 0, -1.0, 1.0)[:, 0] if not wind else r["S"].out
+            T = r["T"] + (off * r["S"].nrm * up[:, None])[r["W"]][:, None]
+            rgb = np.array([[*QColor(q).getRgb()[:3], 255] for q in cols], float)
+            sc["faces"].append(dict(P=T.reshape(-1, 3), c=rgb[of(c["val"])], alpha=255))
+            sc["legend"], sc["bands"] = leg, True
+        degs = fem_flow().directions(s["p"]["axis"], s["p"]["dirs"]) if r is None else [r["cases"][s["show"]]["deg"]]
+        P = S.points()
+        mid, R = (P.min(axis=0) + P.max(axis=0)) / 2, float(np.linalg.norm(np.ptp(P[:, :2], axis=0))) / 2
+        for d in degs:
+            if d is not None:
+                u = np.array([math.cos(math.radians(d)), math.sin(math.radians(d)), 0.0])
+                tip = np.array([mid[0], mid[1], mid[2]]) - (R + 0.03 * size) * u
+                sc["arrows"].append((tip - 0.14 * size * u, tip, ""))
+                sc["tags"].append((tip - 0.14 * size * u, f"{tr('wiatr')} {fem_short(d)}°", "#0f766e"))
+
+    def scene_maps(self, sc, xs, f, fill, segs, size):
+        """The computed wind / snow (loads of the kind "map") of the chosen case: the values in colours on the plates, arrows along
+        the bars; several in a combination – arrows everywhere."""
+        import kayenn_envelope as V
+        E = self.spec["els"]
+        got = [(x, *V.map_values(x)) for x in xs]
+        if not got:
+            return
+        one = len({x["case"] for x in xs}) == 1
+        plates = [g for g in got if g[1] is not None]
+        if plates and one:
+            snow = plates[0][0].get("out") is None
+            val = [f[x["case"]] * (np.linalg.norm(q, axis=1) if snow else -(V.unpack(x["q"])) * x["out"]) for x, P, q, a in plates]
+            of, cols, leg = flow_scale([v[a > 0] for v, (x, P, q, a) in zip(val, plates)], snow)
+            for v, (x, P, q, a) in zip(val, plates):
+                du, dv, o = (np.asarray(x[k], float) for k in ("du", "dv", "o"))
+                n = np.cross(du, dv)
+                n *= (1.0 if n[2] >= 0 else -1.0) / np.linalg.norm(n) if snow else x["out"] / np.linalg.norm(n) * (
+                    1.0 if n @ np.asarray(x["dir"], float) > 0 else -1.0)
+                C = P + 0.0025 * size * n
+                on = (a > 1e-9)
+                k = np.where(on, of(v), -1)
+                edge = on & (a < 0.999)
+                for c in np.unique(k[k >= 0]):
+                    e_ = np.nonzero((k == c) & edge)[0]
+                    if len(e_):
+                        fill(self._map_edges(x, P, e_, du, dv) + 0.0025 * size * n, cols[c], 255)
+                    q0 = C[(k == c) & ~edge]
+                    if not len(q0):
+                        continue
+                    t = np.stack([q0 - du / 2 - dv / 2, q0 + du / 2 - dv / 2, q0 + du / 2 + dv / 2, q0 - du / 2 - dv / 2, q0 + du / 2 + dv / 2,
+                                  q0 - du / 2 + dv / 2], axis=1)
+                    fill(t.reshape(-1, 3), cols[c], 255)
+                sc.setdefault("load_hits", []).append((C[on][::max(int(on.sum()) // 400, 1)], ("p", x["nr"])))
+            sc["legend"], sc["bands"] = leg, True
+        arrows = got if not one else [g for g in got if g[1] is None]
+        rows = []
+        M = fem_core_model()
+        for x, P, q, a in arrows:
+            v = q * f[x["case"]]
+            if P is None:
+                line, s = M._path(E[x["on"]])
+                line = np.asarray(line, float)
+                t = (np.arange(len(v)) + 0.5) / len(v) * float(s[-1])
+                P = np.stack([np.interp(t, s, line[:, j]) for j in range(3)], axis=1)
+                step = max(int(size / 45 / max(float(s[-1]) / len(v), 1e-9)), 1)
+            else:
+                P, v = P[a > 1e-9], v[a > 1e-9]
+                step = max(len(v) // 60, 1)
+            rows.append((x, P[::step], v[::step]))
+        for bar in (True, False):
+            R = [r for r in rows if (E[r[0]["on"]]["role"] == "pręty") == bar]
+            top = max((float(np.linalg.norm(v, axis=1).max()) for _, _, v in R if len(v)), default=0.0)
+            if top <= 0:
+                continue
+            best = None
+            for x, P, v in R:
+                A = v / top * 0.075 * size
+                n = np.linalg.norm(v, axis=1)
+                if x["nr"] is not None:
+                    sc.setdefault("load_hits", []).append((P - A, ("p", x["nr"])))
+                sc["arrows"] += [(b - d, b, "") for b, d, z in zip(P, A, n) if z > 0.04 * top]
+                if bar and len(P) > 1:
+                    segs(list(zip(P[:-1] - A[:-1], P[1:] - A[1:])), FEM_LOAD_COL, 1.0)
+                j = int(np.argmax(n))
+                if best is None or n[j] > best[0]:
+                    best = (float(n[j]), P[j] - A[j])
+            sc["tags"].append((best[1], f"max {fem_fmt(best[0], dec=2)} {'kN/m' if bar else 'kN/m²'}", FEM_LOAD_COL))
+
+    def _map_edges(self, x, P, cells, du, dv):
+        """The cells of a computed load on the edge of a surface cut to its outline: the triangles (n, 3) (kept until the next change)."""
+        if getattr(self, "_edge_keep", (None,))[0] != self._rev:
+            self._edge_keep = (self._rev, {})
+        keep, M = self._edge_keep[1], fem_core_model()
+        lu, lv = np.linalg.norm(du), np.linalg.norm(dv)
+        u, v = du / lu, dv / lv
+        T = np.asarray(self.el_geo(x["on"])["T"], float).reshape(-1, 3, 3)
+        out = []
+        for k in cells:
+            key = (x["on"], tuple(x["o"]), tuple(x["n"]), int(k))
+            if key not in keep:
+                p, got = P[k], []
+                q = np.stack([(T - p) @ u, (T - p) @ v], axis=-1)
+                near = np.all(q.min(axis=1) < [lu / 2, lv / 2], axis=1) & np.all(q.max(axis=1) > [-lu / 2, -lv / 2], axis=1)
+                box = [(-lu / 2, -lv / 2), (lu / 2, -lv / 2), (lu / 2, lv / 2), (-lu / 2, lv / 2)]
+                for t in q[near]:
+                    c = M.clip_convex(box, t)
+                    got += [[p + a[0] * u + a[1] * v for a in (c[0], c[j], c[j + 1])] for j in range(1, len(c) - 1)]
+                keep[key] = got
+            out += keep[key]
+        return np.asarray(out, float).reshape(-1, 3)
+
+    def flow_report(self, table, esc):
+        """The section of the report: how the wind and the snow were computed, the resultants."""
+        out = ""
+        for run in dict.fromkeys(r["cfd"]["run"] for r in self.flow_recs()):
+            R = self.flow_recs(run)
+            c, kind = R[0]["cfd"], R[0]["kind"]
+            p, wind = c["p"], kind == "wiatr"
+            how = "Obciążenie wiatrem z symulacji opływu (CFD)" if wind else "Obciążenie śniegiem z symulacji opadu i zawiewania (CFD)"
+            bars = dict(R[0].get("bars") or ())
+            face = c["lo"] is not None
+            rows = [(esc(r["to"]) + (f" (v = {fem_short(r['cfd']['v10'])} m/s)" if r["cfd"].get("v10") else ""),
+                     *((f"{fem_fmt(r['cfd']['lo'], dec=2)} … {fem_fmt(r['cfd']['hi'], dec=2)}",) if face else ()),
+                     *((fem_fmt(r.get("qmax") or 0.0, dec=2),) if bars else ()),
+                     *(fem_fmt(q, dec=1) for q in r["sum"][0])) for r in R]
+            out += table(how, ("Przypadek", *(("Powierzchnie [kN/m²]",) if face else ()), *(("Pręty – najwięcej [kN/m]",) if bars else ()),
+                               "Fx [kN]", "Fy [kN]", "Fz [kN]"), rows)
+            q = next(t for k, t, _ in FLOW_QUALITY if k == p["quality"])
+            t = [f"<span>Teren kategorii</span> {esc(p['cat'])}, <span>strefa</span> {esc(p['zone'])}, A = {fem_short(p['A'], 'm')}, h = {fem_short(c['h'], 'm')}, " +
+                 (f"qp(h) = {fem_fmt(c['qp'], 'kN/m²')}" if wind else f"sk = {fem_fmt(p['sk'], 'kN/m²')}") + f", <span>obliczenia</span>: <span>{q}</span>."]
+            out += "".join(f"<p>{x}</p>" for x in t)
+            t = []
+            out += table("Podstawa wyznaczenia obciążenia wiatrem CFD" if wind else "Podstawa wyznaczenia obciążenia śniegiem CFD",
+                         ("Wielkość", "Przyjęto", "Podstawa"), [tuple(esc(x) for x in q) for q in flow_basis(kind, c, face, bars)])
+            if c.get("calm"):
+                t.append("<span>Zaspy nie powstają przy kierunkach</span>: " + ", ".join(f"{fem_short(d)}°" for d in c["calm"]) + ".")
+            t.append(f"<span>„{FLOW_OWN[:1].upper() + FLOW_OWN[1:]}” – wartość ani sposób nie wynikają z normy; przyjął je twórca programu i ich "
+                     "zastosowanie ocenia projektant.</span>")
+            if self.flow_old(R[0]):
+                t.append("<b><span>Geometria modelu zmieniła się od tych obliczeń.</span></b>")
+            out += "".join(f"<p>{x}</p>" for x in t)
+        return out
+
+
+def fem_clad():
+    import kayenn_clad
+    return kayenn_clad
+
+
+class FemClad:
+    """Claddings (kayenn_clad) – surfaces that only hand their loads over to the bars, a part of FemWindow: drawing them, the ones
+    made automatically, openings, the direction of the transfer."""
+
+    def clads(self, els=None):
+        E = self.spec["els"]
+        return [i for i in (self.shown_ids() if els is None else els) if i in E and E[i].get("role") == "okładziny"]
+
+    def clad_at(self, x, y):
+        """(the number of the cladding under the cursor, the point on it) – None."""
+        r = self.pick(x, y, "faces") if self.spec["els"] and self.canvas.scene is not None else None
+        i = r.partition("/")[0] if r else None
+        if i is None or not self.clads([i]):
+            return None
+        pr = self.canvas._proj
+        r, up, w = self._view_axes(pr)
+        P0 = np.asarray(pr[0], float) + (x - pr[6]) / pr[1] * r - (y - pr[7]) / pr[1] * up
+        c, n = fem_clad().frame(self.spec["els"][i])[:2]
+        return i, (P0 + float((c - P0) @ n) / float(w @ n) * w).tolist()
+
+    def trim_at(self, x, y):
+        """What Utnij cuts: the line right under the cursor, else the cladding there."""
+        ln, c = self.line_at(x, y), self.clad_at(x, y)
+        if ln and c:
+            a, b, _ = self.canvas.project(self.canvas._proj, np.asarray([ln[1]], float))
+            if math.hypot(float(a[0]) - x, float(b[0]) - y) > 4:
+                return c
+        return ln or c
+
+    def set_clad(self, els, way=None, angle=None, bars=False, echo=True):
+        """CALCCLADDING: the transfer of the load – way 2 | 1, angle [°] of a one-way one (kayenn_clad.angle; None – across the bars),
+        bars – only these bars take it (None – chosen by the program, False – no change)."""
+        C, E = fem_clad(), self.E
+        els = [i for i in els if i in E and E[i].get("role") == "okładziny"]
+        if not els:
+            raise fem_core().FemError("zaznacz okładzinę")
+        if bars:
+            bars = [i for i in bars if i in E and E[i].get("role") == "pręty"]
+            if not bars:
+                raise fem_core().FemError("zaznacz pręty, które mają przejąć obciążenie")
+            for i in els:
+                if not C._candidates(self.spec, dict(E[i], bars=bars)):
+                    raise fem_core().FemError(f"żaden z tych prętów nie leży pod okładziną {i}")
+        cmd = f"CALCCLADDING {self.tgt(els)} " + ("AUTOBARS" if bars is None else f"BARS {self.tgt(bars)}" if bars else
+                                                  "TWOWAY" if way == 2 else "ONEWAY" + ("" if angle is None else f" {fem_num(angle)}"))
+        for i in els:
+            e = E[i]
+            if way == 2:
+                e["way"] = 2
+                e.pop("span", None)
+            elif way == 1:
+                e["way"] = 1
+                if i in self.draft:
+                    e.pop("span", None)
+                else:
+                    e["span"] = C.default_span(self.spec, e) if angle is None else C.direction(e, angle)
+            if bars is None:
+                e.pop("bars", None)
+            elif bars:
+                e["bars"] = list(bars)
+        if echo:
+            self.echo(cmd)
+        self._done(els, False)
+
+    def auto_clads(self, walls=True, els=None, echo=True):
+        """CALCCLADDING AUTO: the outline of the frame found, claddings put on the roof (and the walls); els – only these bars."""
+        M, C = fem_core_model(), fem_clad()
+        els = self.sel_els("pręty") if els is None else els
+        G = C.auto(self.spec, els, walls)
+        out = [i for i in (M.new(self.spec, "face", g, "okładziny", {k: v for k, v in self.draft["@clad"].items() if k != "role"})
+                           for g in G) if i is not None]
+        if not out:
+            raise fem_core().FemError("te miejsca mają już okładziny" if self.clads(list(self.spec["els"])) else
+                                      "nie udało się znaleźć obrysu szkieletu – narysuj okładziny ręcznie")
+        for i in out:
+            e = self.spec["els"][i]
+            if e.get("way") == 1:
+                e["span"] = C.default_span(self.spec, e)
+        if echo:
+            self.echo("CALCCLADDING AUTO" + ("" if walls else " ROOF") + (f" ON {self.tgt(els)}" if els else ""))
+        if self.tool is not None:
+            self.set_tool(None, echo=False)
+        self.sel = list(out)
+        self._edited(tr("Dodano okładziny") + f": {len(out)}.")
+        return out
+
+    def cut_clad(self, i, q=None, contours=(), echo=True):
+        """CALCTRIM: the part of a cladding round the point q cut off along the lines on it, or what lies in the contours."""
+        got = fem_clad().cut(self.spec, i, q, contours, self.shown_ids())
+        if echo:
+            self.echo(f"CALCTRIM {i} {fem_pt(q)}")
+        self._edited()
+        return got
+
+    def _contours(self, els):
+        """The closed contours among the elements that can cut a cladding."""
+        E, out = self.spec["els"], []
+        for i in els:
+            e = E[i]
+            if e.get("role") in (None, "", "otwory"):
+                if e["g"] == "face":
+                    out.append(e["p"][0])
+                elif e["g"] == "line" and e.get("c"):
+                    out.append(e["p"])
+        return out
+
+    def cut_by(self, clads, els, echo=True):
+        """CALCCLADDING … CUT: the closed contours cut out of the claddings; drawn openings are used up."""
+        L = self._contours(els)
+        if not L:
+            raise fem_core().FemError("zaznacz okładzinę i zamknięty kontur leżący na niej")
+        E = self.spec["els"]
+        cmd = f"CALCCLADDING {self.tgt(clads)} CUT {self.tgt(els)}"
+        for i in clads:
+            fem_clad().cut(self.spec, i, None, L)
+        if echo:
+            self.echo(cmd)
+        gone = [i for i in els if E[i].get("role") == "otwory" and not self._under(E[i]["p"][0] if E[i]["g"] == "face" else E[i]["p"])[1]]
+        if gone:
+            fem_core_model().remove(self.spec, gone, remember=False)
+        self._edited()
+
+    def _under(self, P):
+        """([claddings], [plates]) under a contour lying on them."""
+        got = self.load_hosts("lrect", P)[1]
+        c = self.clads(got)
+        return c, [i for i in got if i not in c]
+
+    def scene_clad(self, i, fill, segs, size, sel=False):
+        """A cladding: a translucent surface with the sign of the transfer in its middle – crossed arrows (both ways), one arrow with
+        two heads (one way)."""
+        e, g = self.spec["els"][i], self.el_geo(i)
+        fill(g["T"], FEM_ROLE_COL["okładziny"], 80)
+        segs(g["S"], "#0f766e", 1.2)
+        self.clad_sign(e, g, segs, size)
+
+    def clad_sign(self, e, g, segs, size):
+        c, n, h, s = fem_clad().frame(e)
+        T = np.asarray(g["T"], float).reshape(-1, 3, 3)
+        a = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1) / 2
+        P = np.asarray(e["p"][0], float)
+        f = lambda Q: np.stack([(np.asarray(Q, float) - c) @ h, (np.asarray(Q, float) - c) @ s], axis=-1)
+        lps = [f(lp) for lp in e["p"]]
+        # the place farthest from the edges: the centroid, else the best of a few points
+        m0 = (T.mean(axis=1) * a[:, None]).sum(axis=0) / max(a.sum(), 1e-12)
+        q = np.vstack([f(m0)[None], f(T.mean(axis=1))])
+        lo, hi = lps[0].min(axis=0), lps[0].max(axis=0)
+        u, v = np.meshgrid(*(lo[k] + (hi[k] - lo[k]) * (np.arange(12) + 0.5) / 12 for k in (0, 1)))
+        q = np.vstack([q, np.column_stack([u.ravel(), v.ravel()])])
+        C = fem_clad()
+        d = np.where(C._inside(q, lps), C._edge_dist(q, lps), 0.0)
+        k = 0 if d[0] > 0.6 * d.max() else int(np.argmax(d))
+        r = min(0.07 * size, 0.7 * float(d[k]))
+        if r <= 0:
+            return
+        at = c + q[k][0] * h + q[k][1] * s
+        if e.get("way") == 1:
+            x = np.asarray(e.get("span") or C.default_span(self.spec, e), float)
+        else:                                            # (along the edges)
+            x = np.roll(P, -1, axis=0) - P
+            x = x[int(np.argmax(np.linalg.norm(x, axis=1)))]
+        x = x - (x @ n) * n
+        x = x / np.linalg.norm(x)
+        y = np.cross(n, x)
+        out = []
+        for p, w in ((x, y),) if e.get("way") == 1 else ((x, y), (y, x)):
+            for z in (1, -1):
+                tip = at + z * r * p
+                out += [(at, tip), (tip, tip - z * 0.3 * r * p + 0.2 * r * w), (tip, tip - z * 0.3 * r * p - 0.2 * r * w)]
+        for o in (0.0015, -0.0015):                      # (over the surface seen from both sides)
+            segs([(a_ + o * size * n, b_ + o * size * n) for a_, b_ in out], "#134e4a", 2.2)
+
+    def _clad_rows(self, els, add, title, info, buttons):
+        """The palette of claddings: the way of the load to the bars, the bars taking it, openings."""
+        C, E = fem_clad(), self.E
+        draft = els[0] in self.draft
+        self.clad_eds = {}
+        if not draft:
+            info("Przekazuje obciążenie na pręty, na których leży. Nie ma materiału, grubości ani ciężaru i nie usztywnia konstrukcji.")
+        title("Przekazywanie obciążenia")
+        ways = {int(E[i].get("way") or 2) for i in els}
+        cb = QComboBox()
+        for w, t in ((2, "dwukierunkowe"), (1, "jednokierunkowe")):
+            cb.addItem(t, w)
+        cb.setCurrentIndex(cb.findData(next(iter(ways))))
+        cb.setToolTip("Dwukierunkowe – na najbliższe pręty, w polu między czterema belkami trójkąty i trapezy. Jednokierunkowe – tylko "
+                      "wzdłuż wybranego kierunku, jak blacha trapezowa")
+        cb.activated.connect(lambda n: self._try(lambda: self.set_clad(els, way=cb.itemData(n))))
+        self.clad_eds["way"] = cb
+        add("Praca", cb, "", len(ways) > 1)
+        if ways == {1} and draft:
+            info("Kierunek – w poprzek prętów. Zmienisz go po narysowaniu.")
+        elif ways == {1}:
+            deg = [C.angle(E[i]) for i in els]
+            e = self._num_edit(deg[0], lambda v: v is not None and self._try(lambda: self.set_clad(els, way=1, angle=v)),
+                               tip="W płaszczyźnie okładziny: 0° – poziomo (na płaskim dachu wzdłuż osi X), 90° – w górę połaci albo ściany")
+            self.clad_eds["angle"] = e
+            add("Kierunek", e, "°", max(deg) - min(deg) > 0.01)
+
+            def turn():
+                for i, d in zip(els, deg):
+                    self.set_clad([i], way=1, angle=(d + 90) % 180)
+            buttons([("Obróć o 90°", turn), ("W poprzek prętów", lambda: self.set_clad(els, way=1))])
+        if draft:
+            return
+        title("Pręty przejmujące obciążenie")
+        segs = C.bar_segs(self.spec)
+        got = [b for i in els for b in ((C.carry(self.spec, i, segs).bars if len(els) <= 8 else [g[0] for g in C._candidates(self.spec, E[i], segs)]))]
+        got = [b for b in fem_core_model().ids(self.spec) if b in set(got)]
+        own = any(E[i].get("bars") for i in els)
+        if got:
+            no_tr(info("")).setText(self.els_text(got) + (f" ({tr('wybrane ręcznie')})" if own else ""))
+            buttons([("Zaznacz te pręty", lambda: self.select(got))] + (
+                [("Przywróć automatyczne", lambda: self.set_clad(els, bars=None))] if own else []))
+            if not own:
+                info("Aby wybrać je ręcznie, zaznacz z klawiszem Ctrl okładzinę i pręty.")
+        else:
+            info("Pod okładziną nie ma prętów, które mogłyby przejąć obciążenie. Dodaj rygle albo płatwie w jej płaszczyźnie.")
+        title("Otwory")
+        info("Narysuj na okładzinie kontur (Linia), wybierz Utnij i kliknij jego wnętrze. Prostokątny otwór wytniesz od razu narzędziem Otwór.")
+        buttons([("Utnij", lambda: self.set_tool("trim")), ("Otwór", lambda: self.set_tool("opening"))])
+
+    def _clad_mixed(self, els, info, buttons):
+        """Claddings selected together with bars or with contours: what can be done with them."""
+        E = self.spec["els"]
+        c = self.clads(els)
+        bars = [i for i in els if E[i].get("role") == "pręty"]
+        rest = [i for i in els if i not in c and i not in bars]
+        out = []
+        if bars and not rest:
+            out.append(("Przekazuj obciążenie tylko na te pręty", lambda: self.set_clad(c, bars=bars)))
+        if rest and not bars and len(self._contours(rest)) == len(rest):
+            out.append(("Wytnij otwór tym konturem", lambda: self.cut_by(c, rest)))
+        if out:
+            buttons(out, 1)
+
+    def _clad_auto_rows(self, title, info, buttons):
+        title("Okładziny automatycznie")
+        n = len(self.sel_els("pręty"))
+        info(f"Program znajdzie obrys zaznaczonych prętów ({n}) i położy na nim okładziny." if n else
+             "Program znajdzie obrys szkieletu i położy na nim okładziny. Aby wziąć jego część, zaznacz ją przedtem.")
+        buttons([("Dach i ściany", lambda: self.auto_clads(True)), ("Tylko dach", lambda: self.auto_clads(False))])
+
+
+class FemWindow(FemCad, FemParts, FemFlow, FemClad, QWidget):
     """The calculation window (internally: KAYENN FEM): the 3D view on the whole window, the panels float over it.
     Three modes: Model (the geometry, what its elements are, supports, the mesh), Obciążenia, Wyniki. What can be done
     follows from the selection (`sel` – references, see kayenn_model) – the palette on the right, the menu under the
@@ -17469,10 +19152,20 @@ class FemWindow(FemCad, FemParts, QWidget):
         if fem_core_model().is_old(self.spec):           # a calculation of the versions with layers
             self.spec = fem_core_model().from_layers(self.spec)
         fem_core_model().set_weight(self.spec, fem_core_model().weight_case(self.spec))   # (older files: any multipliers)
+        old = self.spec.pop("buckling", None) or {}      # (older files: the buckling set apart, one kind of the analysis)
+        kind, n = self.spec.pop("analysis", None), self.spec.pop("modes", None)
+        if old.get("modes"):
+            kind, n = "buckling", old["modes"]
+        if kind in [a[0] for a in FEM_ANALYSES] and not self.spec.get("analyses"):
+            self.spec["analyses"] = {kind: dict(on=True, n=int(n or FEM_MODES_N))}
+        self._static_view = None                         # the quantity and deformation shown before the modes
+        self.sup_cur = FEM_SUPPORTS[0][0]
+        self.suptypes()                                  # (the kinds of supports – before the history starts)
         self._low = None                                 # (the property `low`)
         self.md = self.fe = None
         self.mode, self.filter, self.sel = "model", "elements", []
-        self.last_fix = list(FEM_SUPPORTS[0][1])         # the kind of support given last
+        self.sup_cur = FEM_SUPPORTS[0][0]                # the kind of support of the tool Podpora (its name)
+        self.ref_deg = 4                                 # the degree of the tool Zagęszczenie (2, 4, 8)
         self.import_warn = []
         self._rev = 0                                    # changes with the model (the pictures and picking made again)
         self._geo, self._hl, self._pidx, self._box, self._cols = {}, {}, None, None, None
@@ -17495,6 +19188,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         # Widok → Widoczność: the kinds of things shown, the hidden elements; Zakres widoku: the section (None – the
         # whole model; dict(mode x|y|z, p, n) – a plane, the side of n hidden; dict(mode box, box, face))
         self.vis = dict(kinds={k: True for k in FEM_VIS_KINDS}, hidden=set(), sect=None, glass=False)
+        self.disp = {k: False for k in FEM_SHOW}       # the quick toggles of the view (the toolbar, Widok → Pokaż)
         self._clip_dlg = None
         self._vis_dlg = None
         self._redraw_s = 0.0
@@ -17504,6 +19198,8 @@ class FemWindow(FemCad, FemParts, QWidget):
         # Narzędzia: the tool of a click on the view, the readings (nodes) and measurements (node pairs) on the view
         self.tool = None
         self.probes, self.measures, self._m_first = [], [], None
+        self.mark_sel = set()                            # the selected labels (keys of mark_keys)
+        self.load_sel = None                             # the load chosen: ("a", ref) | ("p", nr) | ("c", code id)
         self._tool_f, self._lin_s = 0.0, 1.0
         self._mat_db = False                             # „Dodaj do bazy” checked in the material editor
         self._cad_init()
@@ -17580,8 +19276,7 @@ class FemWindow(FemCad, FemParts, QWidget):
             h.addWidget(b)
             self.mode_btns[k] = b
         # the load cases and combinations
-        self.p_cases = FemChips(c, self.step_case)
-        self.chips_lay, self.chips = self.p_cases.lay, {}
+        self.p_cases = FemCaseBox(c, self.set_result)
         # the tools
         self.p_tools, self.tools_lay = fem_panel(c, horizontal=True, spacing=2)
         self.tool_btns = {}
@@ -17606,11 +19301,9 @@ class FemWindow(FemCad, FemParts, QWidget):
             for m in modes:
                 self.tool_sets[m].append(b)
             return b
-        tool("import", "Wczytaj", "file", "Geometria z rysunku AutoCADa (DXF albo DWG)",
-             lambda checked=False: self.import_dialog(), ("model",))
-        for i, (k, lab, _) in enumerate(FEM_FILTERS):
+        for k, lab, _ in FEM_FILTERS:
             tool(k, lab, k, FEM_FILTER_TIP[k], lambda checked=False, k=k: self.set_filter(k), ("model", "loads"),
-                 check=True, sep=i == 0)
+                 check=True)
         tool("support", "Podpora", "support", "Podpora w zaznaczonych miejscach; bez zaznaczenia – klikaj kolejne punkty, "
              "krawędzie albo ściany (Esc – koniec)", lambda checked=False: self.tool_support(), ("model",), check=True,
              sep=True)
@@ -17622,20 +19315,11 @@ class FemWindow(FemCad, FemParts, QWidget):
             tool(t, {"lforce": "Siła", "lline": "Linia", "lrect": "Prostokąt", "larea": "Obszar"}[t], icon, FEM_LOAD_TIP[t],
                  lambda checked=False, t=t: self.set_tool(None if self.tool == t else t), ("loads",), check=True,
                  sep=t == "lforce")
-        tool("code", "Śnieg, wiatr", "code", "Śnieg albo wiatr z listy projektu na modelu obliczeń",
-             lambda checked=False: self.code_stop() if self.code is not None else self.code_start(), ("loads",), check=True)
-        tool("addcase", "Przypadek", "plus", "Nowy przypadek obciążeń", lambda checked=False: self.add_case(show=True),
-             ("loads",), sep=True)
-        tool("addcombo", "Kombinacja", "plus", "Nowa kombinacja przypadków", lambda checked=False: self.add_combo(show=True),
-             ("loads",))
-        tool("deform", "Deformacja", "deform", "Model odkształcony", lambda on: self.set_deform(bool(on), echo=True),
-             ("results",), check=True)
-        tool("anim", "Animacja", "anim", "Animacja deformacji – od kształtu początkowego do odkształconego i z powrotem",
-             lambda on: self.set_animate(on), ("results",), check=True)
         tool("probe", "Odczyt", "probe", "Odczyt wartości w węźle – klikaj węzły (Esc – koniec)",
-             lambda on: self.set_tool("probe" if on else None), ("results",), check=True, sep=True)
-        tool("measure", "Pomiar", "measure", "Odległość dwóch węzłów – dwa kliknięcia (Esc – koniec)",
-             lambda on: self.set_tool("measure" if on else None), ("results",), check=True)
+             lambda on: self.set_tool("probe" if on else None), ("results",), check=True)
+        tool("measure", "Pomiar", "measure", "Odległość dwóch punktów – dwa kliknięcia (Esc – koniec); w wynikach – "
+             "dwóch węzłów siatki", lambda on: self.set_tool("measure" if on else None), ("model", "loads", "results"),
+             check=True, sep=True)
         self.btn_run = tool("run", "Oblicz", "run", "Siatka i rozwiązanie wszystkich przypadków",
                             lambda checked=False: self.run("solve"), ("model", "loads", "results"), sep=True)
         # drawing and editing (the drawings only – the names in the tooltips and in the menus)
@@ -17657,6 +19341,22 @@ class FemWindow(FemCad, FemParts, QWidget):
             b._icon = icon
             h.addWidget(b)
             self.cad_btns[t] = b
+        # the quick visibility – its own bar to the right of the command line (the drawings only)
+        self.p_show, h = fem_panel(c, horizontal=True, margins=(4, 1, 4, 1), spacing=1)
+        for k, lab, icon, _ in FEM_SHOW_BTNS:
+            b = QPushButton("")
+            b.setObjectName("seg")
+            b.setIcon(fem_icon(icon))
+            b.setIconSize(QSize(18, 18))
+            b.setFixedSize(34, 28)                       # (on – a light tint: the coloured drawings stay legible)
+            b.setStyleSheet("QPushButton#seg { padding: 0px; } QPushButton#seg:checked { background: #dbe7ff; "
+                            f"border: 1px solid {ACCENT}; }}")
+            b.setCheckable(True)
+            b.setToolTip(lab)
+            b.setAccessibleName(lab)
+            b.clicked.connect(lambda on, k=k: self._try(lambda: self.set_show(k, on)))
+            h.addWidget(b)
+            self.tool_btns["show_" + k] = b
         # the groups
         self.p_groups = FemGroups(self)
         # the palette
@@ -17695,7 +19395,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         sc.setWidget(w)
         self.pages[key] = self.stack.addWidget(sc)
 
-    PANEL_W = 356
+    PANEL_W = 384
 
     def place_panels(self):
         """The panels in their places over the view (the palette on the right – over the whole height)."""
@@ -17712,7 +19412,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         self.p_mode.move(g, g)
         x = g + self.p_mode.width() + 10
         self.p_cases.setVisible(self.mode != "model")
-        self.p_cases.setGeometry(x, g + 3, max(room - x + g, 60), 32)
+        self.p_cases.setGeometry(x, g + 3, self._cases_width(), 32)
         vis = self.tool_sets[self.mode]
         for s in {id(z): z for lst in self.tool_sets.values() for z in lst}.values():
             s.setVisible(s in vis)
@@ -17733,6 +19433,10 @@ class FemWindow(FemCad, FemParts, QWidget):
             self.p_draw.adjustSize()
             self.p_draw.move(g, top - 2)
             top += self.p_draw.height() + 6
+        for k, _, _, modes in FEM_SHOW_BTNS:
+            self.tool_btns["show_" + k].setVisible(self.mode in modes)
+        self.p_show.layout().activate()
+        self.p_show.adjustSize()
         left = 0
         show = self.mode != "results" and bool(self.spec["els"])
         self.p_groups.setVisible(show)
@@ -17743,9 +19447,11 @@ class FemWindow(FemCad, FemParts, QWidget):
             left = self.p_groups.width() + g
         c.margins = [left, top, right, 66]
         inp = self.ticker.inp
-        inp.setFixedWidth(max(min(420, W - right - 2 * g), 160))
+        inp.setFixedWidth(max(min(420, W - right - 3 * g - self.p_show.width()), 160))
         inp.setFixedHeight(32)
-        inp.move(int(max((W - right - inp.width()) / 2, g)), H - 42)
+        inp.move(g, H - 42)                              # (on the left – under the entries of the console)
+        self.p_show.move(2 * g + inp.width(), H - 26 - self.p_show.height() // 2)
+        self.p_show.raise_()
         inp.raise_()
         c.place_handle()
         if self.ticker.isVisible():
@@ -17783,21 +19489,26 @@ class FemWindow(FemCad, FemParts, QWidget):
         for k, a in self.mode_acts.items():
             a.setChecked(k == self.mode)
         self._sync_tools()
-        self.sync_chips()
+        self.sync_cases()
         self.place_panels()
 
     def _sync_tools(self):
         on = {k: k == self.filter for k, _, _ in FEM_FILTERS}
         on.update({k: self.tool == k for k in ("support", "refine", "probe", "measure", *FEM_LOAD_AS)})
-        on.update(deform=self.deform, anim=self.animating, code=self.code is not None)
         for k, v in on.items():
             self.tool_btns[k].setChecked(bool(v))
             self.tool_btns[k].setIcon(fem_icon(k, "#ffffff" if v else "#374151"))
-        have, geo = self.current_result() is not None, bool(self.spec["els"])
-        for k, v in dict(deform=have, anim=have, probe=self.md is not None, measure=self.md is not None).items():
+        geo = bool(self.spec["els"])
+        for k, v in dict(probe=self.md is not None,
+                         measure=self.md is not None if self.mode == "results" else geo).items():
             self.tool_btns[k].setEnabled(v)
-        for k in ("support", "refine", "mesh", "run", "code", *FEM_LOAD_AS):
+        for k in ("support", "refine", "mesh", "run", *FEM_LOAD_AS):
             self.tool_btns[k].setEnabled(geo and self._job is None)
+        tips = {k: t for k, _, t, _ in self.flow_items()}
+        for k, b in getattr(self, "code_btns", {}).items():
+            bare = k == ("cfd", "śnieg") and geo and not self.flow_faces()
+            b.setEnabled(geo and self._job is None and not bare)
+            b.setToolTip(FLOW_NO_SNOW[:1].upper() + FLOW_NO_SNOW[1:] + "." if bare else tips[k])
         for k, b in self.cad_btns.items():
             b.setChecked(self.tool == k)
             b.setIcon(fem_icon(b._icon, "#ffffff" if self.tool == k else "#374151"))
@@ -17815,40 +19526,30 @@ class FemWindow(FemCad, FemParts, QWidget):
         for k, a in self.filter_acts.items():
             a.setChecked(k == what)
 
-    def sync_chips(self):
-        """The load cases and combinations as buttons (the wheel, ← → – the next one)."""
-        names = self.result_names() if self.mode == "results" else \
-            [c["name"] for c in self.spec["cases"]] + [c["name"] for c in self.spec.get("combos", [])]
-        if list(self.chips) != names:
-            _clear_layout(self.chips_lay)
-            self.chips.clear()
-            for n in names:
-                b = no_tr(QPushButton(n))
-                b.setObjectName("chip")
-                b.setCheckable(True)
-                b.clicked.connect(lambda checked=False, n=n: self.set_result(n))
-                self.chips_lay.addWidget(b)
-                self.chips[n] = b
-            self.chips_lay.addStretch(1)
-        for n, b in self.chips.items():
-            b.setChecked(n == self.result_name)
-        if self.result_name in self.chips:
-            QTimer.singleShot(0, self._chip_visible)
+    def sync_cases(self):
+        """The list of the load cases, combinations and modes over the view."""
+        lab = self.result_label
+        modes = {k: [r.name for r in self.res if getattr(r, k, None)] if self.mode == "results" else []
+                 for k in ("buckling", "modal")}
+        self.p_cases.fill([(t, [(n, lab(n)) for n in ns]) for t, ns in (
+            ("Przypadki", [c["name"] for c in self.spec["cases"]]),
+            *((kayenn_combos.SETS[ls][1] if ls else "Kombinacje własne",
+               [c["name"] for c in self.spec.get("combos", []) if (c.get("ls") or "") == ls])
+              for ls in (*kayenn_combos.SETS, "")),
+            ("Wyboczenie", modes["buckling"]), ("Drgania własne", modes["modal"]))], self.result_name)
+        if self.p_cases.width() != self._cases_width():
+            self.place_panels()
 
-    def _chip_visible(self):
-        try:
-            b = self.chips.get(self.result_name)
-            if b is not None:
-                self.p_cases.ensureWidgetVisible(b, 30, 0)
-        except RuntimeError:                             # (the window closed meanwhile)
-            pass
+    def _cases_width(self):
+        """As wide as the longest name, up to the view cube."""
+        right = self.PANEL_W + 10 if self.panel_on else 0
+        room = self.canvas.width() - right - 158 - self.p_mode.width()
+        return int(max(min(max(getattr(self.p_cases, "text_w", 0) + 50, 200), 460, room), 60))
 
     def step_case(self, d):
-        """The next / previous load case (combination, buckling mode)."""
-        names = list(self.chips)
-        if self.mode != "model" and names:
-            i = names.index(self.result_name) if self.result_name in names else 0
-            self.set_result(names[(i + d) % len(names)])
+        """The next / previous load case (combination, mode)."""
+        if self.mode != "model":
+            self.p_cases.step(d)
 
     # ------------------------------------------------------------------ the selection
     def sel_els(self, role=None):
@@ -17876,7 +19577,9 @@ class FemWindow(FemCad, FemParts, QWidget):
             new = [r for r in self.sel if not (toggle and r in refs)] + [r for r in refs if r not in self.sel]
         else:
             new = refs
+        self.load_sel = None
         if new == self.sel:
+            self.canvas.update()
             return
         self.sel = new
         if echo:
@@ -17895,7 +19598,9 @@ class FemWindow(FemCad, FemParts, QWidget):
             a.setEnabled(bool(self.sel))
 
     def shown_ids(self):
-        return [i for i in fem_core_model().ids(self.spec) if self.vis_layer(i, self.spec["els"][i].get("role"))]
+        E, res = self.spec["els"], self.mode == "results" and self.md is not None        # (claddings do not cover the results)
+        return [i for i in fem_core_model().ids(self.spec) if self.vis_layer(i, E[i].get("role")) and not (
+            res and E[i].get("role") == "okładziny")]
 
     def ungrouped(self):
         inn = {i for g in self.spec["groups"] for i in g["els"]}
@@ -18153,19 +19858,31 @@ class FemWindow(FemCad, FemParts, QWidget):
         """A single straight line: the element itself is its edge."""
         return self.spec["els"][i]["g"] == "line" and len(self.el_geo(i)["S"]) == 1
 
-    def pick_window(self, r0, r1, what=None):
+    def pick_window(self, r0, r1, what=None, poly=None, cross=None):
         """The references in the selection window: from the left – those wholly inside, from the right – also
-        crossed."""
+        crossed. poly – a free selection (lasso, [(x, y)] of the view) instead of the rectangle, cross – its kind."""
         what = what or self.filter
         ix = self._pick_index()
         els, pr, pj = ix["els"], self.canvas._proj, self.canvas.project
-        x0, x1 = sorted((r0[0], r1[0]))
-        y0, y1 = sorted((r0[1], r1[1]))
-        cross = r1[0] < r0[0]
+        if poly is not None:
+            poly = np.asarray(poly, float)
+            if len(poly) > 240:                          # (a long lasso thinned – the shape stays)
+                poly = poly[np.linspace(0, len(poly) - 1, 240).astype(int)]
+            x0, y0 = poly.min(axis=0)
+            x1, y1 = poly.max(axis=0)
+        else:
+            x0, x1 = sorted((r0[0], r1[0]))
+            y0, y1 = sorted((r0[1], r1[1]))
+            cross = r1[0] < r0[0]
 
         def inside(P):
             a, b, _ = pj(pr, P)
-            return (a >= x0) & (a <= x1) & (b >= y0) & (b <= y1)
+            box = (a >= x0) & (a <= x1) & (b >= y0) & (b <= y1)
+            if poly is None or not box.any():
+                return box
+            k = np.nonzero(box)[0]
+            box[k] = fem_in_poly(a[k], b[k], poly)
+            return box
         if what == "points":
             if not len(ix["V"]):
                 return []
@@ -18175,9 +19892,17 @@ class FemWindow(FemCad, FemParts, QWidget):
             return fem_core_model().canon(self.spec, got)
 
         def crossed(S):
-            """The segments having a point in the window (Liang–Barsky)."""
+            """The segments having a point in the window (Liang–Barsky; a lasso – an end inside or an edge crossed)."""
             a, b, _ = pj(pr, S.reshape(-1, 3))
             a, b = a.reshape(-1, 2), b.reshape(-1, 2)
+            if poly is not None:
+                hit = np.zeros(len(a), bool)
+                near = ~((a.max(axis=1) < x0) | (a.min(axis=1) > x1) | (b.max(axis=1) < y0) | (b.min(axis=1) > y1))
+                k = np.nonzero(near)[0]
+                if len(k):
+                    ins = fem_in_poly(a[k].reshape(-1), b[k].reshape(-1), poly).reshape(-1, 2).any(axis=1)
+                    hit[k] = ins | fem_seg_hits_poly(a[k], b[k], poly)
+                return hit
             t0, t1 = np.zeros(len(a)), np.ones(len(a))
             for q, d, lo, hi in ((a[:, 0], a[:, 1] - a[:, 0], x0, x1), (b[:, 0], b[:, 1] - b[:, 0], y0, y1)):
                 flat = np.abs(d) < 1e-9
@@ -18283,20 +20008,32 @@ class FemWindow(FemCad, FemParts, QWidget):
             self._pick_slow = self._rev
         return r
 
-    def view_click(self, x, y, add=False):
+    def view_click(self, x, y, add=False, window=False):
         """A click on the view: an element (the kind of the filter) selected – Ctrl / Shift: joined or removed; an
-        empty place – the first corner of the selection window, the next click – the other one."""
+        empty place – nothing selected; with Ctrl (window) – the first corner of the selection window, the next click –
+        the other one (the user's rule: no selection window without Ctrl)."""
         c = self.canvas
+        k = self.mark_at(x, y) if c.rubber is None else None
+        if k is not None:                                # a label of a reading / measurement
+            self.select_mark(k, add)
+            return
+        if self.mark_sel:
+            self.mark_sel = set()
+            c.update()
         if c.rubber is not None:
             r0, c.rubber = c.rubber, None
-            self.select(self.pick_window(r0, (x, y)), add=add)
+            self.select(self.pick_window(r0, (x, y)), add=True)
             c.update()
+            return
+        k = self.load_at(x, y) if self.mode == "loads" else None
+        if k is not None:                                # an arrow / the value of a load: the load chosen
+            self.select_load(k, add)
             return
         ref = self.pick(x, y)
         if ref is None:
             if not add:
                 self.select([])
-            if self.spec["els"] and c.scene is not None:
+            if window and self.spec["els"] and c.scene is not None:
                 c.rubber = (x, y)
             return
         self.select([ref], add=add, toggle=True)
@@ -18379,6 +20116,17 @@ class FemWindow(FemCad, FemParts, QWidget):
         first_solid = role == "bryły" and not any(e.get("role") == "bryły" for e in self.spec["els"].values())
         got = M.set_role(self.spec, fit, role)
         self.echo(cmd)
+        if role == "otwory":                             # (on claddings only – cut out at once)
+            for i in list(got):
+                lp = self.spec["els"][i]["p"]
+                lp = lp[0] if self.spec["els"][i]["g"] == "face" else lp
+                clads, plates = self._under(lp)
+                for c in clads:
+                    fem_clad().cut(self.spec, c, None, [lp])
+                if clads and not plates:
+                    M.remove(self.spec, [i], remember=False)
+                    got.remove(i)
+            sel = [r for r in sel if r in self.spec["els"]] if len(got) < len(fit) else sel
         if first_solid:                                  # thin solids need smaller elements
             self.spec["mesh"]["size"] = min(float(self.spec["mesh"].get("size", 0.5)), M.guess_size(self.spec))
         self.sel = got if set(sel) == set(els) else [r for r in sel if M.ref_geo(self.spec, r) is not None]
@@ -18407,7 +20155,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         did = False
         top = sub or key                                 # only the elements having this property
         fit = {**dict.fromkeys(("sec", "praca", "nosnosc", "angle", "ey", "ez", "zebro"), ("pręty",)),
-               **dict.fromkeys(("t", "stan"), ("płyty",)), "pekanie": ("płyty", "bryły")}.get(top, ("pręty", "płyty", "bryły"))
+               **dict.fromkeys(("t", "stan"), ("płyty",)), "pekanie": ("płyty", "bryły"), **dict.fromkeys(("way", "span", "bars"), ())}.get(top, ("pręty", "płyty", "bryły"))
         els = [i for i in els if E[i].get("role") in fit]
         for i in els:
             pr = E[i]
@@ -18463,8 +20211,120 @@ class FemWindow(FemCad, FemParts, QWidget):
             raise fem_core().FemError(what + " – w bryle wskaż ścianę, krawędź albo punkt")
         return refs
 
-    def set_support(self, refs, fix, k=None, echo=True):
-        """CALCSUPPORT: fix – 6 × 0/1 (None – the support removed), k – 6 spring constants."""
+    # --- the kinds of supports of the model (spec["suptypes"] – [{name, fix, k}]; a support keeps the name of its kind)
+    def suptypes(self):
+        """The kinds of supports of the model: the three basic ones, then those given here (older models – made from
+        their supports)."""
+        m = self.spec
+        if "suptypes" not in m:
+            T = [dict(name=n, fix=list(f), k=[0.0] * 6) for n, f, _ in FEM_SUPPORTS]
+            for s in m["sup"].values():
+                k = [float(x or 0) for x in s.get("k") or [0.0] * 6]
+                fix = [int(bool(x)) for x in s.get("fix") or [0] * 6]
+                t = next((t for t in T if t["fix"] == fix and t["k"] == k), None)
+                if t is None:
+                    t = dict(name=self._new_sup_name(T), fix=fix, k=k)
+                    T.append(t)
+                s["name"] = t["name"]
+            m["suptypes"] = T
+        return m["suptypes"]
+
+    @staticmethod
+    def _new_sup_name(T):
+        n = 1
+        while any(t["name"] == f"{tr('Podpora')} {n}" for t in T):
+            n += 1
+        return f"{tr('Podpora')} {n}"
+
+    def suptype(self, name):
+        return next((t for t in self.suptypes() if t["name"] == name), None)
+
+    def cur_suptype(self):
+        t = self.suptype(self.sup_cur)
+        if t is None:
+            t = self.suptypes()[0]
+            self.sup_cur = t["name"]
+        return t
+
+    def sup_count(self, name):
+        return sum(1 for s in self.spec["sup"].values() if s.get("name") == name)
+
+    def set_suptype(self, name, fix=None, k=None, new_name=None, echo=True):
+        """CALCSUPTYPE: the kind of support changed (its blocks, springs, name) – with every place supported by it."""
+        t = self.suptype(name)
+        if t is None:
+            raise fem_core().FemError(f"nie ma podpory „{name}”")
+        if new_name is not None:
+            new_name = new_name.strip()
+            if not new_name or new_name != name and self.suptype(new_name) is not None:
+                raise fem_core().FemError("ta nazwa jest już używana" if new_name else "podaj nazwę podpory")
+        if fix is not None:
+            t["fix"] = [int(bool(x)) for x in fix]
+        if k is not None:
+            t["k"] = [float(x or 0) for x in (list(k) + [0.0] * 6)[:6]]
+        if new_name is not None:
+            t["name"] = new_name
+            if self.sup_cur == name:
+                self.sup_cur = new_name
+        for s in self.spec["sup"].values():
+            if s.get("name") == name:
+                s.update(fix=list(t["fix"]), k=list(t["k"]), name=t["name"])
+        if echo:
+            self.echo(f"CALCSUPTYPE {cq(name)} " + (f"RENAME {cq(new_name)}" if new_name is not None else
+                                                     "".join(str(x) for x in t["fix"]) + " " +
+                                                     " ".join(fem_num(x) for x in t["k"][:3])))
+        self.changed(mesh=False)
+        return t
+
+    def new_suptype(self, base=None, name=None, echo=True):
+        """A new kind of support (a copy of base) – the current one of the tool."""
+        T = self.suptypes()
+        b = self.suptype(base) if base else self.cur_suptype()
+        name = (name or "").strip() or self._new_sup_name(T)
+        if self.suptype(name) is not None:
+            raise fem_core().FemError("ta nazwa jest już używana")
+        t = dict(name=name, fix=list(b["fix"]) if b else [1, 1, 1, 0, 0, 0], k=list(b["k"]) if b else [0.0] * 6)
+        T.append(t)
+        self.sup_cur = name
+        if echo:
+            self.echo(f"CALCSUPTYPE {cq(name)} NEW " + "".join(str(x) for x in t["fix"]))
+        self.changed(mesh=False)
+        return t
+
+    def del_suptype(self, name, echo=True):
+        """A kind removed from the list – with its supports (Cofnij brings them back)."""
+        T = self.suptypes()
+        if len(T) < 2:
+            raise fem_core().FemError("na liście musi zostać co najmniej jedna podpora")
+        refs = [r for r, s in self.spec["sup"].items() if s.get("name") == name]
+        for r in refs:
+            self.spec["sup"].pop(r)
+        self.spec["suptypes"] = [t for t in T if t["name"] != name]
+        if self.sup_cur == name:
+            self.sup_cur = self.spec["suptypes"][0]["name"]
+        if echo:
+            self.echo(f"CALCSUPTYPE {cq(name)} DEL")
+        self.changed(mesh=bool(refs))
+
+    def use_suptype(self, name, refs=None, echo=True):
+        """The kind chosen: the current one of the tool; refs – the places get it at once."""
+        t = self.suptype(name)
+        if t is None:
+            raise fem_core().FemError(f"nie ma podpory „{name}”")
+        self.sup_cur = name
+        if refs:
+            got = self.set_support(refs, t["fix"], t["k"], echo=False, name=name)
+            if echo:
+                self.echo(f"CALCSUPPORT {self.tgt(got)} TYPE {cq(name)}")
+            return got
+        if echo:
+            self.echo(f"CALCSUPTYPE {cq(name)} USE")
+        self.sync_page()
+        return []
+
+    def set_support(self, refs, fix, k=None, echo=True, name=None):
+        """CALCSUPPORT: fix – 6 × 0/1 (None – the support removed), k – 6 spring constants; name – the kind of support
+        (None – the kind with these values, a new one when there is none)."""
         sup = self.spec["sup"]
         old = dict(sup)
         if fix is None:
@@ -18476,14 +20336,43 @@ class FemWindow(FemCad, FemParts, QWidget):
         else:
             refs = self._places(refs, "podpora")
             fix = [int(bool(x)) for x in fix]
+            T = self.suptypes()
             for r in refs:
-                sup[r] = dict(fix=list(fix), k=[float(x or 0) for x in (
-                    k if k is not None else (old.get(r) or {}).get("k") or [0.0] * 6)])
-            self.last_fix = fix
+                kk = [float(x or 0) for x in (list(k if k is not None else (old.get(r) or {}).get("k") or [0.0] * 6)
+                                              + [0.0] * 6)[:6]]
+                t = self.suptype(name) if name else next((t for t in T if t["fix"] == fix and t["k"] == kk), None)
+                if t is None:                            # (values no kind has – a kind of their own)
+                    t = dict(name=self._new_sup_name(T), fix=list(fix), k=kk)
+                    T.append(t)
+                sup[r] = dict(fix=list(fix), k=kk, name=t["name"])
+            self.sup_cur = sup[refs[0]]["name"] if refs else self.sup_cur
         if echo:
             self.echo(f"CALCSUPPORT {self.tgt(refs)} " + ("OFF" if fix is None else "".join(str(x) for x in fix)) +
                       ("" if k is None or fix is None else " " + " ".join(fem_num(float(x or 0)) for x in k[:3])))
         self.changed(mesh=set(old) != set(sup))
+        return refs
+
+    def ref_size(self, v):
+        """The element size of a refinement: a degree – of the base mesh."""
+        return float(self.spec["mesh"].get("size", 0.5) or 0.5) / float(v["deg"]) if v.get("deg") else float(v["size"])
+
+    def ref_text(self, v):
+        s = self.ref_size(v)
+        return (f"{v['deg']}× – " if v.get("deg") else "") + f"{fem_fmt(s, 'm')}, r = {fem_fmt(v['radius'], 'm')}"
+
+    def set_refine_deg(self, refs, deg, radius=None, echo=True):
+        """CALCREFINE … 4X: the refinement as a degree of the base mesh (2×, 4×, 8× – the size follows the mesh)."""
+        base = float(self.spec["mesh"].get("size", 0.5) or 0.5)
+        ref = self.spec["ref"]
+        refs = self._places(refs, "zagęszczenie")
+        for r in refs:
+            old = ref.get(r) or {}
+            rr = radius if radius is not None else old.get("radius", 2 * base / deg)
+            ref[r] = dict(size=base / deg, radius=float(rr), deg=int(deg))
+        self.ref_deg = int(deg)
+        if echo:
+            self.echo(f"CALCREFINE {self.tgt(refs)} {deg}X {fem_num(ref[refs[0]]['radius'])}")
+        self.changed()
         return refs
 
     def set_refine(self, refs, size, radius=None, echo=True):
@@ -18532,32 +20421,62 @@ class FemWindow(FemCad, FemParts, QWidget):
         if self.tool == "support":
             self.set_tool(None)
         elif self.sel:
-            self._try(lambda: self.support_sel(self.last_fix))
+            self._try(lambda: self.support_sel(self.cur_suptype()))
             self._sync_tools()
         else:
             self.set_tool("support")
 
-    def support_sel(self, fix):
-        """A support on the selection: places – as they are; elements – the ends of bars, the edges of plates …"""
+    def support_sel(self, t):
+        """A support of the kind t on the selection: places – as they are; elements – the ends of bars, the edges of
+        plates …"""
         sub = [r for r in self.sel if "/" in r]
         if not sub:
             spots = fem_core_model().support_spots(self.spec, self.sel_els())
             if not spots:
                 raise fem_core().FemError("zaznacz ścianę, krawędź albo punkt, który ma być podparty")
             sub = spots[0][1]
-        self.select(self.set_support(sub, fix), echo=False)
+        self.select(self.set_support(sub, t["fix"], t["k"], name=t["name"]), echo=False)
 
     def tool_refine(self):
         if self.tool == "refine":
             self.set_tool(None)
         elif self.sel:
-            self._try(lambda: self.select(self.set_refine(self.sel, self._ref_size()), echo=False))
+            self._try(lambda: self.select(self.set_refine_deg(self.sel, self.ref_deg), echo=False))
             self._sync_tools()
         else:
             self.set_tool("refine")
 
     def _ref_size(self):
-        return round(float(self.spec["mesh"].get("size", 0.5)) / 4, 4)
+        return round(float(self.spec["mesh"].get("size", 0.5)) / self.ref_deg, 4)
+
+    def ref_size_rank(self, v):
+        return float(v.get("deg") or 0) or float(self.spec["mesh"].get("size", 0.5) or 0.5) / max(float(v["size"]), 1e-9)
+
+    def _set_ref_deg(self, d):
+        self.ref_deg = int(d)
+        self.echo(f"CALCREFINE DEGREE {d}X")
+        self.sync_page()
+
+    def _deg_chips(self, cur, fn):
+        """The degrees 2× 4× 8× of the base mesh as chips (cur – the chosen one, None – none / different)."""
+        box = QWidget()
+        h = QHBoxLayout(box)
+        h.setContentsMargins(0, 0, 0, 0)
+        h.setSpacing(6)
+        h.addWidget(QLabel(tr("Stopień")))
+        self.deg_btns = {}
+        for d in FEM_REF_DEG:
+            b = QPushButton(f"{d}×")
+            b.setObjectName("chip")
+            b.setCheckable(True)
+            b.setChecked(d == cur)
+            b.setIcon(fem_ref_icon(d))
+            b.setToolTip(f"Elementy {d} razy mniejsze od siatki bazowej")
+            b.clicked.connect(lambda checked=False, d=d: fn(d))
+            h.addWidget(b)
+            self.deg_btns[d] = b
+        h.addStretch(1)
+        return box
 
     # ------------------------------------------------------------------ the palette
     def sync_page(self):
@@ -18573,10 +20492,17 @@ class FemWindow(FemCad, FemParts, QWidget):
             return
         if self.code is not None:
             self.stack.setCurrentIndex(self.pages["sel"])
-            self.lab_title.setText(tr("Śnieg lub wiatr z projektu"))
+            self.lab_title.setText(tr(FLOW_NAME[self.code["flow"]] if self.code.get("flow") else FEM_CODE_NAME[self.code["kind"]]))
             self.b_unsel.setVisible(sel)
             return
+        if self.tool in ("support", "refine") and not sel and self.mode == "model":
+            self.stack.setCurrentIndex(self.pages["sel"])
+            self.lab_title.setText(tr("Podpora" if self.tool == "support" else "Zagęszczenie siatki"))
+            self.b_unsel.setVisible(False)
+            return
         self.stack.setCurrentIndex(self.pages["sel" if sel else self.mode])
+        if not sel and self.mode == "loads":
+            self.refresh_load_list()
         self.lab_title.setText(self.refs_name(self.sel) if sel else tr(next(t for k, t, _ in FEM_MODES if k == self.mode)))
         self.b_unsel.setVisible(sel)
 
@@ -18608,7 +20534,8 @@ class FemWindow(FemCad, FemParts, QWidget):
         the loads; Wyniki – the results of the selected elements."""
         lay = self.prop_lay
         _clear_layout(lay)
-        if not self.sel and self.cad is None and self.code is None:
+        tool = self.tool if self.tool in ("support", "refine") and not self.sel and self.mode == "model" else None
+        if not self.sel and self.cad is None and self.code is None and tool is None:
             return
         g = QGridLayout()
         g.setHorizontalSpacing(8)
@@ -18674,12 +20601,16 @@ class FemWindow(FemCad, FemParts, QWidget):
         cad = self.cad is not None and self.tool != "match"
         if cad:
             self.build_cad(g, row, add, title, info, buttons)
-        elif self.code is None:
+        elif self.code is None and tool is None:
             self._place_info(info)
         if cad:
             pass
+        elif tool == "support":
+            self._support_rows(None, add, title, buttons, info)
+        elif tool == "refine":
+            self._refine_rows(None, add, title, buttons, info)
         elif self.code is not None:
-            self.build_code(add, title, info, buttons)
+            (self.build_flow if self.code.get("flow") else self.build_code)(add, title, info, buttons)
         elif self.mode == "loads":
             self._loads_rows(add, title, info, buttons)
         elif self.mode == "results":
@@ -18706,7 +20637,7 @@ class FemWindow(FemCad, FemParts, QWidget):
                 self._support_rows(sub or have, add, title, buttons, info)
             have = [r for r in self.sel if r in self.spec["ref"]]
             if sub or have:
-                self._refine_rows(sub or have, add, title, buttons)
+                self._refine_rows(sub or have, add, title, buttons, info)
         lay.addLayout(g)
         lay.addStretch(1)
         for cb in self.prop_box.findChildren(QComboBox):   # the lists do not widen the panel past the window
@@ -18761,6 +20692,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         bx.setSpacing(4)
         self.type_btns = {}
         shown = [t for t in FEM_TYPES if t[0] in can]
+        cols = 4 if len(shown) <= 4 and not any(t[0] == "okładziny" for t in shown) else 3
         for n, (r, lab, ic, _) in enumerate(shown):
             b = QPushButton(lab)
             b.setObjectName("kind")
@@ -18768,7 +20700,7 @@ class FemWindow(FemCad, FemParts, QWidget):
             b.setCheckable(True)
             b.setChecked(r in now)
             b.clicked.connect(lambda checked=False, r=r: self._try(lambda: self._user_type(els, r)))
-            bx.addWidget(b, n // 4, n % 4)
+            bx.addWidget(b, n // cols, n % cols)
             self.type_btns[r] = b
         g.addLayout(bx, row[0], 0, 1, 3)
         row[0] += 1
@@ -18780,7 +20712,8 @@ class FemWindow(FemCad, FemParts, QWidget):
             self.set_role(els, role)
 
     def _support_here(self, refs):
-        self.select(self.set_support(refs, self.last_fix), echo=False)
+        t = self.cur_suptype()
+        self.select(self.set_support(refs, t["fix"], t["k"], name=t["name"]), echo=False)
 
     def _el_rows(self, els, g, row, add, title, info, buttons):
         """The properties of the selected elements of one function (material, section, thickness …)."""
@@ -18792,13 +20725,18 @@ class FemWindow(FemCad, FemParts, QWidget):
             by = {r: [i for i in els if (E[i].get("role") or "") == r] for r in roles}
             buttons([((tr(FEM_KIND[r][2]).capitalize() if r else tr("Bez funkcji")) + f" ({len(x)})",
                       lambda x=x: self.select(x)) for r, x in by.items()])
+            if "okładziny" in roles:
+                self._clad_mixed(els, info, buttons)
             return
         r, name = roles[0], tuple(els)
         pr = E[els[0]]
         mix = lambda *path: self.mixed(els, *path)
         if not r:
-            info("Sama geometria – nie bierze udziału w obliczeniach. Wybierz jej funkcję: pręt, płyta, bryła albo otwór "
+            info("Sama geometria – nie bierze udziału w obliczeniach. Wybierz jej funkcję: pręt, płyta, bryła, okładzina albo otwór "
                  "w płycie. Podpory, obciążenia i zagęszczenia można przypisać także do samej geometrii.")
+            return
+        if r == "okładziny":
+            self._clad_rows(name, add, title, info, buttons)
             return
         if r == "otwory":
             info("Wycina otwór w płytach, na których leży.")
@@ -18970,59 +20908,155 @@ class FemWindow(FemCad, FemParts, QWidget):
         add("Wytrzymałość na rozciąganie ft", ed, "MPa", mix("pekanie", "fct"))
 
     def _support_rows(self, refs, add, title, buttons, info):
-        """The support of the chosen places: the ready kinds, the blocked displacements, springs."""
+        """The support: refs – the selected places (a click on a kind of the list supports them), None – the tool Podpora
+        (the kind chosen is put at every clicked place). The list of the kinds of the model (its icon – what it blocks),
+        Nowa podpora, then the parameters of the kind: the name, the blocks in a fixed grid, the springs."""
+        from PySide6.QtWidgets import QListWidget, QListWidgetItem
         S = self.spec["sup"]
-        refs = fem_core_model().canon(self.spec, refs)
-        have = [r for r in refs if r in S]
-        title("Podpora")
-        buttons([(t, lambda f=f: self.set_support(refs, f)) for t, f, _ in FEM_SUPPORTS] +
-                ([("Usuń podporę", lambda: self.set_support(refs, None))] if have else []))
-        if not have:
+        refs = fem_core_model().canon(self.spec, refs) if refs else None
+        have = [r for r in refs if r in S] if refs else []
+        if refs is not None:
+            title("Podpora")
+        else:
+            info("Wybierz podporę z listy (albo zdefiniuj nową) i klikaj punkty, krawędzie albo ściany modelu; ponowne "
+                 "kliknięcie usuwa podporę (Esc – koniec).")
+        names = {S[r].get("name") for r in have}
+        cur = (names.pop() if len(names) == 1 and len(have) == len(refs) else None) if refs else self.cur_suptype()["name"]
+        lst = QListWidget()
+        lst.setObjectName("supList")
+        lst.setIconSize(QSize(30, 30))
+        lst.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed)
+        for t in self.suptypes():
+            n = self.sup_count(t["name"])
+            it = QListWidgetItem(fem_support_icon(t["fix"], t["k"]), t["name"])
+            no_tr_item(it)
+            it.setData(Qt.ItemDataRole.UserRole, t["name"])
+            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsEditable)
+            it.setToolTip(f"{t['name']} – {self.support_text(t, tr)}" + (f" ({tr('miejsc')}: {n})" if n else ""))
+            lst.addItem(it)
+            if t["name"] == cur:
+                lst.setCurrentItem(it)
+        lst.setFixedHeight(min(len(self.suptypes()), 6) * 38 + 6)
+        self.sup_list = lst
+
+        def chosen(it):
+            name = it.data(Qt.ItemDataRole.UserRole)
+            if refs:
+                self._try(lambda: self.select(self.use_suptype(name, refs), echo=False))
+            else:
+                self._try(lambda: self.use_suptype(name))
+
+        def renamed(it):
+            old, new = it.data(Qt.ItemDataRole.UserRole), it.text()
+            if new != old:
+                QTimer.singleShot(0, lambda: self._try(lambda: self.set_suptype(old, new_name=new)) or self.sync_page())
+        lst.itemClicked.connect(chosen)
+        lst.itemChanged.connect(renamed)
+        add("", lst)
+        items = [("Nowa podpora", lambda: self.new_suptype(cur))]
+        if refs and have:
+            items.append(("Usuń podporę", lambda: self.set_support(refs, None)))
+        elif refs is None and len(self.suptypes()) > 1:
+            items.append(("Usuń z listy", lambda: self.del_suptype(cur)))
+        buttons(items)
+        t = self.suptype(cur) if cur else None
+        if t is None:
+            if have:
+                info("Zaznaczone miejsca mają różne podpory – kliknij podporę na liście, aby nadać im jedną.")
             return
-        s = S[have[0]]
-        f, k = list(s.get("fix") or [0] * 6), list(s.get("k") or [0.0] * 6)
-        if any(S[r] != s for r in have) or len(have) < len(refs):
-            info("Zaznaczone miejsca są podparte różnie – pokazano pierwsze; zmiana obejmie wszystkie.")
+        n = self.sup_count(t["name"])
+        e = no_tr(QLineEdit(t["name"]))
+        e.setToolTip("Nazwa podpory")
+        e.editingFinished.connect(lambda e=e, nm=t["name"]: e.text().strip() != nm and self._try(
+            lambda: self.set_suptype(nm, new_name=e.text())))
+        add("Nazwa", e)
+        self.sup_name = e
+        f, k = list(t["fix"]), list(t["k"])
 
-        def put(lst, i, v):
-            lst = list(lst)
-            lst[i] = v
-            return lst
+        def put(lst_, i, v):
+            lst_ = list(lst_)
+            lst_[i] = v
+            return lst_
+        # the blocks in a fixed grid: nothing moves when they change (a spring is greyed, not hidden)
         box = QWidget()
-        hb = QGridLayout(box)
-        hb.setContentsMargins(0, 0, 0, 0)
-        self.fix_boxes = []
-        for i, n_ in enumerate(("ux", "uy", "uz", "φx", "φy", "φz")):
-            ck = QCheckBox(n_)
-            ck.setChecked(bool(f[i]))
-            ck.clicked.connect(lambda on, i=i: self.set_support(refs, put(f, i, int(on)), k))
-            hb.addWidget(ck, i // 3, i % 3)
-            self.fix_boxes.append(ck)
-        box.setToolTip("Blokada – przemieszczenie albo obrót równy zero")
-        add("Blokady", box)
-        kind = {"point": "kN/m", "line": "kN/m²", "face": "kN/m³"}.get(fem_core_model().ref_geo(self.spec, have[0])[0], "")
-        self.spring_eds = []
-        for i, n_ in enumerate(("kx", "ky", "kz")):
-            if not f[i]:
-                e = self._num_edit(float(k[i] or 0.0), lambda v, i=i: self.set_support(refs, f, put(k, i, v or 0.0)),
-                                   tip="Podłoże sprężyste w kierunku niezablokowanym")
-                add(f"Sprężystość {n_}", e, kind)
-                self.spring_eds.append(e)
+        gb = QGridLayout(box)
+        gb.setContentsMargins(0, 0, 0, 0)
+        gb.setHorizontalSpacing(6)
+        gb.setVerticalSpacing(3)
+        for j, ax in enumerate("XYZ"):
+            h = QLabel(ax)
+            h.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            h.setStyleSheet(f"color: {FEM_AXIS_COLS[j]}; font-weight: bold;")
+            gb.addWidget(h, 0, 1 + j)
+        self.fix_boxes, self.spring_eds = [], []
+        unit = {"point": "kN/m", "line": "kN/m²", "face": "kN/m³"}.get(
+            (fem_core_model().ref_geo(self.spec, have[0]) or ("",))[0], "") if have else "kN/m"
+        for r_, lab in ((1, "Przesuw"), (2, "Obrót")):
+            gb.addWidget(QLabel(lab), r_, 0)
+            for j in range(3):
+                i = 3 * (r_ - 1) + j
+                ck = QCheckBox("")
+                ck.setChecked(bool(f[i]))
+                ck.setToolTip(("Zablokowane przemieszczenie u" if r_ == 1 else "Zablokowany obrót φ") + "xyz"[j])
+                ck.clicked.connect(lambda on, i=i, nm=t["name"]: self._try(lambda: self.set_suptype(nm, fix=put(f, i, int(on)))))
+                gb.addWidget(ck, r_, 1 + j, Qt.AlignmentFlag.AlignCenter)
+                self.fix_boxes.append(ck)
+        gb.addWidget(QLabel(tr("Sprężystość")), 3, 0)
+        for j in range(3):
+            ed_ = self._num_edit(float(k[j] or 0.0), lambda v, j=j, nm=t["name"]: self._try(
+                lambda: self.set_suptype(nm, k=put(k, j, v or 0.0))), width=60,
+                tip="Podłoże sprężyste w kierunku niezablokowanym [" + unit + "]")
+            ed_.setEnabled(not f[j])
+            gb.addWidget(ed_, 3, 1 + j)
+            self.spring_eds.append(ed_)
+        gb.addWidget(QLabel(unit), 3, 4)
+        for j in range(5):
+            gb.setColumnStretch(j, 1 if 1 <= j <= 3 else 0)
+        box.setToolTip("Blokada – przemieszczenie albo obrót równy zero; sprężystość – tylko w kierunku niezablokowanym")
+        add("", box)
+        if n:
+            info(f"Zmiana parametrów dotyczy wszystkich miejsc z tą podporą ({n}).")
 
-    def _refine_rows(self, refs, add, title, buttons):
+    def _refine_rows(self, refs, add, title, buttons, info=None):
+        """The refinement: refs – the selected places, None – the tool Zagęszczenie: the degree of the next clicks and
+        the list of the refinements of the model (a click – selects it on the view)."""
         R = self.spec["ref"]
+        base = float(self.spec["mesh"].get("size", 0.5) or 0.5)
+        if refs is None:
+            if info:
+                info("Wybierz stopień zagęszczenia i klikaj punkty, krawędzie albo ściany modelu; ponowne kliknięcie "
+                     "usuwa zagęszczenie (Esc – koniec).")
+            add("", self._deg_chips(self.ref_deg, lambda d: self._try(lambda: self._set_ref_deg(d))))
+            info(f"Siatka bazowa {fem_fmt(base, 'm')} → przy wskazanych miejscach {fem_fmt(base / self.ref_deg, 'm')}.")
+            if R:
+                title("Zagęszczenia w modelu")
+                from PySide6.QtWidgets import QListWidget, QListWidgetItem
+                lst = QListWidget()
+                lst.setObjectName("refList")
+                for r, v in sorted(R.items(), key=lambda kv: (-self.ref_size_rank(kv[1]), kv[0])):
+                    it = QListWidgetItem(fem_ref_icon(v.get("deg")), f"{self.refs_name([r])}: {self.ref_text(v)}")
+                    no_tr_item(it)
+                    it.setData(Qt.ItemDataRole.UserRole, r)
+                    lst.addItem(it)
+                lst.setFixedHeight(min(len(R), 8) * 24 + 6)
+                lst.itemClicked.connect(lambda it: self._try(lambda: self.select([it.data(Qt.ItemDataRole.UserRole)])))
+                self.ref_list = lst
+                add("", lst)
+            return
         refs = fem_core_model().canon(self.spec, refs)
         have = [r for r in refs if r in R]
         title("Zagęszczenie siatki")
+        degs = {R[r].get("deg") for r in have}
+        cur = degs.pop() if len(degs) == 1 and len(have) == len(refs) else None
+        add("", self._deg_chips(cur, lambda d: self._try(lambda: self.set_refine_deg(refs, d))))
         if not have:
-            buttons([("Zagęść siatkę tutaj", lambda: self.set_refine(refs, self._ref_size()))], cols=1)
             return
         v0 = R[have[0]]
         tip = ("Rozmiar elementu w pobliżu obowiązuje do odległości równej promieniowi (wewnątrz obszaru – wszędzie); dalej "
                "elementy łagodnie rosną do rozmiaru całego modelu.")
-        add("Rozmiar elementu w pobliżu", self._num_edit(v0["size"], lambda v: bool(v and v > 0) and
+        add("Rozmiar elementu w pobliżu", self._num_edit(self.ref_size(v0), lambda v: bool(v and v > 0) and
                                                           self.set_refine(refs, v, v0["radius"]), tip=tip), "m",
-            len({R[r]["size"] for r in have}) > 1)
+            len({self.ref_size(R[r]) for r in have}) > 1)
         add("Promień zagęszczenia", self._num_edit(v0["radius"], lambda v: v is not None and v >= 0 and
                                                    self.set_refine(refs, v0["size"], v), tip=tip), "m",
             len({R[r]["radius"] for r in have}) > 1)
@@ -19071,7 +21105,8 @@ class FemWindow(FemCad, FemParts, QWidget):
             if any(any(x) for x in vals):
                 buttons([("Usuń obciążenie", lambda refs=refs: self.set_loads(refs, None))], cols=1)
         self._part_rows(self.sel_els(), add, title, info, buttons)
-        buttons([("Śnieg lub wiatr z projektu…", self.code_start)], 1)
+        title("Śnieg i wiatr")
+        buttons([(lab, fn) for _, lab, _, fn in self.flow_items()])
         own = M.weight_case(m)
         info("Ten przypadek zawiera też ciężar własny konstrukcji." if own == case else
              "Ciężar własny konstrukcji jest w innym przypadku – zmienisz to w tabeli przypadków (bez zaznaczenia)." if own else
@@ -19089,7 +21124,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         if not kinds:
             info("Zaznacz pręt, płytę albo bryłę.")
             return
-        kinds = {"disp"} if getattr(r, "buckling", None) else kinds | {"disp"}
+        kinds = {"disp"} if fem_mode(r) else kinds | {"disp"}
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         for j, t in enumerate(("", "min", "max")):
@@ -19123,6 +21158,15 @@ class FemWindow(FemCad, FemParts, QWidget):
         if self.cad is not None:                         # as in AutoCAD: the right button – Enter
             self._try(self.cad_enter)
             return None
+        k = self.mark_at(x, y)
+        if k is not None:                                # a label: only what concerns the labels
+            m = QMenu(self)
+            self.marks_menu(m, k)
+            self._ctx = m
+            if pos is not None:
+                m.exec(pos)
+                m.deleteLater()
+            return m
         ref = self.pick(x, y) if self.canvas.scene is not None else None
         if self.tool is not None:
             self.set_tool(None)
@@ -19130,6 +21174,9 @@ class FemWindow(FemCad, FemParts, QWidget):
             self.select([ref])
         m = QMenu(self)
         (self._menu_sel if self.sel else self._menu_model)(m)
+        if self.mark_keys():
+            m.addSeparator()
+            self.marks_menu(m)
         self._ctx = m
         if pos is not None:
             m.exec(pos)
@@ -19191,7 +21238,8 @@ class FemWindow(FemCad, FemParts, QWidget):
                 for k, name, f, _ in FEM_HINGES[:2 if edge else 4]:
                     item(s, name, lambda f=f, it=it, edge=edge: self.set_hinges(it, 0.0 if edge and f else f))
             if self.mode == "loads":
-                item(m, "Śnieg lub wiatr z projektu…", self.code_start)
+                for _, lab, _, fn in self.flow_items():
+                    item(m, lab, lambda fn=fn: self._try(fn))
             if self.mode == "model":
                 item(m, "Zagęść siatkę tutaj", self.tool_refine, "refine")
             if self.mode == "model":
@@ -19235,7 +21283,8 @@ class FemWindow(FemCad, FemParts, QWidget):
         elif self.mode == "loads" and self.spec["els"]:
             for t, name, icon, _ in FEM_LOAD_DRAW:
                 m.addAction(fem_icon(icon), name).triggered.connect(lambda checked=False, t=t: self.set_tool(t))
-            m.addAction(fem_icon("code"), "Śnieg lub wiatr z projektu…").triggered.connect(lambda checked=False: self.code_start())
+            for _, lab, _, fn in self.flow_items():
+                m.addAction(fem_icon("code"), lab).triggered.connect(lambda checked=False, fn=fn: self._try(fn))
             m.addSeparator()
         if not self.spec["els"]:
             m.addAction(fem_icon("file"), "Wczytaj rysunek…").triggered.connect(lambda checked=False: self.import_dialog())
@@ -19248,13 +21297,12 @@ class FemWindow(FemCad, FemParts, QWidget):
                 a.setIcon(fem_icon(icon))
             return a
         if self.mode == "results" and self.res:
-            for title_, kind in (("Przemieszczenia", "disp"), ("Pręty", "beam"), ("Płyty", "shell"), ("Bryły", "solid")):
+            for title_, qs in fem_quant_groups():
                 s = m.addMenu(title_)
-                for q in FEM_QUANTS:
-                    if q[2] == kind:
-                        a = item(s, q[1], lambda k=q[0]: self.set_quant(k))
-                        a.setCheckable(True)
-                        a.setChecked(q[0] == self.quant)
+                for key, text in qs:
+                    a = item(s, text, lambda k=key: self.set_quant(k))
+                    a.setCheckable(True)
+                    a.setChecked(key == self.quant)
             m.addSeparator()
         item(m, "Zaznacz wszystko", self.select_all)
         self.fill_groups(m.addMenu("Zaznacz grupę"), self.select_group)
@@ -19400,8 +21448,17 @@ class FemWindow(FemCad, FemParts, QWidget):
     def keyPressEvent(self, e):
         k = e.key()
         K = Qt.Key
+        if k == K.Key_Delete and self.mark_sel:          # the selected labels
+            self.remove_marks(self.mark_sel)
+            return
+        if k == K.Key_Delete and self.mode == "loads" and self.load_sel is not None and not self.sel and self.cad is None:
+            self._try(lambda: self.delete_load(self.load_sel))   # the load chosen in the list
+            return
         if k == K.Key_Escape:
-            if self.canvas.rubber is not None:
+            if self.mark_sel:
+                self.mark_sel = set()
+                self.canvas.update()
+            elif self.canvas.rubber is not None:
                 self.canvas.rubber = None
                 self.canvas.update()
             elif self.cad is not None:
@@ -19453,10 +21510,13 @@ class FemWindow(FemCad, FemParts, QWidget):
         if echo and old != self.tool and "match" not in (old, self.tool):
             self.echo(cmd[self.tool] if self.tool is not None else cmd[old].split()[0] + " OFF" if old in
                       ("probe", "measure") else "CALCDRAW OFF" if old in FEM_CAD_NAME else cmd[old] + " OFF")
-        if self.tool in ("probe", "measure") and self.md is None:
-            self.msg("Odczyt i pomiar – w węzłach siatki: najpierw wygeneruj siatkę (Analiza → Generuj siatkę).")
+        if self.tool == "probe" and self.md is None:
+            self.msg("Odczyt – w węzłach siatki: najpierw wygeneruj siatkę (Analiza → Generuj siatkę).")
         elif self.tool is not None and old != self.tool and self.cad is None:
-            self.msg({"measure": "Pomiar odległości: kliknij pierwszy węzeł, potem drugi (Esc – koniec).",
+            self.msg({"measure": "Pomiar odległości: kliknij pierwszy węzeł, potem drugi (Esc – koniec)."
+                      if self.mode == "results" and self.md is not None else
+                      "Pomiar odległości: kliknij pierwszy punkt, potem drugi – punkty modelu są przyciągane "
+                      "(Esc – koniec).",
                       "probe": "Odczyt wartości: kliknij węzeł modelu (Esc – koniec).",
                       "support": "Podpora: kliknij punkt, krawędź albo ścianę; drugie kliknięcie usuwa (Esc – koniec).",
                       "refine": "Zagęszczenie: kliknij punkt, krawędź albo ścianę; drugie kliknięcie usuwa "
@@ -19474,6 +21534,8 @@ class FemWindow(FemCad, FemParts, QWidget):
                 self.redraw()                            # (an empty model – the axes, the grid)
             self.sync_page()
             self.cad_sync()
+        elif {old, self.tool} & {"support", "refine"}:   # (their palettes)
+            self.sync_page()
         self.canvas.update()
 
     def pick_place(self, x, y):
@@ -19483,9 +21545,13 @@ class FemWindow(FemCad, FemParts, QWidget):
             return
         ref = fem_core_model().canon(self.spec, [ref])[0]
         if self.tool == "support":
-            self._try(lambda: self.set_support([ref], None if ref in self.spec["sup"] else self.last_fix))
+            t = self.cur_suptype()
+            self._try(lambda: self.set_support([ref], None, echo=True) if ref in self.spec["sup"] and
+                      self.spec["sup"][ref].get("name") == t["name"] else
+                      self.set_support([ref], t["fix"], t["k"], name=t["name"]))
         else:
-            self._try(lambda: self.set_refine([ref], None if ref in self.spec["ref"] else self._ref_size()))
+            self._try(lambda: self.set_refine([ref], None) if ref in self.spec["ref"] else
+                      self.set_refine_deg([ref], self.ref_deg))
 
     # ------------------------------------------------------------------ changes
     def changed(self, mesh=True, push=True, model=True):
@@ -19724,7 +21790,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         for i in m["els"]:
             k = self.el_kind(i)
             cnt[k] = cnt.get(k, 0) + 1
-        free = sum(n for k, n in cnt.items() if k not in ("pręty", "płyty", "bryły", "otwory"))
+        free = sum(n for k, n in cnt.items() if k not in ("pręty", "płyty", "bryły", "okładziny", "otwory"))
         self.b_unset.setVisible(bool(free))
         self.b_sups.setVisible(bool(m["sup"]))
         for k, e in self.axis_eds.items():
@@ -19735,17 +21801,17 @@ class FemWindow(FemCad, FemParts, QWidget):
             self.lbl_info.setText("Model jest pusty – narysuj pręty i płyty narzędziami nad widokiem albo wczytaj rysunek "
                                   "z AutoCADa (DXF albo DWG).")
         else:
-            txt = ", ".join(fem_plural(cnt[k], FEM_KIND[k][1:]) for k in ("pręty", "płyty", "bryły", "otwory") if k in cnt)
+            txt = ", ".join(fem_plural(cnt[k], FEM_KIND[k][1:]) for k in ("pręty", "płyty", "bryły", "okładziny", "otwory") if k in cnt)
             t = [txt] if txt else []
             if free:
                 t.append(tr("Bez funkcji") + f": {free}")
             if not txt:
                 t.append(f"<span style='color:{MUTED}'>" + tr(
-                    "Kliknij element albo zaznacz kilka oknem (dwa kliknięcia w pustym miejscu), a potem wybierz ich "
-                    "funkcję.") + "</span>")
+                    "Kliknij element albo zaznacz kilka z klawiszem Ctrl (obrysuj je myszą albo kliknij dwa narożniki "
+                    "okna), a potem wybierz ich funkcję.") + "</span>")
             self.lbl_info.setText("<br>".join(t))
         p = m.get("file") or ""
-        self.lbl_file.setText(f"<span style='color:{MUTED}'>{html.escape(p)}</span>" if p else "")
+        self.lbl_file.setText(f"<span style='color:{MUTED}'>{fem_soft_breaks(p)}</span>" if p else "")
         self.lbl_file.setVisible(bool(p))
         self.lbl_warn.setText("<br>".join(html.escape(x) for x in self.import_warn[:8]))
         self.lbl_warn.setVisible(bool(self.import_warn))
@@ -19755,6 +21821,10 @@ class FemWindow(FemCad, FemParts, QWidget):
         the Polish source with the words marked)."""
         K = fem_core()
         r = pr.get("role")
+        if r == "okładziny":
+            C, one = fem_clad(), pr.get("way") == 1
+            return (t("jednokierunkowa") + f", {fem_fmt(C.angle(pr))}°" if one and pr.get("span") else t("jednokierunkowa") if one else
+                    t("dwukierunkowa")) + (", " + t("wybrane pręty") if pr.get("bars") else "")
         mat = t(str(pr.get("mat")))
         if pr.get("mat") == K.OWN_MAT:
             mat = (pr.get("mat_custom") or {}).get("nazwa") or mat
@@ -19884,7 +21954,7 @@ class FemWindow(FemCad, FemParts, QWidget):
     def row_label(self, i):
         """The row of an element in the tables (Polish): its group, else its kind."""
         r = (self.spec["els"].get(i) or {}).get("role")
-        return self.group_of(i) or {"pręty": "Pręty", "płyty": "Płyty", "bryły": "Bryły"}.get(r, "Elementy")
+        return self.group_of(i) or {"pręty": "Pręty", "płyty": "Płyty", "bryły": "Bryły", "okładziny": "Okładziny"}.get(r, "Elementy")
 
     def _classes(self, lays):
         """The number of the property set of every layer (elements with equal properties work as one plate)."""
@@ -20019,7 +22089,8 @@ class FemWindow(FemCad, FemParts, QWidget):
         sc = self.scene_mesh(fac) if mesh else self.scene_model()
         if sc is not None:
             sc["mesh"] = mesh
-            fem_support_faces(sc)
+            fem_support_faces(sc, self.spec["sup"])
+            self.scene_show(sc)
         return sc
 
     def scene_model(self, sc=None):
@@ -20050,6 +22121,9 @@ class FemWindow(FemCad, FemParts, QWidget):
             if rest and r in ("pręty", "płyty", "bryły"):
                 continue
             g = self.el_geo(i)
+            if r == "okładziny":
+                self.scene_clad(i, fill, segs, size)
+                continue
             if e["g"] == "point":
                 sc["gpts"].append((e["p"], FEM_GEOM_COL))
             elif r == "pręty":
@@ -20078,15 +22152,24 @@ class FemWindow(FemCad, FemParts, QWidget):
                 q = M.ref_geo(m, ref)
                 if q is None or not self.vis_layer(ref, None):
                     continue
+                col = fem_ref_col(v.get("deg"))
+                lab = f"{v['deg']}×" if v.get("deg") else fem_fmt(v["size"], "m")
                 if q[0] == "point":
-                    sc["marks"].append((np.asarray(q[1], float), fem_fmt(v["size"], "m"), FEM_REF_COL))
+                    sc["marks"].append((np.asarray(q[1], float), lab, col))
                     continue
+                pts = []
                 for p, closed in [(q[1], q[2])] if q[0] == "line" else [(x, True) for x in q[1]]:
                     P = list(p) + ([p[0]] if closed else [])
-                    segs(list(zip(P[:-1], P[1:])), FEM_REF_COL, 2.4)
+                    segs(list(zip(P[:-1], P[1:])), col, 2.4)
+                    pts += list(p)
                 if q[0] == "face":
-                    fill(fem_triangles(q[1]), FEM_REF_COL, 40)
-        if self.mode == "loads" and self.vis["kinds"].get("loads", True):
+                    fill(fem_triangles(q[1]), col, 40)
+                if pts:
+                    sc["tags"].append((np.asarray(pts, float).mean(axis=0), lab, col))
+        flow = self.mode == "loads" and self.code is not None and self.code.get("flow")
+        if flow and not rest:
+            self.scene_flow(sc, size)
+        elif self.mode == "loads" and self.vis["kinds"].get("loads", True):
             self.scene_loads(sc, fill, segs, size)
         for (col, a), T in faces.items():
             c = QColor(col)
@@ -20096,7 +22179,9 @@ class FemWindow(FemCad, FemParts, QWidget):
             sc["lines"].append(dict(P=np.concatenate(S), col=col, w=w))
         if rest:
             return sc
-        if self.mode == "loads":
+        if flow:
+            pass
+        elif self.mode == "loads":
             sc["title"] = tr("Obciążenia") + f" – {self.result_name or ''}"
             if self.vis["kinds"].get("loads", True):
                 sc["comment"] = self.weight_note()
@@ -20117,7 +22202,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         L = 0.075 * size
         for ref, v in tot.items():
             q = M.ref_geo(m, ref)
-            if q is None or not self.vis_layer(ref, None) or not np.any(v):
+            if q is None or not self.vis_layer(ref, None) or not np.any(v) or self.disp["barloads"] and self.clads([ref.partition("/")[0]]):
                 continue
             F = v[:3]
             n = float(np.linalg.norm(F))
@@ -20127,6 +22212,7 @@ class FemWindow(FemCad, FemParts, QWidget):
             at = P[int(np.argmin(np.linalg.norm(P - P.mean(axis=0), axis=1)))]
             if q[0] == "face":
                 fill(fem_triangles(q[1]), "#f59e0b", 60)
+            sc.setdefault("load_hits", []).append(((P - L * u) if n else P, ("a", ref)))
             if n:
                 sc["arrows"] += [(p - L * u, p, "") for p in P]
                 if q[0] == "line":
@@ -20154,7 +22240,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         def places(refs):
             return esc(M.fmt_refs(refs).replace(",", ", ")) if len(refs) <= 12 else f"<span>liczba miejsc</span>: {len(refs)}"
         by = {}
-        order = ("pręty", "płyty", "bryły")
+        order = ("pręty", "płyty", "bryły", "okładziny")
         for i in M.ids(m):
             e = m["els"][i]
             if e.get("role") in order:
@@ -20233,7 +22319,11 @@ class FemWindow(FemCad, FemParts, QWidget):
         for t, name, icon, _ in FEM_LOAD_DRAW:
             item(lm, name, "CALCDRAW", lambda checked=False, t=t: self.set_tool(t)).setIcon(fem_icon(icon))
         lm.addSeparator()
-        item(lm, "Śnieg lub wiatr z projektu…", "CALCPROJECTLOAD", lambda checked=False: self.code_start()).setIcon(fem_icon("code"))
+        for k_, lab_, _, fn_ in self.flow_items():
+            item(lm, lab_, FLOW_CMD[k_[1]] if k_[0] == "cfd" else "CALCPROJECTLOAD",
+                 lambda checked=False, fn_=fn_: self._try(fn_)).setIcon(fem_icon("code"))
+        lm.addSeparator()
+        item(lm, "Generuj kombinacje", "CALCCOMBO", lambda checked=False: self._try(self.menu_combos))
         item(lm, "Odśwież obciążenia z projektu", "CALCPROJECTLOAD", lambda checked=False: self._try(self.code_refresh))
         item(lm, "Odśwież pola z wartościami z projektu", "CALCFIELD", lambda checked=False: self._try(self.refresh_all_links))
         dm.addSeparator()
@@ -20297,6 +22387,12 @@ class FemWindow(FemCad, FemParts, QWidget):
         item(vm, "Widoczność…", "CALCVISIBLE", lambda checked=False: self.vis_dialog())
         item(vm, "Zakres widoku…", "CALCCLIP", lambda checked=False: self.clip_dialog())
         item(vm, "Pokaż cały model", "CALCVISIBLE", lambda checked=False: self.show_all())
+        sm = vm.addMenu("Pokaż")
+        self.show_acts = {}
+        for k, lab, icon, _ in FEM_SHOW_BTNS:
+            a = item(sm, lab, "CALCDISPLAY", lambda on, k=k: self._try(lambda: self.set_show(k, on)), checkable=True)
+            a.setIcon(fem_icon(icon))
+            self.show_acts[k] = a
         tm = mb.addMenu("Narzędzia")
         self.act_probe = item(tm, "Odczyt wartości w węźle", "CALCPROBE",
                               lambda on: self.set_tool("probe" if on else None), checkable=True)
@@ -20320,19 +22416,169 @@ class FemWindow(FemCad, FemParts, QWidget):
             SHORTCUTS.bind(a, "CALCMESH", echo=False)
             a.triggered.connect(lambda checked=False, n_=n_: self.set_crack_refine(n_))
             self.ref_acts.append(a)
-        self.buck_menu = am.addMenu("Analiza wyboczeniowa")
-        self.buck_acts = []
-        grp2 = QActionGroup(self)
-        for n_, lab_ in zip(FEM_BUCKLING_MODES, FEM_BUCKLING_LABELS):
-            a = self.buck_menu.addAction(lab_)
+        self.ana_acts = {}
+        for k_, lab_, _ in FEM_ANALYSES:
+            a = am.addAction(lab_)
             a.setCheckable(True)
-            grp2.addAction(a)
-            SHORTCUTS.bind(a, "CALCBUCKLING", echo=False)
-            a.triggered.connect(lambda checked=False, n_=n_: self.set_buckling(n_))
-            self.buck_acts.append(a)
+            SHORTCUTS.bind(a, "CALCANALYSIS", echo=False)
+            a.triggered.connect(lambda on, k_=k_: self.set_analysis(k_, bool(on)))
+            self.ana_acts[k_] = a
+        self.act_large = am.addAction("Duże przemieszczenia cięgien")
+        self.act_large.setCheckable(True)
+        self.act_large.setToolTip("Cięgna i pręty osiowe zawsze z uwzględnieniem dużych przemieszczeń (metoda Newtona); "
+                                  "bez tej opcji – tylko gdy analiza zdarzeń wskaże mechanizm, np. proste cięgno")
+        SHORTCUTS.bind(self.act_large, "CALCLARGE", echo=False)
+        self.act_large.triggered.connect(lambda on: self.set_large(on))
         self._qgroup = QActionGroup(self)
 
     # --- visibility
+    def set_show(self, k, on, echo=True):
+        """CALCDISPLAY: the quick toggles – the outlines of the sections, the local axes, the numbers of the elements and
+        of the nodes, the loads (Obciążenia)."""
+        if k == "loads":
+            self.vis["kinds"]["loads"] = bool(on)
+        else:
+            self.disp[k] = bool(on)
+        if echo:
+            self.echo(f"CALCDISPLAY {FEM_SHOW[k]} {'ON' if on else 'OFF'}")
+        self._show_sync()
+        self._vis_sync()
+        self.redraw()
+
+    def nodes(self):
+        """The nodes of the structure: the ends of the bars, the corners of the plates and solids – those in one place are
+        one node; the numbers in the order of the elements: [(point, {numbers of its elements})]."""
+        if getattr(self, "_nodes", (None,))[0] != self._rev:
+            M, tol = fem_core_model(), max(float(self.spec["mesh"].get("tol") or 0.001), 1e-6)
+            out, at = [], {}
+            for i, e in self.spec["els"].items():
+                if (e.get("role") or "") not in ("pręty", "płyty", "bryły"):
+                    continue
+                for q in M.points(e):
+                    c = [int(math.floor(x / tol)) for x in q]
+                    k = next((k for d in itertools.product((-1, 0, 1), repeat=3)
+                              for k in at.get((c[0] + d[0], c[1] + d[1], c[2] + d[2]), ())
+                              if math.dist(out[k][0], q) <= tol), None)
+                    if k is None:
+                        k = len(out)
+                        out.append((tuple(q), set()))
+                        at.setdefault(tuple(c), []).append(k)
+                    out[k][1].add(i)
+            self._nodes = (self._rev, out)
+        return self._nodes[1]
+
+    def shown(self, k):
+        return self.vis["kinds"].get("loads", True) if k == "loads" else self.disp.get(k, False)
+
+    def _show_sync(self):
+        for k in FEM_SHOW:
+            for b in (self.tool_btns.get("show_" + k), getattr(self, "show_acts", {}).get(k)):
+                if b is not None:
+                    b.blockSignals(True)
+                    b.setChecked(self.shown(k))
+                    b.blockSignals(False)
+
+    def scene_show(self, sc):
+        """What the quick toggles add to a scene: the outlines of the bar sections (a solid along the bar), the local
+        axes (bars x y z, plates e1 e2 e3 – arrows over the picture), the numbers of the elements and nodes."""
+        K, M = fem_core(), fem_core_model()
+        size = max(float(np.linalg.norm(np.subtract(sc["bbox"][1], sc["bbox"][0]))), 1e-3)
+        mesh = bool(sc.get("mesh")) and self.md is not None
+        own = sc.get("own") or {}
+        X = np.asarray(own["X"], float) if mesh and own.get("X") is not None else (self.md.X if mesh else None)
+        sc["axes3"], sc["nums"] = [], []
+        lim = FEM_NUM_MAX
+
+        def ok(pt):
+            return not self.clipping() or bool(self.in_clip(np.asarray([pt], float))[0])
+        if self.disp["profile"] and self.mode != "results":
+            T, C = [], []
+            for i in self.shown_ids():
+                e = self.spec["els"][i]
+                if (e.get("role") or "") != "pręty" or not self.vis["kinds"].get("bars", True):
+                    continue
+                try:
+                    poly = fem_section_poly(e.get("sec") or {})
+                except Exception:
+                    continue
+                ang = math.radians(float(e.get("angle", 0.0) or 0.0))
+                for a, b in self.el_geo(i)["S"]:
+                    a, b = np.asarray(a, float), np.asarray(b, float)
+                    if np.linalg.norm(b - a) < 1e-9:
+                        continue
+                    R, _ = K.frame_axes(a, b, ang)
+                    ring = [R[1] * y + R[2] * z for y, z in poly]
+                    n = len(ring)
+                    for k in range(n):
+                        p0, p1 = ring[k], ring[(k + 1) % n]
+                        T += [(a + p0, a + p1, b + p1), (a + p0, b + p1, b + p0)]
+                    for tri in fem_triangles([[tuple(a + q) for q in ring]]):
+                        T.append(tri)
+                    for tri in fem_triangles([[tuple(b + q) for q in ring]]):
+                        T.append(tri)
+            if T:
+                P = np.asarray(T, float).reshape(-1, 3)
+                sc["faces"].append(dict(P=P, c=np.tile([150, 163, 184, 255], (len(P) // 3, 1)).astype(float)))
+        if self.disp["axes"]:
+            L = 0.04 * size
+            if mesh:
+                md = self.md
+                for k, (i, j, lay) in enumerate(md.beams[:lim]):
+                    pr = self.low["layers"].get(lay, {})
+                    R, _ = K.frame_axes(X[i], X[j], math.radians(float(pr.get("angle", 0.0) or 0.0)))
+                    c = (X[i] + X[j]) / 2
+                    if ok(c):
+                        sc["axes3"].append((c, R, L))
+                for ns, lay in md.shells[:lim]:
+                    P = X[list(ns)[:4]] if len(ns) in (3, 4) else X[list(ns)[:3]]
+                    A, c = K.shell_axes(P)[:2]
+                    if ok(c):
+                        sc["axes3"].append((c, A, L))
+            else:
+                for i in self.shown_ids():
+                    e = self.spec["els"][i]
+                    r = e.get("role") or ""
+                    g = self.el_geo(i)
+                    if r == "pręty":
+                        for a, b in g["S"]:
+                            a, b = np.asarray(a, float), np.asarray(b, float)
+                            if np.linalg.norm(b - a) > 1e-9:
+                                R, _ = K.frame_axes(a, b, math.radians(float(e.get("angle", 0.0) or 0.0)))
+                                sc["axes3"].append(((a + b) / 2, R, L))
+                    elif r == "płyty" and len(g["T"]):
+                        T = np.asarray(g["T"], float).reshape(-1, 3, 3)
+                        A, _ = K.shell_axes(T[0])[:2]
+                        w_ = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1)
+                        c = (T.mean(axis=1) * w_[:, None]).sum(axis=0) / max(w_.sum(), 1e-12)
+                        sc["axes3"].append((c, A, L))
+        ids = self.shown_ids() if self.disp["elnum"] or self.disp["nodenum"] else []
+
+        def moved(q):                                    # (on a deformed model – with the nearest node of the mesh)
+            if not mesh or X is self.md.X:
+                return q
+            k = int(np.argmin(((self.md.X - q) ** 2).sum(axis=1)))
+            return q + X[k] - self.md.X[k]
+        if self.disp["elnum"]:                           # the numbers of the structure, not of the mesh (the user's rule)
+            for i in ids:
+                e = self.spec["els"][i]
+                g = self.el_geo(i)
+                pts = np.asarray(g["T"], float).reshape(-1, 3) if len(g["T"]) else \
+                    np.asarray(g["S"], float).reshape(-1, 3) if len(g["S"]) else np.asarray([e["p"]], float)
+                col = {"pręty": FEM_NUM_COLS[0], "płyty": FEM_NUM_COLS[1], "bryły": FEM_NUM_COLS[2]}.get(
+                    e.get("role") or "", FEM_GEOM_COL)
+                c = pts.mean(axis=0)
+                if ok(c) and len(sc["nums"]) < lim:
+                    sc["nums"].append((moved(c), str(i), col))
+        if self.disp["nodenum"]:
+            on = set(ids)
+            for k, (q, els) in enumerate(self.nodes(), 1):
+                if len(sc["nums"]) >= lim:
+                    break
+                if els & on and ok(q):
+                    sc["nums"].append((moved(np.asarray(q, float)), str(k), "#111827"))
+        if len(sc["nums"]) >= lim or len(sc["axes3"]) >= lim:
+            sc["nums_cut"] = True
+
     def set_visible(self, kind, on, echo=True):
         self.vis["kinds"][kind] = bool(on)
         if echo:
@@ -20554,17 +22800,21 @@ class FemWindow(FemCad, FemParts, QWidget):
     def _fill_quant_menu(self):
         m = self.quant_menu
         m.clear()
-        kind0 = None
-        for q in FEM_QUANTS:
-            if kind0 is not None and q[2] != kind0:
-                m.addSeparator()
-            kind0 = q[2]
-            a = m.addAction(q[1])
+
+        def add(menu, key, text):
+            a = menu.addAction(text)
             a.setCheckable(True)
-            a.setChecked(q[0] == self.quant)
-            a.setEnabled(bool(self.res) or q[2] == "none")
+            a.setChecked(key == self.quant)
+            a.setEnabled(bool(self.res) or key == "model")
             SHORTCUTS.bind(a, "CALCSHOW", echo=False)
-            a.triggered.connect(lambda checked=False, k=q[0]: self.set_quant(k))
+            a.triggered.connect(lambda checked=False, k=key: self.set_quant(k))
+        add(m, "model", FEM_QUANT["model"][1])
+        m.addSeparator()
+        for title, qs in fem_quant_groups():              # a submenu per category
+            s = m.addMenu(title)
+            s.setEnabled(bool(self.res))
+            for key, text in qs:
+                add(s, key, text)
 
     def set_mesh_view(self, on, echo=True):
         self.show_mesh = bool(on)
@@ -20594,13 +22844,20 @@ class FemWindow(FemCad, FemParts, QWidget):
             return
         if self.tool in ("support", "refine"):
             return self.pick_place(x, y)
-        if self.md is None:
-            self.msg("Odczyt i pomiar – w węzłach siatki: najpierw wygeneruj siatkę (Analiza → Generuj siatkę).")
+        if self.tool == "measure":
+            n = self.measure_at(x, y)
+            if n is None:
+                self.msg("W tym miejscu nie ma węzła siatki." if self.mode == "results" and self.md is not None else
+                         "W tym miejscu nie ma punktu modelu.")
+                return
+        elif self.md is None:
+            self.msg("Odczyt – w węzłach siatki: najpierw wygeneruj siatkę (Analiza → Generuj siatkę).")
             return
-        n = self.canvas.pick_node(x, y)
-        if n is None:
-            self.msg("W tym miejscu nie ma węzła siatki.")
-            return
+        else:
+            n = self.canvas.pick_node(x, y)
+            if n is None:
+                self.msg("W tym miejscu nie ma węzła siatki.")
+                return
         if self.tool == "probe":
             self.add_probe(n)
         elif self._m_first is None or self._m_first == n:
@@ -20612,11 +22869,95 @@ class FemWindow(FemCad, FemParts, QWidget):
             self.add_measure(a, n)
 
     def marks_valid(self):
-        """The readings and measurements belong to the mesh they were made on – a new mesh clears them."""
+        """The readings and measurements of nodes belong to the mesh they were made on – a new mesh clears them (the
+        measurements between points of the model stay)."""
         if getattr(self, "_marks_md", None) is not self.md:
-            self.probes, self.measures, self._m_first = [], [], None
+            self.probes = []
+            self.measures = [m for m in self.measures if not any(isinstance(q, int) for q in m)]
+            if isinstance(self._m_first, int):
+                self._m_first = None
+            self.mark_sel = set()
             self._marks_md = self.md
         return self.md is not None
+
+    def measure_at(self, x, y):
+        """What a click of Pomiar odległości measures from: in Wyniki a node of the mesh (its number), elsewhere a
+        point of the model (a tuple x, y, z) – an end, the middle, a crossing of lines … as when drawing, else the
+        surface under the cursor; None – nothing there."""
+        if self.mode == "results" and self.md is not None:
+            return self.canvas.pick_node(x, y)
+        s = self.snap(x, y)
+        if s is not None and s.get("kind") != "grid":
+            return tuple(float(c) for c in s["p"])
+        q = self.canvas.pick_point((x, y))
+        return None if q is None else tuple(float(c) for c in q)
+
+    def mark_xyz(self, a, drawn=False):
+        """The point of a measured end: a node (drawn – as drawn, deformed) or a point of the model."""
+        if isinstance(a, (int, np.integer)):
+            return self.node_pos([a])[0] if drawn else np.asarray(self.md.X, float)[int(a)]
+        return np.asarray(a, float)
+
+    @staticmethod
+    def mark_txt(a):
+        """A measured end in a command: the node number or x,y,z."""
+        if isinstance(a, (int, np.integer)):
+            return str(int(a) + 1)
+        return ",".join(f"{c:.6g}" for c in a)
+
+    def mark_keys(self):
+        """The labels on the view: ("p", node) – a reading, ("m", k) – the k-th measurement (from 0)."""
+        return [("p", n) for n in self.probes] + [("m", k) for k in range(len(self.measures))]
+
+    def remove_marks(self, keys, echo=True):
+        """Removes the chosen labels (readings, measurements)."""
+        keys = set(keys)
+        nodes = [n for n in self.probes if ("p", n) in keys]
+        ms = [k for k in range(len(self.measures)) if ("m", k) in keys]
+        self.probes = [n for n in self.probes if n not in nodes]
+        self.measures = [m for k, m in enumerate(self.measures) if k not in ms]
+        self.mark_sel = set()
+        if echo and nodes:
+            self.echo("CALCPROBE REMOVE " + " ".join(str(n + 1) for n in nodes))
+        if echo and ms:
+            self.echo("CALCMEASURE REMOVE " + " ".join(str(k + 1) for k in ms))
+        self.canvas.update()
+        return len(nodes) + len(ms)
+
+    def mark_at(self, x, y):
+        """The label under the point of the view (the last painted on top) – None."""
+        for r, k in reversed(getattr(self.canvas, "_mark_rects", [])):
+            if r.contains(QPointF(x, y)):
+                return k
+        return None
+
+    def select_mark(self, k, add=False):
+        """A click on a label: it is selected (Ctrl / Shift – joined or removed); Delete removes the selected."""
+        if add:
+            self.mark_sel ^= {k}
+        else:
+            self.mark_sel = {k}
+        self.canvas.update()
+
+    def marks_menu(self, m, k=None):
+        """The items of the labels in the menu of the right button: the one under the cursor / the selected ones,
+        all of them."""
+        n = len(self.mark_keys())
+        if not n:
+            return
+        if k is not None:
+            if k not in self.mark_sel:
+                self.mark_sel = {k}
+                self.canvas.update()
+            sel = sorted(self.mark_sel)
+            m.addAction("Usuń plakietkę" if len(sel) == 1 else
+                        f"Usuń zaznaczone plakietki ({len(sel)})").triggered.connect(
+                lambda checked=False, s=sel: self.remove_marks(s))
+        elif self.mark_sel:
+            sel = sorted(self.mark_sel)
+            m.addAction(f"Usuń zaznaczone plakietki ({len(sel)})").triggered.connect(
+                lambda checked=False, s=sel: self.remove_marks(s))
+        m.addAction(f"Usuń wszystkie plakietki ({n})").triggered.connect(lambda checked=False: self.clear_marks())
 
     def add_probe(self, n, echo=True):
         self.marks_valid()
@@ -20632,13 +22973,13 @@ class FemWindow(FemCad, FemParts, QWidget):
         if (a, b) not in self.measures:
             self.measures.append((a, b))
         if echo:
-            self.echo(f"CALCMEASURE {a + 1} {b + 1}")
+            self.echo(f"CALCMEASURE {self.mark_txt(a)} {self.mark_txt(b)}")
         self.canvas.update()
         return self.measure_lines(a, b)
 
     def clear_marks(self, echo=True):
         """Usuń odczyty i pomiary."""
-        self.probes, self.measures, self._m_first = [], [], None
+        self.probes, self.measures, self._m_first, self.mark_sel = [], [], None, set()
         if echo:
             self.echo("CALCPROBE CLEAR")
         self.canvas.update()
@@ -20703,12 +23044,13 @@ class FemWindow(FemCad, FemParts, QWidget):
         return lines
 
     def measure_lines(self, a, b):
-        """The distance of the nodes a, b (the undeformed model): a slanting one – ΔX, ΔY, ΔZ and the distance."""
-        X = np.asarray(self.md.X, float)
-        d = X[b] - X[a]
+        """The distance of the nodes / points a, b (the undeformed model): a slanting one – ΔX, ΔY, ΔZ and the
+        distance."""
+        d = self.mark_xyz(b) - self.mark_xyz(a)
         L = float(np.linalg.norm(d))
         tol = 1e-9 * max(L, 1.0)
-        lines = [f"Węzły {a + 1} – {b + 1}"]
+        nodes = isinstance(a, (int, np.integer)) and isinstance(b, (int, np.integer))
+        lines = [f"Węzły {a + 1} – {b + 1}"] if nodes else []
         if int(np.sum(np.abs(d) > tol)) > 1:
             lines.append(f"ΔX = {fem_fmt(d[0], 'm', 3)}   ΔY = {fem_fmt(d[1], 'm', 3)}   ΔZ = {fem_fmt(d[2], 'm', 3)}")
         lines.append(f"Odległość = {fem_fmt(L, 'm', 3)}")
@@ -21072,15 +23414,23 @@ class FemWindow(FemCad, FemParts, QWidget):
         lab.setObjectName("muted")
         v.addWidget(lab)
         v.addWidget(_bold_label("Przypadki obciążeń"))
-        self.tbl_cases = QTableWidget(0, 2)
-        self.tbl_cases.setHorizontalHeaderLabels([tr(x_) for x_ in ["Nazwa", "Ciężar własny"]])
-        self.tbl_cases.verticalHeader().setVisible(False)
-        self.tbl_cases.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.tbl_cases.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)  # (the
-        # whole header readable)
-        self.tbl_cases.setItemDelegateForColumn(1, CheckCellDelegate(self.tbl_cases))
-        self.tbl_cases.itemChanged.connect(self._case_edited)
-        v.addWidget(self.tbl_cases)
+        self._open_rows, self._open_combos, self._tree_key, self._ctree_key = set(), set(), None, None
+        t = self.tbl_cases = FemCaseTree(["Nazwa", "Rodzaj", "C. wł.", "Grupa"], 20)
+        for i, x_ in enumerate(("Przeciągnij wiersz, aby zmienić kolejność; dwuklik – zmiana nazwy; strzałka – obciążenia "
+                                "przypadku", "Rodzaj oddziaływania – od niego zależą współczynniki kombinacji",
+                                "Ciężar własny konstrukcji (100 %, w dół) – zawsze tylko w jednym przypadku", FEM_GROUP_TIP)):
+            t.headerItem().setToolTip(i, tr(x_))
+        t.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        for i, w_ in ((1, 96), (2, 44), (3, 58)):
+            t.setColumnWidth(i, w_)
+        self._check_cells = CheckCellDelegate(t)
+        t.setItemDelegateForColumn(2, self._check_cells)
+        t.moved.connect(self.move_case)
+        t.itemChanged.connect(self._case_cell)
+        t.itemClicked.connect(self._case_clicked)
+        t.itemExpanded.connect(lambda it: self._case_opened(it, True))
+        t.itemCollapsed.connect(lambda it: self._case_opened(it, False))
+        v.addWidget(t)
         h = QHBoxLayout()
         b = QPushButton("Dodaj przypadek")
         b.clicked.connect(lambda checked=False: self.add_case())
@@ -21090,31 +23440,60 @@ class FemWindow(FemCad, FemParts, QWidget):
         h.addWidget(b)
         h.addStretch(1)
         v.addLayout(h)
-        b = QPushButton("Śnieg lub wiatr z projektu…")
-        b.setToolTip("Rozkłada strefy śniegu albo wiatru z listy projektu na płyty i pręty modelu")
-        b.clicked.connect(lambda checked=False: self.code_start())
-        v.addWidget(b)
+        g = QGridLayout()
+        g.setSpacing(4)
+        self.code_btns = {}
+        for n_, (k_, lab_, tip_, fn_) in enumerate(self.flow_items()):
+            b = QPushButton(lab_)
+            b.setToolTip(tip_)
+            b.clicked.connect(lambda checked=False, fn_=fn_: self._try(fn_))
+            g.addWidget(b, n_ // 2, n_ % 2)
+            self.code_btns[k_] = b
+        v.addLayout(g)
         self.codes_lay = QVBoxLayout()
         v.addLayout(self.codes_lay)
-        lab = QLabel("Ciężar własny konstrukcji (100 %, w dół) jest zawsze tylko w jednym przypadku – zaznaczenie go w "
-                     "innym usuwa go z poprzedniego.")
-        lab.setWordWrap(True)
-        lab.setObjectName("muted")
-        v.addWidget(lab)
+        # --- the combinations
         v.addWidget(_bold_label("Kombinacje"))
-        lab = QLabel("Suma przypadków ze współczynnikami (np. 1,35 · ciężar własny + 1,5 · użytkowe).")
-        lab.setWordWrap(True)
-        lab.setObjectName("muted")
-        v.addWidget(lab)
-        self.tbl_combo = QTableWidget(0, 1)
-        self.tbl_combo.verticalHeader().setVisible(False)
-        self.tbl_combo.itemChanged.connect(self._combo_edited)
-        v.addWidget(self.tbl_combo)
+        g = QGridLayout()
+        g.addWidget(QLabel("Nośność wg wzoru"), 0, 0)
+        cb = self.cb_rule = QComboBox()
+        for k_, (lab_, _) in kayenn_combos.RULES.items():
+            cb.addItem(lab_, k_)
+        cb.setToolTip("PN-EN 1990, załącznik krajowy: zaleca się mniej korzystne z wyrażeń 6.10a i 6.10b; wyrażenie 6.10 "
+                      "prowadzi z reguły do większego zużycia materiału")
+        cb.activated.connect(lambda i: self.set_combo_auto(rule=self.cb_rule.itemData(i)))
+        g.addWidget(cb, 0, 1)
+        self.ck_sets = {}
+        for i, (k_, lab_, tip) in enumerate(FEM_COMBO_SETS):
+            ck = self.ck_sets[k_] = QCheckBox(lab_)
+            ck.setToolTip(tip)
+            ck.clicked.connect(lambda on, k_=k_: self.set_combo_auto(**{k_: bool(on)}))
+            g.addWidget(ck, 1 + i // 2, i % 2)
+        g.setColumnStretch(1, 1)
+        v.addLayout(g)
+        b = self.b_combos = QPushButton("Generuj kombinacje")
+        b.setToolTip("Lista kombinacji według PN-EN 1990 z rodzajów i grup przypadków; później sama zmienia się razem z "
+                     "przypadkami")
+        b.clicked.connect(lambda checked=False: self.make_combos())
+        v.addWidget(b)
+        self.lab_combos = no_tr(QLabel(""))
+        self.lab_combos.setWordWrap(True)
+        v.addWidget(self.lab_combos)
+        t = self.tbl_combo = FemTree(["Kombinacja", "Składniki"], 16)
+        t.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        t.setColumnWidth(0, 142)
+        t.itemChanged.connect(self._combo_cell)
+        t.itemClicked.connect(self._combo_clicked)
+        t.itemExpanded.connect(lambda it: self._combo_opened(it, True))
+        t.itemCollapsed.connect(lambda it: self._combo_opened(it, False))
+        v.addWidget(t)
         h = QHBoxLayout()
-        b = QPushButton("Dodaj kombinację")
+        b = QPushButton("Dodaj własną")
+        b.setToolTip("Kombinacja ze współczynnikami wpisanymi ręcznie – generator jej nie zmienia")
         b.clicked.connect(lambda checked=False: self.add_combo())
         h.addWidget(b)
-        b = QPushButton("Usuń kombinację")
+        b = QPushButton("Usuń")
+        b.setToolTip("Usuwa zaznaczoną kombinację albo całą zaznaczoną część listy")
         b.clicked.connect(lambda checked=False: self.del_combo())
         h.addWidget(b)
         h.addStretch(1)
@@ -21123,65 +23502,571 @@ class FemWindow(FemCad, FemParts, QWidget):
         self._add_page(w, "loads")
 
     def refresh_loads(self):
-        from PySide6.QtWidgets import QTableWidgetItem
-        t = self.tbl_cases
-        t.blockSignals(True)
-        t.setRowCount(len(self.spec["cases"]))
-        for i, c in enumerate(self.spec["cases"]):
-            it = QTableWidgetItem(c["name"])
-            no_tr_item(it)
-            t.setItem(i, 0, it)
-            it = QTableWidgetItem("")
-            it.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsUserCheckable)
-            it.setCheckState(Qt.CheckState.Checked if c.get("gravity") else Qt.CheckState.Unchecked)
-            t.setItem(i, 1, it)
-        t.blockSignals(False)
-        t = self.tbl_combo
-        t.blockSignals(True)
-        cases = [c["name"] for c in self.spec["cases"]]
-        t.setColumnCount(1 + len(cases))
-        t.setHorizontalHeaderLabels([tr(x_) for x_ in ["Nazwa"] + cases])
-        t.setRowCount(len(self.spec.get("combos", [])))
-        for i, cmb in enumerate(self.spec.get("combos", [])):
-            it = QTableWidgetItem(cmb["name"])
-            no_tr_item(it)
-            t.setItem(i, 0, it)
-            for j, cn in enumerate(cases):
-                t.setItem(i, 1 + j, QTableWidgetItem(fem_fmt(float((cmb.get("f") or {}).get(cn, 0.0) or 0.0))))
-        t.blockSignals(False)
-        fem_fit_table(self.tbl_cases)
-        fem_fit_table(self.tbl_combo)
+        self.refresh_load_list()
+        self._refresh_combos()
         self.refresh_codes()
 
-    def _case_edited(self, it):
-        i, c = it.row(), it.column()
-        if i >= len(self.spec["cases"]):
+    @staticmethod
+    def _cell_text(it, col):
+        """The text of a cell as shown or typed (text() gives the source kept by the translation layer)."""
+        return " ".join(str(it.data(col, Qt.ItemDataRole.EditRole) or "").split())
+
+    def _cell(self, it, col, text, edit=False, tip="", col_=None):
+        it.setData(col, Qt.ItemDataRole.DisplayRole, text)      # (names of the user – never translated)
+        it.setToolTip(col, tip or text)
+        if edit:
+            it.setData(col, TREE_EDIT, True)
+        if col_:
+            it.setForeground(col, QBrush(QColor(col_)))
+
+    def refresh_load_list(self):
+        """The table Przypadki obciążeń: the cases, the open ones with their loads."""
+        if not hasattr(self, "tbl_combo"):
             return
-        case = self.spec["cases"][i]
-        if c == 0:
-            new = " ".join(it.text().split())
-            if not new or new == case["name"] or any(x["name"] == new for x in self.spec["cases"]):
-                self.refresh_loads()
-                return
-            old = case["name"]
-            self.echo(f"CALCCASE RENAME {cq(old)} {cq(new)}")
-            case["name"] = new
-            for x in self.spec["loads"] + (self.spec.get("parts") or []):
-                if x["case"] == old:
-                    x["case"] = new
-            for x in self.spec.get("codes") or ():
-                if x["to"] == old:
-                    x["to"] = new
-            if self.result_name == old:
-                self.result_name = new
-            for cmb in self.spec.get("combos", []):
-                if old in (cmb.get("f") or {}):
-                    cmb["f"][new] = cmb["f"].pop(old)
+        t, C = self.tbl_cases, kayenn_combos
+        cur = self.load_case()
+        self._load_rows = self.load_list() if cur else []
+        cases = self.spec["cases"]
+        rows = {c["name"]: self.load_list(c["name"]) if c["name"] != cur else self._load_rows
+                for c in cases if c["name"] in self._open_rows}
+        key = json.dumps([[{k: c.get(k) for k in ("name", "kind", "grp", "gravity", "psi")}, rows.get(c["name"])]
+                          for c in cases], default=str) + repr(LANG)
+        t.blockSignals(True)
+        if key != self._tree_key:
+            self._tree_key = key
+            pos = t.verticalScrollBar().value()
+            t.clear()
+            t.addTopLevelItems([self._case_item(c, rows.get(c["name"])) for c in cases])
+            for it in t.tops():
+                it.setExpanded(it.data(0, TREE_KEY)[1] in rows)
+            for it in t.tops():
+                for i in range(it.childCount()):
+                    k = it.child(i).data(0, TREE_KEY)
+                    if k[0] == "load":
+                        b = QPushButton("›")
+                        b.setObjectName("flat")
+                        b.setToolTip("Otwórz panel tego obciążenia")
+                        b.clicked.connect(lambda checked=False, k=k: QTimer.singleShot(0, lambda: self._load_open(k)))
+                        t.setItemWidget(it.child(i), 3, b)
+            t.fit()
+            t.verticalScrollBar().setValue(pos)
+        for it in t.tops():
+            f = it.font(0)
+            f.setBold(it.data(0, TREE_KEY)[1] == cur)
+            it.setFont(0, f)
+        it = None
+        if cur and self.load_sel is not None:
+            i = next((i for i, r in enumerate(self._load_rows) if r["key"] == self.load_sel), None)
+            it = None if i is None else t.find(("load", cur, i))
+        if it is None and cur:
+            it = t.find(("case", cur))
+        t.setCurrentItem(it) if it is not None else t.clearSelection()
+        t.blockSignals(False)
+
+    def _case_item(self, c, rows):
+        """The row of a load case; rows – its loads when it is open."""
+        C, name = kayenn_combos, c["name"]
+        it = QTreeWidgetItem()
+        it.setChildIndicatorPolicy(QTreeWidgetItem.ChildIndicatorPolicy.ShowIndicator)
+        F = Qt.ItemFlag
+        it.setFlags(F.ItemIsEnabled | F.ItemIsSelectable | F.ItemIsEditable | F.ItemIsUserCheckable)
+        it.setData(0, TREE_KEY, ("case", name))
+        it.setIcon(0, fem_grip_icon())
+        self._cell(it, 0, name, True)
+        k, p = C.kind(c), C.psi(c)
+        ps = "" if p is None else "ψ0 = {}, ψ1 = {}, ψ2 = {}".format(*map(fem_short, p))
+        if k is None:
+            self._cell(it, 1, tr("wybierz…"), tip=tr("Wybierz rodzaj oddziaływania – bez niego nie powstaną kombinacje"),
+                       col_=MANUAL_COL)
         else:
-            self.set_weight(case["name"] if it.checkState() == Qt.CheckState.Checked else None)
+            self._cell(it, 1, tr(C.KINDS[k][0]), tip=tr(C.KINDS[k][1]) + (f"\n{ps}" if ps else ""))
+        it.setCheckState(2, Qt.CheckState.Checked if c.get("gravity") else Qt.CheckState.Unchecked)
+        self._cell(it, 3, c.get("grp") or "", True, tr(FEM_GROUP_TIP))
+        if rows is None:
+            return it
+
+        def child(key, *cells, edit=None, tip=""):
+            ch = QTreeWidgetItem(it)
+            ch.setFlags(F.ItemIsEnabled | F.ItemIsSelectable | (F.ItemIsEditable if edit is not None else F.ItemIsEnabled))
+            ch.setData(0, TREE_KEY, key)
+            for i, x in enumerate(cells):
+                self._cell(ch, i, x, i == edit, tip if i else "", MUTED if key[0] != "load" and i == 0 else None)
+            return ch
+        if p is not None and k == "V":
+            child(("psi", name), tr("Współczynniki ψ0; ψ1; ψ2"), "; ".join(map(fem_short, p)), edit=1,
+                  tip=tr("Dwuklik – własne wartości, np. 0,7; 0,5; 0,3"))
+        if c.get("gravity"):
+            child(("own", name), tr("Ciężar własny konstrukcji"))
+        for i, r in enumerate(rows):
+            place = r["place"] + (f" · {FEM_COMP[r['j']]} [{r['unit']}]" if r["j"] is not None else "")
+            fixed = r["value"] is None or bool(r["link"])
+            ch = child(("load", name, i), place, "" if r["value"] is None else fem_num(round(r["value"], 6) + 0.0),
+                       edit=None if fixed else 1, tip=tr("Wartość z projektu – zmienisz ją w panelu obciążenia (›)" if fixed
+                                                         else "Dwuklik – zmiana wartości"))
+            ch.setTextAlignment(1, int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter))
+        if not it.childCount():
+            child(("none", name), tr("Brak obciążeń"))
+        return it
+
+    def _later_do(self, fn):
+        """After the event of the tree (its rows may be made again)."""
+        def go():
+            try:
+                self._try(fn)
+            except RuntimeError:                         # (the window closed meanwhile)
+                pass
+        QTimer.singleShot(0, go)
+
+    def open_case(self, name, on=True):
+        """The loads of a case shown / hidden in the table."""
+        (self._open_rows.add if on else self._open_rows.discard)(name)
+        self.refresh_load_list()
+
+    def _case_opened(self, it, on):
+        k = it.data(0, TREE_KEY)
+        if k[0] == "case":
+            self.echo(f"CALCCASE {'OPEN' if on else 'CLOSE'} {cq(k[1])}")
+            self._later_do(lambda: self.open_case(k[1], on))
+
+    def _case_clicked(self, it, col):
+        k = it.data(0, TREE_KEY)
+        if k[0] == "case" and col == 1:
+            r = self.tbl_cases.visualItemRect(it)
+            x = self.tbl_cases.header().sectionViewportPosition(1)
+            self.kind_menu(k[1], self.tbl_cases.viewport().mapToGlobal(QPoint(x, r.bottom() + 1)))
+
+        def go():
+            if k[1] != self.result_name:
+                self.load_sel = None
+                self.set_result(k[1])
+            if k[0] == "load":
+                self.show_load_row(k[2])
+            self.refresh_load_list()
+        if k[0] != "case" or k[1] != self.result_name:
+            self._later_do(go)
+
+    def _load_open(self, k):
+        if k[1] != self.result_name:
+            self.set_result(k[1])
+        self.edit_load_row(k[2])
+
+    def _case_cell(self, it, col):
+        """A cell of the table edited."""
+        k, text = it.data(0, TREE_KEY), self._cell_text(it, col)
+        if k[0] == "case":
+            on = it.checkState(2) == Qt.CheckState.Checked
+            fn = {0: lambda: self.rename_case(k[1], text), 2: lambda: self.set_weight(k[1] if on else None),
+                  3: lambda: self.set_case_group(k[1], text)}.get(col)
+        elif k[0] == "psi":
+            fn = lambda: self.set_case_kind(k[1], "V", [parse_num(x) for x in text.split(";")])
+        elif k[0] == "load" and col == 1:
+            def fn():
+                v = parse_num(text.replace("−", "-"))
+                if v is None:
+                    raise fem_core().FemError("wartość obciążenia – liczba")
+                if k[1] != self.result_name:
+                    self.set_result(k[1])
+                self.set_load_row(k[2], v)
+        else:
             return
+
+        def go():
+            self._tree_key = None                        # (a refused text goes back)
+            try:
+                fn()
+            finally:
+                self.refresh_load_list()
+        self._later_do(go)
+
+    def kind_menu(self, name, pos):
+        """The menu of the kinds of an action."""
+        c = next(c for c in self.spec["cases"] if c["name"] == name)
+        m = QMenu(self)
+        m.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        cl = None
+        for k, (_, full, _, g, p) in kayenn_combos.KINDS.items():
+            if cl is not None and (g != cl or k in ("V", "N")) and not (g in "SWT" and cl in "SWT"):
+                m.addSeparator()
+            cl = g
+            a = m.addAction(full)
+            a.setCheckable(True)
+            a.setChecked(kayenn_combos.kind(c) == k)
+            a.triggered.connect(lambda checked=False, k=k: self._later_do(lambda: self.set_case_kind(name, k)))
+        self._kind_menu = m
+        m.popup(pos)
+
+    def set_case_kind(self, name, k, psi=None, echo=True):
+        """The kind of the action of a load case; psi – [ψ0, ψ1, ψ2] of „inne zmienne”."""
+        c = next(c for c in self.spec["cases"] if c["name"] == name)
+        if psi is not None and (len(psi) != 3 or any(x is None or not 0 <= x <= 1 for x in psi)):
+            raise fem_core().FemError("współczynniki ψ0; ψ1; ψ2 – trzy liczby od 0 do 1, np. 0,7; 0,5; 0,3")
+        if echo:
+            self.echo(f"CALCCASE KIND {cq(name)} {kayenn_combos.KINDS[k][2]}" +
+                      ("" if psi is None else " " + " ".join(f"{x:g}" for x in psi)))
+        old = (c.get("kind"), c.get("psi"))
+        c["kind"] = k
+        if k != "V":
+            c.pop("psi", None)
+        elif psi is not None:
+            c["psi"] = [float(x) for x in psi]
+        if (c["kind"], c.get("psi")) != old:
+            if k == "V" and psi is None:
+                self._open_rows.add(name)                # (its ψ are in the first row)
+            self._combos_changed()
+
+    def set_case_group(self, name, grp, echo=True):
+        """The group of a load case: together / never together with other cases of its kind."""
+        c = next(c for c in self.spec["cases"] if c["name"] == name)
+        if echo:
+            self.echo(f"CALCCASE GROUP {cq(name)} {cq(grp) if grp else 'OFF'}")
+        if grp != (c.get("grp") or ""):
+            c["grp"] = grp
+            self._combos_changed()
+
+    # ------------------------------------------------------------------ the combinations
+    def _combos_changed(self, auto=True):
+        """The kinds of the cases or the combinations changed: the automatic list made again; the results stay (a
+        nonlinear model without the new combinations is to be solved again)."""
+        self._auto_combos() if auto else None
+        self._low = None
+        self._combo_cache = {}
+        if not self.res or not fem_core().combos_ready(self.fe, self.low):
+            self.changed(mesh=False)
+            self.load_cached()
+        else:
+            self._extras_changed()
+        self.refresh_loads()
+
+    def _auto_combos(self):
+        self.combo_err = kayenn_combos.update(self.spec)
+        names = [c["name"] for c in self.spec["cases"]] + [c["name"] for c in self.spec.get("combos", [])]
+        if self.result_name not in names + self.mode_names():
+            self.result_name = names[0]
+
+    def make_combos(self, echo=True):
+        """Generuj kombinacje."""
+        st = kayenn_combos.settings(self.spec)
+        old = self.spec.get("combo_auto")
+        self.spec["combo_auto"] = dict(on=True, rule=st["rule"], sets=st["sets"], skip=[])
+        try:
+            n = len(kayenn_combos.generate(self.spec))
+        except kayenn_combos.ComboError as ex:
+            self.spec["combo_auto"] = old or dict(on=False, rule=st["rule"], sets=st["sets"])
+            raise fem_core().FemError(str(ex))
+        if echo:
+            self.echo("CALCCOMBO GENERATE")
+        self._combos_changed()
+        self.msg(f"Kombinacje według PN-EN 1990: {n}.")
+        return n
+
+    def menu_combos(self):
+        self.set_mode("loads")
+        self.make_combos()
+
+    def set_combo_auto(self, rule=None, echo=True, **sets):
+        """The settings of the automatic list: the rule of the strength, the limit states on / off."""
+        st = kayenn_combos.settings(self.spec)
+        for k, on in sets.items():
+            if echo:
+                self.echo(f"CALCCOMBO SETS {kayenn_combos.SETS[k][2]} {'ON' if on else 'OFF'}")
+            st["sets"] = [x for x in kayenn_combos.SETS if x in st["sets"] and x != k or x == k and on]
+        if rule:
+            if echo:
+                self.echo(f"CALCCOMBO RULE {kayenn_combos.RULES[rule][1]}")
+            st["rule"] = rule
+        self.spec["combo_auto"] = st
+        self._combos_changed()
+
+    def _refresh_combos(self):
+        """The settings and the list of the combinations: by limit states, a combination opens – its factors."""
+        if not hasattr(self, "tbl_combo"):
+            return
+        C, t = kayenn_combos, self.tbl_combo
+        st, combos, cases = C.settings(self.spec), self.spec.get("combos") or [], self.spec["cases"]
+        self.cb_rule.setCurrentIndex(self.cb_rule.findData(st["rule"]))
+        for k, ck in self.ck_sets.items():
+            ck.setChecked(k in st["sets"])
+        err = getattr(self, "combo_err", None) if st["on"] else None
+        n = sum(1 for c in combos if c.get("auto"))
+        self.b_combos.setVisible(not st["on"] or bool(err))
+        self.lab_combos.setText((tr("Lista jest nieaktualna: ") + err + "." if err else
+                                 tr(f"Lista automatyczna: {n} – zmienia się razem z przypadkami.")) if st["on"] else
+                                tr("Najpierw wybierz rodzaj każdego przypadku w tabeli powyżej."))
+        self.lab_combos.setStyleSheet(f"color: {MANUAL_COL if err else MUTED};")
+        key = json.dumps([combos, [c["name"] for c in cases], sorted(self._open_combos)], default=str) + repr(LANG)
+        t.blockSignals(True)
+        if key != self._ctree_key:
+            self._ctree_key = key
+            pos = t.verticalScrollBar().value()
+            t.clear()
+            for ls in (*C.SETS, ""):
+                L = [c for c in combos if (c.get("ls") or "") == ls]
+                if not L:
+                    continue
+                g = QTreeWidgetItem(t)
+                g.setData(0, TREE_KEY, ("set", ls))
+                g.setFirstColumnSpanned(True)
+                self._cell(g, 0, f"{tr(C.SETS[ls][1] if ls else 'Własne')} ({len(L)})")
+                f = g.font(0)
+                f.setBold(True)
+                g.setFont(0, f)
+                g.addChildren([self._combo_item(c, cases) for c in L])
+                g.setExpanded("set:" + ls in self._open_combos)
+                for i in range(g.childCount()):
+                    if L[i]["name"] in self._open_combos:
+                        g.child(i).setExpanded(True)
+            t.verticalScrollBar().setValue(pos)
+        t.fit()
+        t.setVisible(bool(combos))
+        it = t.find(("combo", self.result_name))
+        t.setCurrentItem(it) if it is not None and it.parent().isExpanded() else None
+        t.blockSignals(False)
+
+    def _combo_item(self, c, cases):
+        F = Qt.ItemFlag
+        it = QTreeWidgetItem()
+        it.setChildIndicatorPolicy(QTreeWidgetItem.ChildIndicatorPolicy.ShowIndicator)
+        it.setFlags(F.ItemIsEnabled | F.ItemIsSelectable | F.ItemIsEditable)
+        it.setData(0, TREE_KEY, ("combo", c["name"]))
+        self._cell(it, 0, c["name"], True)
+        s = kayenn_combos.formula(c, cases, fem_short)
+        self._cell(it, 1, s, tip=(tr("Wyrażenie") + f" {c['eq']}\n" if c.get("eq") else "") + s)
+        if c["name"] in self._open_combos:
+            for x in cases:
+                ch = QTreeWidgetItem(it)
+                ch.setFlags(F.ItemIsEnabled | F.ItemIsSelectable | F.ItemIsEditable)
+                ch.setData(0, TREE_KEY, ("factor", c["name"], x["name"]))
+                self._cell(ch, 0, x["name"])
+                self._cell(ch, 1, fem_short(float((c.get("f") or {}).get(x["name"]) or 0)), True,
+                           tr("Dwuklik – własny współczynnik (kombinacja przestaje być automatyczna)"))
+        return it
+
+    def _combo_opened(self, it, on):
+        k = it.data(0, TREE_KEY)
+        name = "set:" + k[1] if k[0] == "set" else k[1]
+        (self._open_combos.add if on else self._open_combos.discard)(name)
+        self._later_do(self._refresh_combos)
+
+    def _combo_clicked(self, it, col):
+        k = it.data(0, TREE_KEY)
+        if k[0] == "combo" and k[1] != self.result_name:
+            self._later_do(lambda: self.set_result(k[1]))
+
+    def _combo_cell(self, it, col):
+        k, text = it.data(0, TREE_KEY), self._cell_text(it, col)
+
+        def go():
+            self._ctree_key = None
+            try:
+                if k[0] == "combo" and col == 0:
+                    self.rename_combo(k[1], text)
+                elif k[0] == "factor" and col == 1:
+                    v = parse_num(text.replace("−", "-"))
+                    if v is None:
+                        raise fem_core().FemError("współczynnik – liczba")
+                    self.set_factor(k[1], k[2], v)
+            finally:
+                self._refresh_combos()
+        self._later_do(go)
+
+    def _own_combo(self, c):
+        """An automatic combination changed by hand becomes an own one (the generator leaves it; its first version does
+        not come back)."""
+        if c.get("auto"):
+            self.spec["combo_auto"].setdefault("skip", []).append([c["ls"], dict(c["f"])])
+            for k in ("auto", "ls", "eq"):
+                c.pop(k, None)
+
+    def rename_combo(self, old, new, echo=True):
+        L = self.spec["combos"]
+        c = next(c for c in L if c["name"] == old)
+        if not new or new == old or new in [x["name"] for x in L + self.spec["cases"]]:
+            return False
+        if echo:
+            self.echo(f"CALCCOMBO RENAME {cq(old)} {cq(new)}")
+        self._own_combo(c)
+        c["name"] = new
+        if self.result_name == old:
+            self.result_name = new
+        self._combos_changed()
+        return True
+
+    def set_factor(self, name, case, v, echo=True):
+        c = next(c for c in self.spec["combos"] if c["name"] == name)
+        if echo:
+            self.echo(f"CALCCOMBO SET {cq(name)} {cq(case)} {v:g}")
+        if float((c.get("f") or {}).get(case) or 0) == v:
+            return
+        if c.get("auto"):
+            self._own_combo(c)
+            names = {x["name"] for x in self.spec["combos"]}
+            c["name"] = next(n for n in (f"{name}{s}" for s in ("*", *(f"*{i}" for i in range(2, 999)))) if n not in names)
+            if self.result_name == name:
+                self.result_name = c["name"]
+            if name in self._open_combos:
+                self._open_combos.add(c["name"])
+            self._open_combos.add("set:")
+        c.setdefault("f", {})[case] = v
+        self._combos_changed()
+
+    # ------------------------------------------------------------------ the loads of a case: the list, choosing a load
+    def load_list(self, case=None):
+        """The loads of a load case (default – the chosen one) in the order of the list: [dict(key, place, j, unit,
+        value, link)] – key ("a", ref) a load of an element / edge / point, ("p", nr) a load on a part, ("c", id) the
+        snow / wind of the project (all its pieces, value None); j – the component shown (the largest)."""
+        M, m = fem_core_model(), self.spec
+        case = case or self.load_case()
+        if case is None:
+            return []
+        rows = []
+        for x in m["loads"]:
+            if x["case"] != case or not any(x["v"]):
+                continue
+            q = M.ref_geo(m, x["on"])
+            v = np.asarray(x["v"], float)
+            j = int(np.argmax(np.abs(v)))
+            rows.append(dict(key=("a", x["on"]), place=self.ref_name(x["on"]), j=j,
+                             unit=(M.REF_UNIT[q[0]] if q else "kN") if j < 3 else "kNm", value=float(v[j]),
+                             link=(x.get("f") or {}).get(f"v{j}")))
+        for x in M.parts(m, case):
+            if x.get("src"):
+                continue
+            v = np.asarray(x["v"], float)
+            j = int(np.argmax(np.abs(v[:6] if x["kind"] in ("force", "point") else v[:3])))
+            at = self.part_name(x).split(": ")[0]
+            rows.append(dict(key=("p", x["nr"]), place=f"{self.el_label(x['on'])} · {at}" + (
+                " → …" if x.get("w") else ""), j=j, unit=M.PART_UNIT[x["kind"]] if j < 3 else "kNm", value=float(v[j]),
+                link=(x.get("f") or {}).get(f"v{j}")))
+        for r in m.get("codes") or ():
+            if r.get("to") == case:
+                n = sum(1 for x in M.parts(m) if x.get("src") == r["id"])
+                rows.append(dict(key=("c", r["id"]), place=f"{tr(r['name'])} ({n})", j=None, unit="", value=None,
+                                 link=None))
+        return rows
+
+    def part_src(self, nr):
+        """The snow / wind record a load on a part comes from (None – given by hand)."""
+        x = next((x for x in self.spec.get("parts") or () if x["nr"] == nr), None)
+        return None if x is None else x.get("src")
+
+    def show_load_row(self, i, echo=True):
+        """A row of the list: its load ringed on the model (the list stays)."""
+        rows = getattr(self, "_load_rows", [])
+        if not 0 <= i < len(rows):
+            return
+        self.load_sel = rows[i]["key"]
+        if echo:
+            self.echo(f"CALCLOADS {i + 1}")
+        self.canvas.update()
+
+    def edit_load_row(self, i, echo=True):
+        """› of a row: the panel of its load."""
+        rows = getattr(self, "_load_rows", [])
+        if 0 <= i < len(rows):
+            if echo:
+                self.echo(f"CALCLOADS EDIT {i + 1}")
+            self.select_load(rows[i]["key"], echo=False)
+
+    def set_load_row(self, i, v, echo=True):
+        """The value of the component shown in the i-th row of the list."""
+        rows = self._load_rows if getattr(self, "_load_rows", None) is not None else self.load_list()
+        if not 0 <= i < len(rows):
+            raise fem_core().FemError(f"nie ma obciążenia {i + 1} na liście")
+        r = rows[i]
+        if r["value"] is None:
+            raise fem_core().FemError("śnieg i wiatr z projektu zmienia się w ich panelu")
+        if r["link"]:
+            raise fem_core().FemError("ta wartość jest powiązana z projektem – zmienisz ją w panelu obciążenia")
+        M, m, case = fem_core_model(), self.spec, self.load_case()
+        k = r["key"]
+        if echo:
+            self.echo(f"CALCLOADS {i + 1} VALUE {fem_num(v)}")
+        self.load_sel = k
+        if k[0] == "a":
+            x = list(M.get_load(m, k[1], case))
+            x[r["j"]] = v
+            self.set_loads([k[1]], x, echo=False)
+        else:
+            x = list(M.part(m, k[1])["v"])
+            x[r["j"]] = v
+            self.edit_part(k[1], v=x, echo=False)
+        self.load_sel = k
+        self.refresh_load_list()
+
+    def load_at(self, x, y):
+        """The load under the point of the view (its arrows, its value) – None."""
+        sc_ = self.canvas.scene
+        pr = getattr(self.canvas, "_proj", None)
+        if sc_ is None or pr is None or not sc_.get("load_hits"):
+            return None
+        P = np.concatenate([np.asarray(q, float).reshape(-1, 3) for q, _ in sc_["load_hits"]])
+        keys = [k for q, k in sc_["load_hits"] for _ in range(len(np.asarray(q).reshape(-1, 3)))]
+        a, b, _ = self.canvas.project(pr, P)
+        d = np.hypot(a - x, b - y)
+        j = int(np.argmin(d))
+        if d[j] > 9:
+            return None
+        k = keys[j]
+        if k[0] == "p" and self.part_src(k[1]):          # a piece of the snow / wind – the whole record
+            k = ("c", self.part_src(k[1]))
+        return k
+
+    def delete_load(self, k):
+        """The chosen load removed (Delete)."""
+        if k[0] == "a":
+            self.set_loads([k[1]], None)
+        elif k[0] == "p":
+            self.del_parts([k[1]])
+        else:
+            self.code_delete(k[1])
+        self.load_sel = None
+        self.refresh_load_list()
+
+    def select_load(self, k, add=False, echo=True):
+        """A load chosen (a click on it, › of the list): its place selected, the palette shows its fields."""
+        M, m = fem_core_model(), self.spec
+        if echo:
+            i = next((i for i, r in enumerate(self.load_list()) if r["key"] == k), None)
+            if i is not None:
+                self.echo(f"CALCLOADS EDIT {i + 1}")
+        if k[0] == "c":
+            self.code_start(edit=k[1])
+            self.load_sel = k
+            self.canvas.update()
+            return
+        if k[0] == "a":
+            self.select([k[1]], add=add, echo=False)
+        else:
+            x = M.part(m, k[1])
+            self.part_cur = k[1]
+            self.select([x["on"]], add=add, echo=False)
+            self.sync_page()
+        self.load_sel = k
+        self.canvas.update()
+
+    def rename_case(self, old, new, echo=True):
+        m = self.spec
+        if not new or new == old or any(x["name"] == new for x in m["cases"] + (m.get("combos") or [])):
+            return False
+        if echo:
+            self.echo(f"CALCCASE RENAME {cq(old)} {cq(new)}")
+        next(c for c in m["cases"] if c["name"] == old)["name"] = new
+        for x in m["loads"] + (m.get("parts") or []):
+            if x["case"] == old:
+                x["case"] = new
+        for x in m.get("codes") or ():
+            if x["to"] == old:
+                x["to"] = new
+        if self.result_name == old:
+            self.result_name = new
+        if old in self._open_rows:
+            self._open_rows.add(new)
+        kayenn_combos.rename(m, old, new)
+        if old in (m.get("mass") or {}):
+            m["mass"][new] = m["mass"].pop(old)
         self.refresh_loads()
         self.changed(mesh=False)
+        return True
 
     def set_weight(self, name, echo=True):
         """The self weight of the structure in this load case – the previous one loses it (None – in no case)."""
@@ -21191,6 +24076,7 @@ class FemWindow(FemCad, FemParts, QWidget):
             if echo:
                 self.echo(f"CALCCASE GRAVITY {cq(name or old)} {'ON' if name else 'OFF'}")
             M.set_weight(self.spec, name)
+            self._auto_combos()
             self.changed(mesh=False)
             self.msg(f"Ciężar własny: {name}" + (f" (wcześniej: {old})." if old else ".") if name else
                      "Ciężar własny nie jest w żadnym przypadku.")
@@ -21216,18 +24102,37 @@ class FemWindow(FemCad, FemParts, QWidget):
             return None
         self.echo(f"CALCCASE ADD {cq(name)}")
         self.spec["cases"].append(dict(name=name, gravity=gravity))
+        self._auto_combos()
         if show:
             self.result_name = name
         self.refresh_loads()
         self.changed(mesh=False)
         return name
 
+    def move_case(self, i, k, echo=True):
+        """The load case i put before the case k (k = their number – at the end). Their order changes no result."""
+        cs = self.spec["cases"]
+        if not (0 <= i < len(cs) and 0 <= k <= len(cs)) or k in (i, i + 1):
+            return False
+        name = cs[i]["name"]
+        if echo:
+            self.echo(f"CALCCASE MOVE {cq(name)} " + (f"BEFORE {cq(cs[k]['name'])}" if k < len(cs) else "END"))
+        new = cs[:i] + cs[i + 1:]
+        new.insert(k if k < i else k - 1, cs[i])
+        self.spec["cases"] = new
+        if self._low is not None:                        # (the same input of the core – a calculation under way stays valid)
+            at = {c["name"]: j for j, c in enumerate(new)}
+            self._low["cases"] = sorted(self._low["cases"], key=lambda c: at.get(c["name"], 0))
+        self.refresh_loads()
+        self.changed(model=False)
+        return True
+
     def del_case(self, name=None):
         if name is None:
-            r = self.tbl_cases.currentRow()
-            if r < 0 or r >= len(self.spec["cases"]):
+            it = self.tbl_cases.currentItem()
+            name = self.load_case() if it is None else it.data(0, TREE_KEY)[1]
+            if name is None:
                 return
-            name = self.spec["cases"][r]["name"]
         if len(self.spec["cases"]) <= 1:
             QMessageBox.information(self, "Usuń przypadek", "Model musi mieć przynajmniej jeden przypadek obciążeń.")
             return
@@ -21239,11 +24144,17 @@ class FemWindow(FemCad, FemParts, QWidget):
         fem_core_model().clean(self.spec)
         for cmb in self.spec.get("combos", []):
             (cmb.get("f") or {}).pop(name, None)
+        for x in kayenn_combos.settings(self.spec)["skip"]:
+            x[1].pop(name, None)
+        (self.spec.get("mass") or {}).pop(name, None)
+        self._auto_combos()
+        if self.result_name == name:
+            self.result_name = self.spec["cases"][0]["name"]
         self.refresh_loads()
         self.changed(mesh=old != self._part_mesh())
 
     def add_combo(self, show=False):
-        k = len(self.spec.get("combos", [])) + 1
+        k = sum(1 for c in self.spec.get("combos", []) if not c.get("auto")) + 1
         names = {c["name"] for c in self.spec.get("combos", [])}
         while tr(f"Kombinacja {k}") in names:
             k += 1
@@ -21252,90 +24163,207 @@ class FemWindow(FemCad, FemParts, QWidget):
         self.echo(f"CALCCOMBO ADD {cq(name)}")
         if show:
             self.result_name = name
-        self.refresh_loads()
-        self.changed(mesh=False, push=True)
+        self._open_combos |= {"set:", name}
+        self._combos_changed()
+        return name
 
-    def del_combo(self):
-        r = self.tbl_combo.currentRow()
-        lst = self.spec.get("combos", [])
-        if 0 <= r < len(lst):
-            self.echo(f"CALCCOMBO DEL {cq(lst[r]['name'])}")
-            del lst[r]
-            self.refresh_loads()
-            self.changed(mesh=False)
-
-    def _combo_edited(self, it):
-        i, c = it.row(), it.column()
-        lst = self.spec.get("combos", [])
-        if i >= len(lst):
+    def del_combo(self, name=None, echo=True):
+        """A combination removed (None – the one chosen in the list; a title – its whole part of the list)."""
+        it = self.tbl_combo.currentItem()
+        k = ("combo", name) if name is not None else None if it is None else it.data(0, TREE_KEY)
+        if k is None:
             return
-        cmb = lst[i]
-        if c == 0:
-            new = " ".join(it.text().split())
-            if new and new != cmb["name"] and not any(x["name"] == new for x in lst):
-                self.echo(f"CALCCOMBO RENAME {cq(cmb['name'])} {cq(new)}")
-                if self.result_name == cmb["name"]:
-                    self.result_name = new
-                cmb["name"] = new
+        if k[0] == "set":
+            if echo:
+                self.echo("CALCCOMBO CLEAR" + (f" {kayenn_combos.SETS[k[1]][2]}" if k[1] else " OWN"))
+            self.clear_combos(k[1])
+            return
+        if echo:
+            self.echo(f"CALCCOMBO DEL {cq(k[1])}")
+        kayenn_combos.remove(self.spec, k[1])
+        self._combos_changed()
+
+    def clear_combos(self, ls=None):
+        """ls – a limit state (also switched off), "" – the own combinations, None – the whole automatic list."""
+        if ls is None:
+            kayenn_combos.clear(self.spec)
+        elif ls == "":
+            self.spec["combos"] = [c for c in self.spec["combos"] if c.get("auto")]
         else:
-            v = parse_num(it.text())
-            cn = self.spec["cases"][c - 1]["name"]
-            if v is not None:
-                cmb.setdefault("f", {})[cn] = v
-                self.echo(f"CALCCOMBO SET {cq(cmb['name'])} {cq(cn)} {v}")
-        self.refresh_loads()
-        self.changed(mesh=False)
+            st = kayenn_combos.settings(self.spec)
+            st["sets"] = [x for x in st["sets"] if x != ls]
+            if st["on"] and st["sets"]:
+                self.spec["combo_auto"] = st
+            else:
+                kayenn_combos.clear(self.spec)
+        self._combos_changed()
 
     # ------------------------------------------------------------------ Siatka
     def crack_refine(self):
         return int(self.spec["mesh"].get("crack_refine", fem_core().CRACK_REFINE) or 0)
 
-    def buckling_modes(self):
-        return int((self.spec.get("buckling") or {}).get("modes", 0) or 0)
+    def added(self, kind):
+        """Is the analysis (buckling, modal) added to the statics."""
+        return bool(((self.spec.get("analyses") or {}).get(kind) or {}).get("on"))
 
-    def set_buckling(self, n, echo=True):
-        """Analiza wyboczeniowa: the number of buckling modes of every load (0 – none)."""
-        n = max(0, int(n))
+    def n_modes(self, kind):
+        n = ((self.spec.get("analyses") or {}).get(kind) or {}).get("n")
+        return int(clamp(int(n or FEM_MODES_N), 1, FEM_MODES_MAX))
+
+    def set_analysis(self, kind, on=None, n=None, echo=True):
+        """Dodaj wyboczenie / drgania własne, the number of the modes (None – unchanged). The results of the statics stay."""
+        on0, n0 = self.added(kind), self.n_modes(kind)
+        on = on0 if on is None else bool(on)
+        n = n0 if n is None else int(clamp(int(n), 1, FEM_MODES_MAX))
         if echo:
-            self.echo(f"CALCBUCKLING {n}")
-        if n != self.buckling_modes():
-            self.spec["buckling"] = dict(modes=n)
-            self.changed(mesh=False)
-        self._sync_buckling()
+            self.echo(f"CALCANALYSIS {next(c for k, _, c in FEM_ANALYSES if k == kind)} " + (str(n) if on else "OFF"))
+        if (on, n) != (on0, n0):
+            self.spec.setdefault("analyses", {})[kind] = dict(on=on, n=n)
+            self._extras_changed()
+        self._sync_analysis()
 
-    def _sync_buckling(self):
-        n = self.buckling_modes()
-        i = FEM_BUCKLING_MODES.index(n) if n in FEM_BUCKLING_MODES else -1
-        for k, a in enumerate(getattr(self, "buck_acts", [])):
-            a.setChecked(k == i)
-        cb = getattr(self, "cb_buck", None)
-        if cb is not None:
-            cb.blockSignals(True)
-            if i < 0:
-                cb.setCurrentIndex(-1)
+    def missing(self):
+        """The analyses added whose results are not computed yet."""
+        done = getattr(self.fe, "extra_done", None) or {} if self.res else {}
+        return [k for k, v in fem_core().wanted(self.low).items() if done.get(k) != v]
+
+    def _extras_changed(self):
+        """The added analyses changed: the results of the statics stay, the modes that do not fit any more go; those
+        computed before come back from the cache."""
+        self._low = None
+        if self.animating:
+            self.set_animate(False, echo=False)
+        if self.res:
+            self.res = fem_core().settle(self.low, self.fe, self.res)
+        if self.missing():
+            self.load_cached(again=True)
+        self.changed(model=False)
+        self.refresh_results_ui()
+        self.redraw()
+        if self.missing() and self.spec["els"]:
+            self.msg("Zmieniono kombinacje lub dodatkowe analizy – kliknij Oblicz.")
+
+    def set_mass(self, name, k, echo=True):
+        """Masa z obciążeń: the part k (≥ 0; 0 – none) of the vertical loads of a load case that vibrates with the
+        structure."""
+        if echo:
+            self.echo(f"CALCMASS {cq(name)} {k:g}")
+        mass = dict(self.spec.get("mass") or {})
+        if k != float(mass.get(name) or 0):
+            mass[name] = k
+            self.spec["mass"] = {n: v for n, v in mass.items() if v}
+            self._extras_changed()
+        self._sync_mass()
+
+    def _mass_edited(self, it):
+        if it.column() != 1 or it.row() >= len(self.spec["cases"]):
+            return
+        v = parse_num(it.text())
+        if v is None or v < 0:
+            self.msg("Współczynnik masy: liczba od zera w górę.")
+            self._sync_mass()
+        else:
+            self.set_mass(self.spec["cases"][it.row()]["name"], v)
+
+    def _sync_mass(self):
+        from PySide6.QtWidgets import QTableWidgetItem
+        t, mass = self.tbl_mass, self.spec.get("mass") or {}
+        t.blockSignals(True)
+        t.setRowCount(len(self.spec["cases"]))
+        for i, c in enumerate(self.spec["cases"]):
+            it = QTableWidgetItem(c["name"])
+            no_tr_item(it)
+            it.setFlags(Qt.ItemFlag.ItemIsEnabled)
+            t.setItem(i, 0, it)
+            t.setItem(i, 1, QTableWidgetItem(fem_short(float(mass.get(c["name"]) or 0))))
+        t.blockSignals(False)
+        fem_fit_table(t, 6)
+
+    def _modes_typed(self, kind):
+        v = parse_num(self.ed_modes[kind].text())
+        if v is None or v != int(v) or not 1 <= v <= FEM_MODES_MAX:
+            self.msg(f"Liczba postaci: od 1 do {FEM_MODES_MAX}.")
+            self._sync_analysis()
+        elif int(v) != self.n_modes(kind):
+            self.set_analysis(kind, n=int(v))
+
+    def set_large(self, on, echo=True):
+        """CALCLARGE: large displacements of the cables and axial bars always (off – only when the event by event analysis
+        finds a mechanism a sagging cable carries)."""
+        if echo:
+            self.echo(f"CALCLARGE {'ON' if on else 'OFF'}")
+        if bool(on) != bool(self.spec.get("large")):
+            if on:
+                self.spec["large"] = True
             else:
-                cb.setCurrentIndex(i)
-            cb.blockSignals(False)
+                self.spec.pop("large", None)
+            self.changed(mesh=False)
+        self._sync_analysis()
 
-    def buckling_lines(self, r=None):
-        """The summary of the buckling analysis: [(Polish text, is it a warning)] – αcr of every load."""
-        if not self.buckling_modes() or not self.res:
+    def _sync_analysis(self):
+        if hasattr(self, "act_large"):
+            self.act_large.setChecked(bool(self.spec.get("large")))
+        for k, a in getattr(self, "ana_acts", {}).items():
+            a.setChecked(self.added(k))
+        if hasattr(self, "ck_ana"):
+            for k, ck in self.ck_ana.items():
+                ck.setChecked(self.added(k))
+                self.box_ana[k].setVisible(self.added(k))
+                ed_ = self.ed_modes[k]
+                if not ed_.hasFocus() or not ed_.isModified():
+                    ed_.setText(str(self.n_modes(k)))
+            self._sync_mass()
+
+    def mode_lines(self, r=None):
+        """The summary of the added analyses: [(Polish text, is it a warning)] – αcr of every load, the frequencies.
+        r – the result shown: a mode – only its analysis."""
+        if not self.res:
             return []
-        modes = [x for x in self.res if getattr(x, "buckling", None)]
-        none = list(getattr(self.fe, "buckling_none", None) or []) if self.fe is not None else []
-        out = []
-        if "nonlinear" in none:
-            return [("Analiza wyboczeniowa pominięta – model nieliniowy (cięgna, nośności prętów, pękanie materiału)",
-                     True)]
-        by = {}
-        for x in modes:
-            by.setdefault(x.buckling["load"], []).append(x.buckling["alpha"])
-        for load, al in by.items():
-            out.append((f"αcr ({load}): " + "; ".join(fem_fmt(a) for a in al), False))
-        for load in none:
-            out.append((f"{load}: brak ściskania – bez wyboczenia", False))
-        if any(a < 1.0 for al in by.values() for a in al):
-            out.append(("αcr < 1 – konstrukcja traci stateczność przed osiągnięciem obciążenia", True))
+        kinds = [k for k, _, _ in FEM_ANALYSES if self.added(k) and (not fem_mode(r) or getattr(r, k, None))]
+        out, miss = [], self.missing()
+        if "buckling" in kinds:
+            none = list(getattr(self.fe, "buckling_none", None) or [])
+            by = {}
+            for x in self.res:
+                if getattr(x, "buckling", None):
+                    by.setdefault(x.buckling["load"], []).append(x.buckling["alpha"])
+            if "buckling" in miss:
+                out.append(("Wyboczenie: jeszcze nie policzone – kliknij Oblicz", False))
+            elif "nonlinear" in none:
+                out.append(("Wyboczenie pominięte – ta analiza jest liniowa, a model ma cięgna, pręty tylko ściskane, "
+                            "nośności prętów albo pękanie materiału", True))
+            else:
+                show, few = list(by.items()), 8          # (many combinations – the most critical ones)
+                if len(show) > few:
+                    show = sorted(show, key=lambda x: min(x[1]))[:few]
+                    out.append((f"Najmniejsze mnożniki krytyczne – {few} z {len(by)} obciążeń:", False))
+                for load, al in show:
+                    out.append((f"αcr ({load}): " + "; ".join(fem_fmt(a) for a in al), False))
+                if len(none) > few:
+                    out.append((f"Bez ściskania i wyboczenia: {len(none)} obciążeń", False))
+                else:
+                    for load in none:
+                        out.append((f"{load}: brak ściskania – bez wyboczenia", False))
+                if any(a < 1.0 for al in by.values() for a in al):
+                    out.append(("αcr < 1 – konstrukcja traci stateczność przed osiągnięciem obciążenia", True))
+        if "modal" in kinds:
+            if "modal" in miss:
+                out.append(("Drgania własne: jeszcze nie policzone – kliknij Oblicz", False))
+            elif getattr(self.fe, "modal_error", None):
+                out.append((self.fe.modal_error[:1].upper() + self.fe.modal_error[1:], True))
+            else:
+                for x in self.res:
+                    b = getattr(x, "modal", None)
+                    if b:
+                        out.append((f"f{b['mode']} = {fem_fmt(b['freq'], 'Hz')}; T = {fem_fmt(b['period'], 's')}; "
+                                    f"ω = {fem_fmt(b['omega'], 'rad/s')}", False))
+                own, more = getattr(self.fe, "mass", None) or (0.0, 0.0)
+                out.append((f"Masa elementów: {fem_fmt(own, 't')}", False))
+                fs = [f"{c['name']} × {fem_short(self.spec['mass'][c['name']])}" for c in self.spec["cases"]
+                      if (self.spec.get("mass") or {}).get(c["name"])]
+                out.append((f"Masa z obciążeń: {fem_fmt(more, 't')} ({', '.join(fs)})" if fs else
+                            "Masa z obciążeń: nie uwzględniono", False))
+                out += [(t, True) for t in getattr(self.fe, "modal_notes", None) or ()]
         return out
 
     def set_crack_refine(self, n, echo=True):
@@ -21413,26 +24441,72 @@ class FemWindow(FemCad, FemParts, QWidget):
         w = QWidget()
         v = QVBoxLayout(w)
         v.setContentsMargins(0, 0, 6, 0)
-        hb = QHBoxLayout()
-        hb.addWidget(QLabel("Analiza wyboczeniowa"))
-        self.cb_buck = QComboBox()
-        for lab_ in FEM_BUCKLING_LABELS:
-            self.cb_buck.addItem(lab_)
-        self.cb_buck.setToolTip("Liniowa analiza wyboczeniowa każdego przypadku i kombinacji: mnożniki krytyczne "
-                                "obciążenia αcr i postacie wyboczenia (pręty, płyty i bryły; model liniowy)")
-        self.cb_buck.activated.connect(lambda i: self.set_buckling(FEM_BUCKLING_MODES[i]))
-        hb.addWidget(self.cb_buck, 1)
-        v.addLayout(hb)
+        self.ck_ana, self.box_ana, self.ed_modes = {}, {}, {}
+        tips = dict(buckling="Liniowa analiza wyboczeniowa: mnożniki krytyczne αcr każdego przypadku i kombinacji z "
+                             "postaciami wyboczenia", modal="Częstotliwości i postacie drgań własnych konstrukcji")
+        for k_, lab_, _ in FEM_ANALYSES:                 # what is computed besides the statics, with its options
+            ck = self.ck_ana[k_] = QCheckBox(lab_)
+            ck.setToolTip(tips[k_])
+            ck.clicked.connect(lambda on, k_=k_: self.set_analysis(k_, bool(on)))
+            v.addWidget(ck)
+            box = self.box_ana[k_] = QWidget()
+            box.setObjectName("femPage")
+            bl = QVBoxLayout(box)
+            bl.setContentsMargins(24, 0, 0, 4)
+            h = QHBoxLayout()
+            h.addWidget(QLabel("Liczba postaci"))
+            e_ = self.ed_modes[k_] = no_tr(QLineEdit())
+            e_.setFixedWidth(60)
+            e_.setToolTip(f"Od 1 do {FEM_MODES_MAX}" + ("; tyle postaci każdego przypadku i kombinacji"
+                                                       if k_ == "buckling" else ""))
+            e_.editingFinished.connect(lambda k_=k_: self._modes_typed(k_))
+            h.addWidget(e_)
+            h.addStretch(1)
+            bl.addLayout(h)
+            v.addWidget(box)
+        bl.addWidget(_bold_label("Masa z obciążeń"))
+        lab = QLabel("Ciężar własny elementów jest zawsze masą. Podaj, jaka część pionowych obciążeń przypadku ma być "
+                     "dodatkową masą: np. 1 – warstwy stropu, 0,3 – użytkowe, 0 – bez masy.")
+        lab.setWordWrap(True)
+        lab.setObjectName("muted")
+        bl.addWidget(lab)
+        self.tbl_mass = QTableWidget(0, 2)
+        self.tbl_mass.setHorizontalHeaderLabels([tr(x_) for x_ in ["Przypadek", "Współczynnik"]])
+        self.tbl_mass.verticalHeader().setVisible(False)
+        self.tbl_mass.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self.tbl_mass.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        self.tbl_mass.itemChanged.connect(self._mass_edited)
+        bl.addWidget(self.tbl_mass)                      # (bl – the options of the vibrations)
+        line = QFrame()
+        line.setFixedHeight(1)
+        line.setStyleSheet("background: #e5e7eb;")
+        v.addWidget(line)
         g = QGridLayout()
         g.addWidget(QLabel("Wyniki dla"), 0, 0)
         self.cb_res = QComboBox()
         no_tr(self.cb_res)
-        self.cb_res.activated.connect(lambda i: self.set_result(self.cb_res.currentText()))
+        self.cb_res.activated.connect(lambda i: self.set_result(self.cb_res.itemData(i)))
         g.addWidget(self.cb_res, 0, 1)
         g.addWidget(QLabel("Wielkość"), 1, 0)
         self.cb_quant = QComboBox()
-        for q in FEM_QUANTS:
-            self.cb_quant.addItem(q[1], q[0])
+        self.cb_quant.setMaxVisibleItems(40)
+        self.cb_quant.addItem(FEM_QUANT["model"][1], "model")
+        from PySide6.QtGui import QStandardItemModel
+        bold = ui_font(FONT, 9)
+        bold.setBold(True)
+        pad = QPixmap(12, 12)                             # (the items indented by an empty icon – the text stays the source)
+        pad.fill(Qt.GlobalColor.transparent)
+        pad = QIcon(pad)
+        for title, qs in fem_quant_groups():              # a category: a header that cannot be chosen
+            self.cb_quant.addItem(title, None)
+            k = self.cb_quant.count() - 1
+            it = self.cb_quant.model().item(k) if isinstance(self.cb_quant.model(), QStandardItemModel) else None
+            if it is not None:
+                it.setFlags(it.flags() & ~(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable))
+                it.setData(bold, Qt.ItemDataRole.FontRole)
+                it.setData(QColor(TEXT), Qt.ItemDataRole.ForegroundRole)
+            for key, lab_ in qs:
+                self.cb_quant.addItem(pad, lab_, key)
         self.cb_quant.activated.connect(lambda i: self.set_quant(self.cb_quant.itemData(i)))
         g.addWidget(self.cb_quant, 1, 1)
         self.ck_def = QCheckBox("Deformacja")
@@ -21488,24 +24562,54 @@ class FemWindow(FemCad, FemParts, QWidget):
                       "Y) na płaszczyznę płyty.")
         conv.setWordWrap(True)
         conv.setObjectName("muted")
+        self.lab_conv = conv
         v.addWidget(conv)
         v.addStretch(1)
         self._add_page(w, "results")
 
+    def mode_names(self):
+        """The buckling / vibration modes computed."""
+        return [r.name for r in self.res if fem_mode(r)]
+
     def result_names(self):
-        return [c["name"] for c in self.spec["cases"]] + [c["name"] for c in self.spec.get("combos", [])] + \
-            [r.name for r in self.res if getattr(r, "buckling", None)]
+        """What the view can show: the cases, the combinations; on Wyniki also the buckling / vibration modes."""
+        return [c["name"] for c in self.spec["cases"]] + [c["name"] for c in self.spec.get("combos", [])] + (
+            self.mode_names() if self.mode == "results" else [])
+
+    def result_label(self, name):
+        """The name of a result on the lists – a mode with its value."""
+        r = next((r for r in self.res if r.name == name), None)
+        if getattr(r, "modal", None):
+            return f"{name} = {fem_fmt(r.modal['freq'], 'Hz')}"
+        if getattr(r, "buckling", None):
+            return f"αcr,{r.buckling['mode']} = {fem_fmt(r.buckling['alpha'])} – {r.buckling['load']}"
+        c = next((c for c in self.spec.get("combos", []) if c["name"] == name), None)
+        if c is not None:
+            return f"{name}: {kayenn_combos.formula(c, self.spec['cases'], fem_short)}"
+        return name
+
+    def _view_for(self):
+        """A mode has only its shape: the displacements, deformed; back to a load – what was shown before."""
+        if self.result_name in self.mode_names():
+            if self._static_view is None:
+                self._static_view = (self.quant, self.deform)
+                self.quant, self.deform = "u", True
+        elif self._static_view is not None:
+            (self.quant, self.deform), self._static_view = self._static_view, None
+            if self.animating and not self.deform:
+                self.set_animate(False, echo=False)
 
     def refresh_results_ui(self):
         names = self.result_names()
         self.cb_res.blockSignals(True)
         self.cb_res.clear()
         for n in names:
-            self.cb_res.addItem(n)
+            self.cb_res.addItem(self.result_label(n), n)
         if self.result_name not in names:
             self.result_name = names[0] if names else None
+        self._view_for()
         if self.result_name:
-            self.cb_res.setCurrentText(self.result_name)
+            self.cb_res.setCurrentIndex(self.cb_res.findData(self.result_name))
         self.cb_res.blockSignals(False)
         i = self.cb_quant.findData(self.quant)
         self.cb_quant.setCurrentIndex(max(i, 0))
@@ -21513,7 +24617,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         self.cb_res.setEnabled(have)
         self.cb_quant.setEnabled(have)
         self.ck_def.setEnabled(have)
-        self._sync_buckling()
+        self._sync_analysis()
         if hasattr(self, "act_report"):
             self.act_report.setEnabled(bool(self.spec["els"]))
         if not have and self.animating:
@@ -21522,7 +24626,7 @@ class FemWindow(FemCad, FemParts, QWidget):
         self.fill_extremes()
         if hasattr(self, "act_panel"):
             self._sync_panel()
-        self.sync_chips()
+        self.sync_cases()
 
     def current_result(self):
         """Results of the chosen case / combination (None – not calculated)."""
@@ -21538,30 +24642,21 @@ class FemWindow(FemCad, FemParts, QWidget):
                 c = getattr(self, "_combo_cache", {})
                 if key not in c:
                     c = self._combo_cache = {}
-                    c[key] = K.combine(self.fe, self.res, cmb["name"], cmb.get("f") or {})
+                    c[key] = K.combine(self.fe, [r for r in self.res if not fem_mode(r)], cmb["name"], cmb.get("f") or {})
                 return c[key]
         return self.res[0]
 
     def set_result(self, name):
-        if self.cb_res.currentText() != name and self.cb_res.findText(name) >= 0:
-            self.cb_res.setCurrentText(name)
+        if self.cb_res.currentData() != name and self.cb_res.findData(name) >= 0:
+            self.cb_res.setCurrentIndex(self.cb_res.findData(name))
         if name == self.result_name:
-            self.sync_chips()
+            self.sync_cases()
             return
-        was = getattr(self.current_result(), "buckling", None)
         self.result_name = name
-        r = self.current_result()
-        if getattr(r, "buckling", None):             # a buckling mode: its shape (no forces) – deformed
-            if FEM_QUANT[self.quant][2] != "disp" or not was:
-                self.quant = "u"
-                i = self.cb_quant.findData(self.quant)
-                self.cb_quant.blockSignals(True)
-                self.cb_quant.setCurrentIndex(max(i, 0))
-                self.cb_quant.blockSignals(False)
-            if not self.deform:
-                self.deform = True
+        self._view_for()
+        self.cb_quant.setCurrentIndex(max(self.cb_quant.findData(self.quant), 0))
         self.echo(f"CALCSHOW {cq(name)}" + (f" {self.quant}" if self.mode == "results" else ""))
-        self.sync_chips()
+        self.sync_cases()
         self.sync_page()
         self.fill_extremes()
         self._sync_deform_ui()
@@ -21814,6 +24909,8 @@ class FemWindow(FemCad, FemParts, QWidget):
         low0 = self.low
         spec = copy.deepcopy(low0)
         md0 = self.md
+        miss = self.missing()                            # only an added analysis is missing: the statics are not solved again
+        done = (self.fe, list(self.res)) if what == "solve" and self.res and md0 is not None and miss else None
         q = queue.Queue()
         K = fem_core()
         cancel = self._cancel = threading.Event()
@@ -21831,7 +24928,7 @@ class FemWindow(FemCad, FemParts, QWidget):
                     return
                 # meshing, the solution; a cracking material – again on a mesh refined at the cracks
                 key = copy.deepcopy(spec)              # (the solution may add defaults to spec)
-                md, fe, res = K.solve_model(spec, md0, prog)
+                md, fe, res = K.solve_model(spec, md0, prog, done)
                 try:                                   # opened again without a change – no new calculation
                     K.cache_save(fem_cache_dir(), key, md, fe, res)
                 except Exception:
@@ -21850,8 +24947,8 @@ class FemWindow(FemCad, FemParts, QWidget):
         need = {"mesh"} if what == "mesh" else {k for k, _ in K.STAGES}
         if md0 is not None and not int(spec["mesh"].get("crack_refine", K.CRACK_REFINE) or 0):
             need.discard("mesh")
-        if not int((spec.get("buckling") or {}).get("modes", 0) or 0):
-            need.discard("buckling")
+        if what != "mesh":
+            need = set(miss) if done else need - {k for k, _, _ in FEM_ANALYSES if not self.added(k)}
         pn = self.progress
         pn.start("Generowanie siatki" if what == "mesh" else "Obliczenia", [s_ for s_ in K.STAGES if s_[0] in need])
         QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
@@ -21907,16 +25004,16 @@ class FemWindow(FemCad, FemParts, QWidget):
         tm.start(100)
         return True
 
-    def load_cached(self):
+    def load_cached(self, again=False):
         """The results of this model solved before (the results cache) – shown without a new calculation. True –
-        found."""
-        if not self.spec["els"] or self.res:
+        found. again – also in place of the present results (they lack an analysis computed before)."""
+        if not self.spec["els"] or self.res and not again:
             return False
         try:
             got = fem_core().cache_load(fem_cache_dir(), self.low)
         except Exception:
             got = None
-        if got is None:
+        if got is None or self.res and len(got[2]) <= len(self.res):
             return False
         self.md, self.fe, self.res = got
         self._combo_cache = {}
@@ -21989,6 +25086,13 @@ class FemWindow(FemCad, FemParts, QWidget):
         if r is None:
             self.lbl_reac.setText("")
             return
+        self.lab_conv.setVisible(not fem_mode(r))
+        if fem_mode(r):                                  # a mode: no forces
+            self.lbl_reac.setText("<br>".join(
+                f"<span style='color:#b91c1c'><b>{html.escape(tr(t_))}</b></span>" if bad else
+                f"<b>{html.escape(tr(t_))}</b>" if t_.startswith(f"{self.result_name} =") else html.escape(tr(t_))
+                for t_, bad in self.mode_lines(r)))
+            return
         R = r.R[:, :3].sum(axis=0)
         F = r.F[:, :3].sum(axis=0) if getattr(r, "F", None) is not None else None
         txt = (f"Suma reakcji: Rx = {fem_fmt(R[0], 'kN', 2)}, Ry = {fem_fmt(R[1], 'kN', 2)}, "
@@ -22006,9 +25110,9 @@ class FemWindow(FemCad, FemParts, QWidget):
 
     def nl_lines(self, r, events=None):
         """The summary of the nonlinear analysis of a result: [(Polish text, is it a warning)]; events – how many
-        of the state changes to list (None – all); the buckling factors after it."""
+        of the state changes to list (None – all). A buckling / vibration analysis – its summary."""
         if not getattr(r, "nonlinear", False):
-            return self.buckling_lines(r)
+            return self.mode_lines(r)
         K = fem_core()
         st = r.state
         lay = self.fe.layer_of_beam
@@ -22028,6 +25132,8 @@ class FemWindow(FemCad, FemParts, QWidget):
                             "; ".join(fem_fmt(x * 100, dec=1) for x in uns) + " %", True))
         else:
             out = [(f"Analiza nieliniowa prętów – zmiany stanu: {len(r.events)}", False)]
+            for x in getattr(r, "notes", None) or []:
+                out.append((x, False))
         cnt = [(K.ST_SLACK, "cięgna luźne / pręty nieczynne"), (K.ST_YIELD, "pręty uplastycznione"),
                (K.ST_BROKEN, "pręty zniszczone")]
         parts = [f"{t_}: {int(np.sum(st == k))}" for k, t_ in cnt if np.any(st == k)]
@@ -22047,7 +25153,7 @@ class FemWindow(FemCad, FemParts, QWidget):
                         False))
         if events is not None and len(r.events) > events:
             out.append((f"… i {len(r.events) - events} dalszych (pełna lista w raporcie)", False))
-        return out + self.buckling_lines(r)
+        return out + self.mode_lines(r)
 
     @staticmethod
     def n_cracked(r):
@@ -22321,6 +25427,9 @@ class FemWindow(FemCad, FemParts, QWidget):
         if kind == "none":
             st = md.stats
             sc["title"] = tr(f"Siatka elementów skończonych – węzły: {st['nodes']}")
+        elif getattr(r, "modal", None):
+            b = r.modal
+            sc["title"] = f"{tr('Postać drgań własnych')} {b['mode']} – f = {fem_fmt(b['freq'], 'Hz')}"
         elif getattr(r, "buckling", None):
             b = r.buckling
             sc["title"] = f"{tr('Postać wyboczenia')} {b['mode']} – αcr = {fem_fmt(b['alpha'])} – {b['load']}"
@@ -22332,7 +25441,7 @@ class FemWindow(FemCad, FemParts, QWidget):
                          tr("skala deformacji") + f" ×{fem_scale_txt(dscale)}")
         if kind == "shell":
             notes.append(tr("wartości uśrednione w węzłach każdej płyty"))
-        if getattr(r, "buckling", None):
+        if fem_mode(r):
             notes.append(tr("postać znormalizowana – największe przemieszczenie 1 mm"))
         sc["note"] = " · ".join(notes)
         return sc
@@ -22634,15 +25743,21 @@ class FemWindow(FemCad, FemParts, QWidget):
                          '<tr><th align="left">Elementy</th>' + head + '</tr>' +
                          "".join(f"<tr><td>{esc(l)}</td><td align='right'>{esc(fem_fmt(a))}</td>"
                                  f"<td align='right'>{esc(fem_fmt(b))}</td></tr>" for l, a, b in rows) + "</table>")
-            R = r.R[:, :3].sum(axis=0)
-            parts.append(f"<p>Suma reakcji: Rx = {fem_fmt(R[0], 'kN', 2)}, Ry = {fem_fmt(R[1], 'kN', 2)}, "
-                         f"Rz = {fem_fmt(R[2], 'kN', 2)}.</p>")
+            if not fem_mode(r):
+                R = r.R[:, :3].sum(axis=0)
+                parts.append(f"<p>Suma reakcji: Rx = {fem_fmt(R[0], 'kN', 2)}, Ry = {fem_fmt(R[1], 'kN', 2)}, "
+                             f"Rz = {fem_fmt(R[2], 'kN', 2)}.</p>")
             nl = self.nl_lines(r, events=60)
             if nl:
                 parts.append("<p>" + "<br>".join((f"<b>{esc(t_)}</b>" if bad else esc(t_)) for t_, bad in nl) +
                              "</p>")
             parts.append(self.crack_steps_html(r))
-        if self.buckling_modes() and any(getattr(x, "buckling", None) for x in self.res):
+        shown = [x for x in self.res if fem_mode(x)] if not fem_mode(r) else [r]      # the methods of what is listed
+        if any(getattr(x, "modal", None) for x in shown):
+            parts.append(f"<p style='color:{MUTED}; font-size:8pt;'>Drgania własne: (K − ω² · M) · φ = 0, f = ω / 2π, "
+                         "bez tłumienia i bez wpływu sił od obciążeń; M – konsystentna macierz mas z ciężaru własnego "
+                         "elementów i z pionowych obciążeń przypadków ze współczynnikami (g = 9,81 m/s²); postacie znormalizowane.</p>")
+        if any(getattr(x, "buckling", None) for x in shown):
             parts.append(f"<p style='color:{MUTED}; font-size:8pt;'>Analiza wyboczeniowa liniowa: (K + αcr · KG) · φ "
                          "= 0, KG – macierz geometryczna sił obliczenia liniowego (pręty – siła osiowa, płyty – siły "
                          "tarczowe, bryły – naprężenia); αcr – mnożnik obciążenia, przy którym konstrukcja traci "
@@ -22655,18 +25770,26 @@ class FemWindow(FemCad, FemParts, QWidget):
         parts.append(self.report_model(mark, spans))
         cases = self.spec["cases"]
         tab = "<table cellspacing='0' cellpadding='3' border='1' style='border-collapse:collapse;'>"
+        C = kayenn_combos
+        ps = lambda c: "–" if C.psi(c) is None else "; ".join(map(fem_short, C.psi(c)))
+        kd = lambda c: f"<span>{esc(C.KINDS[C.kind(c)][1])}</span>" if C.kind(c) else "–"
         parts.append("<p><b>Przypadki obciążeń</b></p>" + tab + "<tr><th align='left'>Przypadek</th>"
-                     "<th>Ciężar własny</th></tr>" +
-                     "".join(f"<tr><td>{esc(c['name'])}</td><td align='right'>"
+                     "<th align='left'>Rodzaj</th><th>ψ0; ψ1; ψ2</th><th>Grupa</th><th>Ciężar własny</th></tr>" +
+                     "".join(f"<tr><td>{esc(c['name'])}</td><td>{kd(c)}</td><td align='center'>{ps(c)}</td>"
+                             f"<td align='center'>{esc(c.get('grp') or '–')}</td><td align='center'>"
                              f"{'<span>tak</span>' if c.get('gravity') else '–'}</td></tr>" for c in cases) + "</table>")
         combos = self.spec.get("combos", [])
-        if combos:
-            names = [c["name"] for c in cases]
-            parts.append("<p><b>Kombinacje</b></p>" + tab + "<tr><th align='left'>Kombinacja</th>" +
-                         "".join(f"<th>{esc(n)}</th>" for n in names) + "</tr>" +
-                         "".join(f"<tr><td>{esc(cmb['name'])}</td>" + "".join(
-                             f"<td align='right'>{esc(fem_fmt(float((cmb.get('f') or {}).get(n, 0) or 0)))}</td>"
-                             for n in names) + "</tr>" for cmb in combos) + "</table>")
+        for ls in (*C.SETS, ""):
+            L = [c for c in combos if (c.get("ls") or "") == ls]
+            if L:
+                parts.append(f"<p><b><span>{C.SETS[ls][1] if ls else 'Kombinacje własne'}</span></b></p>" + tab +
+                             "<tr><th align='left'>Kombinacja</th><th>Wyrażenie</th><th align='left'>Składniki</th></tr>" +
+                             "".join(f"<tr><td>{esc(c['name'])}</td><td align='center'>{c.get('eq') or '–'}</td>"
+                                     f"<td>{esc(C.formula(c, cases, fem_short))}</td></tr>" for c in L) + "</table>")
+        if any(c.get("auto") for c in combos):
+            parts.append(f"<p style='color:{MUTED}; font-size:8pt;'>Kombinacje według PN-EN 1990 (z AC i załącznikiem "
+                         "krajowym), współczynniki ψ – Tablica A1.1; obciążenia użytkowe – jedno oddziaływanie "
+                         "(PN-EN 1991-1-1, 3.3.1(2)P).</p>")
         if r is not None and getattr(r, "cracking", False):
             parts.append(f"<p style='color:{MUTED}; font-size:8pt;'>Analiza z pękaniem materiału: rysy powstają "
                          "kolejno – obciążenie rośnie do poziomu, przy którym najbardziej wytężony niezarysowany "
@@ -27573,6 +30696,7 @@ class FemTicker(CommandTicker):
         self.layout().addWidget(QWidget())               # (the entries go before the last item)
         self.inp = FemSearch(win)
         self.inp.setParent(win.canvas)
+        self.inp.setAttribute(Qt.WidgetAttribute.WA_NoMousePropagation, True)
         self.set_lines(self.lines)
 
     def set_lines(self, n):
@@ -27687,16 +30811,16 @@ def _c_calcselect(app, a):
     return w.refs_name(w.sel) if w.sel else "Nic nie jest zaznaczone."
 
 
-@command("CALCTYPE", "cel BAR|PLATE|SOLID|OPENING|NONE", "Funkcja elementów w obliczeniach: pręt, płyta, bryła, otwór "
+@command("CALCTYPE", "cel BAR|PLATE|SOLID|CLADDING|OPENING|NONE", "Funkcja elementów w obliczeniach: pręt, płyta, bryła, okładzina, otwór "
          "w płycie albo sama geometria (" + FEM_TARGET_HELP + ").", group="Obliczenia",
-         params=(("Elementy:", True, "one"), ("BAR, PLATE, SOLID, OPENING albo NONE:", True, "one")))
+         params=(("Elementy:", True, "one"), ("BAR, PLATE, SOLID, CLADDING, OPENING albo NONE:", True, "one")))
 def _c_calctype(app, a):
     w = _fem_win(app)
     if len(a) < 2:
-        raise CmdError("Użycie: CALCTYPE cel BAR|PLATE|SOLID|OPENING|NONE")
+        raise CmdError("Użycie: CALCTYPE cel BAR|PLATE|SOLID|CLADDING|OPENING|NONE")
     t = next((x for x in FEM_TYPES if cmd_name(a[1]) == x[3] or _fold(a[1]) in (_fold(x[0]) or "-", _fold(x[1]))), None)
     if t is None:
-        raise CmdError("BAR, PLATE, SOLID, OPENING albo NONE.")
+        raise CmdError("BAR, PLATE, SOLID, CLADDING, OPENING albo NONE.")
     got = _fem_try(w.set_role, _fem_refs(w, a[0], els=True), t[0])
     return f"{tr(t[1])}: {fem_core_model().fmt_refs(got)}"
 
@@ -27757,6 +30881,11 @@ def _c_calcsupport(app, a):
     if k == "OFF":
         w.set_support(refs, None, echo=False)
         return "OFF"
+    if k == "TYPE" and len(a) > 2:
+        if w.suptype(a[2]) is None:
+            raise CmdError(f"Nie ma podpory „{a[2]}” (CALCSUPTYPE – lista).")
+        got = _fem_try(w.use_suptype, a[2], refs, False)
+        return f"{fem_core_model().fmt_refs(got)}: {a[2]}"
     fix = next((f for _, f, c in FEM_SUPPORTS if c == k), None)
     if fix is None and len(k) == 6 and set(k) <= {"0", "1"}:
         fix = [int(c) for c in k]
@@ -27767,8 +30896,65 @@ def _c_calcsupport(app, a):
     return f"{fem_core_model().fmt_refs(got)}: {w.support_text(w.spec['sup'][got[0]], tr)}"
 
 
-@command("CALCREFINE", "cel rozmiar [promień] | cel OFF | PICK [OFF]", "Zagęszczenie siatki przy podanych miejscach: "
-         "rozmiar elementu [m] do odległości równej promieniowi [m]; OFF – usuwa; PICK – wskazywanie miejsc na widoku.",
+@command("CALCDISPLAY", "PROFILE|AXES|ELEMENTNUMBERS|NODENUMBERS|LOADS|CLADDINGLOADS [ON|OFF]", "Szybka widoczność (pasek "
+         "narzędzi, Widok → Pokaż): profile prętów, lokalne układy współrzędnych elementów, numery elementów, numery "
+         "węzłów siatki, obciążenia, obciążenia okładzin na prętach; bez ON / OFF – przełącza.", group="Obliczenia",
+         params=(("PROFILE, AXES, ELEMENTNUMBERS, NODENUMBERS, LOADS albo CLADDINGLOADS:", True, "one"), ("ON albo OFF:", False, "one")))
+def _c_calcdisplay(app, a):
+    w = _fem_win(app)
+    if not a:
+        return [f"{v}: {'ON' if w.shown(k) else 'OFF'}" for k, v in FEM_SHOW.items()]
+    k = next((k for k, v in FEM_SHOW.items() if v == cmd_name(a[0])), None)
+    if k is None:
+        raise CmdError("PROFILE, AXES, ELEMENTNUMBERS, NODENUMBERS albo LOADS.")
+    on = _on_off(a[1:2], w.shown(k))
+    w.set_show(k, on, echo=False)
+    return "ON" if on else "OFF"
+
+
+@command("CALCSUPTYPE", "[nazwa [NEW [blokady] | USE | RENAME nowa | DEL | blokady [kx ky kz]]]", "Rodzaje podpór "
+         "modelu (panel Podpora): bez argumentów – lista; NEW – nowa podpora (blokady ux uy uz φx φy φz jako 0 / 1); "
+         "USE – podpora narzędzia Podpora; blokady [kx ky kz] – zmienia jej parametry we wszystkich podpartych "
+         "miejscach; RENAME – nowa nazwa; DEL – usuwa ją z listy razem z jej podporami.", group="Obliczenia",
+         params=(("Nazwa podpory (Enter – lista):", False, "one"), ("NEW, USE, RENAME, DEL albo blokady:", False, "rest")))
+def _c_calcsuptype(app, a):
+    w = _fem_win(app)
+    if not a:
+        return [f"{t['name']}: {w.support_text(t, tr)} ({tr('miejsc')}: {w.sup_count(t['name'])})"
+                for t in w.suptypes()]
+    name = a[0]
+    k = cmd_name(a[1]) if len(a) > 1 else "USE"
+    if k == "NEW":
+        t = _fem_try(w.new_suptype, None, name, False)
+        if len(a) > 2:
+            if len(a[2]) != 6 or not set(a[2]) <= {"0", "1"}:
+                raise CmdError("Blokady: sześć cyfr 0 / 1 (ux uy uz φx φy φz).")
+            _fem_try(w.set_suptype, name, [int(c) for c in a[2]], None, None, False)
+        return f"{name}: {w.support_text(t, tr)}"
+    if w.suptype(name) is None:
+        raise CmdError(f"Nie ma podpory „{name}”.")
+    if k == "USE":
+        _fem_try(w.use_suptype, name, None, False)
+        return name
+    if k == "RENAME" and len(a) > 2:
+        _fem_try(w.set_suptype, name, None, None, a[2], False)
+        return a[2]
+    if k == "DEL":
+        _fem_try(w.del_suptype, name, False)
+        return "OK"
+    if len(a[1]) == 6 and set(a[1]) <= {"0", "1"}:
+        ks = [parse_num(x) for x in a[2:5]]
+        if None in ks:
+            raise CmdError("Sprężystości kx ky kz – liczby.")
+        t = _fem_try(w.set_suptype, name, [int(c) for c in a[1]], (ks + [0.0] * 6)[:6] if ks else None, None, False)
+        return f"{name}: {w.support_text(t, tr)}"
+    raise CmdError("Użycie: CALCSUPTYPE [nazwa [NEW [blokady] | USE | RENAME nowa | DEL | blokady [kx ky kz]]]")
+
+
+@command("CALCREFINE", "cel rozmiar|2X|4X|8X [promień] | cel OFF | PICK [OFF] | DEGREE 2X|4X|8X", "Zagęszczenie "
+         "siatki przy podanych miejscach: rozmiar elementu [m] albo stopień siatki bazowej (2X, 4X, 8X – elementy tyle "
+         "razy mniejsze) do odległości równej promieniowi [m]; OFF – usuwa; PICK – wskazywanie miejsc na widoku; "
+         "DEGREE – stopień narzędzia Zagęszczenie.",
          group="Obliczenia", params=(("Miejsca (np. 1/v2, SEL):", True, "one"), ("Rozmiar elementu [m]:", True, "one"),
                                      ("Promień [m]:", False, "one")))
 def _c_calcrefine(app, a):
@@ -27778,12 +30964,25 @@ def _c_calcrefine(app, a):
         w.set_tool("refine" if on else None, echo=False)
         return "ON" if on else "OFF"
     if len(a) < 2:
-        return [f"{r}: {fem_fmt(s['size'])} m, {fem_fmt(s['radius'])} m" for r, s in w.spec["ref"].items()] or \
-            "Brak zagęszczeń."
+        return [f"{r}: {w.ref_text(s)}" for r, s in w.spec["ref"].items()] or "Brak zagęszczeń."
+    if cmd_name(a[0]) == "DEGREE":
+        d = parse_num(cmd_name(a[1]).rstrip("X"))
+        if d not in FEM_REF_DEG:
+            raise CmdError("Stopień: 2X, 4X albo 8X.")
+        w.ref_deg = int(d)
+        w.sync_page()
+        return f"{int(d)}X"
     refs = _fem_refs(w, a[0])
     if cmd_name(a[1]) == "OFF":
         w.set_refine(refs, None, echo=False)
         return "OFF"
+    if cmd_name(a[1]).endswith("X"):
+        d = parse_num(cmd_name(a[1])[:-1])
+        r = parse_num(a[2]) if len(a) > 2 else None
+        if d not in FEM_REF_DEG or (len(a) > 2 and (r is None or r < 0)):
+            raise CmdError("Stopień: 2X, 4X albo 8X; promień – liczba [m].")
+        got = _fem_try(w.set_refine_deg, refs, int(d), r, False)
+        return f"{fem_core_model().fmt_refs(got)}: {w.ref_text(w.spec['ref'][got[0]])}"
     s, r = parse_num(a[1]), parse_num(a[2]) if len(a) > 2 else None
     if not s or s <= 0 or (len(a) > 2 and (r is None or r < 0)):
         raise CmdError("Rozmiar i promień – liczby większe od zera [m].")
@@ -27925,6 +31124,52 @@ def _fem_part_args(a):
     if len(P) < {"AREA": 3, "LINE": 2, "POINT": 1}[k] or k != "AREA" and len(P) > {"LINE": 2, "POINT": 1}[k]:
         raise CmdError("AREA – co najmniej trzy punkty albo ALL, LINE – dwa, POINT – jeden.")
     return k.lower(), v, dict(kw, p=P)
+
+
+@command("CALCLOADS", "[k [VALUE x] | EDIT k | DEL k…]", "Zestawienie obciążeń wybranego przypadku (Obciążenia bez "
+         "zaznaczenia): bez argumentów – lista z numerami; k – pokazuje k-te obciążenie na modelu; k VALUE x – zmienia "
+         "jego wartość (składowa z listy); EDIT k – otwiera panel obciążenia; DEL k… – usuwa obciążenia.",
+         group="Obliczenia", params=(("Numer obciążenia (Enter – lista):", False, "rest"),))
+def _c_calcloads(app, a):
+    w = _fem_win(app)
+    if w.load_case() is None:
+        raise CmdError("Wybierz przypadek obciążeń – pokazana jest kombinacja (CALCSHOW).")
+    rows = w.load_list()
+    w._load_rows = rows
+
+    def num(t):
+        if not t.isdigit() or not 0 < int(t) <= len(rows):
+            raise CmdError(f"Numer obciążenia: 1 … {len(rows)}." if rows else "W tym przypadku nie ma obciążeń.")
+        return int(t) - 1
+    if not a:
+        if w.mode != "loads":
+            w.set_mode("loads", echo=False)
+        return "\n".join(f"{i + 1}. {r['place']}" + ("" if r["value"] is None else
+                                                       f": {FEM_COMP[r['j']]} = {fem_fmt(r['value'], r['unit'])}")
+                         for i, r in enumerate(rows)) or "W tym przypadku nie ma obciążeń."
+    what = cmd_name(a[0])
+    if what == "EDIT" and len(a) > 1:
+        w.edit_load_row(num(a[1]), echo=False)
+        return rows[num(a[1])]["place"]
+    if what == "DEL" and len(a) > 1:
+        ks = sorted({num(t) for t in a[1:]}, reverse=True)
+        for k in ks:
+            _fem_try(w.delete_load, rows[k]["key"])
+        return f"Usunięto: {len(ks)}"
+    i = num(a[0])
+    if len(a) > 2 and cmd_name(a[1]) == "VALUE":
+        try:
+            v = float(a[2].replace(",", ".").replace("−", "-"))
+        except ValueError:
+            raise CmdError("VALUE – liczba.")
+        _fem_try(w.set_load_row, i, v, False)
+        return f"{rows[i]['place']}: {fem_fmt(v, rows[i]['unit'])}"
+    if len(a) > 1:
+        raise CmdError("Użycie: CALCLOADS [k [VALUE x] | EDIT k | DEL k…]")
+    if w.mode != "loads":
+        w.set_mode("loads", echo=False)
+    w.show_load_row(i, echo=False)
+    return rows[i]["place"]
 
 
 @command("CALCPARTLOAD", "element [przypadek] BAR od do|END VALUE Fx Fy Fz [TO Fx Fy Fz] | … FORCE miejsce VALUE Fx Fy Fz "
@@ -28093,12 +31338,91 @@ def _c_calcprojectload(app, a):
     return f"{r['id']}: {w.code_text(r)}"
 
 
-@command("CALCDRAW", "BAR|COLUMN|PLATE|RECT|WALL|OPENING|LINE|POINT [profil] | HEIGHT h | COPIES n | DISTANCE d | "
-         "KEEP ON|OFF | FORCE|LOADLINE|LOADRECT|LOADAREA | VALUE Fx Fy Fz | OFF", "Rysowanie na widoku obliczeń: pręt, słup, płyta (kontur, prostokąt), ściana, otwór, linia, "
+def _calc_flow(app, a, kind):
+    """CALCWINDCFD, CALCSNOWCFD."""
+    w = _fem_win(app)
+    runs = dict.fromkeys(r["cfd"]["run"] for r in w.flow_recs() if r["kind"] == kind)
+    if not a:
+        return [f"{n}: " + ", ".join(r["to"] for r in w.flow_recs(n)) for n in runs] or "Brak obciążeń z symulacji."
+    k = cmd_name(a[0])
+    if k in ("OFF", "REFRESH"):
+        n = int(a[1]) if len(a) == 2 and a[1].isdigit() else None
+        if n not in runs:
+            raise CmdError("Numery: " + (", ".join(str(q) for q in runs) or "brak"))
+        if k == "OFF":
+            _fem_try(w.flow_delete, n, False)
+            return "OFF"
+        p = copy.deepcopy(w.flow_recs(n)[0]["cfd"]["p"])
+        p["els"] = [i for i in p["els"] if i in w.spec["els"]]
+        _fem_try(w.flow_run, p, lambda r: w.flow_apply(r, n, echo=False))
+        return "…"
+    if k == "OPEN":
+        _fem_try(w.flow_start, kind)
+        return ""
+    p, run, rest = w.flow_p(kind), None, list(a) if k != "RUN" else list(a[1:])
+    onoff = {"ON": True, "OFF": False, "CLOSED": True, "OPEN": False}
+    zones = WIND_ZONES if kind == "wiatr" else SNOW_ZONES
+    while rest:
+        n = cmd_name(rest.pop(0))
+        if n == "DIRS":
+            v = []
+            while rest and parse_num(rest[0]) is not None:
+                v.append(parse_num(rest.pop(0)))
+            if not v or len(v) > 16:
+                raise CmdError("DIRS – podaj liczby, np. 0 90 180 270")
+            p["dirs"] = [int(x) if x == int(x) else x for x in v]
+            continue
+        if not rest:
+            raise CmdError(f"{n} – brak wartości.")
+        t = rest.pop(0)
+        x, u = parse_num(t), cmd_name(t)
+        if n == "ON":
+            p["els"] = list(dict.fromkeys(r.partition("/")[0] for r in _fem_refs(w, t)))
+        elif n == "ZONE" and t in zones:
+            p["zone"] = t
+        elif n == "TERRAIN" and u in TERRAIN:
+            p["cat"] = u
+        elif n == "ALTITUDE" and x is not None and -10 <= x <= 2500:
+            p["A"] = x
+        elif n in ("AXIS", "GROUND") and x is not None:
+            p[n.lower()] = x
+        elif n == "QUALITY" and u in [q[2] for q in FLOW_QUALITY]:
+            p["quality"] = next(q[0] for q in FLOW_QUALITY if q[2] == u)
+        elif n in ("OPENINGS", "GUARDS") and u in onoff and (n != "GUARDS" or kind == "śnieg"):
+            p[{"OPENINGS": "closed", "GUARDS": "guard"}[n]] = onoff[u]
+        elif n == "REPLACE" and x is not None and int(x) in runs:
+            run = int(x)
+        else:
+            raise CmdError(f"{n} {t} – niepoprawne. Strefy: {', '.join(zones)}; teren: {', '.join(TERRAIN)}.")
+    _fem_try(w.flow_run, p, lambda r: w.flow_apply(r, run, echo=False))
+    return "…"
+
+
+FLOW_ARGS = ("OPEN | RUN [ON cel] [DIRS 0 90 180 270] [AXIS kąt] {}[ZONE strefa] [ALTITUDE A] [TERRAIN 0|I|II|III|IV] "
+             "[OPENINGS CLOSED|OPEN] [GROUND z] [QUALITY FAST|NORMAL|FINE] [REPLACE nr] | "
+             "REFRESH nr | OFF nr")
+
+
+@command("CALCWINDCFD", FLOW_ARGS.format(""), "Wiatr z symulacji opływu modelu obliczeń: przypadki obciążenia dla kierunków DIRS (0 – "
+         "w stronę +X, 90 – w stronę +Y, obrócone o AXIS), dla zamkniętego budynku z cpi = +0,2 i −0,3. Wiatr działa na okładziny, płyty, bryły "
+         "i na odsłonięte pręty według ich profili. Liczy w tle i dodaje przypadki. Bez argumentów – lista.", group="Obliczenia")
+def _c_calcwindcfd(app, a):
+    return _calc_flow(app, a, "wiatr")
+
+
+@command("CALCSNOWCFD", FLOW_ARGS.format("[GUARDS ON|OFF] "), "Śnieg z symulacji opadu i zawiewania na modelu obliczeń: układ "
+         "równomierny oraz zaspy dla kierunków wiatru DIRS – z prędkością, przy której są największe. GUARDS – barierki, śnieg się nie zsuwa. Wymaga okładzin, płyt albo brył. Liczy "
+         "w tle i dodaje przypadki. Bez argumentów – lista.", group="Obliczenia")
+def _c_calcsnowcfd(app, a):
+    return _calc_flow(app, a, "śnieg")
+
+
+@command("CALCDRAW", "BAR|COLUMN|PLATE|RECT|WALL|CLADDING|OPENING|LINE|POINT [profil] | HEIGHT h | COPIES n | DISTANCE d | "
+         "KEEP ON|OFF | FORCE|LOADLINE|LOADRECT|LOADAREA | VALUE Fx Fy Fz | OFF", "Rysowanie na widoku obliczeń: pręt, słup, płyta (kontur, prostokąt), ściana, okładzina, otwór, linia, "
          "punkt; profil – np. \"IPE 300\". Podczas rysowania w wierszu poleceń można wpisać długość (4,5), przesunięcie "
          "(3;4 albo 0;0;3), współrzędne (#1;2;3), długość i kąt (5<30); własności rysowanych elementów – cel DRAFT, np. "
          "CALCMAT DRAFT Stal S355. HEIGHT – wysokość słupów i ścian, COPIES, DISTANCE, KEEP – ustawienia Kopiuj, Odsuń, "
-         "Lustro. FORCE, LOADLINE, LOADRECT, LOADAREA – obciążenia części elementów o wartości VALUE.", group="Obliczenia", params=(("Co rysować (BAR, COLUMN, PLATE, RECT, WALL, OPENING, LINE, POINT):",
+         "Lustro. FORCE, LOADLINE, LOADRECT, LOADAREA – obciążenia części elementów o wartości VALUE.", group="Obliczenia", params=(("Co rysować (BAR, COLUMN, PLATE, RECT, WALL, CLADDING, OPENING, LINE, POINT):",
                                                  True, "one"),))
 def _c_calcdraw(app, a):
     w = _fem_win(app)
@@ -28123,29 +31447,29 @@ def _c_calcdraw(app, a):
         return " ".join(fem_num(x) for x in v)
     t = next((x[0] for x in FEM_DRAW + FEM_LOAD_DRAW if x[3] == k), None)
     if t is None:
-        raise CmdError("BAR, COLUMN, PLATE, RECT, WALL, OPENING, LINE, POINT, FORCE, LOADLINE, LOADRECT, LOADAREA albo OFF.")
+        raise CmdError("BAR, COLUMN, PLATE, RECT, WALL, CLADDING, OPENING, LINE, POINT, FORCE, LOADLINE, LOADRECT, LOADAREA albo OFF.")
     if len(a) > 1 and t in ("bar", "column"):
         _fem_try(w.set_profile, ["@" + t], " ".join(a[1:]))
     return _fem_tool(w, t)
 
 
-@command("CALCADD", "BAR|COLUMN|LINE|PLATE|OPENING|POINT punkty… | WALL wysokość punkty…", "Dodaje elementy do modelu "
+@command("CALCADD", "BAR|COLUMN|LINE|PLATE|CLADDING|OPENING|POINT punkty… | WALL wysokość punkty…", "Dodaje elementy do modelu "
          "obliczeń; punkty x;y;z [m] oddzielone spacjami, np. CALCADD BAR 0;0;3 6;0;3. Pręty i ściany – między kolejnymi "
-         "punktami, płyta i otwór – narożniki konturu.", group="Obliczenia",
-         params=(("BAR, COLUMN, LINE, PLATE, OPENING, POINT albo WALL:", True, "one"), ("Punkty x;y;z:", True, "rest")))
+         "punktami, płyta, okładzina i otwór – narożniki konturu.", group="Obliczenia",
+         params=(("BAR, COLUMN, LINE, PLATE, CLADDING, OPENING, POINT albo WALL:", True, "one"), ("Punkty x;y;z:", True, "rest")))
 def _c_calcadd(app, a):
     w = _fem_win(app)
     k = cmd_name(a[0]) if a else ""
     t = {"BAR": "bar", "COLUMN": "column", "LINE": "line", "PLATE": "plate", "OPENING": "opening", "POINT": "point",
-         "WALL": "wall"}.get(k)
+         "WALL": "wall", "CLADDING": "clad"}.get(k)
     if t is None:
-        raise CmdError("BAR, COLUMN, LINE, PLATE, OPENING, POINT albo WALL.")
+        raise CmdError("BAR, COLUMN, LINE, PLATE, CLADDING, OPENING, POINT albo WALL.")
     a = a[1:]
     if t == "wall":
         _fem_try(w.set_cad_opt, "h", _fem_nums(a, 1)[0], False)
         a = a[1:]
     P = [_fem_point(x) for x in a]
-    if len(P) < {"point": 1, "plate": 3, "opening": 3}.get(t, 2):
+    if len(P) < {"point": 1, "plate": 3, "opening": 3, "clad": 3}.get(t, 2):
         raise CmdError("Za mało punktów.")
     got = _fem_try(w.add_element, t, P, False)
     if not got:
@@ -28254,9 +31578,46 @@ def _c_calcextrude(app, a):
 
 
 @command("CALCTRIM", "[element x;y;z]", "Obcina część pręta albo linii wskazaną punktem – do najbliższych elementów, które "
-         "ją przecinają. Bez argumentów – klikanie na widoku.", group="Obliczenia")
+         "ją przecinają, albo część okładziny wydzieloną liniami leżącymi na niej. Bez argumentów – klikanie na widoku.", group="Obliczenia")
 def _c_calctrim(app, a):
     return _fem_line(app, "trim", a)
+
+
+@command("CALCCLADDING", "cel TWOWAY | cel ONEWAY [kąt] | cel BARS pręty | cel AUTOBARS | cel CUT kontury | AUTO [ROOF] [ON pręty]",
+         "Okładziny – powierzchnie, które tylko przekazują obciążenia na pręty: dwukierunkowe (na najbliższe pręty) albo jednokierunkowe "
+         "(kąt [°] w płaszczyźnie okładziny od poziomu; bez niego – w poprzek prętów); BARS – tylko te pręty przejmują obciążenie, AUTOBARS – "
+         "wybiera je program; CUT – wycina zamknięte kontury; AUTO – okładziny na dachu i ścianach (ROOF – tylko na dachu) szkieletu. Bez "
+         "argumentów – lista.", group="Obliczenia")
+def _c_calccladding(app, a):
+    w = _fem_win(app)
+    if not a:
+        return [f"{i}: {w.layer_summary(i, w.spec['els'][i], tr)}" for i in w.clads(list(w.spec["els"]))] or "Brak okładzin."
+    if cmd_name(a[0]) == "AUTO":
+        rest = [cmd_name(x) for x in a[1:]]
+        roof = rest[:1] == ["ROOF"]
+        k = 2 if roof else 1
+        els = None
+        if len(a) > k:
+            if rest[k - 1] != "ON" or len(a) != k + 2:
+                raise CmdError("Użycie: CALCCLADDING AUTO [ROOF] [ON pręty]")
+            els = _fem_refs(w, a[k + 1], els=True)
+        return fem_core_model().fmt_refs(_fem_try(w.auto_clads, not roof, els or [], False))
+    if len(a) < 2:
+        raise CmdError("Podaj TWOWAY, ONEWAY, BARS, AUTOBARS albo CUT.")
+    els, k = _fem_refs(w, a[0], els=True), cmd_name(a[1])
+    if k == "TWOWAY" and len(a) == 2:
+        _fem_try(lambda: w.set_clad(els, way=2, echo=False))
+    elif k == "ONEWAY" and len(a) <= 3:
+        _fem_try(lambda: w.set_clad(els, way=1, angle=_fem_nums(a[2:], 1)[0] if len(a) > 2 else None, echo=False))
+    elif k == "AUTOBARS" and len(a) == 2:
+        _fem_try(lambda: w.set_clad(els, bars=None, echo=False))
+    elif k == "BARS" and len(a) == 3:
+        _fem_try(lambda: w.set_clad(els, bars=_fem_refs(w, a[2], els=True), echo=False))
+    elif k == "CUT" and len(a) == 3:
+        _fem_try(lambda: w.cut_by(els, _fem_refs(w, a[2], els=True), echo=False))
+    else:
+        raise CmdError("TWOWAY, ONEWAY [kąt], BARS pręty, AUTOBARS albo CUT kontury.")
+    return "OK"
 
 
 @command("CALCEXTEND", "[element x;y;z]", "Wydłuża pręt albo linię – koniec bliższy podanemu punktowi – do najbliższego "
@@ -28402,14 +31763,18 @@ def _c_calcprofile(app, a):
     return f"{a[0]}: {w.layer_summary(None, w.E[i], tr)}"
 
 
-@command("CALCCASE", "ADD nazwa | DEL nazwa | RENAME stara nowa | GRAVITY nazwa ON|OFF",
-         "Przypadki obciążeń obliczeń; GRAVITY – ciężar własny konstrukcji (100 %, w dół) w tym przypadku; jest zawsze "
+@command("CALCCASE", "ADD nazwa | DEL nazwa | RENAME stara nowa | GRAVITY nazwa ON|OFF | KIND nazwa rodzaj [ψ0 ψ1 ψ2] | "
+         "GROUP nazwa grupa|OFF | OPEN|CLOSE nazwa | MOVE nazwa BEFORE|AFTER inny | MOVE nazwa START|END",
+         "Przypadki obciążeń obliczeń; KIND – rodzaj oddziaływania do kombinacji: PERMANENT, A…H (użytkowe), SNOW, SNOWHIGH, "
+         "WIND, TEMPERATURE, OTHER (z własnymi ψ), ACCIDENTAL, SNOWACC, NONE; GROUP – przypadki działające razem; OPEN – "
+         "obciążenia przypadku w tabeli; MOVE – kolejność na liście; GRAVITY – ciężar własny konstrukcji (100 %, w dół) w tym przypadku; jest zawsze "
          "tylko w jednym, z poprzedniego znika.", group="Obliczenia")
 def _c_calccase(app, a):
     w = _fem_win(app)
     if not a:
-        return [c["name"] + (" (ciężar własny)" if c.get("gravity") else "")
-                for c in w.spec["cases"]]
+        return [c["name"] + (" (ciężar własny)" if c.get("gravity") else "") + " – " +
+                (kayenn_combos.KINDS[kayenn_combos.kind(c)][2] if kayenn_combos.kind(c) else "?") +
+                (f", {c['grp']}" if c.get("grp") else "") for c in w.spec["cases"]]
     how = cmd_name(a[0])
     names = [c["name"] for c in w.spec["cases"]]
     if how == "ADD":
@@ -28420,12 +31785,34 @@ def _c_calccase(app, a):
     if how == "DEL" and len(a) > 1 and a[1] in names:
         w.del_case(a[1])
         return f"Usunięto przypadek: {a[1]}"
+    if how == "MOVE" and len(a) > 2 and a[1] in names:
+        to = cmd_name(a[2])
+        if to in ("BEFORE", "AFTER") and len(a) > 3 and a[3] in names:
+            k = names.index(a[3]) + (to == "AFTER")
+        elif to in ("START", "END"):
+            k = 0 if to == "START" else len(names)
+        else:
+            raise CmdError("CALCCASE MOVE nazwa BEFORE|AFTER inny | START | END")
+        w.move_case(names.index(a[1]), k, echo=False)
+        return ", ".join(c["name"] for c in w.spec["cases"])
+    if how in ("OPEN", "CLOSE") and len(a) > 1 and a[1] in names:
+        w.open_case(a[1], how == "OPEN")
+        return how
+    if how == "GROUP" and len(a) > 2 and a[1] in names:
+        w.set_case_group(a[1], "" if cmd_name(a[2]) == "OFF" else a[2], echo=False)
+        return "OK"
+    if how == "KIND" and len(a) > 2 and a[1] in names:
+        k = next((k for k, x in kayenn_combos.KINDS.items() if x[2] == cmd_name(a[2])), None)
+        if k is None or len(a) > 3 and k != "V":
+            raise CmdError("Rodzaj: " + ", ".join(x[2] for x in kayenn_combos.KINDS.values()) + "; ψ tylko dla OTHER.")
+        _fem_try(lambda: w.set_case_kind(a[1], k, [parse_num(x) for x in a[3:]] if len(a) > 3 else None, echo=False))
+        return kayenn_combos.KINDS[k][1]
     if how in ("RENAME", "GRAVITY") and len(a) > 2 and a[1] in names:
         i = names.index(a[1])
         if how == "RENAME":
             if a[2] in names:
                 raise CmdError("Taki przypadek już jest.")
-            w.tbl_cases.item(i, 0).setText(a[2])
+            _fem_try(w.rename_case, a[1], a[2])
         else:
             on = cmd_name(a[2])
             if on not in ("ON", "OFF"):
@@ -28433,37 +31820,50 @@ def _c_calccase(app, a):
             if on == "ON" or w.spec["cases"][i].get("gravity"):
                 w.set_weight(a[1] if on == "ON" else None)
         return "OK"
-    raise CmdError("Użycie: CALCCASE ADD nazwa | DEL nazwa | RENAME stara nowa | GRAVITY nazwa ON|OFF")
+    raise CmdError("Użycie: CALCCASE ADD nazwa | DEL nazwa | RENAME stara nowa | GRAVITY nazwa ON|OFF | "
+                   "KIND nazwa rodzaj | GROUP nazwa grupa|OFF | OPEN|CLOSE nazwa | MOVE nazwa BEFORE|AFTER inny | MOVE nazwa START|END")
 
 
-@command("CALCCOMBO", "ADD nazwa | DEL nazwa | RENAME stara nowa | SET kombinacja przypadek współczynnik",
-         "Kombinacje przypadków obciążeń (suma ze współczynnikami).", group="Obliczenia")
+@command("CALCCOMBO", "GENERATE | RULE 6.10AB|6.10 | SETS STR|EQU|GEO|ACC|CHAR|FREQ|QUASI ON|OFF | CLEAR [część|OWN] | "
+         "ADD nazwa | DEL nazwa | RENAME stara nowa | SET kombinacja przypadek współczynnik",
+         "Kombinacje przypadków obciążeń. GENERATE – lista według PN-EN 1990 z rodzajów i grup przypadków (CALCCASE KIND, "
+         "GROUP), potem sama zmienia się razem z nimi; RULE, SETS – jej ustawienia; CLEAR – usuwa listę automatyczną albo jej "
+         "część; ADD, SET – własna kombinacja. Bez argumentów – lista.", group="Obliczenia")
 def _c_calccombo(app, a):
     w = _fem_win(app)
+    C = kayenn_combos
     lst = w.spec.setdefault("combos", [])
     if not a:
-        return [f"{c['name']}: {c.get('f')}" for c in lst] or "Brak kombinacji."
+        return [f"{c['name']}: {C.formula(c, w.spec['cases'], fem_short)}" for c in lst] or "Brak kombinacji."
     how = cmd_name(a[0])
     names = [c["name"] for c in lst]
-    if how == "ADD":
-        w.add_combo()
+    sets = {x[2]: k for k, x in C.SETS.items()}
+    if how == "GENERATE":
+        return f"Kombinacje: {_fem_try(w.make_combos, False)}"
+    if how == "CLEAR":
+        if len(a) > 1 and cmd_name(a[1]) != "OWN" and cmd_name(a[1]) not in sets:
+            raise CmdError("CALCCOMBO CLEAR [" + "|".join(sets) + "|OWN]")
+        w.clear_combos(None if len(a) < 2 else sets.get(cmd_name(a[1]), ""))
+    elif how == "RULE" and len(a) > 1 and cmd_name(a[1]) in [x[1] for x in C.RULES.values()]:
+        w.set_combo_auto(rule=next(k for k, x in C.RULES.items() if x[1] == cmd_name(a[1])), echo=False)
+    elif how == "SETS" and len(a) > 2 and cmd_name(a[1]) in sets and cmd_name(a[2]) in ("ON", "OFF"):
+        w.set_combo_auto(echo=False, **{sets[cmd_name(a[1])]: cmd_name(a[2]) == "ON"})
+    elif how == "ADD":
+        n = w.add_combo()
         if len(a) > 1 and a[1] not in names:
-            lst[-1]["name"] = a[1]
-            w.refresh_loads()
-            w.changed(mesh=False)
-        return f"Dodano kombinację: {lst[-1]['name']}"
-    if how == "DEL" and len(a) > 1 and a[1] in names:
-        del lst[names.index(a[1])]
+            w.rename_combo(n, a[1], echo=False)
+            n = a[1]
+        return f"Dodano kombinację: {n}"
+    elif how == "DEL" and len(a) > 1 and a[1] in names:
+        w.del_combo(a[1], echo=False)
     elif how == "RENAME" and len(a) > 2 and a[1] in names and a[2] not in names:
-        lst[names.index(a[1])]["name"] = a[2]
-    elif how == "SET" and len(a) > 3 and a[1] in names and parse_num(a[3]) is not None:
-        lst[names.index(a[1])].setdefault("f", {})[a[2]] = parse_num(a[3])
+        w.rename_combo(a[1], a[2], echo=False)
+    elif how == "SET" and len(a) > 3 and a[1] in names and a[2] in [c["name"] for c in w.spec["cases"]] and \
+            parse_num(a[3]) is not None:
+        w.set_factor(a[1], a[2], parse_num(a[3]), echo=False)
     else:
-        raise CmdError("Użycie: CALCCOMBO ADD nazwa | DEL nazwa | RENAME stara nowa | SET kombinacja przypadek "
-                       "współczynnik")
-    w.refresh_loads()
-    w.changed(mesh=False)
-    w.refresh_results_ui()
+        raise CmdError("Użycie: CALCCOMBO GENERATE | RULE 6.10AB|6.10 | SETS część ON|OFF | CLEAR [część] | ADD nazwa | "
+                       "DEL nazwa | RENAME stara nowa | SET kombinacja przypadek współczynnik")
     return "OK"
 
 
@@ -28536,12 +31936,14 @@ def _c_calcshow(app, a):
     w = _fem_win(app)
     if not a:
         return [f"{q[0]} – {q[1]}" for q in FEM_QUANTS]
+    if a[0] in w.mode_names():                         # (a buckling / vibration mode – shown deformed)
+        w.set_mode("results", echo=False)
     if a[0] and a[0] not in w.result_names():
         raise CmdError("Wyniki dla: " + ", ".join(w.result_names()))
     if len(a) > 1 and a[1] not in FEM_QUANT:
         raise CmdError("Wielkości: " + ", ".join(FEM_QUANT))
     if a[0]:
-        w.set_result(a[0])                             # (a buckling mode – shown deformed)
+        w.set_result(a[0])
     if len(a) > 1:
         w.set_quant(a[1])
         w.set_mode("results", echo=False)
@@ -28603,28 +32005,50 @@ def _c_calcmeshview(app, a):
     return "ON" if w.show_mesh else "OFF"
 
 
-@command("CALCBUCKLING", "0|1|3|5|10", "Analiza wyboczeniowa w oknie obliczeń: liczba postaci wyboczenia każdego "
-         "przypadku i kombinacji (0 – bez analizy); wyniki – mnożniki αcr i postacie na liście Wyniki dla.",
-         group="Obliczenia", params=(("Liczba postaci (0, 1, 3, 5, 10):", True, "one"),))
-def _c_calcbuckling(app, a):
+@command("CALCLARGE", "[ON|OFF]", "Duże przemieszczenia cięgien i prętów osiowych (metoda Newtona) w każdej analizie "
+         "nieliniowej; OFF – tylko gdy analiza zdarzeń wskaże mechanizm (np. proste cięgno bez ugięcia); bez argumentu "
+         "– przełącza.", group="Obliczenia", params=(("ON albo OFF:", False, "one"),))
+def _c_calclarge(app, a):
     w = _fem_win(app)
-    if not a:
-        raise CmdError("Podaj liczbę postaci: 0, 1, 3, 5 albo 10.")
-    try:
-        n = int(a[0])
-    except ValueError:
-        raise CmdError("Liczba postaci: 0, 1, 3, 5 albo 10.")
-    if n not in FEM_BUCKLING_MODES:
-        raise CmdError("Liczba postaci: 0, 1, 3, 5 albo 10.")
-    w.set_buckling(n, echo=False)
-    return f"{n}"
+    on = _on_off(a[:1], bool(w.spec.get("large")))
+    w.set_large(on, echo=False)
+    return "ON" if on else "OFF"
 
 
-@command("CALCVISIBLE", "BARS|PLATES|SOLIDS|SUPPORTS|LOADS|TRANSPARENT|ALL ON|OFF | ELEMENTS cel|ALL ON|OFF | "
-         "ONLY cel | DIALOG", "Widoczność na widoku obliczeń: rodzaje (pręty, płyty, bryły, podpory, obciążenia), "
+@command("CALCMASS", "[przypadek współczynnik]", "Masa do drgań własnych z pionowych obciążeń przypadku: współczynnik od "
+         "zera w górę (0 – bez masy). Ciężar własny elementów jest zawsze masą. Bez argumentów – lista.",
+         group="Obliczenia")
+def _c_calcmass(app, a):
+    w = _fem_win(app)
+    names = [c["name"] for c in w.spec["cases"]]
+    if a:
+        v = parse_num(a[1]) if len(a) == 2 else None
+        if a[0] not in names or v is None or v < 0:
+            raise CmdError("CALCMASS przypadek współczynnik – przypadki: " + ", ".join(names))
+        w.set_mass(a[0], v, echo=False)
+    return [f"{n}: {fem_short(float((w.spec.get('mass') or {}).get(n) or 0))}" for n in names]
+
+
+@command("CALCANALYSIS", "[BUCKLING|MODAL [ON|OFF|liczba postaci]]", "Analizy dodane do statyki: BUCKLING – wyboczenie "
+         "(mnożniki αcr każdego przypadku i kombinacji), MODAL – częstotliwości drgań własnych; liczba postaci od 1 do 50 "
+         "(na początku 3) dodaje analizę. Bez argumentów – stan.", group="Obliczenia")
+def _c_calcanalysis(app, a):
+    w = _fem_win(app)
+    if a:
+        kind = next((k for k, _, c in FEM_ANALYSES if c == cmd_name(a[0])), None)
+        t = cmd_name(a[1]) if len(a) > 1 else "ON"
+        n = parse_num(t) if t not in ("ON", "OFF") else None
+        if kind is None or len(a) > 2 or t not in ("ON", "OFF") and (n is None or n != int(n) or not 1 <= n <= FEM_MODES_MAX):
+            raise CmdError(f"CALCANALYSIS BUCKLING|MODAL ON | OFF | n (n – od 1 do {FEM_MODES_MAX}).")
+        w.set_analysis(kind, t != "OFF", None if n is None else int(n), echo=False)
+    return [f"{c} {w.n_modes(k) if w.added(k) else 'OFF'}" for k, _, c in FEM_ANALYSES]
+
+
+@command("CALCVISIBLE", "BARS|PLATES|SOLIDS|CLADDINGS|SUPPORTS|LOADS|TRANSPARENT|ALL ON|OFF | ELEMENTS cel|ALL ON|OFF | "
+         "ONLY cel | DIALOG", "Widoczność na widoku obliczeń: rodzaje (pręty, płyty, bryły, okładziny, podpory, obciążenia), "
          "przezroczyste bryły, elementy (" + FEM_TARGET_HELP + "), ONLY – tylko podane elementy; ALL ON – cały model "
          "(także bez przekroju); DIALOG – okno Widoczność.", group="Obliczenia",
-         params=(("Co (BARS, PLATES, SOLIDS, SUPPORTS, LOADS, TRANSPARENT, ALL, ELEMENTS, ONLY, DIALOG):", True, "one"),))
+         params=(("Co (BARS, PLATES, SOLIDS, CLADDINGS, SUPPORTS, LOADS, TRANSPARENT, ALL, ELEMENTS, ONLY, DIALOG):", True, "one"),))
 def _c_calcvisible(app, a):
     w = _fem_win(app)
     if not a or cmd_name(a[0]) == "DIALOG":
@@ -28661,7 +32085,7 @@ def _c_calcvisible(app, a):
         return "OFF"
     k = next((k for k, c in FEM_VIS_CMD.items() if c == what), None)
     if k is None:
-        raise CmdError("BARS, PLATES, SOLIDS, SUPPORTS, LOADS, TRANSPARENT, ALL, ELEMENTS albo ONLY.")
+        raise CmdError("BARS, PLATES, SOLIDS, CLADDINGS, SUPPORTS, LOADS, TRANSPARENT, ALL, ELEMENTS albo ONLY.")
     on = _on_off(a[1:2], w.vis["kinds"][k])
     w.set_visible(k, on, echo=False)
     return f"{what}: {'ON' if on else 'OFF'}"
@@ -28730,9 +32154,10 @@ def _fem_node(w, t):
     return int(t) - 1
 
 
-@command("CALCPROBE", "ON|OFF | NODE n | CLEAR", "Odczyt wartości w węźle (menu Narzędzia): ON / OFF – kliknięcie "
-         "węzła na widoku pokazuje jego współrzędne i wartość wyświetlanej wielkości; NODE n – odczyt węzła n; CLEAR – "
-         "usuwa wszystkie odczyty i pomiary.", group="Obliczenia", params=(("ON, OFF, NODE n albo CLEAR:", True, "one"),))
+@command("CALCPROBE", "ON|OFF | NODE n | CLEAR | REMOVE n…", "Odczyt wartości w węźle (menu Narzędzia): ON / OFF – "
+         "kliknięcie węzła na widoku pokazuje jego współrzędne i wartość wyświetlanej wielkości; NODE n – odczyt węzła "
+         "n; REMOVE n… – usuwa plakietki odczytów tych węzłów; CLEAR – usuwa wszystkie odczyty i pomiary.",
+         group="Obliczenia", params=(("ON, OFF, NODE n, REMOVE n… albo CLEAR:", True, "one"),))
 def _c_calcprobe(app, a):
     w = _fem_win(app)
     if not a:
@@ -28746,12 +32171,19 @@ def _c_calcprobe(app, a):
         return "OK"
     if what == "NODE" and len(a) > 1:
         return w.add_probe(_fem_node(w, a[1]), echo=False)
-    raise CmdError("Użycie: CALCPROBE ON|OFF | NODE n | CLEAR")
+    if what == "REMOVE" and len(a) > 1:
+        nodes = [_fem_node(w, x) for x in a[1:]]
+        if any(n not in w.probes for n in nodes):
+            raise CmdError("Nie ma odczytu w takim węźle.")
+        return f"Usunięto: {w.remove_marks([('p', n) for n in nodes], echo=False)}"
+    raise CmdError("Użycie: CALCPROBE ON|OFF | NODE n | CLEAR | REMOVE n…")
 
 
-@command("CALCMEASURE", "ON|OFF | n1 n2", "Pomiar odległości między dwoma węzłami (menu Narzędzia): ON / OFF – dwa "
-         "kliknięcia węzłów na widoku; n1 n2 – pomiar między węzłami n1 i n2 (odległość, przy pomiarze skośnym także "
-         "ΔX, ΔY, ΔZ).", group="Obliczenia", params=(("ON, OFF albo węzły n1 n2:", True, "one"),))
+@command("CALCMEASURE", "ON|OFF | n1 n2 | x1,y1,z1 x2,y2,z2 | REMOVE k…", "Pomiar odległości (menu Narzędzia): ON / "
+         "OFF – dwa kliknięcia na widoku (w wynikach – węzły siatki, w zakładkach Model i Obciążenia – punkty modelu); "
+         "n1 n2 – między węzłami siatki; x1,y1,z1 x2,y2,z2 – między punktami [m] (odległość, przy pomiarze skośnym także "
+         "ΔX, ΔY, ΔZ); REMOVE k… – usuwa k-ty pomiar (plakietkę).", group="Obliczenia",
+         params=(("ON, OFF, węzły n1 n2, punkty x,y,z x,y,z albo REMOVE k…:", True, "one"),))
 def _c_calcmeasure(app, a):
     w = _fem_win(app)
     if not a:
@@ -28760,9 +32192,27 @@ def _c_calcmeasure(app, a):
     if what in ("ON", "OFF"):
         w.set_tool("measure" if what == "ON" else None, echo=False)
         return what
+    if what == "REMOVE" and len(a) > 1:
+        try:
+            ks = [int(x) - 1 for x in a[1:]]
+        except ValueError:
+            raise CmdError("REMOVE k… – numery pomiarów (1, 2 …).")
+        if any(not 0 <= k < len(w.measures) for k in ks):
+            raise CmdError(f"Nie ma takiego pomiaru (pomiarów: {len(w.measures)}).")
+        return f"Usunięto: {w.remove_marks([('m', k) for k in ks], echo=False)}"
     if len(a) > 1:
-        return w.add_measure(_fem_node(w, a[0]), _fem_node(w, a[1]), echo=False)
-    raise CmdError("Użycie: CALCMEASURE ON|OFF | n1 n2")
+        def end(t):
+            if "," in t:
+                try:
+                    q = tuple(float(c.replace("−", "-")) for c in t.split(","))
+                except ValueError:
+                    q = ()
+                if len(q) != 3:
+                    raise CmdError(f"Punkt: x,y,z [m] – nie „{t}”.")
+                return q
+            return _fem_node(w, t)
+        return w.add_measure(end(a[0]), end(a[1]), echo=False)
+    raise CmdError("Użycie: CALCMEASURE ON|OFF | n1 n2 | x1,y1,z1 x2,y2,z2 | REMOVE k…")
 
 
 @command("CALCSCALE", "FULL | od do", "Zakres skali kolorów mapy wyników (suwaki przy legendzie): FULL – pełny "

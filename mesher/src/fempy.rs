@@ -1,7 +1,7 @@
 //! The finite element model for Python: numpy arrays in and out as bytes. The computation runs without the GIL; a panic
 //! becomes an exception.
 
-use crate::{buck, crack, elem, fem, nl};
+use crate::{buck, crack, elem, fem, gnl, nl};
 use crate::geom::V3;
 use elem::{Bar, ShellP};
 use pyo3::exceptions::{PyArithmeticError, PyRuntimeError, PyValueError};
@@ -96,6 +96,18 @@ impl Model {
         })?;
         if ok { Ok(()) } else { Err(PyArithmeticError::new_err(fem::MECH)) }
     }
+    /// The rigid-body motions no support resists (fem::rigid_free): [(nodes of the part, its centre, [(6 coefficients:
+    /// translations X Y Z, rotations about X Y Z, the share of the translations)])].
+    #[allow(clippy::type_complexity)]
+    fn free_motions(&mut self, py: Python<'_>) -> PyResult<Vec<(usize, [f64; 3], Vec<([f64; 6], f64)>)>> {
+        let m = &mut self.m;
+        run(py, || {
+            let mut v = m.values();
+            let kl = &m.kl;
+            m.add_bars(&mut v, |b| Some(kl[b]));
+            Ok(m.rigid_free(&v))
+        })
+    }
     /// A copy for another load at the same time; the analysis of the pattern is made once and shared.
     fn copy(&mut self, py: Python<'_>) -> PyResult<Model> {
         let m = &mut self.m;
@@ -160,6 +172,30 @@ impl Model {
         Ok(d)
     }
 
+    /// Large displacements of the axial bars (gnl.rs): the arguments and the result as nonlinear.
+    #[pyo3(signature = (f0, fl, work, lim, yields, cb=None))]
+    #[allow(clippy::too_many_arguments)]
+    fn large<'py>(&mut self, py: Python<'py>, f0: &[u8], fl: &[u8], work: &[u8], lim: &[u8], yields: &[u8], cb: Option<Py<PyAny>>) -> PyResult<Bound<'py, PyDict>> {
+        let m = &mut self.m;
+        let nb = m.bars.len();
+        if f0.len() != 48 * m.x.len() || fl.len() != 96 * nb || work.len() != nb || lim.len() != 32 * nb || yields.len() != nb { return Err(PyValueError::new_err("large")); }
+        let mut cb = Cb::new(cb);
+        let r = run(py, || {
+            let o = gnl::run(m, &nlin(work, lim, yields), &nums(f0), &rows(fl), &mut |l, n| cb.call(l, l, n))?;
+            let (_, s, t) = m.post(&o.u, &vec![[0.0; 12]; nb], |_| None, |_| None);
+            Ok((o, s, t))
+        });
+        if let Some(e) = cb.err { return Err(e); }
+        let (o, s, t) = r?;
+        let d = PyDict::new(py);
+        for (k, v) in [("U", out(py, &o.u)), ("R", out(py, &o.r)), ("F", out(py, &o.load)), ("beam_end", out(py, &o.f)), ("shell", out(py, &s)), ("solid", out(py, &t)),
+                       ("state", out(py, &o.state)), ("hinges", out(py, &o.hinges)), ("gone", out(py, &o.gone))] { d.set_item(k, v)?; }
+        d.set_item("lam", o.lam)?;
+        d.set_item("collapse", o.collapse)?;
+        d.set_item("events", o.events)?;
+        Ok(d)
+    }
+
     /// The analysis with cracking (crack.rs): the load f with the bar loads, fl – the end loads of the bars, tfct / sfct – the
     /// strengths of the solids / shells (f64, 0 – none), the nonlinear bars; par – β, η, zone, flips, maxit, mesh size;
     /// cb(λ reached, λ solved, cracked elements).
@@ -195,6 +231,15 @@ impl Model {
         let m = &self.m;
         if !m.ready || n.len() != 8 * m.bars.len() || s.len() != 24 * m.sn.len() || sig.len() != 480 * m.tn.len() { return Err(PyValueError::new_err("buckling")); }
         let r = run(py, || Ok(buck::modes(m, &buck::geometric(m, &nums(n), &rows(s), &nums(sig)), nev)))?;
+        Ok(r.into_iter().map(|(mu, u)| (mu, out(py, &u))).collect())
+    }
+
+    /// The natural vibrations (buck.rs) with the masses of 1 m of the bars, 1 m² of the shells, 1 m³ of the solids and at the
+    /// nodes p (f64 each): [(μ = 1/ω², the global displacements)], descending.
+    fn modal<'py>(&self, py: Python<'py>, b: &[u8], s: &[u8], t: &[u8], p: &[u8], nev: usize) -> PyResult<Vec<(f64, Bound<'py, PyByteArray>)>> {
+        let m = &self.m;
+        if p.len() != 8 * m.x.len() || !m.ready || b.len() != 8 * m.bars.len() || s.len() != 8 * m.sn.len() || t.len() != 8 * m.tn.len() { return Err(PyValueError::new_err("modal")); }
+        let r = run(py, || Ok(buck::modes(m, &buck::minus_mass(m, &nums(b), &nums(s), &nums(t), &nums(p)), nev)))?;
         Ok(r.into_iter().map(|(mu, u)| (mu, out(py, &u))).collect())
     }
 }

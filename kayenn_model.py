@@ -5,7 +5,7 @@ elements. No Qt. `compile_model` turns it into the input of kayenn_fem (a „lay
 The model (JSON, the file key „obliczenia”):
   ver 2, next – the number of the next element,
   els    – {id: {"g": "line" | "face" | "solid" | "cyl" | "brep" | "point", "p": geometry [m], "c": closed line,
-            "role": "" | "pręty" | "płyty" | "bryły" | "otwory", the properties of the role (mat, sec, t …),
+            "role": "" | "pręty" | "płyty" | "bryły" | "otwory" | "okładziny" (only hands its loads over to the bars – kayenn_clad), the properties of the role (mat, sec, t …),
             "layer": the layer of the drawing (only for selecting), "src": the drawing, "key": [marks of its source],
             "own": {src, key, no} – the source of an element changed here (it no longer follows the drawing)}}
   sup    – {ref: {"fix": [6], "k": [6]}}      loads – [{"on": ref, "case": name, "v": [6]}]
@@ -23,14 +23,16 @@ import kayenn_fem as K
 
 VER = 2
 STRUCT = ("pręty", "płyty", "bryły")
-ROLES_OF = {"line": ("pręty",), "face": ("płyty", "otwory"), "solid": ("bryły",), "cyl": ("bryły",),
+CLAD = "okładziny"
+SURF = ("płyty", CLAD)                                 # the surfaces that take loads
+ROLES_OF = {"line": ("pręty",), "face": ("płyty", CLAD, "otwory"), "solid": ("bryły",), "cyl": ("bryły",),
             "brep": ("bryły",), "point": ()}
 OWN_KEYS = ("g", "p", "c", "role", "layer", "src", "key", "no", "own")       # not the properties of a role
 
 
 def new_model(case="Ciężar własny"):
     return dict(ver=VER, next=1, els={}, sup={}, loads=[], ref={}, groups=[],
-                mesh=dict(size=0.5, quads=True, tol=0.001, order2=True), cases=[dict(name=case, gravity=1.0)],
+                mesh=dict(size=0.5, quads=True, tol=0.001, order2=True), cases=[dict(name=case, gravity=1.0, kind="G")],
                 combos=[], auto_soil=False, file="", units="")
 
 
@@ -57,9 +59,9 @@ def is_solid(e):
 def roles_for(e):
     """The roles an element can have (a closed line – also a plate or an opening, a surface – bars along its edges)."""
     if e["g"] == "line" and e.get("c"):
-        return ("pręty", "płyty", "otwory")
+        return ("pręty", "płyty", CLAD, "otwory")
     if e["g"] == "face":
-        return ("płyty", "otwory", "pręty")
+        return ("płyty", CLAD, "otwory", "pręty")
     return ROLES_OF[e["g"]]
 
 
@@ -253,13 +255,20 @@ def _clean_hinges(m):
 #          along this axis), "plan": True – per area of the horizontal projection
 #   line   "p": [a, b]
 #   point  "p": [a]
+#   map    on a plate or a bar: the pressures of a computed wind / snow (kayenn_envelope)
 # Loads made from the cases of the project: "src" (see kayenn.pyw).
 PART_ROLE = {"bar": "pręty", "force": "pręty", "area": "płyty", "line": "płyty", "point": "płyty"}
-PART_UNIT = {"bar": "kN/m", "force": "kN", "area": "kN/m²", "line": "kN/m", "point": "kN"}
+PART_UNIT = {"bar": "kN/m", "force": "kN", "area": "kN/m²", "line": "kN/m", "point": "kN", "map": "kN/m²"}
 
 
 def parts(m, case=None, on=None):
     return [x for x in m.get("parts") or () if (case is None or x["case"] == case) and (on is None or x["on"] in on)]
+
+
+def _takes(e, kind):
+    """Can the element carry a load on a part of this kind?"""
+    r = "płyty" if e.get("role") == CLAD else e.get("role")
+    return r == PART_ROLE[kind] if kind != "map" else r in ("pręty", "płyty")
 
 
 def part(m, nr):
@@ -269,8 +278,8 @@ def part(m, nr):
 def add_part(m, on, case, kind, v, **kw):
     """A load on a part of an element; returns it (FemError – a wrong place)."""
     e = m["els"].get(on)
-    if e is None or e.get("role") != PART_ROLE[kind]:
-        raise K.FemError("to obciążenie można położyć tylko na " + ("pręcie" if PART_ROLE[kind] == "pręty" else "płycie"))
+    if e is None or not _takes(e, kind):
+        raise K.FemError("to obciążenie można położyć tylko na " + ("pręcie" if PART_ROLE.get(kind) == "pręty" else "płycie albo na okładzinie"))
     x = dict(nr=1 + max((y["nr"] for y in m.get("parts") or ()), default=0), on=on, case=case, kind=kind,
              v=[float(c or 0) for c in (list(v) + [0] * 6)[:6]])
     x.update({k: json.loads(json.dumps(c)) for k, c in kw.items() if c is not None})
@@ -281,6 +290,8 @@ def add_part(m, on, case, kind, v, **kw):
 
 def check_part(m, x):
     e, tol = m["els"][x["on"]], _tol(m)
+    if x["kind"] == "map":
+        return
     if x["kind"] in ("bar", "force"):
         L, s = length(e["p"], e.get("c")), x["s"]
         if x["kind"] == "force" and not -tol <= s[0] <= L + tol:
@@ -289,6 +300,8 @@ def check_part(m, x):
             raise K.FemError(f"odcinek obciążenia musi leżeć na pręcie (jego długość to {K_num(L)} m)")
         return
     P = x.get("p")
+    if x["kind"] == "point" and e["role"] == CLAD and any(x["v"][3:]):
+        raise K.FemError("okładzina nie przenosi momentów – przyłóż moment do pręta")
     if P is None:
         return
     c, n, u, w, _ = K._plane([q for lp in e["p"] for q in lp])
@@ -355,6 +368,10 @@ def part_total(m, x):
     v = np.asarray(x["v"][:3], float)
     if x["kind"] in ("force", "point"):
         return v
+    if x["kind"] == "map":
+        from kayenn_envelope import map_values
+        _, q, a = map_values(x)
+        return q.sum(axis=0) * length(e["p"], e.get("c")) / x["n"][0] if a is None else a @ q
     if x["kind"] in ("bar", "line"):
         w = np.asarray(x["w"], float) if x.get("w") else v
         s = part_span(e, x) if x["kind"] == "bar" else (0.0, math.dist(*x["p"]))
@@ -364,10 +381,12 @@ def part_total(m, x):
     f = lambda Q: np.column_stack([(np.asarray(Q, float) - c) @ u, (np.asarray(Q, float) - c) @ v])
     k = abs(float(n[2])) if x.get("plan") else 1.0
     out = np.zeros(3)
-    q, o = f(P), f(e["p"][0])
+    q, o = f(P), _tris(f(e["p"][0]))
     whole = x.get("p") is None
+    if e["role"] == CLAD and len(e["p"]) > 1:            # (the openings of a cladding take nothing)
+        o, whole = _tris(f(e["p"][0]), [f(h) for h in e["p"][1:]]), False
     for a in _tris(q):                                   # the area ∩ the plate, both cut into triangles
-        for T in [a] if whole else [clip_convex(a, b) for b in _tris(o)]:
+        for T in [a] if whole else [clip_convex(a, b) for b in o]:
             T = np.asarray(T, float).reshape(-1, 2)
             for j in range(1, len(T) - 1):
                 d, g = T[j] - T[0], T[j + 1] - T[0]
@@ -376,13 +395,14 @@ def part_total(m, x):
     return out
 
 
-def _tris(P):
+def _tris(P, holes=()):
     """A flat polygon (2D) as triangles."""
     P = np.asarray(P, float)
-    if len(P) == 3 or is_convex(P):
+    if not len(holes) and (len(P) == 3 or is_convex(P)):
         return [P[[0, j, j + 1]] for j in range(1, len(P) - 1)]
     from ezdxf.math.triangulation import mapbox_earcut_2d
-    return [np.array([(p[0], p[1]) for p in t], float) for t in mapbox_earcut_2d([tuple(p) for p in P.tolist()])]
+    return [np.array([(p[0], p[1]) for p in t], float) for t in mapbox_earcut_2d([tuple(p) for p in P.tolist()],
+                                                                                    [[tuple(p) for p in h.tolist()] for h in holes] or None)]
 
 
 def move_part(x, T):
@@ -390,14 +410,19 @@ def move_part(x, T):
         x["p"] = _apply(T, x["p"])
     if isinstance(x.get("g"), list):
         x["g"] = _apply(T, x["g"])
+    if x["kind"] == "map" and x.get("o"):
+        o, u, v = _apply(T, [x["o"], np.add(x["o"], x["du"]).tolist(), np.add(x["o"], x["dv"]).tolist()])
+        x.update(o=list(o), du=np.subtract(u, o).tolist(), dv=np.subtract(v, o).tolist())
 
 
 def _clean_parts(m):
     if m.get("parts"):
         def ok(x):
             e = m["els"].get(x["on"])
-            if e is None or e.get("role") != PART_ROLE[x["kind"]]:
+            if e is None or not _takes(e, x["kind"]):
                 return False
+            if x["kind"] == "map":
+                return (e["role"] in SURF) == bool(x.get("o"))
             if x["kind"] == "force":
                 return x["s"][0] <= length(e["p"], e.get("c")) + _tol(m)
             if x["kind"] == "bar":
@@ -420,6 +445,9 @@ def _part_pieces(m, x, spans, L):
     if x.get("w") and x.get("f"):                        # (other values at the ends of the pieces)
         x = {k: q for k, q in x.items() if k != "f"}
     v = np.asarray(x["v"][:3], float)
+    if x["kind"] == "map":
+        from kayenn_envelope import cut_map
+        return [cut_map(x, n, a, b, L) for n, a, b in spans]
     if x["kind"] == "force":
         for n, a, b in spans:
             if a - 1e-6 <= x["s"][0] <= b + 1e-6:
@@ -537,6 +565,8 @@ def remove(m, which, remember=True):
         key = e.get("key") or (e.get("own") or {}).get("key")
         if remember and key:
             m.setdefault("skip", []).extend(key)
+    for e in m["els"].values():
+        _clad_bars(e, lambda b: [] if b in which else [b])
     if any(v is not None for v in lost.values()):
         at = places(m)
         to = {r: at[v] for r, v in lost.items() if v in at}
@@ -574,13 +604,13 @@ def set_role(m, which, role):
     which = [i for i in which if i in m["els"]]
     if role:
         which = [i for i in which if role in roles_for(m["els"][i])]
-    if role == "płyty":
+    if role in SURF:
         loops = {i: m["els"][i]["p"] for i in which if m["els"][i]["g"] == "line"}
         if loops:
             tol = float(m["mesh"].get("tol", 0.001) or 0.001)
             for i, lp in loops.items():
                 if K._plane(lp)[4] > 10 * tol:
-                    raise K.FemError(f"kontur elementu {i} nie jest płaski – płyta musi leżeć w jednej płaszczyźnie")
+                    raise K.FemError(f"kontur elementu {i} nie jest płaski – {'płyta' if role == 'płyty' else 'okładzina'} musi leżeć w jednej płaszczyźnie")
             who = {id(lp): i for i, lp in loops.items()}
             for outer, holes in K.plate_regions(list(loops.values()), tol):
                 i = who[id(outer)]
@@ -815,6 +845,8 @@ SYMMETRIC = ("prostokąt", "koło", "rura", "dwuteownik", "rura prostokątna")
 def _turn_section(e, p0, T):
     """The section of a bar turns with it: the angle about its axis such that the local z axis follows (in a mirror
     image – the eccentricity ey to the other side)."""
+    if e.get("role") == CLAD and e.get("span"):
+        e["span"] = [round(float(c), 9) + 0.0 for c in T[0] @ np.asarray(e["span"], float)]
     if e.get("role") != "pręty" or e["g"] != "line":
         return
     A0 = K.frame_axes(p0[0], p0[1], math.radians(float(e.get("angle", 0.0) or 0.0)))[0]
@@ -917,7 +949,7 @@ def check(m, e, name=""):
             if len(lp) < 3 or area([lp]) < tol * tol or any(math.dist(a, b) < tol for a, b in zip(lp, lp[1:] + lp[:1])):
                 raise K.FemError(f"kontur{who} musi mieć co najmniej trzy różne narożniki, nie na jednej prostej")
         if K._plane([q for lp in e["p"] for q in lp])[4] > tol:
-            raise K.FemError(f"płyta{who} musi leżeć w jednej płaszczyźnie")
+            raise K.FemError(f"{'okładzina' if e.get('role') == CLAD else 'płyta'}{who} musi leżeć w jednej płaszczyźnie")
         if any(_crosses(lp) for lp in e["p"]):
             raise K.FemError(f"kontur{who} przecinałby sam siebie")
 
@@ -974,6 +1006,14 @@ def transform(m, els, T):
     return els
 
 
+def _clad_bars(e, to):
+    """The chosen bars of a cladding renamed: to(number) → numbers; none left – chosen by the program again."""
+    if e.get("bars"):
+        e["bars"] = [k for b in e["bars"] for k in to(b)]
+        if not e["bars"]:
+            e.pop("bars")
+
+
 def copy(m, els, Ts):
     """Copies of the elements (one per transformation) with their properties, supports, loads and refinements, in the
     groups of the originals. A copy that would lie on the same element is left out. Returns the new numbers."""
@@ -1004,6 +1044,8 @@ def copy(m, els, Ts):
                 if i in was:
                     lst.append(num[i])
         out += num.values()
+        for i in num:                                    # (the copy of a cladding – on the copies of its chosen bars)
+            _clad_bars(m["els"][num[i]], lambda b: [num[b]] if b in num else [])
         todo += [(r, num[i] + s) for r, (i, s) in marks if i in num]
         for x in parts(m, on=num):
             own_parts.append(dict(json.loads(json.dumps(x)), on=num[x["on"]]))
@@ -1083,6 +1125,8 @@ def replace(m, i, pieces):
         for g in m["groups"]:
             if i in g["els"]:
                 g["els"].append(n)
+    for x in m["els"].values():
+        _clad_bars(x, lambda b: out if b == i else [b])
     m["sup"] = {r: v for r, v in sup.items() if parse_ref(r)[0] != i}
     m["ref"] = {r: v for r, v in ref.items() if parse_ref(r)[0] != i}
     m["loads"] = [x for x in loads if parse_ref(x["on"])[0] != i]
@@ -1106,7 +1150,7 @@ def replace(m, i, pieces):
         for x in mine:
             got = _part_pieces(m, x, spans, L)
             for y in got:
-                if y["s"][0] < 0:                        # (never – the pieces start on the line)
+                if y.get("s", (0,))[0] < 0:                      # (never – the pieces start on the line)
                     y["s"][0] = 0.0
             if got:
                 m["parts"].append(dict(got[0], nr=x["nr"]))
@@ -1209,7 +1253,7 @@ def meets(m, a, b, skip=(), els=None):
     S, out = [], []
     for i in (els if els is not None else m["els"]):
         e = m["els"][i]
-        if i in skip:
+        if i in skip or e.get("role") == CLAD:
             continue
         for q, closed in edges(e):
             q = list(q) + ([q[0]] if closed else [])
@@ -1330,6 +1374,8 @@ def extend(m, i, q, els=None):
     if k == 0:                                           # (the loads on its parts stay in their places)
         for x in parts(m, on=(i,)):
             d = math.dist(p, pts[0])
+            if x["kind"] == "map":
+                continue
             x["s"] = [x["s"][0] + d if x["kind"] == "force" or x["s"][0] > 0 or x.get("w") else 0.0] + \
                 [None if c is None else c + d for c in x["s"][1:]]
     pts[k] = p
@@ -1497,7 +1543,7 @@ def compile_model(m):
     for i in ids(m):
         e = m["els"][i]
         role = e.get("role")
-        if not role:
+        if not role or role == CLAD:
             continue
         L[i] = dict(props(e), role=role)
         if e.get("rel"):
@@ -1542,22 +1588,30 @@ def compile_model(m):
         put(f"podpora:{r}", r)
     for r in order(m["ref"]):
         v = m["ref"][r]
-        L[f"zagęszczenie:{r}"] = dict(role="zagęszczenie", size=v["size"], radius=v["radius"])
+        size = v["size"]
+        if v.get("deg"):                                 # (a degree of the base mesh – follows its size)
+            size = float(m["mesh"].get("size", 0.5) or 0.5) / float(v["deg"])
+        L[f"zagęszczenie:{r}"] = dict(role="zagęszczenie", size=size, radius=v["radius"])
         put(f"zagęszczenie:{r}", r)
+    from kayenn_clad import bar_loads
+    todo, lost, took = bar_loads(m)
     by = {}
     for x in m["loads"]:                                 # (several loads of a case in one place add up)
+        if x["on"] in took:
+            continue
         c = by.setdefault(x["on"], {}).setdefault(x["case"], [0.0] * 6)
         for k, f in enumerate(x["v"][:6]):
             c[k] += float(f or 0)
     for r in order(by):
         L[f"obciążenie:{r}"] = dict(role="obciążenia", loads=by[r])
         put(f"obciążenie:{r}", r)
-    out = dict(geom=raw, layers=L, mesh=dict(m["mesh"]), cases=[dict(c) for c in m["cases"]],
-               combos=json.loads(json.dumps(m.get("combos") or [])), auto_soil=bool(m.get("auto_soil")))
-    todo = []
+    out = dict(geom=raw, layers=L, mesh=dict(m["mesh"]), cases=[dict(name=c["name"], gravity=c.get("gravity") or 0.0) for c in m["cases"]],
+               combos=[dict(name=c["name"], f=dict(c.get("f") or {}), ls=c.get("ls") or "") for c in m.get("combos") or ()], auto_soil=bool(m.get("auto_soil")))
+    if lost:                                             # (claddings with a load, but without a bar under them)
+        out["bare"] = lost
     for x in m.get("parts") or ():
         e = m["els"].get(x["on"])
-        if e is None or not e.get("role"):
+        if e is None or not e.get("role") or e["role"] == CLAD:
             continue
         y = {k: x.get(k) for k in ("on", "case", "kind", "v", "w")}
         if x["kind"] in ("bar", "force"):                    # nodes at the ends of the loaded part
@@ -1571,13 +1625,23 @@ def compile_model(m):
             y.update(p=P, g=part_grad(x, P), dir=[0.0, 0.0, 1.0] if x.get("plan") else K._plane(e["p"][0])[1].tolist())
             if y["g"] is None:
                 y["w"] = None
+        elif x["kind"] == "map":
+            y.update({k: x[k] for k in ("o", "du", "dv", "n", "dir", "q", "a") if x.get(k) is not None})
+            if e["g"] == "line" and e["role"] == "pręty":
+                y.update(path=e["p"], closed=bool(e.get("c")))
         else:
             y["p"] = x["p"]
         todo.append(y)
     if todo:
         out["parts"] = todo
-    if m.get("buckling"):
-        out["buckling"] = dict(m["buckling"])
+    more = {k: int(a.get("n") or 3) for k, a in (m.get("analyses") or {}).items() if a.get("on")}
+    if more:
+        out["analyses"] = more
+        mass = {c["name"]: float(m["mass"][c["name"]]) for c in m["cases"] if (m.get("mass") or {}).get(c["name"])}
+        if mass and "modal" in more:
+            out["mass"] = mass
+    if m.get("large"):
+        out["large"] = True
     return out
 
 
@@ -1695,6 +1759,7 @@ def support_spots(m, which):
     out = {}
     order = ("na dolnym końcu", "na obu końcach", "na całej długości", "na dolnej krawędzi", "na krawędziach",
              "na całej powierzchni", "na dolnej ścianie", "w punkcie")
+    which = [i for i in which if m["els"][i].get("role") != CLAD]
     for i in which:
         e = m["els"][i]
         g = e["g"]
@@ -1998,7 +2063,7 @@ def zone_loads(m, zones, els, tol):
     zone (up to tol from it) areas; the bars lying in it take the load of a strip up to half of the distance to the next bar."""
     Z = flat_zones(zones)
     out = []
-    plates = _plate_frames(m, [i for i in els if m["els"][i].get("role") == "płyty" and m["els"][i]["g"] == "face"])
+    plates = _plate_frames(m, [i for i in els if m["els"][i].get("role") in SURF and m["els"][i]["g"] == "face"])
     for z in Z:
         lo, hi = z["p"].min(axis=0) - tol, z["p"].max(axis=0) + tol
         for i, lp, c, n, u, v in plates:
