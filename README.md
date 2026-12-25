@@ -14,11 +14,11 @@
 >
 > ⚠️ Please report any error you find in [Issues](../../issues) – it is the fastest way to get it fixed. ⚠️
 
-**KAYENN** is a program for structural engineers for determining building loads.
+**KAYENN** is a program for structural engineers for determining building loads and calculating structures.
 
 You work on a **project**: you add load cases – snow, wind, imposed loads, self-weight – and the program collects
-them in one list, with drawings, calculations and a printout. KAYENN is intended to grow into a complete
-structural analysis program based on the finite element method (FEM).
+them in one list, with drawings, calculations and a printout. Since version 0.3.0 it also calculates structures by the
+finite element method (FEM).
 
 > [!NOTE]
 > The program interface is available in **English** (the default) and **Polish** – menu *Language*, the change
@@ -28,8 +28,8 @@ structural analysis program based on the finite element method (FEM).
 ## What it can do
 
 > [!IMPORTANT]
-> All loads KAYENN gives are **characteristic values** – without partial factors γ and combination factors ψ.
-> Design values and combinations of actions (EN 1990) are determined separately by the designer.
+> All loads of the code loads and own loads are **characteristic values** – without partial factors γ and combination
+> factors ψ. Combinations of actions (EN 1990) are made only in the calculation window, for a structural model.
 
 ### Code loads
 
@@ -67,6 +67,21 @@ structural analysis program based on the finite element method (FEM).
   and change it freely, and every item shows its source.
 - The program adds the items up and makes sure they all have the same unit.
 
+### Calculations (finite element method)
+
+New in version 0.3.0 and still being tested – compare the results with another program or a hand calculation.
+
+- **Model** of bars, plates and 3D solids, drawn in the program or loaded from AutoCAD (DXF; DWG needs AutoCAD or
+  the free ODA File Converter); the program's own mesher; supports, hinges, claddings that pass loads to the bars.
+- **Loads** – typed in, taken from the project (snow and wind zones put on the model) or computed: a simulation of the
+  wind flow and of snow drifting around the model. Combinations and envelopes to PN-EN 1990, imposed loads in zones.
+- **Analyses** – statics, buckling, natural frequencies, construction stages, steady and transient heat flow, seepage
+  of water in soil; nonlinear: cables, yielding, cracking, contact of parts, slip of bars in solids, large
+  displacements, ultimate resistance.
+- **Add-ons** – reinforcement, cracks and deflection of concrete plates (PN-EN 1992-1-1) and slope stability
+  (PN-EN 1997-1).
+- Example projects: [`przyklady/`](przyklady/).
+
 ### Project and printout
 
 - All cases in a single `.kayenn` project file – edit, duplicate and reorder them.
@@ -95,8 +110,8 @@ The program works and looks the same on Windows, macOS and Linux.
 
 ## Plans
 
-The next development directions – engineering methods for own loads, a common project format and, further on,
-FEM calculations – are described in [ROADMAP.md](ROADMAP.md).
+The next development directions – engineering methods for own loads, a common project format and further
+physics in the calculations – are described in [ROADMAP.md](ROADMAP.md).
 
 ## Licence and support
 

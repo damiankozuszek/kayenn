@@ -4,7 +4,7 @@ Development directions of KAYENN, ordered from tasks
 that can be done soon to long-term plans. The order of the stages is not fixed – tasks may be worked on
 in parallel.
 
-KAYENN is a single program – ultimately for finite element (FEM) analysis. The user sees only the name KAYENN;
+KAYENN is a single program – loads and finite element (FEM) analysis. The user sees only the name KAYENN;
 the division into parts below is internal and serves the development of the code:
 
 | Part | Scope |
@@ -12,7 +12,7 @@ the division into parts below is internal and serves the development of the code
 | **KAYENN Manager** | main window, the core module: project, calculation report, printout; the other modules branch off from it |
 | **KAYENN Codes** | loads per design codes: snow, wind, imposed loads |
 | **KAYENN Lab** | own loads and loads determined with engineering methods |
-| **KAYENN FEM** | finite element analysis (planned) |
+| **KAYENN FEM** | finite element analysis: the calculation window (since 0.3.0) |
 
 ---
 
@@ -55,7 +55,7 @@ The goal is a program running natively on Linux, Windows and macOS – as simple
 ## Stage 3. Common project file format
 
 KAYENN Manager (the main window) is the core module from which the other parts of the program branch off
-(Codes, Lab and eventually FEM) – each adds elements to the project.
+(Codes, Lab and FEM) – each adds elements to the project.
 
 - Define a common, documented `.kayenn` project file format supporting entries from the various parts of the
   program (code loads, engineering loads, FEM model) – with a format version number and reading of files saved
@@ -96,8 +96,10 @@ Own loads are available; further tools will be added as users need them.
 ## Stage 7. Long-term directions
 
 ### 7.1. FEM analysis – KAYENN FEM
-- Finite element analysis in a separate module (KAYENN FEM), a branch of KAYENN Manager – on a model built from
-  elements added by the other parts of the program (code loads, engineering loads).
+- Available since version 0.3.0: a model of bars, plates and solids, loads taken from the other parts of the program,
+  linear and nonlinear analysis, construction stages, heat flow and seepage.
+- The direction: a general simulator of physics on one common solver. The design of elements to the codes (concrete
+  plates, slope stability) is added as optional add-ons.
 
 ### 7.2. Professional distribution
 If community support covers the fixed costs and there is demand, the project will use paid external services

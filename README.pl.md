@@ -13,11 +13,11 @@
 >
 > ⚠️ Znalezione błędy zgłaszaj w [Issues](../../issues) – to najszybszy sposób na ich poprawienie. ⚠️
 
-**KAYENN** to program dla konstruktorów do wyznaczania obciążeń budynków.
+**KAYENN** to program dla konstruktorów do wyznaczania obciążeń budynków i obliczania konstrukcji.
 
 Pracujesz na **projekcie**: dodajesz przypadki obciążeń – śnieg, wiatr, obciążenia użytkowe, ciężar własny – a program
-zbiera je na jednej liście, z rysunkami, obliczeniami i wydrukiem. KAYENN ma w przyszłości stać się kompletnym
-programem do obliczeń konstrukcji metodą elementów skończonych (MES).
+zbiera je na jednej liście, z rysunkami, obliczeniami i wydrukiem. Od wersji 0.3.0 liczy też konstrukcje
+metodą elementów skończonych (MES).
 
 > [!NOTE]
 > Interfejs programu jest dostępny po **angielsku** (domyślnie) i po **polsku** – menu *Język*, zmiana działa od
@@ -27,8 +27,8 @@ programem do obliczeń konstrukcji metodą elementów skończonych (MES).
 ## Co potrafi
 
 > [!IMPORTANT]
-> Wszystkie obciążenia podawane przez KAYENN to **wartości charakterystyczne** – bez współczynników częściowych γ
-> i kombinacyjnych ψ. Wartości obliczeniowe i kombinacje oddziaływań (PN-EN 1990) projektant wyznacza odrębnie.
+> Obciążenia normowe i własne to zawsze **wartości charakterystyczne** – bez współczynników częściowych γ
+> i kombinacyjnych ψ. Kombinacje oddziaływań (PN-EN 1990) układa dopiero okno obliczeń, dla modelu konstrukcji.
 
 ### Obciążenia normowe
 
@@ -66,6 +66,20 @@ programem do obliczeń konstrukcji metodą elementów skończonych (MES).
   stalowych (z „Tablic do projektowania konstrukcji metalowych”) i wiele materiałów wykończeniowych. Możesz ją
   dowolnie rozbudowywać i zmieniać, a każda pozycja pokazuje swoje źródło.
 - Program sumuje pozycje i pilnuje, by wszystkie miały tę samą jednostkę.
+
+### Obliczenia (metoda elementów skończonych)
+
+Nowość w wersji 0.3.0, w trakcie testów – porównuj wyniki z innym programem albo obliczeniem ręcznym.
+
+- **Model** z prętów, płyt i brył 3D, narysowany w programie albo wczytany z AutoCADa (DXF; DWG wymaga AutoCADa lub
+  darmowego ODA File Converter); własny generator siatki; podpory, przeguby, okładziny przekazujące obciążenia na pręty.
+- **Obciążenia** – wpisane, pobrane z projektu (strefy śniegu i wiatru położone na modelu) albo policzone: symulacja
+  opływu wiatru i zawiewania śniegu wokół modelu. Kombinacje i obwiednie wg PN-EN 1990, obciążenia użytkowe strefami.
+- **Analizy** – statyka, wyboczenie, częstotliwości drgań własnych, etapy budowy, ustalony i zmienny w czasie przepływ
+  ciepła, filtracja wody w gruncie; nieliniowe: cięgna, uplastycznienie, zarysowanie, kontakt części, poślizg prętów
+  w bryłach, duże przemieszczenia, nośność graniczna.
+- **Dodatki** – zbrojenie, rysy i ugięcie płyt żelbetowych (PN-EN 1992-1-1) oraz stateczność zboczy (PN-EN 1997-1).
+- Przykładowe projekty: [`przyklady/`](przyklady/).
 
 ### Projekt i wydruk
 

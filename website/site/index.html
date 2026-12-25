@@ -53,7 +53,7 @@ try { if (localStorage.getItem("kayenn-lang") === "pl") location.replace("/pl/")
   <section id="features">
     <h2>What KAYENN does</h2>
     <p class="intro">A program for characteristic loads in which every result is backed by the code – a clause,
-      a table or a formula.</p>
+      a table or a formula – and, new in version 0.3.0, for calculating structures by the finite element method.</p>
     <div class="grid">
       <div class="card"><h3>❄️ Snow</h3><p>PN-EN 1991-1-3 with the National Annex: flat, mono- and duopitch,
         multispan and cylindrical roofs, parapets and obstructions; drifts, overhangs, exceptional drifts.</p></div>
@@ -61,6 +61,8 @@ try { if (localStorage.getItem("kayenn-lang") === "pl") location.replace("/pl/")
         all wind directions, pressure and suction variants, orography.</p></div>
       <div class="card"><h3>🏢 Imposed loads</h3><p>PN-EN 1991-1-1: categories A–K, horizontal loads on partitions,
         reduction of qk, forklifts and barriers.</p></div>
+      <div class="card"><h3>📐 Calculations (FEM)</h3><p>Bars, plates and solids: statics, combinations, buckling, natural
+        frequencies, nonlinear analysis, construction stages, heat flow and seepage. New – still being tested.</p></div>
       <div class="card"><h3>🧱 Own loads</h3><p>A material database from Annex A of PN-EN 1991-1-1 with over two
         thousand steel sections. You can extend it as you like.</p></div>
       <div class="card"><h3>🗺️ Zone map</h3><p>Pick the location on the map (also by the land parcel number) – the
@@ -119,7 +121,7 @@ try { if (localStorage.getItem("kayenn-lang") === "pl") location.replace("/pl/")
   <section id="help">
     <div class="help">
       <h2>A testing release</h2>
-      <p>This is version <span class="relver">0.2.6</span> – many bugs have already been fixed, but one person cannot catch everything.
+      <p>This is version <span class="relver">0.3.0</span> – many bugs have already been fixed, but one person cannot catch everything.
         Test the program and report a problem, especially a wrong calculation result (with the clause of the code).</p>
       <div class="btns">
         <a class="btn" href="https://github.com/damiankozuszek/kayenn/issues/new/choose">Report a problem</a>

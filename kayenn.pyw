@@ -35,7 +35,7 @@ import time
 import kayenn_combos
 import kayenn_mats
 
-APP_VERSION = "0.2.6"
+APP_VERSION = "0.3.0"
 # program resources folder (fonts, icons, material database) – also inside the PyInstaller bundle (sys._MEIPASS)
 BASE_DIR = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
 FROZEN = bool(getattr(sys, "frozen", False))
@@ -4093,8 +4093,8 @@ UŻYTKOWE – PN-EN 1991-1-1:2004 z poprawkami AC:2009, Ap1:2010, Ap2:2011 (Zał
   αn = [2 + (n − 2)ψ₀]/n, n > 2 (6.2; kategorie A–D). ψ₀ wg EN 1990, Tabl. A1.1 (A–D: 0,7;
   Załącznik krajowy nie zmienia). Redukcja dotyczy qₖ z Tablicy 6.2 razem z dodatkiem od ścianek działowych
   (6.3.1.2(10) wg AC: Tablica 6.2 oraz (8) i (9)), nie Qₖ. Przy oddziaływaniu towarzyszącym stosuje się tylko jeden ze współczynników ψ₀ i αn (3.3.2(2)).
-• Kombinacje oddziaływań i współczynniki częściowe (EN 1990) – poza zakresem programu: podawane są wartości
-  charakterystyczne.
+• Kombinacje oddziaływań i współczynniki częściowe (EN 1990) – poza zakresem obciążeń normowych i własnych: podawane
+  są wartości charakterystyczne. Kombinacje układa dopiero okno obliczeń, dla modelu konstrukcji.
 • Podnośniki widłowe FL 1–FL 6 (6.3.2.3, Tabl. 6.5, 6.6): Qₖ osi, Qₖ,dyn = φ·Qₖ (φ = 1,40 opony pneumatyczne,
   2,00 twarde), obciążenie poziome 0,3·Qₖ; razem z qₖ z Tablic 6.2, 6.4 lub 6.8 (6.3.2.2(7)). Pojazdy transportowe
   (6.3.2.4) – norma nie podaje wartości: przyjmowane indywidualnie.
@@ -4253,8 +4253,8 @@ IMPOSED – PN-EN 1991-1-1:2004 with corrigenda AC:2009, Ap1:2010, Ap2:2011 (Nat
   αn = [2 + (n − 2)ψ₀]/n, n > 2 (6.2; categories A–D). ψ₀ to EN 1990, Table A1.1 (A–D: 0.7;
   the National Annex does not change it). The reduction applies to qₖ of Table 6.2 together with the addition for
   partitions (6.3.1.2(10) with AC: Table 6.2 and (8), (9)), not to Qₖ. For an accompanying action only one of the factors ψ₀ and αn is applied (3.3.2(2)).
-• Combinations of actions and partial factors (EN 1990) – outside the scope of the program: characteristic values
-  are given.
+• Combinations of actions and partial factors (EN 1990) – outside the scope of the code loads and own loads:
+  characteristic values are given. Combinations are made only by the calculation window, for a structural model.
 • Forklifts FL 1–FL 6 (6.3.2.3, Tables 6.5, 6.6): axle Qₖ, Qₖ,dyn = φ·Qₖ (φ = 1.40 pneumatic tyres,
   2.00 solid), horizontal load 0.3·Qₖ; together with qₖ of Tables 6.2, 6.4 or 6.8 (6.3.2.2(7)). Transport vehicles
   (6.3.2.4) – the code gives no values: determined individually.
@@ -4394,15 +4394,80 @@ def _tr_fill(tmpl, groups):
 
 
 _TR_PEEL = re.compile(r"^([\s–—\-•·:;,(*⚠]*)(.*?)([\s.:;,)=]*)$", re.S)
-_TR_SEG = re.compile(r"(\s*;\s*|,\s+|:\s+|\s+[–—→]\s+|\s*\(|\)\s*)")
+_TR_SEG = re.compile(r"(\s*;\s*|,\s+|:\s+|\s+[–—→·+=]\s+|\s*\(|\)\s*)")
 _TR_GLOSS = []                                # (regex, English) – words of code references, from "#glossary"
 _TR_DEC = re.compile(r"(?<=\d),(?=\d)")
 
 
+_TR_NUM = re.compile(r"^(?:([−+-]?\d[\d.,]*) (.+)|(.+?) (\d[\d.,]*))$", re.S)
+
+
+def _tr_exact(n):
+    """Exact text; also with the other case of the first letter, with a full stop / colon at the end, and with a
+    number before or after it („3 pręty”, „Płyta 2”)."""
+    v = _TR_EXACT.get(n)
+    if v is not None or not n:
+        return v
+    other = n[0].swapcase() + n[1:]
+    v = _TR_EXACT.get(other) if other != n and n[1:2] == n[1:2].lower() else None
+    if v is not None:
+        return (v[0].upper() if n[0].isupper() else v[0].lower()) + v[1:]
+    if n[-1] in ".:;" and len(n) > 3:
+        v = _tr_exact(n[:-1])
+        if v is not None:
+            return v + n[-1]
+    mm = _TR_NUM.match(n)
+    if mm:
+        a, b, c, d = mm.groups()
+        v = _tr_exact(b if a else c)
+        if v is not None:
+            return f"{a} {v}" if a else f"{v} {d}"
+    return None
+
+
+def _tr_list(n, depth):
+    """A list „a; b; c” or a line of the command help „NAME description” – when a part of it is known."""
+    mm = re.match(r"([A-Z][A-Z0-9]{2,}) (?=\S)(.+)$", n, re.S)
+    if mm:
+        v = _tr_lookup(mm.group(2), depth + 1)
+        return None if v is None else f"{mm.group(1)} {v}"
+    parts = n.split("; ")
+    if len(parts) > 1:
+        out = [_tr_lookup(p, depth + 1) for p in parts]
+        if all(o is not None or not re.search(r"[a-ząćęłńóśźż]{2}", p) for o, p in zip(out, parts)):
+            return "; ".join(p if o is None else o for o, p in zip(out, parts))
+    return None
+
+
+def _tr_join(n, depth):
+    """A text made of a heading and a whole known text („Kopiuj – Kopiuje zaznaczone…”, „Pręt 3: siła…”): split
+    at the first separator behind which everything is known."""
+    for mm in _TR_SEG.finditer(n):
+        head, tail = n[:mm.start()], n[mm.end():]
+        if head and tail and _TR_LETTER.search(tail):
+            v = _tr_exact(tail)
+            if v is not None:
+                h = _tr_lookup(head, depth + 1)
+                if h is None and re.search(r"[a-ząćęłńóśźż]{2}", head):
+                    continue                          # the heading is not known – perhaps a pattern fits
+                h = head if h is None else h
+                return h + mm.group(0) + v
+    return None
+
+
 def _tr_lookup(n, depth):
     """Exact text or a pattern (the parts {} translated recursively)."""
-    v = _TR_EXACT.get(n)
-    if v is None and depth < 4:
+    v = _tr_exact(n)
+    if v is None and depth < 6:
+        for pre, rx, tmpl in _TR_PAT:                 # a pattern that is nearly the whole text goes first
+            if pre and n.startswith(pre):
+                mm = rx.match(n)
+                if mm and (sum(map(len, mm.groups())) < 0.3 * len(n) or len(rx.pattern) > 90):
+                    return _tr_fill(tmpl, [_TR_DEC.sub(".", _tr_core(g, depth + 1)) for g in mm.groups()])
+        v = _tr_join(n, depth)
+        if v is None:
+            v = _tr_list(n, depth)
+    if v is None and depth < 6:
         for pre, rx, tmpl in _TR_PAT:
             if pre and not n.startswith(pre):
                 continue
@@ -4418,7 +4483,7 @@ def _tr_core(s, depth=0):
     if not core or not _TR_LETTER.search(core):
         return s
     n = _tr_norm(core)
-    v = _TR_EXACT.get(n)
+    v = _tr_exact(n)
     if v is None and "\n" in core:                # several lines: line by line (a pattern must not swallow them)
         lines = core.split("\n")
         tl = [_tr_core(ln, depth) for ln in lines]
@@ -4428,7 +4493,7 @@ def _tr_core(s, depth=0):
     if v is None:                                 # punctuation around the text: „ – opis”, „: od … do …;”
         pre, inner, post = _TR_PEEL.match(n).groups()
         body = n[len(pre):]
-        cands = [re.sub(r"^[\s–—\-•·:;,*⚠]+", "", n).rstrip(" .:;,="), body.rstrip(" .:;,="), inner]
+        cands = [body, re.sub(r"^[\s–—\-•·:;,*⚠]+", "", n).rstrip(" .:;,="), body.rstrip(" .:;,="), inner]
         pre_of = {c: n[:n.index(c)] if c in n else pre for c in cands}
         for c in dict.fromkeys(cands) if (pre or post) else ():
             if c and c != n and _TR_LETTER.search(c):
@@ -4437,7 +4502,7 @@ def _tr_core(s, depth=0):
                     p_ = pre_of[c]
                     v = p_ + vi + n[len(p_) + len(c):]
                     break
-    if v is None and depth < 3 and _TR_GLOSS:     # references to the codes and similar lists: part by part
+    if v is None and depth < 6 and _TR_GLOSS:     # references to the codes and similar lists: part by part
         parts = _TR_SEG.split(n)
         if len(parts) > 1:
             out = []
@@ -14663,7 +14728,7 @@ FEM_ADDONS = (("rc", "Zbrojenie płyt żelbetowych", "REINFORCEMENT", "Zbrojenie
 FEM_ADDON_OF = {"slope": "slope", "water": "slope", "tie": "slope", "woda": "slope", "zbrojenie gruntu": "slope", "rc": "rc",
                 "rcread": "rc", "rcrect": "rc", "rcarea": "rc", "rcspan": "rc"}
 FEM_FILTERS = (("elements", "Elementy", "ELEMENTS"), ("edges", "Krawędzie", "EDGES"), ("points", "Węzły", "POINTS"),
-               ("faces", "Ściany", "FACES"))
+               ("faces", "Ściany brył", "FACES"))
 FEM_FILTER_TIP = {"elements": "Klik na widoku zaznacza całe elementy", "edges": "Klik zaznacza pojedyncze krawędzie",
                   "points": "Klik zaznacza węzły modelu – końce i narożniki elementów (w Modelu – np. pod podporę, "
                             "w Obciążeniach – pod siłę skupioną)", "faces": "Klik zaznacza płaskie ściany brył"}
