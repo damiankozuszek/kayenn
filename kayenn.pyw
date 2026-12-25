@@ -20812,17 +20812,6 @@ class FemStaging:
                 out.append((f"{self.el_label(i)}: naciąg {fem_fmt(v, 'kN')}", False))
         return out
 
-    def pull_tags(self, r, X):
-        """The labels „naciąg 65 kN” in the middle of the bars tensioned in the stage of the result."""
-        fe, shown, out = self.fe, self.fe_beams_shown(), []
-        for i, v in r.stage["pull"].items():
-            bi = [k for k, x in enumerate(fe.layer_of_beam) if x == i and shown[k]]
-            if bi:
-                a, b = fe.mesh_nodes(bi[len(bi) // 2])
-                at = (X[a] + X[b]) / 2 if len(bi) % 2 else X[a]
-                out.append((at, f"{fem_short(float(f'{v:.3g}'))} kN", "#7c3aed"))
-        return [(p, f"{tr('naciąg')} {t}", c) for p, t, c in out] if len(out) <= 4 else out     # (many – the numbers alone)
-
     def stage_report(self):
         """The table of the stages and the basis of the method (the report)."""
         esc = html.escape
@@ -29212,8 +29201,6 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemStaging, FemPatter
                 sc["sup_refs"] += [(Xd[n], layer.partition(":")[2]) for n in ns]
         if self.mode == "model":                         # the geometry without a function, openings, refinements
             self.scene_model(sc)
-        if self.mode == "results" and getattr(r, "stage", None) and beams:       # the bars tensioned in the stage shown
-            sc.setdefault("tags", []).extend(self.pull_tags(r, Xd))
         sc["own"] = dict(T=ownT, S=ownS, N=N, No=(lc, lays), X=Xd)
         # range, extremes, title
         if kind != "none" and sum(map(np.size, vals_all)):
