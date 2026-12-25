@@ -1,0 +1,1224 @@
+{
+  "program": "KAYENN",
+  "wersja": 1,
+  "pola": {
+    "A": "210",
+    "s_L": "12",
+    "s_B": "10",
+    "s_H": "5",
+    "s_alpha": "25",
+    "s_alpha2": "25",
+    "s_n": "3",
+    "s_f": "3",
+    "s_dh": "3",
+    "s_b1": "10",
+    "s_aup": "30",
+    "s_hob": "1.0",
+    "s_yob": "5",
+    "s_xw": "6",
+    "s_xd": "5",
+    "s_xh": "5",
+    "s_xa": "20",
+    "s_cb": "2",
+    "s_cw": "3",
+    "s_ch": "2.5",
+    "s_pah": "0.6",
+    "s_gah": "0.6",
+    "s_gvh": "0.2",
+    "s_gd": "1.0",
+    "s_poh": "0.8",
+    "s_pol": "6",
+    "s_poy": "2",
+    "s_fh": "0.8",
+    "s_fw": "2",
+    "s_fd": "2",
+    "w_L": "12",
+    "w_B": "10",
+    "w_H": "5",
+    "w_hp": "0",
+    "w_r": "0.5",
+    "w_am": "45",
+    "w_alpha": "25",
+    "w_alpha2": "25",
+    "w_a90": "45",
+    "w_n": "3",
+    "w_f": "3",
+    "w_D": "12",
+    "U": "2.0",
+    "ti": "20",
+    "nret": "50",
+    "cseason": "1.0",
+    "Aload": "10",
+    "mu": "0.5",
+    "ndom": "3",
+    "phi": "0",
+    "oH": "20",
+    "oLu": "200",
+    "oLd": "200",
+    "ox": "0",
+    "w_x16": "500",
+    "w_hh": "60",
+    "w_dl": "30",
+    "w_xa4": "20",
+    "w_have": "15",
+    "w_xa5": "20",
+    "t_l": "10",
+    "t_h": "2",
+    "t_phi": "1",
+    "t_lc": "0",
+    "t_x": "10",
+    "t_phis": "1",
+    "t_b": "1",
+    "t_zg": "3",
+    "t_ze": "10",
+    "t_d": "1",
+    "t_r": "0",
+    "t_a": "5",
+    "t_A": "5",
+    "t_bi": "0.1",
+    "t_mf": "0.3",
+    "t_n1": "2"
+  },
+  "opcje": {
+    "snow_type": "Dwupołaciowy",
+    "wind_type": "Dwuspadowy",
+    "snow_zone": "1",
+    "snow_ce": "Normalny",
+    "ct_mode": "Cₜ = 1,0 (przypadek ogólny)",
+    "guard": false,
+    "s_diff": false,
+    "s_obst": "Attyka na obwodzie dachu",
+    "s_exc": false,
+    "sx_fobst": true,
+    "sx_canopy": false,
+    "sx_annex": true,
+    "sx_epar": true,
+    "sx_gpar": false,
+    "sx_pobst": false,
+    "sx_gap": false,
+    "w_mtype": "Nawy dwuspadowe",
+    "wind_zone": "1",
+    "terrain": "II",
+    "theta": "0°",
+    "variant": "F,G,H: ssanie  |  I,J: ssanie",
+    "cpi_mode": "+0,2 i −0,3 (niekorzystniejsza)",
+    "cdir_sec": "dowolny kierunek (c_dir = 1,0)",
+    "dom_zone": "D – ściana nawietrzna",
+    "w_edge": "Ostre krawędzie lub attyka",
+    "w_oro": "brak (c₀ = 1)",
+    "w_cfr": "chropowata – beton surowy, papa (cfr = 0,02)",
+    "w_struct": "budynek żelbetowy (δs = 0,10)",
+    "w_skin": "jednopowłokowa (bez podziału)",
+    "w_na16": false,
+    "w_cat2": "I",
+    "w_a4": false,
+    "w_a5": false,
+    "st_type": "Ściana wolno stojąca, ogrodzenie",
+    "st_shelter": false,
+    "st_sides": "8 – ośmiokąt",
+    "st_psurf": "inna",
+    "st_rough": "stal galwanizowana (k = 0,2 mm)",
+    "st_row": false,
+    "st_near": false,
+    "st_lat": "płaska z kątowników (Rys. 7.33)",
+    "st_flag": "napięta (transparent)",
+    "st_orient": "pionowy (słup, maszt, komin)",
+    "st_end": "ψλ = 1 (efekt swobodnego końca pominięty – bezpiecznie)",
+    "st_cscd": "wg 6.3.1 – Załącznik B, procedura 1",
+    "st_delta": "stalowe wieże kratowe – spawane",
+    "st_var": "rozkład ciśnienia cpe na obwodzie (7.9.1)",
+    "w_object": "Dwuspadowy"
+  },
+  "lokalizacja": null,
+  "strefy_recznie": false,
+  "uzytkowe": {
+    "grupa": "6.3.1",
+    "kategoria": "A1",
+    "uzytkowanie": null,
+    "qk": "2",
+    "Qk": "2",
+    "scianki": 0,
+    "redukcja": 0,
+    "A": "20",
+    "n": "3",
+    "opony": 0,
+    "bariera": {
+      "klasa": 0,
+      "polozenie": 0,
+      "m": "3000",
+      "dc": "100",
+      "db": "0"
+    }
+  },
+  "projekt": {
+    "nazwa": "Most podwieszony – etapy budowy",
+    "next": 1,
+    "globals": null,
+    "przypadki": [],
+    "uklad": [
+      {
+        "grupa": "Obliczenia 1",
+        "id": 1,
+        "otwarta": true,
+        "auto": false,
+        "elementy": [],
+        "obliczenia": {
+          "ver": 2,
+          "next": 23,
+          "els": {
+            "1": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  0.0,
+                  -8.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C40/50",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 1.6,
+                "h": 2.0
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "2": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  22.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C40/50",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 1.6,
+                "h": 2.0
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "3": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  -10.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "4": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  10.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "5": {
+              "g": "line",
+              "p": [
+                [
+                  -10.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  10.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            },
+            "6": {
+              "g": "line",
+              "p": [
+                [
+                  10.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  10.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            },
+            "7": {
+              "g": "line",
+              "p": [
+                [
+                  -10.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  -20.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "8": {
+              "g": "line",
+              "p": [
+                [
+                  10.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  20.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "9": {
+              "g": "line",
+              "p": [
+                [
+                  -20.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  13.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            },
+            "10": {
+              "g": "line",
+              "p": [
+                [
+                  20.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  13.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            },
+            "11": {
+              "g": "line",
+              "p": [
+                [
+                  -20.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  -30.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "12": {
+              "g": "line",
+              "p": [
+                [
+                  20.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  30.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "13": {
+              "g": "line",
+              "p": [
+                [
+                  -30.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  16.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            },
+            "14": {
+              "g": "line",
+              "p": [
+                [
+                  30.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  16.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            },
+            "15": {
+              "g": "line",
+              "p": [
+                [
+                  -30.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  -40.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "16": {
+              "g": "line",
+              "p": [
+                [
+                  30.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  40.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "17": {
+              "g": "line",
+              "p": [
+                [
+                  -40.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  19.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            },
+            "18": {
+              "g": "line",
+              "p": [
+                [
+                  40.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  19.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            },
+            "19": {
+              "g": "line",
+              "p": [
+                [
+                  -40.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  -50.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "20": {
+              "g": "line",
+              "p": [
+                [
+                  40.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  50.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S355",
+              "sec": {
+                "typ": "rura prostokątna",
+                "b": 1.2,
+                "h": 1.0,
+                "t": 0.02
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Stal"
+            },
+            "21": {
+              "g": "line",
+              "p": [
+                [
+                  -50.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  22.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            },
+            "22": {
+              "g": "line",
+              "p": [
+                [
+                  50.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  22.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "S460",
+              "sec": {
+                "typ": "koło",
+                "d": 0.06
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "cięgno",
+              "rodzina": "Stal"
+            }
+          },
+          "sup": {
+            "1/v1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "19/v2": {
+              "fix": [
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "20/v2": {
+              "fix": [
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "loads": [
+            {
+              "on": "3",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "4",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "7",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "8",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "11",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "12",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "15",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "16",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "19",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "20",
+              "case": "Pomost i pojazdy",
+              "v": [
+                0.0,
+                0.0,
+                -15.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "ref": {},
+          "groups": [],
+          "mesh": {
+            "size": 2.0,
+            "quads": true,
+            "tol": 0.001,
+            "order2": true
+          },
+          "cases": [
+            {
+              "name": "Ciężar własny",
+              "gravity": 1.0,
+              "kind": "G"
+            },
+            {
+              "name": "Pomost i pojazdy",
+              "gravity": 0.0,
+              "kind": "A"
+            }
+          ],
+          "combos": [],
+          "auto_soil": false,
+          "file": "",
+          "units": "",
+          "suptypes": [
+            {
+              "name": "Przegubowa",
+              "fix": [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Utwierdzenie",
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Przesuwna",
+              "fix": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "stages": [
+            {
+              "name": "Pylon",
+              "cases": {
+                "Ciężar własny": 1.0
+              }
+            },
+            {
+              "name": "Segment 1",
+              "add": [
+                "3",
+                "4",
+                "5",
+                "6"
+              ],
+              "pull": {
+                "5": 38.52,
+                "6": 38.52
+              }
+            },
+            {
+              "name": "Segment 2",
+              "add": [
+                "7",
+                "8",
+                "9",
+                "10"
+              ],
+              "pull": {
+                "5": 111.17,
+                "6": 111.17,
+                "9": 54.05,
+                "10": 54.05
+              }
+            },
+            {
+              "name": "Segment 3",
+              "add": [
+                "11",
+                "12",
+                "13",
+                "14"
+              ],
+              "pull": {
+                "5": 94.96,
+                "6": 94.96,
+                "9": 145.38,
+                "10": 145.38,
+                "13": 65.14,
+                "14": 65.14
+              }
+            },
+            {
+              "name": "Segment 4",
+              "add": [
+                "15",
+                "16",
+                "17",
+                "18"
+              ],
+              "pull": {
+                "5": 98.91,
+                "6": 98.91,
+                "9": 125.4,
+                "10": 125.4,
+                "13": 170.7,
+                "14": 170.7,
+                "17": 74.12,
+                "18": 74.12
+              }
+            },
+            {
+              "name": "Segment 5",
+              "add": [
+                "19",
+                "20",
+                "21",
+                "22"
+              ],
+              "pull": {
+                "5": 97.95,
+                "6": 97.95,
+                "9": 130.26,
+                "10": 130.26,
+                "13": 147.64,
+                "14": 147.64,
+                "17": 189.88,
+                "18": 189.88,
+                "21": 81.81,
+                "22": 81.81
+              }
+            },
+            {
+              "name": "Podparcie końców",
+              "sup_add": [
+                "19/v2",
+                "20/v2"
+              ]
+            },
+            {
+              "name": "Pomost i pojazdy na moście",
+              "cases": {
+                "Pomost i pojazdy": 1.0
+              }
+            }
+          ],
+          "analysis": "stages"
+        }
+      }
+    ]
+  }
+}

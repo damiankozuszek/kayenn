@@ -1,0 +1,492 @@
+{
+  "program": "KAYENN",
+  "wersja": 1,
+  "pola": {
+    "A": "210",
+    "s_L": "12",
+    "s_B": "10",
+    "s_H": "5",
+    "s_alpha": "25",
+    "s_alpha2": "25",
+    "s_n": "3",
+    "s_f": "3",
+    "s_dh": "3",
+    "s_b1": "10",
+    "s_aup": "30",
+    "s_hob": "1.0",
+    "s_yob": "5",
+    "s_xw": "6",
+    "s_xd": "5",
+    "s_xh": "5",
+    "s_xa": "20",
+    "s_cb": "2",
+    "s_cw": "3",
+    "s_ch": "2.5",
+    "s_pah": "0.6",
+    "s_gah": "0.6",
+    "s_gvh": "0.2",
+    "s_gd": "1.0",
+    "s_poh": "0.8",
+    "s_pol": "6",
+    "s_poy": "2",
+    "s_fh": "0.8",
+    "s_fw": "2",
+    "s_fd": "2",
+    "w_L": "12",
+    "w_B": "10",
+    "w_H": "5",
+    "w_hp": "0",
+    "w_r": "0.5",
+    "w_am": "45",
+    "w_alpha": "25",
+    "w_alpha2": "25",
+    "w_a90": "45",
+    "w_n": "3",
+    "w_f": "3",
+    "w_D": "12",
+    "U": "2.0",
+    "ti": "20",
+    "nret": "50",
+    "cseason": "1.0",
+    "Aload": "10",
+    "mu": "0.5",
+    "ndom": "3",
+    "phi": "0",
+    "oH": "20",
+    "oLu": "200",
+    "oLd": "200",
+    "ox": "0",
+    "w_x16": "500",
+    "w_hh": "60",
+    "w_dl": "30",
+    "w_xa4": "20",
+    "w_have": "15",
+    "w_xa5": "20",
+    "t_l": "10",
+    "t_h": "2",
+    "t_phi": "1",
+    "t_lc": "0",
+    "t_x": "10",
+    "t_phis": "1",
+    "t_b": "1",
+    "t_zg": "3",
+    "t_ze": "10",
+    "t_d": "1",
+    "t_r": "0",
+    "t_a": "5",
+    "t_A": "5",
+    "t_bi": "0.1",
+    "t_mf": "0.3",
+    "t_n1": "2"
+  },
+  "opcje": {
+    "snow_type": "Dwupołaciowy",
+    "wind_type": "Dwuspadowy",
+    "snow_zone": "1",
+    "snow_ce": "Normalny",
+    "ct_mode": "Cₜ = 1,0 (przypadek ogólny)",
+    "guard": false,
+    "s_diff": false,
+    "s_obst": "Attyka na obwodzie dachu",
+    "s_exc": false,
+    "sx_fobst": true,
+    "sx_canopy": false,
+    "sx_annex": true,
+    "sx_epar": true,
+    "sx_gpar": false,
+    "sx_pobst": false,
+    "sx_gap": false,
+    "w_mtype": "Nawy dwuspadowe",
+    "wind_zone": "1",
+    "terrain": "II",
+    "theta": "0°",
+    "variant": "F,G,H: ssanie  |  I,J: ssanie",
+    "cpi_mode": "+0,2 i −0,3 (niekorzystniejsza)",
+    "cdir_sec": "dowolny kierunek (c_dir = 1,0)",
+    "dom_zone": "D – ściana nawietrzna",
+    "w_edge": "Ostre krawędzie lub attyka",
+    "w_oro": "brak (c₀ = 1)",
+    "w_cfr": "chropowata – beton surowy, papa (cfr = 0,02)",
+    "w_struct": "budynek żelbetowy (δs = 0,10)",
+    "w_skin": "jednopowłokowa (bez podziału)",
+    "w_na16": false,
+    "w_cat2": "I",
+    "w_a4": false,
+    "w_a5": false,
+    "st_type": "Ściana wolno stojąca, ogrodzenie",
+    "st_shelter": false,
+    "st_sides": "8 – ośmiokąt",
+    "st_psurf": "inna",
+    "st_rough": "stal galwanizowana (k = 0,2 mm)",
+    "st_row": false,
+    "st_near": false,
+    "st_lat": "płaska z kątowników (Rys. 7.33)",
+    "st_flag": "napięta (transparent)",
+    "st_orient": "pionowy (słup, maszt, komin)",
+    "st_end": "ψλ = 1 (efekt swobodnego końca pominięty – bezpiecznie)",
+    "st_cscd": "wg 6.3.1 – Załącznik B, procedura 1",
+    "st_delta": "stalowe wieże kratowe – spawane",
+    "st_var": "rozkład ciśnienia cpe na obwodzie (7.9.1)",
+    "w_object": "Dwuspadowy"
+  },
+  "lokalizacja": null,
+  "strefy_recznie": false,
+  "uzytkowe": {
+    "grupa": "6.3.1",
+    "kategoria": "A1",
+    "uzytkowanie": null,
+    "qk": "2",
+    "Qk": "2",
+    "scianki": 0,
+    "redukcja": 0,
+    "A": "20",
+    "n": "3",
+    "opony": 0,
+    "bariera": {
+      "klasa": 0,
+      "polozenie": 0,
+      "m": "3000",
+      "dc": "100",
+      "db": "0"
+    }
+  },
+  "projekt": {
+    "nazwa": "Zapora ziemna z rdzeniem",
+    "next": 1,
+    "globals": null,
+    "przypadki": [],
+    "uklad": [
+      {
+        "grupa": "Obliczenia 1",
+        "id": 1,
+        "otwarta": true,
+        "auto": false,
+        "elementy": [],
+        "obliczenia": {
+          "ver": 2,
+          "next": 5,
+          "els": {
+            "1": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    21.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    22.0,
+                    0.0,
+                    9.0
+                  ],
+                  [
+                    18.0,
+                    0.0,
+                    9.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "piasek średni",
+              "t": 1.0,
+              "rodzina": "Grunty",
+              "grunt": {
+                "nazwa": "piasek średni",
+                "sym": "Ps",
+                "met": "E",
+                "E": 80.0,
+                "v": 0.3,
+                "gamma": 20.0,
+                "gsat": 21.0,
+                "phi": 32.0,
+                "c": 0.0
+              },
+              "filt": {
+                "k": 0.0001
+              }
+            },
+            "2": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    21.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    27.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    26.0,
+                    0.0,
+                    9.0
+                  ],
+                  [
+                    22.0,
+                    0.0,
+                    9.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "rdzeń z gliny",
+              "t": 1.0,
+              "rodzina": "Grunty",
+              "grunt": {
+                "nazwa": "rdzeń z gliny",
+                "sym": "G",
+                "met": "E",
+                "E": 30.0,
+                "v": 0.3,
+                "gamma": 20.0,
+                "gsat": 21.0,
+                "phi": 18.0,
+                "c": 20.0
+              },
+              "filt": {
+                "k": 1e-07
+              }
+            },
+            "3": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    27.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    48.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    30.0,
+                    0.0,
+                    9.0
+                  ],
+                  [
+                    26.0,
+                    0.0,
+                    9.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "piasek średni 2",
+              "t": 1.0,
+              "rodzina": "Grunty",
+              "grunt": {
+                "nazwa": "piasek średni 2",
+                "sym": "Ps",
+                "met": "E",
+                "E": 80.0,
+                "v": 0.3,
+                "gamma": 20.0,
+                "gsat": 21.0,
+                "phi": 32.0,
+                "c": 0.0
+              },
+              "filt": {
+                "k": 0.0001
+              }
+            },
+            "4": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    -12.0,
+                    0.0,
+                    -5.0
+                  ],
+                  [
+                    60.0,
+                    0.0,
+                    -5.0
+                  ],
+                  [
+                    60.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    48.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    27.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    21.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    -12.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "podłoże z gliny piaszczystej",
+              "t": 1.0,
+              "rodzina": "Grunty",
+              "grunt": {
+                "nazwa": "podłoże z gliny piaszczystej",
+                "sym": "Gp",
+                "met": "E",
+                "E": 50.0,
+                "v": 0.3,
+                "gamma": 20.0,
+                "gsat": 21.0,
+                "phi": 20.0,
+                "c": 15.0
+              },
+              "filt": {
+                "k": 2e-06
+              }
+            }
+          },
+          "sup": {},
+          "loads": [],
+          "ref": {},
+          "groups": [],
+          "mesh": {
+            "size": 0.6,
+            "quads": true,
+            "tol": 0.001,
+            "order2": true
+          },
+          "cases": [
+            {
+              "name": "Ciężar własny",
+              "gravity": 1.0,
+              "kind": "G"
+            }
+          ],
+          "combos": [],
+          "auto_soil": false,
+          "file": "",
+          "units": "",
+          "suptypes": [
+            {
+              "name": "Przegubowa",
+              "fix": [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Utwierdzenie",
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Przesuwna",
+              "fix": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "bc": {
+            "1/e4": [
+              {
+                "field": "seep",
+                "kind": "head",
+                "v": 7.5
+              }
+            ],
+            "4/e7": [
+              {
+                "field": "seep",
+                "kind": "head",
+                "v": 7.5
+              }
+            ],
+            "3/e2": [
+              {
+                "field": "seep",
+                "kind": "drain"
+              }
+            ],
+            "4/e3": [
+              {
+                "field": "seep",
+                "kind": "head",
+                "v": 0.0
+              }
+            ]
+          },
+          "analysis": "seep"
+        }
+      }
+    ]
+  }
+}

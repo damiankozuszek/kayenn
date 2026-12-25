@@ -1,0 +1,1803 @@
+{
+  "program": "KAYENN",
+  "wersja": 1,
+  "pola": {
+    "A": "210",
+    "s_L": "12",
+    "s_B": "10",
+    "s_H": "5",
+    "s_alpha": "25",
+    "s_alpha2": "25",
+    "s_n": "3",
+    "s_f": "3",
+    "s_dh": "3",
+    "s_b1": "10",
+    "s_aup": "30",
+    "s_hob": "1.0",
+    "s_yob": "5",
+    "s_xw": "6",
+    "s_xd": "5",
+    "s_xh": "5",
+    "s_xa": "20",
+    "s_cb": "2",
+    "s_cw": "3",
+    "s_ch": "2.5",
+    "s_pah": "0.6",
+    "s_gah": "0.6",
+    "s_gvh": "0.2",
+    "s_gd": "1.0",
+    "s_poh": "0.8",
+    "s_pol": "6",
+    "s_poy": "2",
+    "s_fh": "0.8",
+    "s_fw": "2",
+    "s_fd": "2",
+    "w_L": "12",
+    "w_B": "10",
+    "w_H": "5",
+    "w_hp": "0",
+    "w_r": "0.5",
+    "w_am": "45",
+    "w_alpha": "25",
+    "w_alpha2": "25",
+    "w_a90": "45",
+    "w_n": "3",
+    "w_f": "3",
+    "w_D": "12",
+    "U": "2.0",
+    "ti": "20",
+    "nret": "50",
+    "cseason": "1.0",
+    "Aload": "10",
+    "mu": "0.5",
+    "ndom": "3",
+    "phi": "0",
+    "oH": "20",
+    "oLu": "200",
+    "oLd": "200",
+    "ox": "0",
+    "w_x16": "500",
+    "w_hh": "60",
+    "w_dl": "30",
+    "w_xa4": "20",
+    "w_have": "15",
+    "w_xa5": "20",
+    "t_l": "10",
+    "t_h": "2",
+    "t_phi": "1",
+    "t_lc": "0",
+    "t_x": "10",
+    "t_phis": "1",
+    "t_b": "1",
+    "t_zg": "3",
+    "t_ze": "10",
+    "t_d": "1",
+    "t_r": "0",
+    "t_a": "5",
+    "t_A": "5",
+    "t_bi": "0.1",
+    "t_mf": "0.3",
+    "t_n1": "2"
+  },
+  "opcje": {
+    "snow_type": "Dwupołaciowy",
+    "wind_type": "Dwuspadowy",
+    "snow_zone": "1",
+    "snow_ce": "Normalny",
+    "ct_mode": "Cₜ = 1,0 (przypadek ogólny)",
+    "guard": false,
+    "s_diff": false,
+    "s_obst": "Attyka na obwodzie dachu",
+    "s_exc": false,
+    "sx_fobst": true,
+    "sx_canopy": false,
+    "sx_annex": true,
+    "sx_epar": true,
+    "sx_gpar": false,
+    "sx_pobst": false,
+    "sx_gap": false,
+    "w_mtype": "Nawy dwuspadowe",
+    "wind_zone": "1",
+    "terrain": "II",
+    "theta": "0°",
+    "variant": "F,G,H: ssanie  |  I,J: ssanie",
+    "cpi_mode": "+0,2 i −0,3 (niekorzystniejsza)",
+    "cdir_sec": "dowolny kierunek (c_dir = 1,0)",
+    "dom_zone": "D – ściana nawietrzna",
+    "w_edge": "Ostre krawędzie lub attyka",
+    "w_oro": "brak (c₀ = 1)",
+    "w_cfr": "chropowata – beton surowy, papa (cfr = 0,02)",
+    "w_struct": "budynek żelbetowy (δs = 0,10)",
+    "w_skin": "jednopowłokowa (bez podziału)",
+    "w_na16": false,
+    "w_cat2": "I",
+    "w_a4": false,
+    "w_a5": false,
+    "st_type": "Ściana wolno stojąca, ogrodzenie",
+    "st_shelter": false,
+    "st_sides": "8 – ośmiokąt",
+    "st_psurf": "inna",
+    "st_rough": "stal galwanizowana (k = 0,2 mm)",
+    "st_row": false,
+    "st_near": false,
+    "st_lat": "płaska z kątowników (Rys. 7.33)",
+    "st_flag": "napięta (transparent)",
+    "st_orient": "pionowy (słup, maszt, komin)",
+    "st_end": "ψλ = 1 (efekt swobodnego końca pominięty – bezpiecznie)",
+    "st_cscd": "wg 6.3.1 – Załącznik B, procedura 1",
+    "st_delta": "stalowe wieże kratowe – spawane",
+    "st_var": "rozkład ciśnienia cpe na obwodzie (7.9.1)",
+    "w_object": "Dwuspadowy"
+  },
+  "lokalizacja": null,
+  "strefy_recznie": false,
+  "uzytkowe": {
+    "grupa": "6.3.1",
+    "kategoria": "A1",
+    "uzytkowanie": null,
+    "qk": "2",
+    "Qk": "2",
+    "scianki": 0,
+    "redukcja": 0,
+    "A": "20",
+    "n": "3",
+    "opony": 0,
+    "bariera": {
+      "klasa": 0,
+      "polozenie": 0,
+      "m": "3000",
+      "dc": "100",
+      "db": "0"
+    }
+  },
+  "projekt": {
+    "nazwa": "Wiatr na budynku",
+    "next": 1,
+    "globals": null,
+    "przypadki": [],
+    "uklad": [
+      {
+        "grupa": "Obliczenia 1",
+        "id": 1,
+        "otwarta": true,
+        "auto": false,
+        "elementy": [],
+        "obliczenia": {
+          "ver": 2,
+          "next": 11,
+          "els": {
+            "1": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    0.0,
+                    0.0,
+                    24.0
+                  ],
+                  [
+                    12.0,
+                    0.0,
+                    24.0
+                  ],
+                  [
+                    12.0,
+                    12.0,
+                    24.0
+                  ],
+                  [
+                    0.0,
+                    12.0,
+                    24.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            },
+            "2": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    0.0,
+                    24.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    24.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            },
+            "3": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    12.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    12.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    12.0,
+                    24.0
+                  ],
+                  [
+                    12.0,
+                    0.0,
+                    24.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            },
+            "4": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    12.0,
+                    12.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    12.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    12.0,
+                    24.0
+                  ],
+                  [
+                    12.0,
+                    12.0,
+                    24.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            },
+            "5": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    0.0,
+                    12.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    24.0
+                  ],
+                  [
+                    0.0,
+                    12.0,
+                    24.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            },
+            "6": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    20.0,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    44.0,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    44.0,
+                    14.0,
+                    8.0
+                  ],
+                  [
+                    20.0,
+                    14.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            },
+            "7": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    20.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    44.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    44.0,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    20.0,
+                    0.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            },
+            "8": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    44.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    44.0,
+                    14.0,
+                    0.0
+                  ],
+                  [
+                    44.0,
+                    14.0,
+                    8.0
+                  ],
+                  [
+                    44.0,
+                    0.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            },
+            "9": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    44.0,
+                    14.0,
+                    0.0
+                  ],
+                  [
+                    20.0,
+                    14.0,
+                    0.0
+                  ],
+                  [
+                    20.0,
+                    14.0,
+                    8.0
+                  ],
+                  [
+                    44.0,
+                    14.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            },
+            "10": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    20.0,
+                    14.0,
+                    0.0
+                  ],
+                  [
+                    20.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    20.0,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    20.0,
+                    14.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.2,
+              "rodzina": "Beton"
+            }
+          },
+          "sup": {
+            "2/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "3/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "4/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "5/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "7/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "8/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "9/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "10/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "loads": [],
+          "ref": {},
+          "groups": [],
+          "mesh": {
+            "size": 1.0,
+            "quads": true,
+            "tol": 0.001,
+            "order2": true
+          },
+          "cases": [
+            {
+              "name": "Ciężar własny",
+              "gravity": 1.0,
+              "kind": "G"
+            },
+            {
+              "name": "Wiatr CFD 0° cpi +0,2",
+              "gravity": 0.0,
+              "kind": "W"
+            },
+            {
+              "name": "Wiatr CFD 0° cpi −0,3",
+              "gravity": 0.0,
+              "kind": "W"
+            }
+          ],
+          "combos": [],
+          "auto_soil": false,
+          "file": "",
+          "units": "",
+          "suptypes": [
+            {
+              "name": "Przegubowa",
+              "fix": [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Utwierdzenie",
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Przesuwna",
+              "fix": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "parts": [
+            {
+              "on": "1",
+              "kind": "map",
+              "o": [
+                0.0,
+                12.0,
+                24.0
+              ],
+              "du": [
+                1.7142857,
+                0.0,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                -1.7142857,
+                0.0
+              ],
+              "n": [
+                7,
+                7
+              ],
+              "dir": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "q": [
+                4.48864e-05,
+                "eNoBYgCd//G2HrCczfLY69jV17LWfbUnlrC8T9xb2crT8NYMsACD27YY35re39rJ15moI5Sqvczdo+VV4NfW47AujcS35dyj3P3Wl9fpuSaavcFu2hrUPdPB19u+lraMzVPXydcY187W1UZCag=="
+              ],
+              "a": [
+                3.125e-05,
+                "eNozzWCoZag1RSJxQVMyVQIAzfgZDg=="
+              ],
+              "out": -1.0,
+              "nr": 1,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "2",
+              "kind": "map",
+              "o": [
+                12.0,
+                0.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                0.0,
+                1.7142857
+              ],
+              "dv": [
+                -1.7142857,
+                0.0,
+                0.0
+              ],
+              "n": [
+                14,
+                7
+              ],
+              "dir": [
+                0.0,
+                -1.0,
+                0.0
+              ],
+              "q": [
+                3.86942e-05,
+                "eNoBxAA7/6cu1y6RMrUv4i8bM0wvii+AM+ovfi99MuEuCy6+KzIqXzRJLScsqzVRLekryDUqLfwqSTVeL8ctnSn2Ks0yIip7LIc0qCosLLQzaSlRKiEz5yz6L0QvSS4mMJEsgy0/Magt8i25MIcssCxwMDkv1jDBOHQ2e0GdOW06c0sAQh9BmVGyRyNF91DnP+k6XEIYRvxWG02tV3luFF7OZQB9aWohbf16Zlj1UPdB6UEQSkNLrk+dWs9XVlqAZOtfpF/uYkJTukmnhEvL"
+              ],
+              "a": [
+                3.125e-05,
+                "eNq7lX8rn6H2Fg6SPHiLzmYCAJQpR8M="
+              ],
+              "out": 1.0,
+              "nr": 2,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "3",
+              "kind": "map",
+              "o": [
+                12.0,
+                12.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                0.0,
+                1.7142857
+              ],
+              "dv": [
+                0.0,
+                -1.7142857,
+                0.0
+              ],
+              "n": [
+                14,
+                7
+              ],
+              "dir": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                1.72212e-05,
+                "eNoBxAA7/9VrSWzwdP5sBW0MdQptHm1NdeNsWGyZdIRus2pHaeVlAH2laZNla3tLaKxkrXvGaLhjfHijaEpkzmJyZrt422KfZrB4rGIUZx576GSVZjZ1RGHyZRplC2V3bFxlqGUbbddlzGb6b2VoQGYSat5jQWWrZfphwnfMZR1ioXeMZVxiLXmJZk5hZnT5ZP1hEGSNZ7N5TWNoZjF4KmKWZQt41WFsZBF2R2M0ZstpYWkhcO5ndWc+bgtmn2VKbY1lK2XbbONmmGWx3Fip"
+              ],
+              "a": [
+                3.125e-05,
+                "eNq7lX8rn6H2Fg6SPHiLzmYCAJQpR8M="
+              ],
+              "out": 1.0,
+              "nr": 3,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "4",
+              "kind": "map",
+              "o": [
+                0.0,
+                12.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                0.0,
+                1.7142857
+              ],
+              "dv": [
+                1.7142857,
+                0.0,
+                0.0
+              ],
+              "n": [
+                14,
+                7
+              ],
+              "dir": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "q": [
+                3.47747e-05,
+                "eNoBxAA7/1NFzkb8Ta9NCVRlX0JcfWBpa/dl5WWCZytWFU3vSBJG8ViTUBVUlW36YVRiAH1gba9n0ndsW9lO2D3PP41MXECgRuhXp0omUANhR1HCU5lefkgcRgo0RjN4NooyDDMfOPo05jQ6Oc41IzYFOxA4TThCLoAsmjXVLNoq9zNvK1IptzFwKT0oVDTCMN8x1i2jLxI49i2cL9k3Oy1RLuo1QyueLJs2mi8PMzAzAjMXN6szHzQbOCA04jOIN0kzpDKHNrMzXzPtxEjA"
+              ],
+              "a": [
+                3.125e-05,
+                "eNq7lX8rn6H2Fg6SPHiLzmYCAJQpR8M="
+              ],
+              "out": 1.0,
+              "nr": 4,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "5",
+              "kind": "map",
+              "o": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                0.0,
+                1.7142857
+              ],
+              "dv": [
+                0.0,
+                1.7142857,
+                0.0
+              ],
+              "n": [
+                14,
+                7
+              ],
+              "dir": [
+                -1.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                2.42756e-05,
+                "eNoBxAA7/+QVdBrNHmQcqRY19SLsxepE4FfckNqa0FrZJe0R7nrvcOpl537hYc/7zcnGIbAOt0u2rJuZuPrceuKm4MnYS9xn1L3AYMLbtc6dEanwoACDRK3p1ejgqOCI3T/ehNkXzTLH4b2TsM6vIaq7lZ6xp9s14VPiWNpI3SvZPsVTxLC9FaU7rMups4ZPrcXZCOqq6Jbiz+Lb2XHHW8gBvX6mObCHqBWMy7FM17b22viA9xjxOemO3RPXwc+mwtzAD7ulrKK619zRfnmR"
+              ],
+              "a": [
+                3.125e-05,
+                "eNq7lX8rn6H2Fg6SPHiLzmYCAJQpR8M="
+              ],
+              "out": 1.0,
+              "nr": 5,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "6",
+              "kind": "map",
+              "o": [
+                20.0,
+                0.0,
+                8.0
+              ],
+              "du": [
+                1.7142857,
+                0.0,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                1.75,
+                0.0
+              ],
+              "n": [
+                14,
+                8
+              ],
+              "dir": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "q": [
+                2.0747e-05,
+                "eNoB4AAf/0VrdF4KYpd4cmcsaAB9PHzFZuJkDHVWXs5bdWh2YOhdj134ZdJmyWjsbPlopF9sW8pc1VfPVdtUIGDTV+5UGGDUYSRltWmhZcpbzla7XI1coFfWTyNrEVP7UTpstF2KXmVvKWvDVa1RLGiPXIRTN1Wla3ZSWVGga65biVz2bTdrh1a0UvRosVtfUXxS0GG5V4NWfWBuXdpdjmEOYEBaeFj6XrBaN1FGSUljC2EjYbZojWVHZsVqQWqeZONjcmeeX7JZrFaCbQNf114+c4ZhWWKvdaN0p18QXnptU1caVDZhnC9lJw=="
+              ],
+              "a": [
+                3.125e-05,
+                "eNpjqGXAA5dl1efDSHReff6yLBiJziMXUt8+AB4BRvE="
+              ],
+              "out": 1.0,
+              "nr": 6,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "7",
+              "kind": "map",
+              "o": [
+                20.0,
+                0.0,
+                8.0
+              ],
+              "du": [
+                1.7142857,
+                0.0,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                0.0,
+                -1.6
+              ],
+              "n": [
+                14,
+                5
+              ],
+              "dir": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "q": [
+                1.55337e-05,
+                "eNoBjABz/0yJHIjdiL+ITIiqiFyKcIy8jvGQrpOdltKaL5/1ioiKqY2IjxaQ8ZAhk5mVUZimmiidZp6Xn9KhI4t9iL2LJJLhlCOWb5jKmgyd6Z4BokejmaEIoVOLfoRIhkaQ+pRtlrCYLZtWnR+fmKOlpiulXaIziwCDHYRGjriTRZVgl9iZDZwgniOjEqeqppKjcSlHzA=="
+              ],
+              "out": -1.0,
+              "nr": 7,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "8",
+              "kind": "map",
+              "o": [
+                44.0,
+                0.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                1.75,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                0.0,
+                1.6
+              ],
+              "n": [
+                8,
+                5
+              ],
+              "dir": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                1.29779e-05,
+                "eNoBUACv/517kWnpZFJ3NHehaXlitXiYesBj72XUccNxXF+NZEd4gW95atRolWWjZVVlJmVHboF7E2smZ/x2MXagaGNhdXoAfX9o1m6ue0d6FGYwa6t6IjwlBQ=="
+              ],
+              "a": [
+                3.125e-05,
+                "eNpjqF1cyFALgjCaAU3EL90vHZnGrx4A880ZIQ=="
+              ],
+              "out": 1.0,
+              "nr": 8,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "9",
+              "kind": "map",
+              "o": [
+                44.0,
+                14.0,
+                8.0
+              ],
+              "du": [
+                -1.7142857,
+                0.0,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                0.0,
+                -1.6
+              ],
+              "n": [
+                14,
+                5
+              ],
+              "dir": [
+                0.0,
+                -1.0,
+                0.0
+              ],
+              "q": [
+                1.45273e-05,
+                "eNoBjABz/5iWqZItj4aMKYpBiAyHPYZFhs6GIId0hruEoIevmhyanZjolhWUFpKNkFiP7Y5Xj3OOuoz1iY2MxZ5Bodui6qBInMqZVpjVlu+V1ZVjkVKMQ4jdjMyhj6bdqQKmZ5+enA+bf5mbmFSY/JADiQCFYIxDo66o2qu3px6g7pxbm7SZ15igmKKQDYYAg6SMcCNLmQ=="
+              ],
+              "out": -1.0,
+              "nr": 9,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "10",
+              "kind": "map",
+              "o": [
+                20.0,
+                14.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                -1.75,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                0.0,
+                1.6
+              ],
+              "n": [
+                8,
+                5
+              ],
+              "dir": [
+                -1.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                1.60221e-05,
+                "eNoBUACv/8dyP2+VaiZ5+3eOa7Nl+3bicTJp7m4LeRB4amZga9J3bGQDbFFtcmtua35sPmywa3dv4GmZZ9t6n3tcbutnEno1cjVmfm5UfAB9p2kIbtV6+wgkrA=="
+              ],
+              "a": [
+                3.125e-05,
+                "eNpjqF1cyFALgjCaAU3EL90vHZnGrx4A880ZIQ=="
+              ],
+              "out": 1.0,
+              "nr": 10,
+              "case": "Wiatr CFD 0° cpi +0,2",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "1",
+              "kind": "map",
+              "o": [
+                0.0,
+                12.0,
+                24.0
+              ],
+              "du": [
+                1.7142857,
+                0.0,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                -1.7142857,
+                0.0
+              ],
+              "n": [
+                7,
+                7
+              ],
+              "dir": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "q": [
+                2.94846e-05,
+                "eNoBYgCd/yzJPb0j6vH8Wvuz+YT5a8WLndLagwDaA/79VvghvQCDVM/BBHMOKQah+VWzpJLc0VMEtg6kBrv5ab7ij1TTaAHZCNwCVfklzD6m5t+n/Xj+i/qU+TnVFscK6nj6ofmU+K/5ycE5Jg=="
+              ],
+              "a": [
+                3.125e-05,
+                "eNozzWCoZag1RSJxQVMyVQIAzfgZDg=="
+              ],
+              "out": -1.0,
+              "nr": 11,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "2",
+              "kind": "map",
+              "o": [
+                12.0,
+                0.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                0.0,
+                1.7142857
+              ],
+              "dv": [
+                -1.7142857,
+                0.0,
+                0.0
+              ],
+              "n": [
+                14,
+                7
+              ],
+              "dir": [
+                0.0,
+                -1.0,
+                0.0
+              ],
+              "q": [
+                2.29824e-05,
+                "eNoBxAA7/zIGgwZzB/oHRQhbCEgHsQcGCVMInAdRB5QGKwUkASABuQK8A2wE5gTKAwMEFwWIA3QCQgQ9BycHJADT/xMABQFiAvwC5wHcAZgBzv+8/qEArwVFCDoHlAVhA68CRwQ5BYUEAQVYBJ4C4wLeAygH4AkMF8QVyhh9GHMckymdJrkn7TM0MHwu3DIVI0QdzymBLf885jsbS4pkeljlYgB9PW07b5156U7MP7YmniYBL142zT3gSnxLv0+GWyVZrVjgWNRDxzMxYj+n"
+              ],
+              "a": [
+                3.125e-05,
+                "eNq7lX8rn6H2Fg6SPHiLzmYCAJQpR8M="
+              ],
+              "out": 1.0,
+              "nr": 12,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "3",
+              "kind": "map",
+              "o": [
+                12.0,
+                12.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                0.0,
+                1.7142857
+              ],
+              "dv": [
+                0.0,
+                -1.7142857,
+                0.0
+              ],
+              "n": [
+                14,
+                7
+              ],
+              "dir": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                1.92338e-06,
+                "eNoBxAA7/wFlCmm/dmFvnm+zd8lvgHD+eW9ukmm0cwB93Fo7TONMGGKBT/9J61NrQ+1BPFa3R2Y5qTl5Rnw+NjHhMuA7qjFyNHw7AzCLODtRB0QVNFccbiNfLrYoOCjeKgkrsy2cMFMv5jdNSjhGADNyFakdFCrqK80pKjMLLQYrADLTKjQt3D+qM8UjFhWpJeYpdzy/PItEpDWHMg03disuK7k1gSi8IAAkbzWvMLhSBE+tSwxCzT3HOikxXi0+MsIsVCldLrg4JS0Es0ZK"
+              ],
+              "a": [
+                3.125e-05,
+                "eNq7lX8rn6H2Fg6SPHiLzmYCAJQpR8M="
+              ],
+              "out": 1.0,
+              "nr": 13,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "4",
+              "kind": "map",
+              "o": [
+                0.0,
+                12.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                0.0,
+                1.7142857
+              ],
+              "dv": [
+                1.7142857,
+                0.0,
+                0.0
+              ],
+              "n": [
+                14,
+                7
+              ],
+              "dir": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "q": [
+                1.90629e-05,
+                "eNoBxAA7/z0n8CmaMH02E0JcUBNRylhHZsdipmIpX/ZFZDWhLYgrOTuSOxZF4WBPWxRfAH0ccNlojXNcT4s7hRz9HJ4kHCFqKVQ54zPLOvFJ+D9gQYlF8y96KLQHUAa0BfkE5QW4CGsJRgm8CuwKiAsCDgwPew/4/OH8wPpf+uH5xPfR9xX3qvMt9Bz1b/iHAa4GUv98/0P/jf9w/9v+N/4U/VP7n/r5+Zb8iwK5BScG0wXXBgcH2gewCNwHawekB1UGJwXPBRcHfAbvgFbj"
+              ],
+              "a": [
+                3.125e-05,
+                "eNq7lX8rn6H2Fg6SPHiLzmYCAJQpR8M="
+              ],
+              "out": 1.0,
+              "nr": 14,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "5",
+              "kind": "map",
+              "o": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                0.0,
+                1.7142857
+              ],
+              "dv": [
+                0.0,
+                1.7142857,
+                0.0
+              ],
+              "n": [
+                14,
+                7
+              ],
+              "dir": [
+                -1.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                3.99875e-05,
+                "eNoBxAA7/7XjeuYM5qjnLeTMzFvKiMkWwMXAsb+TtvS++cpxy8nNy8Fkx0zFX7H2txW1Zp4LqhGr+pH7qo7C5cVLwxS3I8Lcu3uoZ7JRqUaTCqOenACDl6XHvIvDZMNtvu3BDr9ytO+zR64io7ylSqLWktWmWsCiw83FB7hAwT7AN6sZso+vsZd5o3ujP4UgpJvAesopyAe9GMYsv42sCbaorYyYYqc6oYSIVqievcfQFNIxzl7Nl8hwvpO9Ibkbrhawkay/oE6sE8FlGnEu"
+              ],
+              "a": [
+                3.125e-05,
+                "eNq7lX8rn6H2Fg6SPHiLzmYCAJQpR8M="
+              ],
+              "out": 1.0,
+              "nr": 15,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "6",
+              "kind": "map",
+              "o": [
+                20.0,
+                0.0,
+                8.0
+              ],
+              "du": [
+                1.7142857,
+                0.0,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                1.75,
+                0.0
+              ],
+              "n": [
+                14,
+                8
+              ],
+              "dir": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "q": [
+                5.27084e-06,
+                "eNoB4AAf/zc38EENUKZrVGUvaAB9/HmsYkBbsF13QYA3JCxfMSs2zTQNR0BZ/WBpYt9SAD1jLOgiQR5LFrADCzA6HtcS7S+bRaZSxFW1RdYtNhquItYwcx3s7682HBXYEPw6+z5FQnNHyDa7H6IPBit8OuAWZuCyOLkSWg6aOAU3YjrPQf42vSKuExguEDdvDqXVsTbVHQ4ZeTFNNPM1rDXGL8UnwiCFK4EpNgQb1n48hELiQtlRQ1QeV/NZ61eVULRN3EzmPJkl2AoEQCJEc0OZVgVOQlEzYBNcqEZkQOU/4CUwGZ0P+PRWgQ=="
+              ],
+              "a": [
+                3.125e-05,
+                "eNpjqGXAA5dl1efDSHReff6yLBiJziMXUt8+AB4BRvE="
+              ],
+              "out": 1.0,
+              "nr": 16,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "7",
+              "kind": "map",
+              "o": [
+                20.0,
+                0.0,
+                8.0
+              ],
+              "du": [
+                1.7142857,
+                0.0,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                0.0,
+                -1.6
+              ],
+              "n": [
+                14,
+                5
+              ],
+              "dir": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "q": [
+                2.25107e-06,
+                "eNoBjABz/4ivVKeMrL2rn6gsq+C2MsUO1UnkK/dqC3Iojkb9uhC4ps2L2mPeR+Rf824ELRdHJ5Q4JEFfScFYPLz0qV7AkOx4/yYI/hc/KNE3rkQIWtBiPFdTU4S9Y463mq/fIgAeCr8Z6SrROSFG/GQMetxvhFypvBSExovi0XX3JwKtELoh8jBAP9phAH0vethkHstDCQ=="
+              ],
+              "out": -1.0,
+              "nr": 17,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "8",
+              "kind": "map",
+              "o": [
+                44.0,
+                0.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                1.75,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                0.0,
+                1.6
+              ],
+              "n": [
+                8,
+                5
+              ],
+              "dir": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                3.02999e-06,
+                "eNoBUACv/zGtY5+nps6aTZqonzacvaDTqLGh1o9IgwCD4I7pieieWr1Eozqc3JIYk0CNdYwbuLms2qU/sF+Z9pVcm5KXPqgiswa29rV7rXmnqqtWpiapGmYsZw=="
+              ],
+              "a": [
+                3.125e-05,
+                "eNpjqF1cyFALgjCaAU3EL90vHZnGrx4A880ZIQ=="
+              ],
+              "out": 1.0,
+              "nr": 18,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "9",
+              "kind": "map",
+              "o": [
+                44.0,
+                14.0,
+                8.0
+              ],
+              "du": [
+                -1.7142857,
+                0.0,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                0.0,
+                -1.6
+              ],
+              "n": [
+                14,
+                5
+              ],
+              "dir": [
+                0.0,
+                -1.0,
+                0.0
+              ],
+              "q": [
+                3.5224e-06,
+                "eNoBjABz/1QlHBW+Bsv7DfIv6jTl3+EB4jfkh+XE4qrbmuc0NtQzqi2gJvoavRJnDG4HtwVqB7wDofw38en7DkdLUedX5k/LPIQyhSxPJpwiMCLbD/f6OOoz/YhTLGfMdOdkqEkrPr83SzGhLXosMg5P7cTcMfuUWe1vAH3ya5tMdT/2OCYymi60Lb4MG+GG1Eb8watC/g=="
+              ],
+              "out": -1.0,
+              "nr": 19,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "10",
+              "kind": "map",
+              "o": [
+                20.0,
+                14.0,
+                0.0
+              ],
+              "du": [
+                0.0,
+                -1.75,
+                0.0
+              ],
+              "dv": [
+                0.0,
+                0.0,
+                1.6
+              ],
+              "n": [
+                8,
+                5
+              ],
+              "dir": [
+                -1.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                1.18094e-06,
+                "eNoBUACv/0zyTmXaa7hI5zg/M5wpUyss5gVZAWFVRwY6UTPIMLM2Gd5xOSRLZD0uPfE/jzymQFzFbhxYQ+JfTWpNWbBHP1WO6nowD1vdcwB9Nl/VVJFf8ZMfkQ=="
+              ],
+              "a": [
+                3.125e-05,
+                "eNpjqF1cyFALgjCaAU3EL90vHZnGrx4A880ZIQ=="
+              ],
+              "out": 1.0,
+              "nr": 20,
+              "case": "Wiatr CFD 0° cpi −0,3",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            }
+          ],
+          "codes": [
+            {
+              "id": 1,
+              "case": null,
+              "name": "Wiatr CFD 0° cpi +0,2",
+              "kind": "wiatr",
+              "sub": null,
+              "cpi": null,
+              "rot": 0,
+              "at": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pairs": null,
+              "tol": 0.0,
+              "els": null,
+              "to": "Wiatr CFD 0° cpi +0,2",
+              "sig": "233738bcb782|d75171398898",
+              "sum": [
+                [
+                  206.688,
+                  -11.189,
+                  257.174
+                ],
+                [
+                  206.688,
+                  -11.189,
+                  257.174
+                ]
+              ],
+              "bars": [],
+              "qmax": 0.0,
+              "cfd": {
+                "run": 1,
+                "key": "0/0.2",
+                "v10": null,
+                "calm": [],
+                "p": {
+                  "kind": "wiatr",
+                  "closed": true,
+                  "ground": null,
+                  "els": [],
+                  "axis": 0.0,
+                  "dirs": [
+                    0
+                  ],
+                  "quality": "normal",
+                  "A": 200.0,
+                  "cat": "II",
+                  "zone": "1"
+                },
+                "h": 24.0,
+                "qp": 0.8513,
+                "lo": -1.454,
+                "hi": 0.717,
+                "inside": true
+              }
+            },
+            {
+              "id": 2,
+              "case": null,
+              "name": "Wiatr CFD 0° cpi −0,3",
+              "kind": "wiatr",
+              "sub": null,
+              "cpi": null,
+              "rot": 0,
+              "at": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pairs": null,
+              "tol": 0.0,
+              "els": null,
+              "to": "Wiatr CFD 0° cpi −0,3",
+              "sig": "233738bcb782|d75171398898",
+              "sum": [
+                [
+                  206.688,
+                  -11.188,
+                  52.854
+                ],
+                [
+                  206.688,
+                  -11.189,
+                  52.854
+                ]
+              ],
+              "bars": [],
+              "qmax": 0.0,
+              "cfd": {
+                "run": 1,
+                "key": "0/-0.3",
+                "v10": null,
+                "calm": [],
+                "p": {
+                  "kind": "wiatr",
+                  "closed": true,
+                  "ground": null,
+                  "els": [],
+                  "axis": 0.0,
+                  "dirs": [
+                    0
+                  ],
+                  "quality": "normal",
+                  "A": 200.0,
+                  "cat": "II",
+                  "zone": "1"
+                },
+                "h": 24.0,
+                "qp": 0.8513,
+                "lo": -1.029,
+                "hi": 1.143,
+                "inside": true
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
