@@ -263,11 +263,14 @@ impl ShellG {
     }
 
     /// The global stiffness 6k × 6k (in the corner of 24 × 24); dm – an own membrane matrix (a cracked wall).
-    pub fn stiff(&self, p: &ShellP, dm: Option<Sq<3>>) -> Sq<24> {
+    pub fn stiff(&self, p: &ShellP, dm: Option<Sq<3>>) -> Sq<24> { self.stiff_ab(p, dm, None) }
+    /// The elastic stiffness in the local axes.
+    pub fn stiff_local(&self, p: &ShellP) -> Sq<24> { self.local_ab(p, None, None) }
+    fn local_ab(&self, p: &ShellP, dm: Option<Sq<3>>, db: Option<Sq<3>>) -> Sq<24> {
         let d = plane_d(p.e, p.nu);
         let g = p.e / (2.0 * (1.0 + p.nu));
         let dm = dm.unwrap_or_else(|| scaled(&d, p.t));
-        let db = scaled(&d, p.t * p.t * p.t / 12.0);
+        let db = db.unwrap_or_else(|| scaled(&d, p.t * p.t * p.t / 12.0));
         let mut kl = [[0.0; 24]; 24];
         const MI: [usize; 3] = [0, 1, 5];
         const BI: [usize; 3] = [2, 3, 4];
@@ -286,6 +289,12 @@ impl ShellG {
                 kl[6 * (i / 3) + BI[i % 3]][6 * (j / 3) + BI[j % 3]] = kb[i][j];
             } }
         }
+        kl
+    }
+    /// As stiff, also with an own bending matrix db (a cracked slab).
+    pub fn stiff_ab(&self, p: &ShellP, dm: Option<Sq<3>>, db: Option<Sq<3>>) -> Sq<24> {
+        let kl = self.local_ab(p, dm, db);
+        let k = self.k;
         let r = &self.r;
         let mut o = [[0.0; 24]; 24];
         for a in 0..2 * k { for b in 0..2 * k {
@@ -297,7 +306,8 @@ impl ShellG {
     }
 
     /// nx ny nxy mx my mxy qx qy at the centre for the global displacements ue (6 per corner) and the membrane strains.
-    pub fn forces(&self, p: &ShellP, ue: &[f64; 24], dm: Option<Sq<3>>) -> ([f64; 8], [f64; 3]) {
+    pub fn forces(&self, p: &ShellP, ue: &[f64; 24], dm: Option<Sq<3>>) -> ([f64; 8], [f64; 3]) { self.forces_ab(p, ue, dm, None) }
+    pub fn forces_ab(&self, p: &ShellP, ue: &[f64; 24], dm: Option<Sq<3>>, db: Option<Sq<3>>) -> ([f64; 8], [f64; 3]) {
         let k = self.k;
         let mut ul = [0.0; 24];
         for b in 0..2 * k { for i in 0..3 { for j in 0..3 { ul[3 * b + i] += self.r[i][j] * ue[3 * b + j]; } } }
@@ -308,7 +318,7 @@ impl ShellG {
         }
         let d = plane_d(p.e, p.nu);
         let dm = dm.unwrap_or_else(|| scaled(&d, p.t));
-        let db = scaled(&d, p.t * p.t * p.t / 12.0);
+        let db = db.unwrap_or_else(|| scaled(&d, p.t * p.t * p.t / 12.0));
         let g = p.e / (2.0 * (1.0 + p.nu));
         let (x, y) = (&self.x, &self.y);
         let (em, kap, q);
@@ -360,10 +370,37 @@ impl ShellG {
         let m = mul(&db, &kap);
         ([n[0], n[1], n[2], m[0], m[1], m[2], q[0], q[1]], em)
     }
+
+    /// The global nodal forces (6 per corner) of the moments m0 = D·κ0 of an initial curvature κ0.
+    pub fn bend_load(&self, m0: &[f64; 3]) -> [f64; 24] {
+        let (x, y) = (&self.x, &self.y);
+        let mut ub = [0.0; 12];
+        if self.k == 3 {
+            let c = dkt_coef(x, y);
+            for (xi, eta) in [(0.5, 0.0), (0.5, 0.5), (0.0, 0.5)] {
+                let (bb, a2) = dkt_b(x, y, xi, eta, &c);
+                for i in 0..9 { for r in 0..3 { ub[i] -= bb[r][i] * m0[r] * a2 / 6.0; } }
+            }
+        } else {
+            for (xi, eta) in Q4_GP {
+                let (_, _, _, dj, d) = q4(x, y, xi, eta);
+                for i in 0..4 {
+                    ub[3 * i + 1] += (d[1][i] * m0[1] + d[0][i] * m0[2]) * dj;
+                    ub[3 * i + 2] -= (d[0][i] * m0[0] + d[1][i] * m0[2]) * dj;
+                }
+            }
+        }
+        let mut o = [0.0; 24];
+        for a in 0..self.k {
+            let l = [[0.0, 0.0, ub[3 * a]], [ub[3 * a + 1], ub[3 * a + 2], 0.0]];
+            for b in 0..2 { for j in 0..3 { for i in 0..3 { o[6 * a + 3 * b + j] += self.r[i][j] * l[b][i]; } } }
+        }
+        o
+    }
 }
 
 /// The derivatives of the area coordinates (over x, over y) and 2A.
-fn tri_bc(x: &[f64; 4], y: &[f64; 4]) -> ([f64; 3], [f64; 3], f64) {
+pub fn tri_bc(x: &[f64; 4], y: &[f64; 4]) -> ([f64; 3], [f64; 3], f64) {
     let a2 = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
     ([(y[1] - y[2]) / a2, (y[2] - y[0]) / a2, (y[0] - y[1]) / a2],
      [(x[2] - x[1]) / a2, (x[0] - x[2]) / a2, (x[1] - x[0]) / a2], a2)
@@ -373,7 +410,7 @@ const TRI_E: [(usize, usize); 3] = [(0, 1), (1, 2), (2, 0)];
 
 /// The midside translations of the 6-node triangle from the corner translations and drilling rotations (Allman):
 /// 12 × 9 (u1 v1 … u6 v6 from u v θz of every corner).
-fn allman_t(x: &[f64; 4], y: &[f64; 4]) -> [[f64; 9]; 12] {
+pub fn allman_t(x: &[f64; 4], y: &[f64; 4]) -> [[f64; 9]; 12] {
     let mut t = [[0.0; 9]; 12];
     for i in 0..3 { t[2 * i][3 * i] = 1.0; t[2 * i + 1][3 * i + 1] = 1.0; }
     let (xc, yc) = ((x[0] + x[1] + x[2]) / 3.0, (y[0] + y[1] + y[2]) / 3.0);
@@ -393,7 +430,7 @@ fn allman_t(x: &[f64; 4], y: &[f64; 4]) -> [[f64; 9]; 12] {
 
 /// The membrane strain matrix of the triangle at the area coordinates l (3 × 9), the row of the rotation
 /// ½(∂v/∂x − ∂u/∂y) and 2A.
-fn lst_bt(x: &[f64; 4], y: &[f64; 4], l: [f64; 3], t: &[[f64; 9]; 12]) -> ([[f64; 9]; 3], [f64; 9], f64) {
+pub fn lst_bt(x: &[f64; 4], y: &[f64; 4], l: [f64; 3], t: &[[f64; 9]; 12]) -> ([[f64; 9]; 3], [f64; 9], f64) {
     let (b, c, a2) = tri_bc(x, y);
     let (mut dx, mut dy) = ([0.0; 6], [0.0; 6]);
     for i in 0..3 { dx[i] = (4.0 * l[i] - 1.0) * b[i]; dy[i] = (4.0 * l[i] - 1.0) * c[i]; }
@@ -412,9 +449,9 @@ fn lst_bt(x: &[f64; 4], y: &[f64; 4], l: [f64; 3], t: &[[f64; 9]; 12]) -> ([[f64
     (o, r, a2)
 }
 
-type Dkt = [[f64; 3]; 4];
+pub type Dkt = [[f64; 3]; 4];
 
-fn dkt_coef(x: &[f64; 4], y: &[f64; 4]) -> Dkt {
+pub fn dkt_coef(x: &[f64; 4], y: &[f64; 4]) -> Dkt {
     let mut c = [[0.0; 3]; 4];
     for (m, (i, j)) in [(1, 2), (2, 0), (0, 1)].into_iter().enumerate() {         // edges 23, 31, 12 (k = 4, 5, 6)
         let (dx, dy) = (x[i] - x[j], y[i] - y[j]);
@@ -425,7 +462,7 @@ fn dkt_coef(x: &[f64; 4], y: &[f64; 4]) -> Dkt {
 }
 
 /// The curvature matrix of DKT (Batoz, Bathe, Ho 1980) at (ξ, η) – 3 × 9 and 2A; DOF w, θx, θy of every corner.
-fn dkt_b(x: &[f64; 4], y: &[f64; 4], xi: f64, eta: f64, c: &Dkt) -> ([[f64; 9]; 3], f64) {
+pub fn dkt_b(x: &[f64; 4], y: &[f64; 4], xi: f64, eta: f64, c: &Dkt) -> ([[f64; 9]; 3], f64) {
     let [[p4, p5, p6], [q4, q5, q6], [r4, r5, r6], [t4, t5, t6]] = *c;
     let (a, b) = (1.0 - 2.0 * xi, 1.0 - 2.0 * eta);
     let s = xi + eta;
@@ -480,17 +517,17 @@ fn drilling<const N: usize>(km: &mut Sq<N>, r: &[f64; N], w: f64) {
 }
 
 const G2: f64 = 0.577_350_269_189_625_8;
-const Q4_GP: [(f64, f64); 4] = [(-G2, -G2), (G2, -G2), (G2, G2), (-G2, G2)];
+pub const Q4_GP: [(f64, f64); 4] = [(-G2, -G2), (G2, -G2), (G2, G2), (-G2, G2)];
 const Q4_N: [(f64, f64); 4] = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)];
 
-fn inv2(j: &Sq<2>) -> Sq<2> {
+pub fn inv2(j: &Sq<2>) -> Sq<2> {
     let d = j[0][0] * j[1][1] - j[0][1] * j[1][0];
     [[j[1][1] / d, -j[0][1] / d], [-j[1][0] / d, j[0][0] / d]]
 }
 
 /// N, dN (∂ξ, ∂η), J, det J, ∂N/∂(x, y) of the bilinear quadrilateral.
 #[allow(clippy::type_complexity)]
-fn q4(x: &[f64; 4], y: &[f64; 4], xi: f64, eta: f64) -> ([f64; 4], [[f64; 4]; 2], Sq<2>, f64, [[f64; 4]; 2]) {
+pub fn q4(x: &[f64; 4], y: &[f64; 4], xi: f64, eta: f64) -> ([f64; 4], [[f64; 4]; 2], Sq<2>, f64, [[f64; 4]; 2]) {
     let (mut n, mut dn, mut j, mut d) = ([0.0; 4], [[0.0; 4]; 2], [[0.0; 2]; 2], [[0.0; 4]; 2]);
     for (i, (a, b)) in Q4_N.into_iter().enumerate() {
         n[i] = 0.25 * (1.0 + a * xi) * (1.0 + b * eta);

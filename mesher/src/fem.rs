@@ -252,6 +252,53 @@ impl Pat {
     }
 }
 
+/// A piece of a contact: the quadratic triangle of one part (nodes 0–5: corners, then the middles of 01, 12, 20) and the same one of the other part
+/// (6–11) at the same place; the axes – the normal from the first part to the second one, two tangents; the stiffness along the normal
+/// and across it [kPa/m], the area. Fem holds it as an elastic layer (both directions); the law – sim.rs.
+#[derive(Clone)]
+pub struct Touch { pub n: [u32; 12], pub q: Sq<3>, pub kn: f64, pub kt: f64, pub a: f64 }
+pub const TQ: usize = 6;
+/// The points of a triangle exact to the degree 4: the functions of the six nodes, the weights (their sum 1).
+pub fn touch_points() -> [([f64; 6], f64); TQ] {
+    let (a, wa, b, wb) = (0.445_948_490_915_965, 0.223_381_589_678_011, 0.091_576_213_509_771, 0.109_951_743_655_322);
+    std::array::from_fn(|i| {
+        let (c, w) = if i < 3 { (a, wa) } else { (b, wb) };
+        let mut l = [c; 3];
+        l[i % 3] = 1.0 - 2.0 * c;
+        ([l[0] * (2.0 * l[0] - 1.0), l[1] * (2.0 * l[1] - 1.0), l[2] * (2.0 * l[2] - 1.0), 4.0 * l[0] * l[1], 4.0 * l[1] * l[2], 4.0 * l[2] * l[0]], w)
+    })
+}
+impl Touch {
+    /// The displacement of the second part less that of the first one, in the axes, at the point with the functions f.
+    pub fn jump(&self, u: &[f64], f: &[f64; 6]) -> V3 {
+        let mut d = [0.0; 3];
+        for i in 0..6 { for c in 0..3 { d[c] += f[i] * (u[6 * self.n[i + 6] as usize + c] - u[6 * self.n[i] as usize + c]); } }
+        std::array::from_fn(|r| (0..3).map(|c| self.q[r][c] * d[c]).sum())
+    }
+    /// v += the forces of the stresses t (in the axes) at the point: on the second part, against – on the first one.
+    pub fn put(&self, v: &mut [f64], f: &[f64; 6], w: f64, t: &V3) {
+        let g: V3 = std::array::from_fn(|c| w * self.a * (0..3).map(|r| self.q[r][c] * t[r]).sum::<f64>());
+        for i in 0..6 { for c in 0..3 { v[6 * self.n[i + 6] as usize + c] += f[i] * g[c]; v[6 * self.n[i] as usize + c] -= f[i] * g[c]; } }
+    }
+    /// The matrix of the layer with the stiffness d(point) in the axes.
+    pub fn k(&self, d: impl Fn(usize) -> Sq<3>) -> Box<[Sq<3>; 36]> {
+        let mut o = Box::new([[[0.0; 3]; 3]; 36]);
+        for (p, (f, w)) in touch_points().iter().enumerate() {
+            let d = d(p);
+            let mut g = [[0.0; 3]; 3];
+            for r in 0..3 { for c in 0..3 { for i in 0..3 { for j in 0..3 { g[r][c] += w * self.a * self.q[i][r] * d[i][j] * self.q[j][c]; } } } }
+            // (a node common to both parts – the end of the contact – does not move apart)
+            let f: [f64; 6] = std::array::from_fn(|i| if self.n[i] == self.n[i + 6] { 0.0 } else { f[i] });
+            for i in 0..6 { for j in 0..6 { for r in 0..3 { for c in 0..3 { o[6 * i + j][r][c] += f[i] * f[j] * g[r][c]; } } } }
+        }
+        o
+    }
+}
+/// v += the matrices of the contacts (numbers in ts, blocks of Touch::k).
+pub fn add_touch(pat: &Pat, v: &mut [f64], ts: &[&Touch], ke: &[Box<[Sq<3>; 36]>]) {
+    pat.scatter(v, ts.len(), 3, |e| &ts[e].n[..], |e, a, b, r, c| { let x = ke[e][6 * (a % 6) + b % 6][r][c]; if (a < 6) == (b < 6) { x } else { -x } });
+}
+
 /// The model: nodes, bars (nodes, data, local stiffness, transformation), shells (nodes, data, axes), solids (nodes, Lamé
 /// constants), the held DOF, springs, the pattern and the factorisation of the matrix.
 #[derive(Clone)]
@@ -266,6 +313,7 @@ pub struct Fem {
     /// joints of two nodes at one place: the stiffness between them (global)
     pub jn: Vec<[u32; 2]>,
     pub jk: Vec<Sq<6>>,
+    pub touch: Vec<Touch>,
     pub sn: Vec<[u32; 4]>,
     pub sp: Vec<ShellP>,
     pub sg: Vec<ShellG>,
@@ -277,8 +325,14 @@ pub struct Fem {
     pub llt: Option<Llt>,
     /// free DOF of the pattern with no stiffness now (a node of a broken bar): held
     pub dead: Vec<bool>,
+    /// free DOF of the pattern held by a support now (stages of construction; empty – none)
+    pub held: Vec<bool>,
     pub ready: bool,
 }
+
+/// The free strains of the elements (Fem::warm).
+#[derive(Clone, Default)]
+pub struct Warm { pub b: Vec<[f64; 12]>, pub s: Vec<[f64; 24]>, pub t: Vec<[f64; 10]> }
 
 pub fn shell_nodes(n: &[u32; 4]) -> &[u32] { if n[3] == NONE { &n[..3] } else { &n[..] } }
 
@@ -320,11 +374,11 @@ pub fn jacobi6(mut a: [[f64; 6]; 6]) -> ([f64; 6], [[f64; 6]; 6]) {
 impl Fem {
     #[allow(clippy::too_many_arguments)]
     pub fn new(x: Vec<V3>, bn: Vec<[u32; 2]>, bars: Vec<Bar>, sn: Vec<[u32; 4]>, sp: Vec<ShellP>, tn: Vec<[u32; 10]>,
-               tm: Vec<(f64, f64)>, fix: Vec<bool>, spring: Vec<f64>, rel: Vec<[f64; 12]>, jn: Vec<[u32; 2]>, jk: Vec<Sq<6>>) -> Result<Fem, String> {
+               tm: Vec<(f64, f64)>, fix: Vec<bool>, spring: Vec<f64>, rel: Vec<[f64; 12]>, jn: Vec<[u32; 2]>, jk: Vec<Sq<6>>, touch: Vec<Touch>) -> Result<Fem, String> {
         let nn = x.len();
         if bn.len() != bars.len() || sn.len() != sp.len() || tn.len() != tm.len() || fix.len() != 6 * nn || spring.len() != 6 * nn
             || !(rel.is_empty() || rel.len() == bars.len()) || jn.len() != jk.len()
-            || bn.iter().flatten().chain(jn.iter().flatten()).chain(tn.iter().flatten()).any(|&i| i as usize >= nn)
+            || bn.iter().flatten().chain(jn.iter().flatten()).chain(tn.iter().flatten()).chain(touch.iter().flat_map(|t| &t.n)).any(|&i| i as usize >= nn)
             || sn.iter().any(|n| shell_nodes(n).iter().any(|&i| i as usize >= nn)) {
             return Err("błędny opis modelu".into());
         }
@@ -341,14 +395,15 @@ impl Fem {
         // an axial bar without an offset couples the translations only
         let (mut e3, mut e6): (Vec<&[u32]>, Vec<&[u32]>) = (tn.iter().map(|n| &n[..]).collect(), Vec::new());
         for (b, n) in bars.iter().zip(&bn) { if b.axial && b.off == [0.0; 3] { e3.push(n) } else { e6.push(n) } }
-        for n in &jn { e6.push(n); }
+        for (n, k) in jn.iter().zip(&jk) { if k[3..].iter().flatten().all(|&v| v == 0.0) { e3.push(n) } else { e6.push(n) } }
+        for t in &touch { e3.push(&t.n); }
         for n in &sn { e6.push(shell_nodes(n)); }
         let mut act: Vec<bool> = spring.iter().map(|&k| k != 0.0).collect();
         for (el, m) in [(&e3, 3), (&e6, 6)] { for e in el { for &i in *e { for c in 0..m { act[6 * i as usize + c] = true; } } } }
         for d in 0..6 * nn { act[d] &= !fix[d]; }
         let pat = Arc::new(Pat::new(nn, &act, &e3, &e6));
         let dead = vec![false; pat.n];
-        Ok(Fem { x, bn, bars, kl, t, hc, jn, jk, sn, sp, sg, tn, tm, fix, spring, pat, llt: None, dead, ready: false })
+        Ok(Fem { x, bn, bars, kl, t, hc, jn, jk, touch, sn, sp, sg, tn, tm, fix, spring, pat, llt: None, dead, held: Vec::new(), ready: false })
     }
 
     pub fn tet_x(&self, e: usize) -> [V3; 10] { self.tn[e].map(|i| self.x[i as usize]) }
@@ -373,7 +428,9 @@ impl Fem {
     }
 
     /// The values of the stiffness matrix of the shells, solids and springs (the linear part without the bars).
-    pub fn values(&self) -> Vec<f64> {
+    pub fn values(&self) -> Vec<f64> { self.values_with(|_| None) }
+    /// As values, the shells with own membrane and bending matrices sk(e).
+    pub fn values_with(&self, sk: impl Fn(usize) -> Option<(Sq<3>, Sq<3>)> + Sync) -> Vec<f64> {
         let _s = stage("fem: stiffness");
         let mut v = vec![0.0; self.pat.idx.len()];
         const CH: usize = 8192;
@@ -383,10 +440,14 @@ impl Fem {
         }
         for (c, s) in self.sn.chunks(CH / 2).enumerate() {
             let o = c * CH / 2;
-            let ke: Vec<Sq<24>> = (0..s.len()).into_par_iter().map(|e| self.sg[o + e].stiff(&self.sp[o + e], None)).collect();
+            let ke: Vec<Sq<24>> = (0..s.len()).into_par_iter().map(|e| { let (dm, db) = sk(o + e).unzip(); self.sg[o + e].stiff_ab(&self.sp[o + e], dm, db) }).collect();
             self.pat.scatter(&mut v, s.len(), 6, |e| shell_nodes(&s[e]), |e, a, b, r, q| ke[e][6 * a + r][6 * b + q]);
         }
         self.pat.scatter(&mut v, self.jn.len(), 6, |e| &self.jn[e][..], |e, a, b, r, c| if a == b { self.jk[e][r][c] } else { -self.jk[e][r][c] });
+        if !self.touch.is_empty() {
+            let ke: Vec<_> = self.touch.par_iter().map(|t| t.k(|_| [[t.kn, 0.0, 0.0], [0.0, t.kt, 0.0], [0.0, 0.0, t.kt]])).collect();
+            add_touch(&self.pat, &mut v, &self.touch.iter().collect::<Vec<_>>(), &ke);
+        }
         for (k, &d) in self.pat.free.iter().enumerate() { v[self.pat.ptr[k]] += self.spring[d as usize]; }
         v
     }
@@ -412,10 +473,12 @@ impl Fem {
             if let Some(&a) = ns.first() { for &b in &ns[1..] { let (ra, rb) = (root(up, a), root(up, b)); if ra != rb { up[ra as usize] = rb; } } }
         };
         let mut used = vec![false; nn];
-        for n in &self.bn { join(&mut up, n); for &i in n { used[i as usize] = true; } }
-        for n in &self.sn { let s = shell_nodes(n); join(&mut up, s); for &i in s { used[i as usize] = true; } }
-        for n in &self.tn { join(&mut up, n); for &i in n { used[i as usize] = true; } }
-        for n in &self.jn { join(&mut up, n); for &i in n { used[i as usize] = true; } }
+        // (an element without a stiffness – not there in this stage of the construction)
+        for (n, k) in self.bn.iter().zip(&self.kl) { if k.iter().flatten().any(|&v| v != 0.0) { join(&mut up, n); for &i in n { used[i as usize] = true; } } }
+        for (n, p) in self.sn.iter().zip(&self.sp) { if p.e != 0.0 { let s = shell_nodes(n); join(&mut up, s); for &i in s { used[i as usize] = true; } } }
+        for (n, m) in self.tn.iter().zip(&self.tm) { if *m != (0.0, 0.0) { join(&mut up, n); for &i in n { used[i as usize] = true; } } }
+        for (n, k) in self.jn.iter().zip(&self.jk) { if k.iter().flatten().any(|&v| v != 0.0) { join(&mut up, n); for &i in n { used[i as usize] = true; } } }
+        for t in &self.touch { if t.kn != 0.0 { join(&mut up, &t.n); } }
         let mut part = vec![NONE; nn];
         let mut np = 0usize;
         let mut rid = vec![NONE; nn];
@@ -521,6 +584,10 @@ impl Fem {
     pub fn stabilise(&mut self, v: &mut [f64], all: bool) {
         let _s = stage("fem: stabilise");
         let p = &self.pat;
+        if !self.held.is_empty() {
+            let h = &self.held;
+            for j in 0..p.n { for q in p.ptr[j]..p.ptr[j + 1] { if h[j] || h[p.idx[q]] { v[q] = 0.0; } } }
+        }
         let d = |k: usize| v[p.ptr[k]].abs();
         // the joints are stiffer than the structure by orders – the scale is that of the elements
         let mut jd = vec![0.0; if self.jn.is_empty() { 0 } else { 6 * self.x.len() }];
@@ -589,6 +656,9 @@ impl Fem {
                 for r_ in 0..6 { let f: f64 = (0..6).map(|c| k[r_][c] * (u[a + c] - u[b + c])).sum(); r[a + r_] += f; r[b + r_] -= f; }
             }
         }
+        for t in &self.touch {
+            if h(&t.n) { for (f, w) in touch_points() { let d = t.jump(u, &f); t.put(&mut r, &f, w, &[t.kn * d[0], t.kt * d[1], t.kt * d[2]]); } }
+        }
         for b in 0..self.bars.len() { if h(&self.bn[b]) { self.bar_add(&mut r, b, &bf(b), 1.0); } }
         for d in 0..r.len() { r[d] = if self.fix[d] { r[d] - f[d] } else { 0.0 } - self.spring[d] * u[d]; }
         r
@@ -622,6 +692,110 @@ impl Fem {
         }).collect();
         for (e, w) in w.iter().enumerate() { for n in 0..10 { f[6 * self.tn[e][n] as usize + 2] -= w[n]; } }
         (f, fl)
+    }
+
+    /// Free strains: per bar the strain, the curvatures (the warmer side at +z, at +y: strain / m); per shell the strain, the curvature (the warmer face at +z); per
+    /// solid the strain at its nodes – as the displacements the elements would take when nothing held them (a bar, a shell – local axes).
+    pub fn warm(&self, tb: &[V3], ts: &[[f64; 2]], tt: &[[f64; 10]]) -> Warm {
+        Warm {
+            b: tb.iter().zip(&self.bars).map(|(t, b)| {
+                let l = b.l;
+                let mut o = [0.0; 12];
+                (o[6], o[8], o[10], o[7], o[11]) = (t[0] * l, -t[1] * l * l / 2.0, t[1] * l, -t[2] * l * l / 2.0, -t[2] * l);
+                o
+            }).collect(),
+            s: ts.iter().zip(&self.sg).map(|(t, g)| {
+                let mut o = [0.0; 24];
+                for a in 0..g.k {
+                    let (x, y) = (g.x[a], g.y[a]);
+                    o[6 * a..6 * a + 5].copy_from_slice(&[t[0] * x, t[0] * y, -t[1] * (x * x + y * y) / 2.0, -t[1] * y, t[1] * x]);
+                }
+                o
+            }).collect(),
+            t: tt.to_vec(),
+        }
+    }
+    /// The nodal forces of the pressure of water p in the pores (at the nodes of every solid; tension of the soil skeleton +): on the skeleton from inside, on the outer
+    /// faces with all nodes in open – that of the water beside them; between parts in contact it presses both of them apart. g – the weight added where p > 0.
+    pub fn pore(&self, p: &[[f64; 10]], g: &[f64], open: &[bool]) -> Vec<f64> {
+        const FACE: [[usize; 6]; 4] = [[0, 1, 2, 4, 5, 6], [0, 3, 1, 7, 9, 4], [1, 3, 2, 9, 8, 5], [2, 3, 0, 8, 7, 6]];
+        let mut f = vec![0.0; 6 * self.x.len()];
+        let key = |n: [u32; 3]| { let mut n = n; n.sort_unstable(); n };
+        let mut outer: std::collections::HashMap<[u32; 3], (usize, usize)> = std::collections::HashMap::new();
+        for (e, n) in self.tn.iter().enumerate() { for (k, c) in FACE.iter().enumerate() {
+            let q = key([n[c[0]], n[c[1]], n[c[2]]]);
+            if outer.remove(&q).is_none() { outer.insert(q, (e, k)); }
+        } }
+        let part: Vec<[V3; 10]> = p.par_iter().enumerate().map(|(e, d)| {
+            let mut q = [[0.0; 3]; 10];
+            if d.iter().all(|&v| v == 0.0) { return q; }
+            let x = self.tet_x(e);
+            for (i, dn) in tab().gp.iter().enumerate() {
+                let (b, dj) = tet_grad(&x, dn);
+                let v = (0..10).map(|n| tab().n[i][n] * d[n]).sum::<f64>();
+                let w = dj.abs() / 24.0;
+                for n in 0..10 { for c in 0..3 { q[n][c] += w * v * b[n][c]; } if v > 0.0 { q[n][2] -= w * g[e] * tab().n[i][n]; } }
+            }
+            q
+        }).collect();
+        for (e, q) in part.iter().enumerate() { for n in 0..10 { for c in 0..3 { f[6 * self.tn[e][n] as usize + c] += q[n][c]; } } }
+        // the pressure on a face from outside; to – the nodes of the other part it presses
+        let mut press = |e: usize, k: usize, to: Option<[u32; 6]>| {
+            let c = FACE[k];
+            let n = c.map(|i| self.tn[e][i]);
+            let x = n.map(|i| self.x[i as usize]);
+            let mut a = crate::geom::cross(crate::geom::sub(x[1], x[0]), crate::geom::sub(x[2], x[0])).map(|v| 0.5 * v);
+            let inside = self.x[self.tn[e][6 - c[0] - c[1] - c[2]] as usize];
+            if crate::geom::dot(a, crate::geom::sub(inside, x[0])) > 0.0 { a = a.map(|v| -v); }
+            for (h, w) in touch_points() {
+                let v: f64 = w * (0..6).map(|i| h[i] * p[e][c[i]]).sum::<f64>();
+                for i in 0..6 { for d in 0..3 { f[6 * n[i] as usize + d] -= v * h[i] * a[d]; if let Some(t) = &to { f[6 * t[i] as usize + d] += v * h[i] * a[d]; } } }
+            }
+        };
+        for t in &self.touch {
+            for s in [0, 6] {
+                let (a, b): ([u32; 6], [u32; 6]) = (std::array::from_fn(|i| t.n[s + i]), std::array::from_fn(|i| t.n[6 - s + i]));
+                let Some((e, k)) = outer.remove(&key([a[0], a[1], a[2]])) else { continue };
+                let to = FACE[k].map(|i| { let j = self.tn[e][i]; b[a.iter().position(|&v| v == j).unwrap_or(0)] });
+                press(e, k, Some(to));
+            }
+        }
+        let mut left: Vec<(usize, usize)> = outer.into_values().filter(|&(e, k)| FACE[k].iter().all(|&i| open[self.tn[e][i] as usize])).collect();
+        left.sort_unstable();
+        for (e, k) in left { press(e, k, None); }
+        f
+    }
+    /// The size of the forces of the free strains held (all elements).
+    pub fn warm_norm(&self, w: &Warm) -> f64 { self.warm_force(w).0.iter().map(|v| v * v).sum::<f64>().sqrt() }
+    /// The forces of the free strains held: the nodal forces, those of the bars (local ends), of the shells (×8), the stresses of the solids at their nodes.
+    #[allow(clippy::type_complexity)]
+    pub fn warm_force(&self, w: &Warm) -> (Vec<f64>, Vec<[f64; 12]>, Vec<[f64; 8]>, Vec<[f64; 60]>) {
+        let mut f = vec![0.0; 6 * self.x.len()];
+        let b: Vec<[f64; 12]> = w.b.iter().enumerate().map(|(b, d)| mul(&self.kl[b], d)).collect();
+        for (k, v) in b.iter().enumerate() { if *v != [0.0; 12] { self.bar_add(&mut f, k, v, 1.0); } }
+        let s: Vec<([f64; 24], [f64; 8])> = w.s.par_iter().enumerate().map(|(e, d)| {
+            let (g, p) = (&self.sg[e], &self.sp[e]);
+            if *d == [0.0; 24] || p.e == 0.0 { return ([0.0; 24], [0.0; 8]); }
+            let mut u = [0.0; 24];
+            for b in 0..2 * g.k { for i in 0..3 { for j in 0..3 { u[3 * b + j] += g.r[i][j] * d[3 * b + i]; } } }
+            (mul(&g.stiff(p, None), &u), g.forces(p, &u, None).0)
+        }).collect();
+        for (e, (q, _)) in s.iter().enumerate() { for (a, &i) in shell_nodes(&self.sn[e]).iter().enumerate() { for c in 0..6 { f[6 * i as usize + c] += q[6 * a + c]; } } }
+        let t: Vec<([V3; 10], [f64; 60])> = w.t.par_iter().enumerate().map(|(e, d)| {
+            let (mut q, mut o) = ([[0.0; 3]; 10], [0.0; 60]);
+            let k = 3.0 * self.tm[e].0 + 2.0 * self.tm[e].1;
+            if *d == [0.0; 10] || k == 0.0 { return (q, o); }
+            let x = self.tet_x(e);
+            for (p, dn) in tab().gp.iter().enumerate() {
+                let (g, dj) = tet_grad(&x, dn);
+                let v = k * dj / 24.0 * (0..10).map(|n| tab().n[p][n] * d[n]).sum::<f64>();
+                for n in 0..10 { for c in 0..3 { q[n][c] += v * g[n][c]; } }
+            }
+            for n in 0..10 { for c in 0..3 { o[6 * n + c] = k * d[n]; } }
+            (q, o)
+        }).collect();
+        for (e, (q, _)) in t.iter().enumerate() { for n in 0..10 { for c in 0..3 { f[6 * self.tn[e][n] as usize + c] += q[n][c]; } } }
+        (f, b, s.into_iter().map(|s| s.1).collect(), t.into_iter().map(|t| t.1).collect())
     }
 
     /// The end forces of the bars (less the equivalent loads fl), the forces of the shells (8 each), the stresses of the

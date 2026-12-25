@@ -20,7 +20,7 @@ OWN = "Własny"                                        # the last family of the 
 SOILS = "Grunty"
 FAMILY_ORDER = ("Beton", "Stal", "Drewno", "Mur", "Aluminium", SOILS)
 MARK_KEYS = ("rodzina", "nazwa", "profil", "symbol", "met", "ID", "IL", "kons", "wilg", "woda", "M0", "M", "E", "v",
-             "ft", "fy", "gamma", "opis")
+             "ft", "fy", "gamma", "phi", "c", "psi", "gsat", "bezodp", "cu", "opis")
 
 
 class MatError(ValueError):
@@ -121,9 +121,10 @@ class Library:
             return
         name = m.get("nazwa") or it["name"]
         if fam == SOILS and m.get("symbol") in SOIL_TYPES:
-            d = {k: (num(v) if k in ("ID", "IL", "M0", "M", "E", "v", "gamma", "ft") else v) for k, v in m.items()
+            d = {k: (num(v) if k in ("ID", "IL", "M0", "M", "E", "v", "gamma", "ft", "phi", "c", "psi", "gsat", "cu") else v) for k, v in m.items()
                  if k not in ("rodzina", "nazwa", "symbol")}
-            d["woda"] = str(m.get("woda", "")).lower() in ("tak", "1", "true")
+            for k in ("woda", "bezodp"):
+                d[k] = str(m.get(k, "")).lower() in ("tak", "1", "true")
             self.soils.setdefault(name, dict(sym=m["symbol"], **d))
             return
         E, nu, g = num(m.get("E")), num(m.get("v")), upper(it["value"])
@@ -306,6 +307,29 @@ def soil_params(g):
     gam_n = gam
     if g.get("woda"):
         gam = max(gam - 10.0, 0.0)
+    # the strength for the stability: own values (from the geotechnical report) before those of the standard
+    sphi, sc, spsi = num(g.get("phi")), num(g.get("c")), num(g.get("psi"), 0.0)
+    own_s = sphi is not None or sc is not None
+    if sphi is None:
+        sphi = phi
+    if sc is None:
+        sc = 0.0 if kind == "n" else cu
+    if sphi is not None and not 0 <= sphi < 60:
+        raise MatError("kąt tarcia wewnętrznego φ – od 0 do 60°")
+    if sc is not None and sc < 0:
+        raise MatError("spójność c – nie mniej niż 0")
+    if not 0 <= spsi <= max(sphi or 0.0, 0.0):
+        raise MatError("kąt dylatancji ψ – od 0 do φ")
+    # below the water table: saturated (the pores of the soil from ρs, wn, γ full of water)
+    gsat = num(g.get("gsat"))
+    if gsat is None:
+        e = rho_s * G_SOIL * (1 + wn / 100) / gam_n - 1 if rho_s and wn is not None and gam_n else None
+        gsat = max(gam_n, (rho_s * G_SOIL + e * 10.0) / (1 + e)) if e and e > 0 else gam_n
+    elif gsat < 10:
+        raise MatError("ciężar gruntu nasyconego γsr – co najmniej 10 kN/m³")
+    und = num(g.get("cu"))
+    if und is not None and und <= 0:
+        raise MatError("wytrzymałość bez odpływu cᵤ – większa od zera")
     # the primary and the secondary moduli: E0 = δ·M0, E = δ·M, β = M0/M = E0/E (no β in the standard for other soils)
     if kind == "o":
         mod = dict(M=val, E=E0) if met == "M" else dict(M0=M0, E0=E0)
@@ -313,7 +337,7 @@ def soil_params(g):
         m0 = beta * val if met == "M" else M0
         mod = dict(M0=m0, M=m0 / beta, E0=delta * m0, E=delta * m0 / beta)
     return dict(E=E0 * 1000.0, nu=nu, gamma=gam, M0=M0, M0n=M0n, E0=E0, gamma_n=gam_n, phi=phi, cu=cu, beta=beta,
-                delta=delta, kind=kind, met=met, kons=kons, notes=notes, name=name, rho_s=rho_s, wn=wn,
+                delta=delta, sphi=sphi, sc=sc, spsi=spsi, own_strength=own_s, gsat=gsat, undrained=bool(g.get("bezodp")), sund=und, kind=kind, met=met, kons=kons, notes=notes, name=name, rho_s=rho_s, wn=wn,
                 rho=gam_n / G_SOIL, mod=mod)
 
 
@@ -332,10 +356,15 @@ def soil_table(g):
             ("Wilgotność naturalna", "w<sub>n</sub>", q["wn"], 0, "%")]
     if g.get("woda"):
         phys.append(("Ciężar objętościowy bez wyporu", "γ", q["gamma_n"], 2, "kN/m³"))
-    strength = [("Kąt tarcia wewnętrznego", "φ", q["phi"], 1, "°"),
-                ("Współczynnik tarcia wewnętrznego", "tg φ", None if q["phi"] is None else math.tan(math.radians(q["phi"])),
-                 2, "–"),
-                ("Spójność", "c<sub>u</sub>", q["cu"], 1, "kPa")]
+    if g.get("bezodp"):
+        strength = [("Wytrzymałość bez odpływu wody", "c<sub>u</sub>", q["sund"], 1, "kPa")]
+    else:
+        strength = [("Kąt tarcia wewnętrznego", "φ", q["sphi"], 1, "°"),
+                    ("Współczynnik tarcia wewnętrznego", "tg φ", None if q["sphi"] is None else math.tan(math.radians(q["sphi"])),
+                     2, "–"),
+                    ("Spójność", "c", q["sc"], 1, "kPa"),
+                    ("Kąt dylatancji", "ψ", None if q["sphi"] is None else q["spsi"], 1, "°")]
+    strength.append(("Ciężar objętościowy poniżej zwierciadła wody", "γ<sub>sr</sub>", q["gsat"], 2, "kN/m³"))
     mods = [("Edometryczny moduł ściśliwości pierwotnej", "M<sub>0</sub>", m.get("M0"), None, "MPa"),
             ("Edometryczny moduł ściśliwości wtórnej", "M", m.get("M"), None, "MPa"),
             ("Moduł pierwotnego odkształcenia", "E<sub>0</sub>", m.get("E0"), None, "MPa"),
@@ -343,7 +372,7 @@ def soil_table(g):
     if q["met"] != "stan" and q["M0n"]:
         mods.append(("Moduł M0 z korelacji normy (do porównania)", "M<sub>0,PN</sub>", q["M0n"], None, "MPa"))
     out = [("Przyjęte do obliczeń", calc), ("Cechy fizyczne", phys), ("Odkształcalność", mods),
-           ("Wytrzymałość (nie wpływa na wynik – analiza sprężysta)", strength)]
+           ("Wytrzymałość (tylko do stateczności zbocza; statyka jest sprężysta)", strength)]
     return [(h, [r for r in rows if r[2] is not None]) for h, rows in out if any(r[2] is not None for r in rows)]
 
 

@@ -56,7 +56,7 @@ pub fn drift(n: [usize; 3], d: f64, u: &[[f32; 4]], flag: &[u8], e: &[f32], fall
         c[p][7] = if flag[p] & BED != 0 { fall as f32 } else { 0.0 };
     } } }
     let mut f = vec![1.0f32; m];
-    let mut go = |f: &mut [f32], back: bool| -> f32 {
+    let go = |f: &mut [f32], back: bool| -> f32 {
         let mut far = 0.0f32;
         for k in (0..n[2]).rev() { for jj in 0..n[1] {
             let j = if back { n[1] - 1 - jj } else { jj };

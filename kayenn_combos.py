@@ -10,6 +10,7 @@ What acts together:
                      together; category H (roofs) never together with snow or wind (3.3.2(1))
   snow, wind, temp.  one action each: only one case (or group of cases) at a time
   other variable     every case (or group) – an action of its own
+  arrangements       the divided imposed cases (kayenn_pattern) – also only in the zones of an arrangement: `pat` of a combination
   accidental         one case (group) at a time, only in the accidental combinations
 A combination list of a linear model needs only the combinations that can govern: those lying between others are left out
 (6.10a with γG,inf only; 6.10b with ξγG and no variable action)."""
@@ -47,7 +48,7 @@ SETS = {
 }
 RULES = {"ab": ("6.10a i 6.10b", "6.10AB"), "610": ("6.10", "6.10")}
 DEFAULT_SETS = ("str", "acc", "char", "freq", "quasi")
-MOST = 2000                                              # the longest list made
+MOST = 5000                                              # the longest list made
 XI_G = 1.15                                              # ξ γG,sup = 0.85 · 1.35 ≅ 1.15 (Table A1.2(B), note 2)
 
 
@@ -153,13 +154,17 @@ def generate(m):
     acc = _units([c for c in cases if K[c["name"]] == "X"])
     snow = {c["name"] for c in cases if kind(c) == "XS"}
     out, seen = [], set()
-    skip = {(x[0], tuple(sorted(x[1].items()))) for x in st["skip"]}
+    skip = {(x[0], tuple(sorted(x[1].items())), x[2] if len(x) > 2 else "") for x in st["skip"]}
+    part, lay = _arranged(m)
+    now = ""
     used = {c["name"] for c in m.get("combos") or () if not c.get("auto")}
     count = {}
 
     def put(ls, eq, f):
         f = {c["name"]: round(f[c["name"]], 4) for c in cases if round(f.get(c["name"], 0.0), 4)}
-        key = (ls, tuple(sorted(f.items())))
+        if now and not part & set(f):
+            return
+        key = (ls, tuple(sorted(f.items())), now)
         if not f or key in seen:
             return
         seen.add(key)
@@ -170,7 +175,7 @@ def generate(m):
             name = f"{SETS[ls][0]} {count[ls]}"
             if name not in used:
                 break
-        out.append(dict(name=name, f=f, ls=ls, eq=eq, auto=True))
+        out.append(dict(name=name, f=f, ls=ls, eq=eq, auto=True, **({"pat": now} if now else {})))
         if len(out) > MOST:
             raise ComboError(f"kombinacji jest ponad {MOST} – zmniejsz ich liczbę grupami albo rodzajem „pomiń”")
 
@@ -190,40 +195,55 @@ def generate(m):
                     put(ls, eq, {**g, **variable(s, lead, lambda p: q, lambda p: q * p[0])})
 
     for ls in st["sets"]:
-        if ls == "str" and st["rule"] == "ab":
-            for s in sels:
-                for g, k in permanent(1.35, 1.0):        # 6.10a
-                    if k:
-                        put(ls, "6.10a", {**g, **variable(s, -1, None, lambda p: 1.5 * p[0])})
-                for g, k in permanent(XI_G, 1.0):        # 6.10b
-                    for lead in range(len(s)):
-                        put(ls, "6.10b", {**g, **variable(s, lead, lambda p: 1.5, lambda p: 1.5 * p[0])})
-                    if not s and not k:
-                        put(ls, "6.10b", g)
-        elif ls == "str":
-            fundamental(ls, "6.10", 1.35, 1.0, 1.5)
-        elif ls == "equ":
-            fundamental(ls, "6.10", 1.1, 0.9, 1.5)
-        elif ls == "geo":
-            fundamental(ls, "6.10", 1.0, 1.0, 1.3)
-        elif ls == "acc":
-            for a in acc:
+        for now in ("", *lay):
+            if ls == "str" and st["rule"] == "ab":
                 for s in sels:
-                    names = {x for u in s for x in u}
-                    if set(a) & snow and (names & roof or any(K[x] == "S" for x in names)):
-                        continue                         # (the exceptional snow lies instead of the usual one)
+                    for g, k in permanent(1.35, 1.0):        # 6.10a
+                        if k:
+                            put(ls, "6.10a", {**g, **variable(s, -1, None, lambda p: 1.5 * p[0])})
+                    for g, k in permanent(XI_G, 1.0):        # 6.10b
+                        for lead in range(len(s)):
+                            put(ls, "6.10b", {**g, **variable(s, lead, lambda p: 1.5, lambda p: 1.5 * p[0])})
+                        if not s and not k:
+                            put(ls, "6.10b", g)
+            elif ls == "str":
+                fundamental(ls, "6.10", 1.35, 1.0, 1.5)
+            elif ls == "equ":
+                fundamental(ls, "6.10", 1.1, 0.9, 1.5)
+            elif ls == "geo":
+                fundamental(ls, "6.10", 1.0, 1.0, 1.3)
+            elif ls == "acc":
+                for a in acc:
+                    for s in sels:
+                        names = {x for u in s for x in u}
+                        if set(a) & snow and (names & roof or any(K[x] == "S" for x in names)):
+                            continue                         # (the exceptional snow lies instead of the usual one)
+                        for lead in range(max(len(s), 1)):
+                            put(ls, "6.11b", {**next(permanent(1.0, 1.0))[0], **{x: 1.0 for x in a},
+                                              **variable(s, lead, lambda p: p[1], lambda p: p[2])})
+            else:
+                for s in sels:
                     for lead in range(max(len(s), 1)):
-                        put(ls, "6.11b", {**next(permanent(1.0, 1.0))[0], **{x: 1.0 for x in a},
-                                          **variable(s, lead, lambda p: p[1], lambda p: p[2])})
-        else:
-            for s in sels:
-                for lead in range(max(len(s), 1)):
-                    g = next(permanent(1.0, 1.0))[0]
-                    first, rest, eq = dict(char=(lambda p: 1.0, lambda p: p[0], "6.14b"),
-                                           freq=(lambda p: p[1], lambda p: p[2], "6.15b"),
-                                           quasi=(lambda p: p[2], lambda p: p[2], "6.16b"))[ls]
-                    put(ls, eq, {**g, **variable(s, lead, first, rest)})
+                        g = next(permanent(1.0, 1.0))[0]
+                        first, rest, eq = dict(char=(lambda p: 1.0, lambda p: p[0], "6.14b"),
+                                               freq=(lambda p: p[1], lambda p: p[2], "6.15b"),
+                                               quasi=(lambda p: p[2], lambda p: p[2], "6.16b"))[ls]
+                        put(ls, eq, {**g, **variable(s, lead, first, rest)})
     return out
+
+
+def skipped(c):
+    """An automatic combination as an entry of the list of those left out."""
+    return [c["ls"], dict(c["f"])] + ([c["pat"]] if c.get("pat") else [])
+
+
+def _arranged(m):
+    """(the divided imposed cases, the keys of the arrangements)."""
+    if not (m.get("pattern") or {}).get("on"):
+        return set(), []
+    import kayenn_pattern as P
+    p = P.of(m)
+    return (set(P.divided(m)), list(p["layouts"])) if p else (set(), [])
 
 
 def update(m):
@@ -249,7 +269,7 @@ def remove(m, name):
     c = next(c for c in m["combos"] if c["name"] == name)
     m["combos"].remove(c)
     if c.get("auto"):
-        m["combo_auto"].setdefault("skip", []).append([c["ls"], dict(c["f"])])
+        m["combo_auto"].setdefault("skip", []).append(skipped(c))
 
 
 def rename(m, old, new):
@@ -259,12 +279,13 @@ def rename(m, old, new):
             f[new] = f.pop(old)
 
 
-def formula(c, cases, fmt):
-    """1,15 · Ciężar własny + 1,5 · Użytkowe; fmt – a number as a text."""
+def formula(c, cases, fmt, note=None):
+    """1,15 · Ciężar własny + 1,5 · Użytkowe; fmt – a number as a text; note – {case: a text after its name}."""
     out = ""
     for x in cases:
         v = float((c.get("f") or {}).get(x["name"]) or 0)
         if v:
-            t = x["name"] if abs(v) == 1 else f"{fmt(abs(v))} · {x['name']}"
+            n = x["name"] + (note or {}).get(x["name"], "")
+            t = n if abs(v) == 1 else f"{fmt(abs(v))} · {n}"
             out += (" − " if out else "−") + t if v < 0 else (" + " if out else "") + t
     return out

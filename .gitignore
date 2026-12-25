@@ -17,3 +17,6 @@ website/.env
 
 # validation: result files of the scripts
 validation/*_out.json
+
+# examples: the overview page with pictures (8 MB, made from the projects; kept locally)
+przyklady/przeglad.html

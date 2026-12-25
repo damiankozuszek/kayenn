@@ -25,9 +25,20 @@ VER = 2
 STRUCT = ("pręty", "płyty", "bryły")
 CLAD = "okładziny"
 SURF = ("płyty", CLAD)                                 # the surfaces that take loads
-ROLES_OF = {"line": ("pręty",), "face": ("płyty", CLAD, "otwory"), "solid": ("bryły",), "cyl": ("bryły",),
+WATER = "woda"                                         # a line – the water table of a soil section (the stability of a slope)
+TIE = "zbrojenie gruntu"                               # a line – a geosynthetic, a nail, an anchor of a soil section (the stability of a slope)
+ROLES_OF = {"line": ("pręty", WATER, TIE), "face": ("płyty", CLAD, "otwory"), "solid": ("bryły",), "cyl": ("bryły",),
             "brep": ("bryły",), "point": ()}
 OWN_KEYS = ("g", "p", "c", "role", "layer", "src", "key", "no", "own")       # not the properties of a role
+
+
+# assignments on places of the model beside the loads: {reference: …} – supports, refinement, the conditions of the flow of heat and water
+# ([{field, kind, side, v, h, eps, tab}] – kayenn_field). Beside them m["temps"]: {element: {case: [ΔT, the difference of the faces]}}
+MARKS = ("sup", "ref", "bc")
+
+
+def _marks(m):
+    return [k for k in MARKS if m.get(k)]
 
 
 def new_model(case="Ciężar własny"):
@@ -238,10 +249,37 @@ def hinge_places(m, i):
     return []
 
 
+def contact_places(m, i):
+    """Where the solid i can have a contact instead of a rigid connection: ["all" – its whole surface, "f1" …]."""
+    e = m["els"][i]
+    return ["all"] + [f"f{n}" for n in range(1, len(faces(e)) + 1)] if e.get("role") == "bryły" else []
+
+
+def contact(e, at):
+    """The contact given in the place at of a solid: {mu, gap [mm]}; None – none given there (a face – as the whole surface)."""
+    return (e.get("rel") or {}).get(at)
+
+
+def set_contact(m, i, at, v):
+    """The contact in a place of a solid: v – {mu, gap}, None – removed (a face follows the whole surface again)."""
+    e = m["els"][i]
+    rel = dict(e.get("rel") or {})
+    if v is None:
+        rel.pop(at, None)
+    else:
+        rel[at] = {k: float(v.get(k) or 0.0) for k in ("mu", "gap")}
+    if at == "all":                                      # (the whole surface – also the faces given before)
+        rel = {k: x for k, x in rel.items() if k == "all"}
+    if rel:
+        e["rel"] = rel
+    else:
+        e.pop("rel", None)
+
+
 def _clean_hinges(m):
     for i, e in m["els"].items():
         if e.get("rel"):
-            ok = {k for k, _ in hinge_places(m, i)}
+            ok = {k for k, _ in hinge_places(m, i)} | set(contact_places(m, i))
             e["rel"] = {k: v for k, v in e["rel"].items() if k in ok}
             if not e["rel"]:
                 del e["rel"]
@@ -415,6 +453,67 @@ def move_part(x, T):
         x.update(o=list(o), du=np.subtract(u, o).tolist(), dv=np.subtract(v, o).tolist())
 
 
+def _stage_refs(m, els=None, sup=None):
+    """The stages of construction (K.stage_states): every element i named there replaced by els(i) – a list, every support r – by sup(r)."""
+    for s in m.get("stages") or ():
+        for k, f in (("add", els), ("del", els), ("sup_add", sup), ("sup_del", sup)):
+            if f and s.get(k):
+                s[k] = list(dict.fromkeys(x for r in s[k] for x in f(r)))
+        if els and s.get("pull"):
+            s["pull"] = {x: v for i, v in s["pull"].items() for x in els(i)}
+
+
+def _clean_stages(m):
+    if not m.get("stages"):
+        return
+    names = {c["name"] for c in m["cases"]}
+    _stage_refs(m, lambda i: [i] if (m["els"].get(i) or {}).get("role") in STRUCT else [], lambda r: [r] if r in m["sup"] else [])
+    for s in m["stages"]:
+        s["cases"] = {k: v for k, v in (s.get("cases") or {}).items() if k in names}
+        s["off"] = [k for k in s.get("off") or () if k in names]
+        s["pull"] = {i: v for i, v in (s.get("pull") or {}).items() if m["els"][i]["role"] == "pręty"}
+
+
+def stage_states(m):
+    """What is there in every stage of construction (K.stage_states) – the numbers of the elements, the places of the supports."""
+    return K.stage_states(m.get("stages"), [i for i in ids(m) if m["els"][i].get("role") in STRUCT], list(m["sup"]))
+
+
+def new_stage(m, name=""):
+    """One more stage at the end; the first one – with the self weight."""
+    st = m.setdefault("stages", [])
+    used = {s["name"] for s in (*st, *m["cases"], *(m.get("combos") or ()))}     # (the results are found by their names)
+    n = len(st) + 1
+    while not name or name in used:
+        name = f"Etap {n}"
+        n += 1
+    w = weight_case(m)
+    st.append(dict(name=name, add=[], cases={w: 1.0} if w and not st else {}, off=[], sup_add=[], sup_del=[], pull={}, zero=False, **{"del": []}))
+    return st[-1]
+
+
+def stage_change(m, k, els=(), sup=(), on=None):
+    """The elements / supports in the stage k (from 0): on True – they come, False – they go, None – no change there."""
+    s = m["stages"][k]
+    for a, b, refs in (("add", "del", els), ("sup_add", "sup_del", sup)):
+        for r in refs:
+            for q in (a, b):
+                s[q] = [x for x in s.get(q) or () if x != r]
+            if on is not None:
+                s[a if on else b].append(r)
+
+
+def stage_load(m, k, case, v):
+    """The factor of a load case acting from the stage k on (0 – it does not act); kept as a change to the stage before."""
+    s, was = m["stages"][k], stage_states(m)[k - 1]["cases"].get(case) if k else None
+    s["cases"], s["off"] = dict(s.get("cases") or {}), [c for c in s.get("off") or () if c != case]
+    s["cases"].pop(case, None)
+    if v and v != was:
+        s["cases"][case] = float(v)
+    elif not v and was is not None:
+        s["off"].append(case)
+
+
 def _clean_parts(m):
     if m.get("parts"):
         def ok(x):
@@ -554,11 +653,75 @@ def canon(m, refs):
     return list(dict.fromkeys(at.get(_place(m, r), r) for r in refs))
 
 
+def joined(m, vals):
+    """Places with equal values that make one place: {reference: value (hashable)} → [[references]] in the order given – surfaces of one
+    plane with a common piece of the boundary; straight lines one after another (overlapping ones stay apart: their loads add up)."""
+    P = K.np
+    refs = list(vals)
+    up = {r: r for r in refs}
+
+    def root(a):
+        while up[a] != a:
+            up[a] = up[up[a]]
+            a = up[a]
+        return a
+
+    def side(d):
+        """A direction and its opposite – one."""
+        k = next((k for k in range(3) if abs(d[k]) > 1e-6), 0)
+        return -d if d[k] < 0 else d
+    key = lambda x, n: tuple(round(float(c), n) + 0.0 for c in x)
+    segs = {}
+    for r in refs:
+        q = ref_geo(m, r)
+        if q is None or q[0] not in ("line", "face"):
+            continue
+        if q[0] == "line":
+            if len(q[1]) != 2 or q[2]:
+                continue
+            what, L = ("line",), [q[1]]
+        else:
+            try:
+                n = side(P.asarray(K._plane(q[1][0])[1], float))
+            except Exception:                            # (no plane)
+                continue
+            what = ("face", key(n, 3), round(float(P.asarray(q[1][0][0], float) @ n), 2) + 0.0)
+            L = [(a, b) for lp in q[1] for a, b in zip(lp, list(lp[1:]) + [lp[0]])]
+        for a, b in L:
+            a, b = P.asarray(a, float), P.asarray(b, float)
+            l = float(P.linalg.norm(b - a))
+            if l < 1e-6:
+                continue
+            d = side((b - a) / l)
+            s, t = sorted((float(a @ d), float(b @ d)))
+            segs.setdefault((vals[r], what, key(d, 3), key(a - (a @ d) * d, 2)), []).append((s, t, r))
+    for (_, what, _, _), L in segs.items():
+        L.sort(key=lambda x: x[:2])
+        for i, (s, t, a) in enumerate(L):
+            for s2, t2, b in L[i + 1:]:
+                if s2 > t + 1e-3:
+                    break
+                common = min(t, t2) - s2
+                if common > 1e-3 if what[0] == "face" else common <= 1e-3:
+                    up[root(b)] = root(a)
+    out = {}
+    for r in refs:
+        out.setdefault(root(r), []).append(r)
+    return list(out.values())
+
+
+def bounded(m, refs):
+    """The plates with every edge among the references (edges chosen instead of the plates)."""
+    at = {_place(m, r) for r in refs} - {None}
+    return [i for i in ids(m) if m["els"][i].get("role") in ("płyty", CLAD) and m["els"][i]["g"] == "face" and
+            all(_spot(q) in at for q, _ in edges(m["els"][i]))] if at else []
+
+
 def remove(m, which, remember=True):
     """Elements removed with everything assigned to them; an assignment on a point or an edge shared with an element that
     stays – moved to it. remember – the entities of the drawing do not come back when it is read again."""
     which = {i for i in which if i in m["els"]}
-    used = set(m["sup"]) | set(m["ref"]) | {x["on"] for x in m["loads"]}
+    used = {r for k in _marks(m) for r in m[k]} | {x["on"] for x in m["loads"]}
     lost = {r: _place(m, r) for r in used if parse_ref(r)[0] in which}
     for i in which:
         e = m["els"].pop(i)
@@ -570,12 +733,13 @@ def remove(m, which, remember=True):
     if any(v is not None for v in lost.values()):
         at = places(m)
         to = {r: at[v] for r, v in lost.items() if v in at}
-        for k in ("sup", "ref"):
+        for k in _marks(m):
             for r, n in to.items():
                 if r in m[k]:
                     m[k].setdefault(n, m[k][r])
         for x in m["loads"]:
             x["on"] = to.get(x["on"], x["on"])
+        _stage_refs(m, sup=lambda r: [to.get(r, r)])
     clean(m)
 
 
@@ -587,14 +751,20 @@ def clean(m):
         if ref not in ok:
             ok[ref] = ref_geo(m, ref) is not None
         return ok[ref]
-    m["sup"] = {r: v for r, v in m["sup"].items() if good(r)}
-    m["ref"] = {r: v for r, v in m["ref"].items() if good(r)}
+    for k in _marks(m):
+        m[k] = {r: v for r, v in m[k].items() if good(r)}
     m["loads"] = [x for x in m["loads"] if good(x["on"])]
+    if m.get("temps"):
+        m["temps"] = {i: v for i, v in m["temps"].items() if i in m["els"]}
     for g in m["groups"]:
         g["els"] = [i for i in g["els"] if i in m["els"]]
     m["groups"] = [g for g in m["groups"] if g["els"]]
     _clean_hinges(m)
     _clean_parts(m)
+    _clean_stages(m)
+    if m.get("rc"):
+        from kayenn_rc import clean as clean_rc
+        clean_rc(m)
 
 
 def set_role(m, which, role):
@@ -873,18 +1043,19 @@ def _own(e):
 
 
 def _used(m):
-    return list(dict.fromkeys(list(m["sup"]) + list(m["ref"]) + [x["on"] for x in m["loads"]]))
+    return list(dict.fromkeys([r for k in _marks(m) for r in m[k]] + [x["on"] for x in m["loads"]]))
 
 
 def _rename(m, to):
     """The assignments put on other references (two of them in one place – the first support / refinement stays)."""
-    for k in ("sup", "ref"):
+    for k in _marks(m):
         out = {}
         for r, v in m[k].items():
             out.setdefault(to.get(r, r), v)
         m[k] = out
     for x in m["loads"]:
         x["on"] = to.get(x["on"], x["on"])
+    _stage_refs(m, sup=lambda r: [to.get(r, r)])
 
 
 def normalize(m):
@@ -1002,6 +1173,12 @@ def transform(m, els, T):
         _own(e)
     for x in parts(m, on=mine):
         move_part(x, T)
+    for b in (m.get("rc") or {}).get("bars") or ():       # (the bars of an area go with their plates)
+        if b.get("p") and set(b["on"]) <= mine:
+            b["p"] = _apply(T, b["p"])
+    if m.get("rc") and set(m["rc"]["els"]) <= mine:      # (the spans – with all the designed plates)
+        for x in m["rc"]["spans"]:
+            x["p"] = _apply(T, x["p"])
     normalize(m)
     return els
 
@@ -1027,7 +1204,7 @@ def copy(m, els, Ts):
         w = (i, f"/{s}{n}" if s else "") if i in mine else at.get(_place(m, r))
         if w is not None:
             marks.append((r, w))
-    sup, ref, loads = dict(m["sup"]), dict(m["ref"]), list(m["loads"])
+    marked, loads = {k: dict(m[k]) for k in _marks(m)}, list(m["loads"])
     out, todo, own_parts = [], [], []
     for T in Ts:
         num = {}
@@ -1040,10 +1217,13 @@ def copy(m, els, Ts):
                 continue
             have_el.add(q)
             num[i] = add(m, e)
+            if i in (m.get("temps") or {}):
+                m["temps"][num[i]] = json.loads(json.dumps(m["temps"][i]))
             for lst, was in ing:
                 if i in was:
                     lst.append(num[i])
         out += num.values()
+        _stage_refs(m, lambda i: [i, num[i]] if i in num else [i])     # (a copy – in the stages of its original)
         for i in num:                                    # (the copy of a cladding – on the copies of its chosen bars)
             _clad_bars(m["els"][num[i]], lambda b: [num[b]] if b in num else [])
         todo += [(r, num[i] + s) for r, (i, s) in marks if i in num]
@@ -1059,10 +1239,11 @@ def copy(m, els, Ts):
     seen = set()
     for r, n in todo:
         n = name(n)
-        if r in sup:
-            m["sup"].setdefault(n, json.loads(json.dumps(sup[r])))
-        if r in ref:
-            m["ref"].setdefault(n, dict(ref[r]))
+        for k, was in marked.items():
+            if r in was:
+                m[k].setdefault(n, json.loads(json.dumps(was[r])))
+                if k == "sup":
+                    _stage_refs(m, sup=lambda q: [q, n] if q == r else [q])
         for k, x in enumerate(loads):
             if x["on"] == r and (n, x["case"]) not in have and (n, k) not in seen:
                 seen.add((n, k))
@@ -1113,7 +1294,7 @@ def replace(m, i, pieces):
     assignments go to every piece, those of its edges and points – to the pieces they lie on."""
     e, tol = m["els"][i], _tol(m)
     subs = [(r, ref_geo(m, r)) for r in _used(m) if parse_ref(r)[0] == i]
-    sup, ref, loads = m["sup"], m["ref"], m["loads"]
+    marked, loads = {k: m[k] for k in _marks(m)}, m["loads"]
     base = {k: v for k, v in e.items() if k not in ("p", "key", "no", "own", "src", "c", "rel")}
     old, rel, mine = dict(e), e.pop("rel", None) or {}, parts(m, on=(i,))
     _own(e)
@@ -1122,13 +1303,16 @@ def replace(m, i, pieces):
     for p in pieces[1:]:
         n = add(m, dict(json.loads(json.dumps(base)), p=p, c=False, src=""))
         out.append(n)
+        if i in (m.get("temps") or {}):
+            m["temps"][n] = json.loads(json.dumps(m["temps"][i]))
         for g in m["groups"]:
             if i in g["els"]:
                 g["els"].append(n)
     for x in m["els"].values():
         _clad_bars(x, lambda b: out if b == i else [b])
-    m["sup"] = {r: v for r, v in sup.items() if parse_ref(r)[0] != i}
-    m["ref"] = {r: v for r, v in ref.items() if parse_ref(r)[0] != i}
+    _stage_refs(m, lambda b: out if b == i else [b])
+    for k, was in marked.items():
+        m[k] = {r: v for r, v in was.items() if parse_ref(r)[0] != i}
     m["loads"] = [x for x in loads if parse_ref(x["on"])[0] != i]
     if not old.get("c"):                                 # the hinges stay at the ends of the whole
         for n, at, q in ((out[0], "1", old["p"][0]), (out[-1], "2", old["p"][-1])):
@@ -1171,10 +1355,11 @@ def replace(m, i, pieces):
         if s == "v":
             to = to[:1]                                  # (a force in the cut – once)
         for t in to:
-            if r in sup:
-                m["sup"].setdefault(t, json.loads(json.dumps(sup[r])))
-            if r in ref:
-                m["ref"].setdefault(t, dict(ref[r]))
+            for k, was in marked.items():
+                if r in was:
+                    m[k].setdefault(t, json.loads(json.dumps(was[r])))
+                    if k == "sup":
+                        _stage_refs(m, sup=lambda q: [q, *to] if q == r else [q])
             m["loads"] += [dict(z, on=t, v=list(z["v"])) for z in loads if z["on"] == r]
     normalize(m)
     return out
@@ -1539,16 +1724,21 @@ def compile_model(m):
     the results know the element), every support, refinement and loaded place too (named after its reference – a change
     of the values does not need a new mesh)."""
     raw = dict(lines=[], polys=[], faces=[], solids=[], cyls=[], breps=[], points=[], layers={})
-    L = {}
+    L, out_water, ties = {}, [], []
     for i in ids(m):
         e = m["els"][i]
         role = e.get("role")
-        if not role or role == CLAD:
+        if role == WATER:                                # (not meshed)
+            out_water.append(e["p"])
+        if role == TIE:
+            ties += [dict(e.get("tie") or {}, id=i, p=[a, b]) for a, b in zip(e["p"][:-1], e["p"][1:])]
+        if not role or role in (CLAD, WATER, TIE):
             continue
         L[i] = dict(props(e), role=role)
         if e.get("rel"):
             at = dict(hinge_places(m, i))
-            L[i]["rel"] = ({k: dict(at=at[k][0], k=v) for k, v in e["rel"].items() if k in at} if role == "pręty" else
+            fc = faces(e) if role == "bryły" else []
+            L[i]["rel"] = {k: dict(v, on=None if k == "all" else fc[int(k[1:]) - 1]) for k, v in e["rel"].items()} if role == "bryły" else ({k: dict(at=at[k][0], k=v) for k, v in e["rel"].items() if k in at} if role == "pręty" else
                            [dict(p=at[k], k=v) for k, v in e["rel"].items() if k in at])
         g, p = e["g"], e["p"]
         if g == "line":
@@ -1593,6 +1783,13 @@ def compile_model(m):
             size = float(m["mesh"].get("size", 0.5) or 0.5) / float(v["deg"])
         L[f"zagęszczenie:{r}"] = dict(role="zagęszczenie", size=size, radius=v["radius"])
         put(f"zagęszczenie:{r}", r)
+    conds = []
+    for r in order(m.get("bc") or {}):                   # (their values are not a part of the layers – the statics do not depend on them)
+        for c in m["bc"][r]:
+            conds.append(dict(c, on=r, layer=f"warunek:{r}"))
+        if "/" in r or r in m["els"] and m["els"][r]["g"] not in ("solid", "cyl", "brep"):
+            L[f"warunek:{r}"] = dict(role="obciążenia", loads={})
+            put(f"warunek:{r}", r)
     from kayenn_clad import bar_loads
     todo, lost, took = bar_loads(m)
     by = {}
@@ -1606,7 +1803,7 @@ def compile_model(m):
         L[f"obciążenie:{r}"] = dict(role="obciążenia", loads=by[r])
         put(f"obciążenie:{r}", r)
     out = dict(geom=raw, layers=L, mesh=dict(m["mesh"]), cases=[dict(name=c["name"], gravity=c.get("gravity") or 0.0) for c in m["cases"]],
-               combos=[dict(name=c["name"], f=dict(c.get("f") or {}), ls=c.get("ls") or "") for c in m.get("combos") or ()], auto_soil=bool(m.get("auto_soil")))
+               combos=[dict(name=c["name"], f=dict(c.get("f") or {}), ls=c.get("ls") or "", **({"pat": c["pat"]} if c.get("pat") else {})) for c in m.get("combos") or ()], auto_soil=bool(m.get("auto_soil")))
     if lost:                                             # (claddings with a load, but without a bar under them)
         out["bare"] = lost
     for x in m.get("parts") or ():
@@ -1634,14 +1831,44 @@ def compile_model(m):
         todo.append(y)
     if todo:
         out["parts"] = todo
-    more = {k: int(a.get("n") or 3) for k, a in (m.get("analyses") or {}).items() if a.get("on")}
-    if more:
-        out["analyses"] = more
-        mass = {c["name"]: float(m["mass"][c["name"]]) for c in m["cases"] if (m.get("mass") or {}).get(c["name"])}
-        if mass and "modal" in more:
-            out["mass"] = mass
+    if out_water:
+        out["water"] = out_water
+    if ties:
+        out["ties"] = ties
+    # the stability of a slope: the load, the check of Eurocode 7 with the kinds of the cases (its combinations are made of them)
+    out["slope"] = dict(m.get("slope") or {}, acts=[{k: c[k] for k in ("name", "kind", "grp", "psi", "gravity") if c.get(k)} for c in m["cases"]],
+                        ls={c["name"]: c["ls"] for c in m.get("combos") or () if c.get("ls")})
+    if m.get("stages"):
+        out["stages"] = [dict({k: s.get(k) for k in ("name", "add", "del", "cases", "off", "pull", "zero")},
+                              **{k: [f"podpora:{r}" for r in s.get(k) or ()] for k in ("sup_add", "sup_del")}) for s in m["stages"]]
+        for s in m["stages"]:                            # (a straight cable drawn in pieces is one bar – not when they come apart)
+            for i in {*(s.get("add") or ()), *(s.get("del") or ()), *(s.get("pull") or {})}:
+                if i in L and L[i]["role"] == "pręty" and L[i].get("praca", "pręt") != "pręt":
+                    L[i]["staged"] = True
+    if conds:
+        out["conds"] = conds
+    for k in ("heat", "seep"):
+        if m.get(k):
+            out[k] = {a: b for a, b in m[k].items() if b not in (None, "")}
+    temps = m.get("temps") or {}
+    for c, x in zip(m["cases"], out["cases"]):           # what else a case does: the temperatures, those of the flow of heat (their time), the water in the ground
+        t = {i: v[c["name"]] for i, v in sorted(temps.items()) if any(v.get(c["name"]) or ())}
+        if t:
+            x["temp"] = t
+        x.update({k: c[k] for k in ("heat", "water") if c.get(k)})
+    if m.get("analysis") in ("buckling", "modal", "slope", "stages", "heat", "seep"):  # what is computed (none – the statics)
+        out["analysis"] = m["analysis"]
+    out["analyses"] = {k: int((m.get("modes") or {}).get(k) or K.MODES) for k in ("buckling", "modal")}
+    mass = {c["name"]: float(m["mass"][c["name"]]) for c in m["cases"] if (m.get("mass") or {}).get(c["name"])}
+    if mass:
+        out["mass"] = mass
+    if (m.get("pattern") or {}).get("on"):               # the arrangements of the imposed loads
+        import kayenn_pattern
+        kayenn_pattern.compiled(m, out)
     if m.get("large"):
         out["large"] = True
+    if m.get("limit") in K.LIMITS:
+        out["limit"] = m["limit"]
     return out
 
 
@@ -1851,14 +2078,42 @@ def parse_refs(m, text):
     return list(dict.fromkeys(out)) or None
 
 
+def set_cond(m, ref, c, field=None, side=None, source=False):
+    """The condition c of a field in a place (the one of the same field and side replaced; a source – beside the others); None – removed."""
+    d = m.setdefault("bc", {})
+    key = (field, side, source) if c is None else (c["field"], c.get("side"), c["kind"] == "source")
+    lst = [x for x in d.get(ref, ()) if (x["field"], x.get("side"), x["kind"] == "source") != key and
+           # (both faces of a plate or each of them)
+           not (c is not None and x["field"] == key[0] and x["kind"] != "source" and not key[2] and (not x.get("side")) != (not key[1]))]
+    if c is not None:
+        lst.append({k: v for k, v in c.items() if v not in (None, "", [])})
+    if lst:
+        d[ref] = lst
+    else:
+        d.pop(ref, None)
+
+
+def set_temp(m, i, case, v):
+    """The temperature of an element in a case: [ΔT, the difference of the faces: that at +z less that at −z] [°C]; None, zeros – none."""
+    d = m.setdefault("temps", {})
+    t = {k: x for k, x in (d.get(i) or {}).items() if k != case}
+    if v is not None and any(float(x or 0) for x in v):
+        t[case] = [float(x or 0) for x in (list(v) + [0])[:2]]
+    if t:
+        d[i] = t
+    else:
+        d.pop(i, None)
+
+
 def set_load(m, ref, case, v):
     """The load of a place in a case (v – 6 values, None / zeros – no load)."""
+    at = next((i for i, x in enumerate(m["loads"]) if x["on"] == ref and x["case"] == case), len(m["loads"]))
     old = next((x for x in m["loads"] if x["on"] == ref and x["case"] == case), None)
     m["loads"] = [x for x in m["loads"] if not (x["on"] == ref and x["case"] == case)]
     if v is not None and any(float(c or 0) for c in v):
         x = dict(on=ref, case=case, v=[float(c or 0) for c in (list(v) + [0] * 6)[:6]])
         keep_links(old, x)
-        m["loads"].append(x)
+        m["loads"].insert(at, x)                         # (a changed load keeps its place on the list)
 
 
 # The values taken from a case of the project (a „field”): x["f"] = {"v2": {"case": the id of the case, "name", "val": the key of the
