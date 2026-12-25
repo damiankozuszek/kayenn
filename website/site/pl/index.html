@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>KAYENN – obciążenia budynków dla inżynierów konstrukcji</title>
-<meta name="description" content="KAYENN – darmowy program open source do wyznaczania obciążeń budynków: śnieg, wiatr, obciążenia użytkowe i własne wg PN-EN, z modelem 3D. Windows, macOS, Linux.">
+<title>KAYENN – metoda elementów skończonych dla inżynierów konstrukcji</title>
+<meta name="description" content="KAYENN – darmowy pakiet MES open source dla inżynierów konstrukcji: pręty, powłoki i bryły, plastyczność, kontakt, wyboczenie, etapy budowy, symulacja wiatru, przepływ ciepła, stateczność zboczy – z obciążeniami śniegiem, wiatrem i użytkowymi wg PN-EN w jednym projekcie. Windows, macOS, Linux.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=2">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/">
 <link rel="alternate" hreflang="x-default" href="https://kayenn.org/">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="KAYENN – obciążenia budynków dla inżynierów konstrukcji">
-<meta property="og:description" content="Darmowy program open source: śnieg, wiatr, obciążenia użytkowe i własne wg PN-EN, z modelem 3D.">
-<meta property="og:image" content="https://kayenn.org/img/wiatr-3d.png">
+<meta property="og:title" content="KAYENN – metoda elementów skończonych dla inżynierów konstrukcji">
+<meta property="og:description" content="Darmowy pakiet MES open source: pręty, powłoki i bryły, analiza nieliniowa, symulacja wiatru, przepływ ciepła, grunt – razem z obciążeniami normowymi w jednym projekcie.">
+<meta property="og:image" content="https://kayenn.org/video/wind.jpg">
 <meta property="og:url" content="https://kayenn.org/pl/">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:locale:alternate" content="en_GB">
@@ -25,7 +25,9 @@
   <header class="top">
     <a href="/pl/" aria-label="KAYENN"><img class="wordmark" src="/img/kayenn_wordmark.svg" width="153" height="26" alt="KAYENN"></a>
     <nav>
+      <a href="#przyklady">Przykłady</a>
       <a href="#mozliwosci">Możliwości</a>
+      <a href="#obciazenia">Obciążenia</a>
       <a href="#pobierz">Pobierz</a>
       <a href="#pomoc">Pomóż</a>
       <a href="https://github.com/damiankozuszek/kayenn">GitHub</a>
@@ -34,66 +36,96 @@
   </header>
 
   <div class="hero">
-    <h1>Obciążenia budynków<br>dla inżynierów konstrukcji</h1>
-    <p class="lead">Śnieg, wiatr, obciążenia użytkowe i własne według PN-EN – z modelem 3D, bazą materiałów
-      i wydrukiem. Darmowy program open source dla Windows, macOS i Linuksa.</p>
+    <h1>Metoda elementów skończonych<br>dla inżynierów konstrukcji</h1>
+    <p class="lead">Pręty, powłoki i bryły w jednym modelu – od prostej belki po plastyczność, kontakt, symulację wiatru i przepływ ciepła. Obciążenia śniegiem, wiatrem i użytkowe wg PN-EN zbierasz w tym samym projekcie. Za darmo, z otwartym kodem.</p>
     <div class="btns">
       <a class="btn" href="https://github.com/damiankozuszek/kayenn/releases/latest" id="dl">Pobierz KAYENN</a>
       <a class="btn ghost" href="https://github.com/damiankozuszek/kayenn">Kod źródłowy</a>
     </div>
-    <div class="sub" id="ver">Licencja MIT · interfejs po angielsku i po polsku</div>
-    <div class="shot"><img src="/img/wiatr-3d.png" width="798" height="720"
-      alt="Model 3D budynku z rozkładem obciążenia wiatrem w KAYENN"></div>
+    <div class="sub" id="ver">Licencja MIT · Windows, macOS, Linux · interfejs po angielsku i po polsku</div>
+    <figure class="lead-film">
+      <div class="film" role="img" aria-label="Animacja: powietrze opływające grupę budynków"><video src="/video/wind.mp4?v=2" poster="/video/wind.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+      <figcaption>Wiatr wokół grupy budynków: symulacja dużych wirów (LES). Smugi płyną z chwilowym przepływem, a ściany pokazują średni współczynnik ciśnienia.</figcaption>
+    </figure>
   </div>
 
-  <section id="mozliwosci">
-    <h2>Co potrafi KAYENN</h2>
-    <p class="intro">Program do wyznaczania obciążeń charakterystycznych, w którym każdy wynik ma podstawę
-      w normie – punkt, tablica lub wzór – a od wersji 0.3.0 także do obliczeń konstrukcji metodą elementów skończonych.</p>
-    <div class="grid">
-      <div class="card"><h3>❄️ Śnieg</h3><p>PN-EN 1991-1-3 z załącznikiem krajowym: dachy płaskie, jedno- i dwuspadowe,
-        wielopołaciowe, walcowe, z attykami i przeszkodami; zaspy, nawisy, zaspy wyjątkowe.</p></div>
-      <div class="card"><h3>💨 Wiatr</h3><p>PN-EN 1991-1-4 z załącznikiem krajowym: różne kształty dachów, daszki,
-        wszystkie kierunki wiatru, warianty parcia i ssania, orografia.</p></div>
-      <div class="card"><h3>🏢 Użytkowe</h3><p>PN-EN 1991-1-1: kategorie A–K, obciążenia poziome ścian, redukcja qk,
-        wózki widłowe i bariery.</p></div>
-      <div class="card"><h3>📐 Obliczenia (MES)</h3><p>Pręty, płyty i bryły: statyka, kombinacje, wyboczenie, drgania własne,
-        analiza nieliniowa, etapy budowy, przepływ ciepła i filtracja. Nowość – w trakcie testów.</p></div>
-      <div class="card"><h3>🧱 Obciążenia własne</h3><p>Baza materiałów z załącznika A PN-EN 1991-1-1 i ponad dwoma
-        tysiącami kształtowników stalowych. Możesz ją dowolnie rozbudowywać.</p></div>
-      <div class="card"><h3>🗺️ Mapa stref</h3><p>Wskaż lokalizację na mapie (także po numerze działki) – program ustawi
-        strefę śniegową i wiatrową oraz wysokość n.p.m.</p></div>
-      <div class="card"><h3>🖨️ Projekt i wydruk</h3><p>Wszystkie przypadki w jednym pliku, grupy, cofnij / ponów,
-        konsola poleceń oraz wydruk z obliczeniami i rysunkami 3D.</p></div>
+  <section id="przyklady">
+    <h2>Policzone, nie narysowane</h2>
+    <p class="intro">Każda animacja pokazuje wyniki modelu rozwiązanego w programie KAYENN. Tam, gdzie przemieszczeń nie byłoby widać, są powiększone.</p>
+    <div class="films">
+      <figure class="ex wide">
+        <div class="film" role="img" aria-label="Etapy budowy mostu wiszącego"><video src="/video/bridge.mp4?v=2" poster="/video/bridge.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Etapy budowy mostu wiszącego</h3><p>Uproszczony model mostu Golden Gate o rzeczywistych przęsłach 343 + 1280 + 343 m. Pomost podwieszany jest od pylonów na zewnątrz, a każdy etap liczony z dużymi przemieszczeniami i pokazany w rzeczywistej skali. Siła w jednej linie głównej rośnie z 80 do około 260 MN.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Odrywanie stopy od gruntu"><video src="/video/footing.mp4?v=2" poster="/video/footing.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Odrywanie stopy od gruntu</h3><p>Kontakt z tarciem między betonem a gruntem. Gdy rośnie siła pozioma, jedna krawędź traci styk, a nacisk przenosi się pod drugą.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Stalowy wspornik obciążony ponad granicę plastyczności"><video src="/video/bracket.mp4?v=2" poster="/video/bracket.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Stalowy wspornik obciążony ponad granicę plastyczności</h3><p>Model bryłowy ze sprężysto-plastyczną stalą S355: wraz z siłą strefa uplastyczniona obejmuje blachę i żebro.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Zbrojenie płyty wieloprzęsłowej"><video src="/video/slab.mp4?v=2" poster="/video/slab.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Zbrojenie płyty wieloprzęsłowej</h3><p>Zbrojenie dolne i górne wymagane według PN-EN 1992-1-1, wyznaczone z kombinacji obciążeń – gęste nad słupami, lekkie w przęsłach.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Zwichrzenie blachownicy o przekroju teowym"><video src="/video/ltb.mp4?v=2" poster="/video/ltb.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Zwichrzenie blachownicy o przekroju teowym</h3><p>Przy obciążeniu krytycznym ściskany pas ucieka w bok, a belka się skręca. Pierwsza postać wyboczenia modelu powłokowego o długości 12 m.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Stateczność zbocza"><video src="/video/slope.mp4?v=2" poster="/video/slope.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Stateczność zbocza</h3><p>Wytrzymałość gruntu jest zmniejszana aż do utraty stateczności. Powierzchni poślizgu nikt nie zakłada z góry – wynika z obliczeń, w trzech wymiarach.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Przepływ ciepła przez płytę balkonową"><video src="/video/heat.mp4?v=2" poster="/video/heat.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Przepływ ciepła przez płytę balkonową</h3><p>36 godzin mrozu −15 °C: balkon stygnie i przenosi chłód przez ocieplenie w głąb ściany.</p></figcaption>
+      </figure>
     </div>
   </section>
 
-  <section>
+  <section id="mozliwosci">
+    <h2>Co potrafi pakiet MES</h2>
+    <p class="intro">Jeden solver i jeden model dla konstrukcji, gruntu i pól fizycznych.</p>
+    <div class="grid">
+      <div class="card"><h3>Pręty, powłoki i bryły</h3><p>Połączone w jednej siatce, którą tworzy własny generator KAYENN. Model narysujesz w programie albo wczytasz z DXF i DWG.</p></div>
+      <div class="card"><h3>Analiza nieliniowa</h3><p>Uplastycznienie, pękanie betonu, cięgna, kontakt z tarciem, poślizg prętów w betonie i gruncie, duże przemieszczenia, nośność graniczna.</p></div>
+      <div class="card"><h3>Stateczność i drgania</h3><p>Wyboczenie liniowe i częstotliwości drgań własnych całego modelu.</p></div>
+      <div class="card"><h3>Etapy budowy</h3><p>Elementy, podpory i obciążenia pojawiają się i znikają, a siły i odkształcenia przechodzą z etapu na etap.</p></div>
+      <div class="card"><h3>Symulacja wiatru i śniegu</h3><p>Opływ rzeczywistego kształtu budynku i zaspy śnieżne, zamienione na obciążenia modelu.</p></div>
+      <div class="card"><h3>Ciepło i filtracja</h3><p>Ustalony i zmienny w czasie przepływ ciepła, naprężenia termiczne, przepływ wody w gruncie.</p></div>
+      <div class="card"><h3>Grunt</h3><p>Grunt w bryłach i tarczach, stateczność zboczy z gwoździami, kotwami i geosyntetykami.</p></div>
+      <div class="card"><h3>Kombinacje obciążeń</h3><p>Tworzone według PN-EN 1990, z obciążeniem użytkowym w strefach i obwiedniami wyników.</p></div>
+      <div class="card"><h3>Wymiarowanie żelbetu</h3><p>Zbrojenie płyt i ścian według PN-EN 1992-1-1, szerokość rys i ugięcie. Dodatek, który włączasz, gdy go potrzebujesz.</p></div>
+    </div>
+  </section>
+
+  <section id="obciazenia">
     <div class="split">
       <div>
-        <h2>Widzisz, co liczysz</h2>
-        <p class="intro">Rozkład obciążenia na modelu 3D budynku – z wymiarami, które zmieniasz kliknięciem.</p>
+        <h2>Obciążenia normowe z podstawą</h2>
+        <p class="intro">Śnieg, wiatr i obciążenia użytkowe według Eurokodów z załącznikami krajowymi, na modelu 3D budynku.</p>
         <ul>
-          <li>strefy obciążenia śniegiem i wiatrem na dachu i ścianach,</li>
-          <li>obrót i powiększanie myszą oraz gestami,</li>
-          <li>wiele widoków tego samego przypadku.</li>
+          <li>śnieg (PN-EN 1991-1-3), wiatr (PN-EN 1991-1-4), użytkowe (PN-EN 1991-1-1),</li>
+          <li>przy każdej wartości punkt normy, tablica lub wzór,</li>
+          <li>strefy i wysokość n.p.m. z mapy, także po numerze działki,</li>
+          <li>obciążenia własne z bazy z ponad dwoma tysiącami kształtowników stalowych.</li>
         </ul>
       </div>
-      <img src="/img/snieg-3d.png" width="798" height="720" alt="Obciążenie śniegiem dachu dwuspadowego na modelu 3D" loading="lazy">
+      <img src="/img/wiatr-3d.png" width="798" height="720" alt="Model 3D budynku z rozkładem obciążenia wiatrem w KAYENN" loading="lazy">
     </div>
   </section>
 
   <section>
     <div class="split rev">
-      <img class="tall" src="/img/snieg-formularz.png" width="640" height="960" alt="Formularz obciążenia śniegiem z wynikami i podstawami z normy" loading="lazy">
+      <img src="/img/snieg-3d.png" width="798" height="720" alt="Obciążenie śniegiem dachu dwuspadowego na modelu 3D" loading="lazy">
       <div>
-        <h2>Każdy wynik z podstawą</h2>
-        <p class="intro">Obok wartości program podaje punkt normy, tablicę lub wzór, z którego ją wzięto – łatwo
-          to sprawdzić.</p>
+        <h2>Jeden manager projektu</h2>
+        <p class="intro">Obciążenia i obliczenia są w jednym pliku: na liście, którą grupujesz, porządkujesz i opisujesz, a potem zamieniasz w wydruk z wynikami, ich podstawą i rysunkami 3D.</p>
         <ul>
-          <li>wybierasz tylko to, co dopuszcza norma,</li>
-          <li>wszystkie wartości są charakterystyczne (bez γ i ψ),</li>
-          <li>źródła wartości trafiają też na wydruk.</li>
+          <li>obciążenia normowe, własne i obliczenia MES obok siebie,</li>
+          <li>cofanie i ponawianie wszędzie, polecenie konsoli dla każdej funkcji,</li>
+          <li>raport do wydruku albo do otwarcia w edytorze tekstu.</li>
         </ul>
       </div>
     </div>
@@ -101,37 +133,31 @@
 
   <section id="pobierz">
     <h2>Pobierz</h2>
-    <p class="intro">Aktualna wersja jest na stronie
-      <a href="https://github.com/damiankozuszek/kayenn/releases/latest">Releases w GitHubie</a>.</p>
+    <p class="intro">Aktualna wersja jest na stronie <a href="https://github.com/damiankozuszek/kayenn/releases/latest">Releases w GitHubie</a>.</p>
     <div class="tbl"><table>
       <tr><th>System</th><th>Plik</th><th>Instalacja</th></tr>
       <tr><td><b>Windows</b> 10 / 11</td><td><code>…-windows-x64-setup.exe</code><br><code>…-windows-x64.zip</code> (przenośna)</td><td>uruchom instalator</td></tr>
       <tr><td><b>macOS</b> 12+</td><td><code>…-macos-arm64.dmg</code> (M1, M2…)<br><code>…-macos-x64.dmg</code> (Intel)</td><td>przeciągnij do Programów</td></tr>
       <tr><td><b>Linux</b></td><td><code>…_amd64.deb</code><br><code>…-linux-x86_64.tar.gz</code></td><td><code>sudo apt install ./kayenn_….deb</code></td></tr>
     </table></div>
-    <div class="note">Program nie jest jeszcze podpisany cyfrowo, więc system może ostrzec o nieznanym wydawcy.
-      Windows: „Więcej informacji” → „Uruchom mimo to”. macOS: prawy przycisk → „Otwórz”.</div>
+    <div class="note">Program nie jest jeszcze podpisany cyfrowo, więc system może ostrzec o nieznanym wydawcy. Windows: „Więcej informacji” → „Uruchom mimo to”. macOS: prawy przycisk → „Otwórz”.</div>
   </section>
 
   <section id="pomoc">
     <div class="help">
       <h2>Wersja do testowania</h2>
-      <p>To wersja <span class="relver">0.3.0</span> – wiele błędów już wyeliminowano, ale jedna osoba nie wyłapie wszystkiego.
-        Przetestuj program i zgłoś problem, zwłaszcza błędny wynik obliczeń (z punktem normy).</p>
+      <p>To wersja <span class="relver">0.3.0</span>. Obliczenia MES są nowe i wciąż testowane: sprawdzamy je z obliczeniami ręcznymi i rozwiązaniami z literatury, ale jedna osoba nie wyłapie wszystkiego. Ważne wyniki porównaj z inną metodą i zgłoś wszystko, co wygląda na błąd.</p>
       <div class="btns">
         <a class="btn" href="https://github.com/damiankozuszek/kayenn/issues/new/choose">Zgłoś problem</a>
         <a class="btn ghost" href="https://github.com/damiankozuszek/kayenn/blob/main/CONTRIBUTING.md">Jak pomóc</a>
       </div>
-      <p class="support">Jeśli uważasz, że ten projekt jest wart rozwijania i chcesz, by stał się czymś
-        naprawdę dobrym, możesz go wesprzeć materialnie – przycisk <b>Sponsor</b> w
-        <a href="https://github.com/damiankozuszek/kayenn">repozytorium</a>.</p>
+      <p class="support">Jeśli uważasz, że ten projekt jest wart rozwijania, możesz go wesprzeć materialnie – przycisk <b>Sponsor</b> w <a href="https://github.com/damiankozuszek/kayenn">repozytorium</a>.</p>
     </div>
   </section>
 
   <footer>
     <p><b>KAYENN</b> · licencja <a href="https://github.com/damiankozuszek/kayenn/blob/main/LICENSE">MIT</a>.</p>
-    <p>Program jest narzędziem pomocniczym – wyniki należy zweryfikować z normą; odpowiedzialność za projekt spoczywa na projektancie.
-      Mapa: © uczestnicy <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+    <p>Program jest narzędziem pomocniczym – wyniki należy zweryfikować; odpowiedzialność za projekt spoczywa na projektancie. Mapa: © uczestnicy <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
   </footer>
 </div>
 <script>
@@ -139,6 +165,19 @@
 document.querySelectorAll("a[data-lang]").forEach(function(a){
   a.addEventListener("click", function(){ try { localStorage.setItem("kayenn-lang", a.dataset.lang); } catch (e) {} });
 });
+// The films play by themselves, muted, in a loop – only while they are in sight; the visitor cannot stop them.
+(function(){
+  var films = Array.prototype.slice.call(document.querySelectorAll(".film video")), seen = new Set();
+  function play(v){ v.muted = true; var p = v.play(); if (p) p.catch(function(){}); }
+  function all(){ films.forEach(function(v){ if (seen.has(v) && v.paused) play(v); }); }
+  if (!("IntersectionObserver" in window)) { films.forEach(play); return; }
+  var io = new IntersectionObserver(function(list){
+    list.forEach(function(e){ if (e.isIntersecting) { seen.add(e.target); play(e.target); } else { seen.delete(e.target); e.target.pause(); } });
+  }, {rootMargin: "150px"});
+  films.forEach(function(v){ io.observe(v); });
+  document.addEventListener("visibilitychange", all);
+  ["touchstart", "click", "keydown"].forEach(function(n){ document.addEventListener(n, all, {passive: true}); });   // (a browser that refused before)
+})();
 // Shows the current version on the button (the page works without it).
 fetch("https://api.github.com/repos/damiankozuszek/kayenn/releases/latest")
   .then(function(r){return r.ok?r.json():null})
@@ -146,7 +185,7 @@ fetch("https://api.github.com/repos/damiankozuszek/kayenn/releases/latest")
     if(!j||!j.tag_name) return;
     document.querySelectorAll(".relver").forEach(function(e){e.textContent=j.tag_name.replace(/^v/,"");});
     document.getElementById("dl").textContent="Pobierz KAYENN "+j.tag_name.replace(/^v/,"");
-    document.getElementById("ver").textContent="Najnowsza wersja: "+j.tag_name+" · licencja MIT · interfejs po angielsku i po polsku";
+    document.getElementById("ver").textContent="Najnowsza wersja: "+j.tag_name+" · licencja MIT · Windows, macOS, Linux";
   }).catch(function(){});
 </script>
 </body>

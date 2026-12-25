@@ -8,18 +8,18 @@
 // A visitor who chose Polish before gets the Polish page (the choice is made with the PL / EN link).
 try { if (localStorage.getItem("kayenn-lang") === "pl") location.replace("/pl/"); } catch (e) {}
 </script>
-<title>KAYENN – building loads for structural engineers</title>
-<meta name="description" content="KAYENN – a free, open source program for building loads: snow, wind, imposed and own loads to PN-EN (Eurocodes with the Polish National Annexes), with a 3D model. Windows, macOS, Linux.">
+<title>KAYENN – finite element analysis for structural engineers</title>
+<meta name="description" content="KAYENN – a free, open source finite element package for structural engineers: bars, shells and solids, plasticity, contact, buckling, construction stages, wind simulation, heat flow, slope stability – with snow, wind and imposed loads to PN-EN in one project. Windows, macOS, Linux.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=2">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/">
 <link rel="alternate" hreflang="x-default" href="https://kayenn.org/">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="KAYENN – building loads for structural engineers">
-<meta property="og:description" content="A free, open source program: snow, wind, imposed and own loads to PN-EN, with a 3D model.">
-<meta property="og:image" content="https://kayenn.org/img/wiatr-3d.png">
+<meta property="og:title" content="KAYENN – finite element analysis for structural engineers">
+<meta property="og:description" content="A free, open source FEM package: bars, shells and solids, nonlinear analysis, wind simulation, heat flow, soil – with code loads in the same project.">
+<meta property="og:image" content="https://kayenn.org/video/wind.jpg">
 <meta property="og:url" content="https://kayenn.org/">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="pl_PL">
@@ -29,7 +29,9 @@ try { if (localStorage.getItem("kayenn-lang") === "pl") location.replace("/pl/")
   <header class="top">
     <a href="/" aria-label="KAYENN"><img class="wordmark" src="/img/kayenn_wordmark.svg" width="153" height="26" alt="KAYENN"></a>
     <nav>
+      <a href="#examples">Examples</a>
       <a href="#features">Features</a>
+      <a href="#loads">Code loads</a>
       <a href="#download">Download</a>
       <a href="#help">Help</a>
       <a href="https://github.com/damiankozuszek/kayenn">GitHub</a>
@@ -38,67 +40,96 @@ try { if (localStorage.getItem("kayenn-lang") === "pl") location.replace("/pl/")
   </header>
 
   <div class="hero">
-    <h1>Building loads<br>for structural engineers</h1>
-    <p class="lead">Snow, wind, imposed and own loads to PN-EN – the Eurocodes with the Polish National Annexes –
-      with a 3D model, a material database and a printout. A free, open source program for Windows, macOS and Linux.</p>
+    <h1>Finite element analysis<br>for structural engineers</h1>
+    <p class="lead">Bars, shells and solids in one model – from a simple beam to plasticity, contact, wind simulation and heat flow. Snow, wind and imposed loads to PN-EN are collected in the same project. Free and open source.</p>
     <div class="btns">
       <a class="btn" href="https://github.com/damiankozuszek/kayenn/releases/latest" id="dl">Download KAYENN</a>
       <a class="btn ghost" href="https://github.com/damiankozuszek/kayenn">Source code</a>
     </div>
-    <div class="sub" id="ver">MIT licence · English and Polish interface</div>
-    <div class="shot"><img src="/img/wiatr-3d.png" width="798" height="720"
-      alt="3D model of a building with the wind load distribution in KAYENN"></div>
+    <div class="sub" id="ver">MIT licence · Windows, macOS, Linux · English and Polish interface</div>
+    <figure class="lead-film">
+      <div class="film" role="img" aria-label="Animation: air flowing around a group of buildings"><video src="/video/wind.mp4?v=2" poster="/video/wind.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+      <figcaption>Wind around a group of buildings: a large eddy simulation. The streaks follow the momentary flow, the walls show the mean pressure coefficient.</figcaption>
+    </figure>
   </div>
 
-  <section id="features">
-    <h2>What KAYENN does</h2>
-    <p class="intro">A program for characteristic loads in which every result is backed by the code – a clause,
-      a table or a formula – and, new in version 0.3.0, for calculating structures by the finite element method.</p>
-    <div class="grid">
-      <div class="card"><h3>❄️ Snow</h3><p>PN-EN 1991-1-3 with the National Annex: flat, mono- and duopitch,
-        multispan and cylindrical roofs, parapets and obstructions; drifts, overhangs, exceptional drifts.</p></div>
-      <div class="card"><h3>💨 Wind</h3><p>PN-EN 1991-1-4 with the National Annex: various roof shapes, canopies,
-        all wind directions, pressure and suction variants, orography.</p></div>
-      <div class="card"><h3>🏢 Imposed loads</h3><p>PN-EN 1991-1-1: categories A–K, horizontal loads on partitions,
-        reduction of qk, forklifts and barriers.</p></div>
-      <div class="card"><h3>📐 Calculations (FEM)</h3><p>Bars, plates and solids: statics, combinations, buckling, natural
-        frequencies, nonlinear analysis, construction stages, heat flow and seepage. New – still being tested.</p></div>
-      <div class="card"><h3>🧱 Own loads</h3><p>A material database from Annex A of PN-EN 1991-1-1 with over two
-        thousand steel sections. You can extend it as you like.</p></div>
-      <div class="card"><h3>🗺️ Zone map</h3><p>Pick the location on the map (also by the land parcel number) – the
-        program sets the snow and wind zones and the altitude above sea level.</p></div>
-      <div class="card"><h3>🖨️ Project and printout</h3><p>All load cases in one file, groups, undo / redo,
-        a command console and a printout with calculations and 3D drawings.</p></div>
+  <section id="examples">
+    <h2>Calculated, not drawn</h2>
+    <p class="intro">Every animation shows the results of a model solved by KAYENN. Where they would be too small to see, the displacements are enlarged.</p>
+    <div class="films">
+      <figure class="ex wide">
+        <div class="film" role="img" aria-label="Construction stages of a suspension bridge"><video src="/video/bridge.mp4?v=2" poster="/video/bridge.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Construction stages of a suspension bridge</h3><p>A simplified model of the Golden Gate Bridge with its real spans of 343 + 1280 + 343 m. The deck is hung from the towers outwards; each stage is solved with large displacements and shown at its real scale. The force in one main cable grows from 80 to about 260 MN.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="A footing lifting off the ground"><video src="/video/footing.mp4?v=2" poster="/video/footing.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>A footing lifting off the ground</h3><p>Contact with friction between concrete and soil. As the horizontal force grows, one edge loses contact and the pressure moves under the other.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="A steel bracket loaded beyond yielding"><video src="/video/bracket.mp4?v=2" poster="/video/bracket.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>A steel bracket loaded beyond yielding</h3><p>A solid model with elastic-plastic steel S355: the yielded zone spreads over the plate and its stiffener as the force grows.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Reinforcement of a multi-span slab"><video src="/video/slab.mp4?v=2" poster="/video/slab.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Reinforcement of a multi-span slab</h3><p>The bottom and top reinforcement required by PN-EN 1992-1-1, from the combinations of loads – dense over the columns, light in the spans.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Lateral-torsional buckling of a T-section plate girder"><video src="/video/ltb.mp4?v=2" poster="/video/ltb.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Lateral-torsional buckling of a T-section plate girder</h3><p>At the critical load the compressed flange escapes sideways and the girder twists. The first buckling mode of a shell model, 12 m long.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Stability of a slope"><video src="/video/slope.mp4?v=2" poster="/video/slope.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Stability of a slope</h3><p>The strength of the soil is reduced until the slope fails. The slip surface is not assumed in advance – it comes out of the calculation, in three dimensions.</p></figcaption>
+      </figure>
+      <figure class="ex">
+        <div class="film" role="img" aria-label="Heat flow through a balcony slab"><video src="/video/heat.mp4?v=2" poster="/video/heat.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+        <figcaption><h3>Heat flow through a balcony slab</h3><p>36 hours of frost at −15 °C: the balcony cools down and carries the cold through the insulation into the wall.</p></figcaption>
+      </figure>
     </div>
   </section>
 
-  <section>
+  <section id="features">
+    <h2>What the FEM package does</h2>
+    <p class="intro">One solver and one model for structures, soil and physical fields.</p>
+    <div class="grid">
+      <div class="card"><h3>Bars, shells and solids</h3><p>Joined in one mesh, made by KAYENN’s own mesher. Models drawn in the program or read from DXF and DWG.</p></div>
+      <div class="card"><h3>Nonlinear analysis</h3><p>Yielding, cracking concrete, cables, contact with friction, slip of bars in concrete and soil, large displacements, ultimate load.</p></div>
+      <div class="card"><h3>Stability and vibrations</h3><p>Linear buckling and natural frequencies of the whole model.</p></div>
+      <div class="card"><h3>Construction stages</h3><p>Parts, supports and loads come and go; the forces and the deformed shape carry over from stage to stage.</p></div>
+      <div class="card"><h3>Wind and snow simulation</h3><p>Air flow around the actual shape of the building and snow drifts, turned into loads on the model.</p></div>
+      <div class="card"><h3>Heat and seepage</h3><p>Steady and time-dependent heat flow, thermal stresses, water flowing through the ground.</p></div>
+      <div class="card"><h3>Soil</h3><p>Soils in solids and plates, slope stability with nails, anchors and geosynthetics.</p></div>
+      <div class="card"><h3>Load combinations</h3><p>Generated to PN-EN 1990, with imposed loads arranged in zones and envelopes of the results.</p></div>
+      <div class="card"><h3>Concrete design</h3><p>Reinforcement of slabs and walls to PN-EN 1992-1-1, crack width and deflection. An optional add-on.</p></div>
+    </div>
+  </section>
+
+  <section id="loads">
     <div class="split">
       <div>
-        <h2>See what you calculate</h2>
-        <p class="intro">The load distribution on a 3D model of the building – with dimensions you change
-          with a click.</p>
+        <h2>Code loads, with their basis</h2>
+        <p class="intro">Snow, wind and imposed loads to the Eurocodes with the Polish National Annexes, on a 3D model of the building.</p>
         <ul>
-          <li>snow and wind load zones on the roof and walls,</li>
-          <li>rotate and zoom with the mouse and gestures,</li>
-          <li>several views of the same load case.</li>
+          <li>snow (PN-EN 1991-1-3), wind (PN-EN 1991-1-4), imposed loads (PN-EN 1991-1-1),</li>
+          <li>every value with its clause, table or formula,</li>
+          <li>zones and altitude from a map, also by land parcel number,</li>
+          <li>own loads from a database with over two thousand steel sections.</li>
         </ul>
       </div>
-      <img src="/img/snieg-3d.png" width="798" height="720" alt="Snow load on a duopitch roof on the 3D model" loading="lazy">
+      <img src="/img/wiatr-3d.png" width="798" height="720" alt="3D model of a building with the wind load distribution in KAYENN" loading="lazy">
     </div>
   </section>
 
   <section>
     <div class="split rev">
-      <img class="tall" src="/img/snieg-formularz.png" width="640" height="960" alt="Snow load form with the results and their basis in the code" loading="lazy">
+      <img src="/img/snieg-3d.png" width="798" height="720" alt="Snow load on a duopitch roof on the 3D model" loading="lazy">
       <div>
-        <h2>Every result with its basis</h2>
-        <p class="intro">Next to each value the program gives the clause, table or formula of the code it comes
-          from – easy to check.</p>
+        <h2>One project manager</h2>
+        <p class="intro">Loads and calculations live in one file: a list you group, order and rename, then turn into a printout with the results, their basis and 3D drawings.</p>
         <ul>
-          <li>you choose only what the code allows,</li>
-          <li>all values are characteristic (no γ or ψ),</li>
-          <li>the sources of the values go onto the printout too.</li>
+          <li>code loads, own loads and FEM calculations side by side,</li>
+          <li>undo and redo everywhere, a command console for every function,</li>
+          <li>a report you can print or open in a text editor.</li>
         </ul>
       </div>
     </div>
@@ -106,37 +137,31 @@ try { if (localStorage.getItem("kayenn-lang") === "pl") location.replace("/pl/")
 
   <section id="download">
     <h2>Download</h2>
-    <p class="intro">The current version is on the
-      <a href="https://github.com/damiankozuszek/kayenn/releases/latest">GitHub Releases page</a>.</p>
+    <p class="intro">The current version is on the <a href="https://github.com/damiankozuszek/kayenn/releases/latest">GitHub Releases page</a>.</p>
     <div class="tbl"><table>
       <tr><th>System</th><th>File</th><th>Installation</th></tr>
       <tr><td><b>Windows</b> 10 / 11</td><td><code>…-windows-x64-setup.exe</code><br><code>…-windows-x64.zip</code> (portable)</td><td>run the installer</td></tr>
       <tr><td><b>macOS</b> 12+</td><td><code>…-macos-arm64.dmg</code> (M1, M2…)<br><code>…-macos-x64.dmg</code> (Intel)</td><td>drag to Applications</td></tr>
       <tr><td><b>Linux</b></td><td><code>…_amd64.deb</code><br><code>…-linux-x86_64.tar.gz</code></td><td><code>sudo apt install ./kayenn_….deb</code></td></tr>
     </table></div>
-    <div class="note">The program is not digitally signed yet, so the system may warn about an unknown publisher.
-      Windows: “More info” → “Run anyway”. macOS: right click → “Open”.</div>
+    <div class="note">The program is not digitally signed yet, so the system may warn about an unknown publisher. Windows: “More info” → “Run anyway”. macOS: right click → “Open”.</div>
   </section>
 
   <section id="help">
     <div class="help">
       <h2>A testing release</h2>
-      <p>This is version <span class="relver">0.3.0</span> – many bugs have already been fixed, but one person cannot catch everything.
-        Test the program and report a problem, especially a wrong calculation result (with the clause of the code).</p>
+      <p>This is version <span class="relver">0.3.0</span>. The FEM calculations are new and still being tested: they are checked against hand calculations and published solutions, but one person cannot catch everything. Compare important results with another method and report anything that looks wrong.</p>
       <div class="btns">
         <a class="btn" href="https://github.com/damiankozuszek/kayenn/issues/new/choose">Report a problem</a>
         <a class="btn ghost" href="https://github.com/damiankozuszek/kayenn/blob/main/CONTRIBUTING.md">How to help</a>
       </div>
-      <p class="support">If you think this project is worth developing and you would like it to become something
-        really good, you can support it financially – the <b>Sponsor</b> button in the
-        <a href="https://github.com/damiankozuszek/kayenn">repository</a>.</p>
+      <p class="support">If you think this project is worth developing, you can support it financially – the <b>Sponsor</b> button in the <a href="https://github.com/damiankozuszek/kayenn">repository</a>.</p>
     </div>
   </section>
 
   <footer>
     <p><b>KAYENN</b> · licence <a href="https://github.com/damiankozuszek/kayenn/blob/main/LICENSE">MIT</a>.</p>
-    <p>The program is an auxiliary tool – verify the results against the code; the responsibility for the design
-      rests with the designer. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+    <p>The program is an auxiliary tool – verify the results; the responsibility for the design rests with the designer. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
   </footer>
 </div>
 <script>
@@ -144,6 +169,19 @@ try { if (localStorage.getItem("kayenn-lang") === "pl") location.replace("/pl/")
 document.querySelectorAll("a[data-lang]").forEach(function(a){
   a.addEventListener("click", function(){ try { localStorage.setItem("kayenn-lang", a.dataset.lang); } catch (e) {} });
 });
+// The films play by themselves, muted, in a loop – only while they are in sight; the visitor cannot stop them.
+(function(){
+  var films = Array.prototype.slice.call(document.querySelectorAll(".film video")), seen = new Set();
+  function play(v){ v.muted = true; var p = v.play(); if (p) p.catch(function(){}); }
+  function all(){ films.forEach(function(v){ if (seen.has(v) && v.paused) play(v); }); }
+  if (!("IntersectionObserver" in window)) { films.forEach(play); return; }
+  var io = new IntersectionObserver(function(list){
+    list.forEach(function(e){ if (e.isIntersecting) { seen.add(e.target); play(e.target); } else { seen.delete(e.target); e.target.pause(); } });
+  }, {rootMargin: "150px"});
+  films.forEach(function(v){ io.observe(v); });
+  document.addEventListener("visibilitychange", all);
+  ["touchstart", "click", "keydown"].forEach(function(n){ document.addEventListener(n, all, {passive: true}); });   // (a browser that refused before)
+})();
 // Shows the current version on the button (the page works without it).
 fetch("https://api.github.com/repos/damiankozuszek/kayenn/releases/latest")
   .then(function(r){return r.ok?r.json():null})
@@ -151,7 +189,7 @@ fetch("https://api.github.com/repos/damiankozuszek/kayenn/releases/latest")
     if(!j||!j.tag_name) return;
     document.querySelectorAll(".relver").forEach(function(e){e.textContent=j.tag_name.replace(/^v/,"");});
     document.getElementById("dl").textContent="Download KAYENN "+j.tag_name.replace(/^v/,"");
-    document.getElementById("ver").textContent="Latest version: "+j.tag_name+" · MIT licence · English and Polish interface";
+    document.getElementById("ver").textContent="Latest version: "+j.tag_name+" · MIT licence · Windows, macOS, Linux";
   }).catch(function(){});
 </script>
 </body>

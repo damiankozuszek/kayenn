@@ -52,6 +52,10 @@ The page is in English (`site/index.html`, the default) and Polish (`site/pl/ind
 remembers the visitor's choice (localStorage). The page has its own dark theme (`prefers-color-scheme`,
 `color-scheme: light dark` – browsers do not darken it themselves); the wordmark keeps its colours.
 
+The films in `site/video/` (H.264, 1280×720, no sound; a `.jpg` poster for each) show results calculated by KAYENN.
+The page plays them by itself, muted and in a loop, only while they are in sight; there are no controls and no context
+menu on purpose. When a film or a poster changes, raise the number in `?v=` in both pages – browsers keep the old file.
+
 So: edit `site/` in the repository, commit and push – the page is live within 5 minutes (nginx serves the
 files at once, no restart). After a change of `nginx.conf`: `docker compose restart` in `kayenn/website`.
 New nginx image: `docker compose pull && docker compose up -d`.
