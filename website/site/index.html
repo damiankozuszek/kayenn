@@ -9,188 +9,147 @@
 try { if (localStorage.getItem("kayenn-lang") === "pl") location.replace("/pl/"); } catch (e) {}
 </script>
 <title>KAYENN – finite element analysis for structural engineers</title>
-<meta name="description" content="KAYENN – a free, open source finite element package for structural engineers: bars, shells and solids, plasticity, contact, buckling, construction stages, wind simulation, heat flow, slope stability – with snow, wind and imposed loads to PN-EN in one project. Windows, macOS, Linux.">
+<meta name="description" content="KAYENN – a free, open source finite element package for structural engineers: bars, shells and solids, plasticity, contact, buckling, construction stages, wind simulation, heat flow, slope stability – with snow, wind and imposed loads to PN-EN in one project.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/style.css?v=3">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/">
 <link rel="alternate" hreflang="x-default" href="https://kayenn.org/">
-<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0a1020">
 <meta property="og:title" content="KAYENN – finite element analysis for structural engineers">
 <meta property="og:description" content="A free, open source FEM package: bars, shells and solids, nonlinear analysis, wind simulation, heat flow, soil – with code loads in the same project.">
-<meta property="og:image" content="https://kayenn.org/video/wind.jpg">
+<meta property="og:image" content="https://kayenn.org/video/hero.jpg">
 <meta property="og:url" content="https://kayenn.org/">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="pl_PL">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a href="/" aria-label="KAYENN"><img class="wordmark" src="/img/kayenn_wordmark.svg" width="153" height="26" alt="KAYENN"></a>
+<div class="hero">
+  <div class="film" role="img" aria-label="Shots from KAYENN: calculated structures seen by a moving camera"><video src="/video/hero.mp4?v=3" poster="/video/hero.jpg?v=3" width="1920" height="1080" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
+  <header>
+    <a href="/" aria-label="KAYENN"><img class="wordmark" src="/img/kayenn_wordmark.svg" width="177" height="30" alt="KAYENN"></a>
     <nav>
-      <a href="#examples">Examples</a>
       <a href="#features">Features</a>
       <a href="#loads">Code loads</a>
       <a href="#download">Download</a>
       <a href="#help">Help</a>
-      <a href="https://github.com/damiankozuszek/kayenn">GitHub</a>
       <a class="lang" href="/pl/" hreflang="pl" lang="pl" data-lang="pl" title="Polski">PL</a>
     </nav>
   </header>
-
-  <div class="hero">
-    <h1>Finite element analysis<br>for structural engineers</h1>
-    <p class="lead">Bars, shells and solids in one model – from a simple beam to plasticity, contact, wind simulation and heat flow. Snow, wind and imposed loads to PN-EN are collected in the same project. Free and open source.</p>
+  <div class="say">
+    <h1>Everything you need, available like never before.</h1>
+    <p>A finite element package for structural engineers, with code loads and every calculation in one project. Free and open source.</p>
     <div class="btns">
       <a class="btn" href="https://github.com/damiankozuszek/kayenn/releases/latest" id="dl">Download KAYENN</a>
-      <a class="btn ghost" href="https://github.com/damiankozuszek/kayenn">Source code</a>
+      <a class="btn ghost" href="#features">See what it does</a>
     </div>
-    <div class="sub" id="ver">MIT licence · Windows, macOS, Linux · English and Polish interface</div>
-    <figure class="lead-film">
-      <div class="film" role="img" aria-label="Animation: air flowing around a group of buildings"><video src="/video/wind.mp4?v=2" poster="/video/wind.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
-      <figcaption>Wind around a group of buildings: a large eddy simulation. The streaks follow the momentary flow, the walls show the mean pressure coefficient.</figcaption>
-    </figure>
+    <div class="sub" id="ver">Windows, macOS, Linux</div>
   </div>
+</div>
 
-  <section id="examples">
-    <h2>Calculated, not drawn</h2>
-    <p class="intro">Every animation shows the results of a model solved by KAYENN. Where they would be too small to see, the displacements are enlarged.</p>
-    <div class="films">
-      <figure class="ex wide">
-        <div class="film" role="img" aria-label="Construction stages of a suspension bridge"><video src="/video/bridge.mp4?v=2" poster="/video/bridge.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
-        <figcaption><h3>Construction stages of a suspension bridge</h3><p>A simplified model of the Golden Gate Bridge with its real spans of 343 + 1280 + 343 m. The deck is hung from the towers outwards; each stage is solved with large displacements and shown at its real scale. The force in one main cable grows from 80 to about 260 MN.</p></figcaption>
-      </figure>
-      <figure class="ex">
-        <div class="film" role="img" aria-label="A footing lifting off the ground"><video src="/video/footing.mp4?v=2" poster="/video/footing.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
-        <figcaption><h3>A footing lifting off the ground</h3><p>Contact with friction between concrete and soil. As the horizontal force grows, one edge loses contact and the pressure moves under the other.</p></figcaption>
-      </figure>
-      <figure class="ex">
-        <div class="film" role="img" aria-label="A steel bracket loaded beyond yielding"><video src="/video/bracket.mp4?v=2" poster="/video/bracket.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
-        <figcaption><h3>A steel bracket loaded beyond yielding</h3><p>A solid model with elastic-plastic steel S355: the yielded zone spreads over the plate and its stiffener as the force grows.</p></figcaption>
-      </figure>
-      <figure class="ex">
-        <div class="film" role="img" aria-label="Reinforcement of a multi-span slab"><video src="/video/slab.mp4?v=2" poster="/video/slab.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
-        <figcaption><h3>Reinforcement of a multi-span slab</h3><p>The bottom and top reinforcement required by PN-EN 1992-1-1, from the combinations of loads – dense over the columns, light in the spans.</p></figcaption>
-      </figure>
-      <figure class="ex">
-        <div class="film" role="img" aria-label="Lateral-torsional buckling of a T-section plate girder"><video src="/video/ltb.mp4?v=2" poster="/video/ltb.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
-        <figcaption><h3>Lateral-torsional buckling of a T-section plate girder</h3><p>At the critical load the compressed flange escapes sideways and the girder twists. The first buckling mode of a shell model, 12 m long.</p></figcaption>
-      </figure>
-      <figure class="ex">
-        <div class="film" role="img" aria-label="Stability of a slope"><video src="/video/slope.mp4?v=2" poster="/video/slope.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
-        <figcaption><h3>Stability of a slope</h3><p>The strength of the soil is reduced until the slope fails. The slip surface is not assumed in advance – it comes out of the calculation, in three dimensions.</p></figcaption>
-      </figure>
-      <figure class="ex">
-        <div class="film" role="img" aria-label="Heat flow through a balcony slab"><video src="/video/heat.mp4?v=2" poster="/video/heat.jpg?v=2" width="1280" height="720" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div>
-        <figcaption><h3>Heat flow through a balcony slab</h3><p>36 hours of frost at −15 °C: the balcony cools down and carries the cold through the insulation into the wall.</p></figcaption>
-      </figure>
-    </div>
+<main>
+  <section class="intro" id="features">
+    <h2>From a beam to a suspension bridge</h2>
+    <p>Bars, shells and solids work together in one model. You see the result on the structure itself: turn it, cut it, animate it. Every film on this page was recorded in KAYENN.</p>
   </section>
 
-  <section id="features">
-    <h2>What the FEM package does</h2>
-    <p class="intro">One solver and one model for structures, soil and physical fields.</p>
-    <div class="grid">
-      <div class="card"><h3>Bars, shells and solids</h3><p>Joined in one mesh, made by KAYENN’s own mesher. Models drawn in the program or read from DXF and DWG.</p></div>
-      <div class="card"><h3>Nonlinear analysis</h3><p>Yielding, cracking concrete, cables, contact with friction, slip of bars in concrete and soil, large displacements, ultimate load.</p></div>
-      <div class="card"><h3>Stability and vibrations</h3><p>Linear buckling and natural frequencies of the whole model.</p></div>
-      <div class="card"><h3>Construction stages</h3><p>Parts, supports and loads come and go; the forces and the deformed shape carry over from stage to stage.</p></div>
-      <div class="card"><h3>Wind and snow simulation</h3><p>Air flow around the actual shape of the building and snow drifts, turned into loads on the model.</p></div>
-      <div class="card"><h3>Heat and seepage</h3><p>Steady and time-dependent heat flow, thermal stresses, water flowing through the ground.</p></div>
-      <div class="card"><h3>Soil</h3><p>Soils in solids and plates, slope stability with nails, anchors and geosynthetics.</p></div>
-      <div class="card"><h3>Load combinations</h3><p>Generated to PN-EN 1990, with imposed loads arranged in zones and envelopes of the results.</p></div>
-      <div class="card"><h3>Concrete design</h3><p>Reinforcement of slabs and walls to PN-EN 1992-1-1, crack width and deflection. An optional add-on.</p></div>
-    </div>
+  <section class="row">
+    <div class="txt"><h2>Construction stages</h2><p>Build the structure in the order it is built on site. Parts, supports, tensioned cables and loads come and go, and the forces are carried over.</p></div>
+    <figure><div class="film" role="img" aria-label="A simplified Golden Gate Bridge, 343 + 1280 + 343 m, solved with large displacements as the deck is hung from the towers. Each stage shown is a separate calculation."><video data-src="/video/bridge_win.mp4?v=3" poster="/video/bridge_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>A simplified Golden Gate Bridge, 343 + 1280 + 343 m, solved with large displacements as the deck is hung from the towers. Each stage shown is a separate calculation.</figcaption></figure>
+  </section>
+  <section class="row rev">
+    <div class="txt"><h2>Contact</h2><p>Parts press on each other, slide with friction and lift off. The program finds where they still touch.</p></div>
+    <figure><div class="film" role="img" aria-label="A footing on sand under a vertical and a horizontal force: 56 % of its base has lost contact. Displacements are enlarged."><video data-src="/video/footing_win.mp4?v=3" poster="/video/footing_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>A footing on sand under a vertical and a horizontal force: 56 % of its base has lost contact. Displacements are enlarged.</figcaption></figure>
+  </section>
+  <section class="row">
+    <div class="txt"><h2>Plasticity and ultimate load</h2><p>Increase the load beyond yielding, up to the collapse. Steel, soil and concrete have their own laws of behaviour.</p></div>
+    <figure><div class="film" role="img" aria-label="A steel bracket made of solids, S355, at 314 kN. The red zones have reached the yield strength."><video data-src="/video/bracket_win.mp4?v=3" poster="/video/bracket_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>A steel bracket made of solids, S355, at 314 kN. The red zones have reached the yield strength.</figcaption></figure>
+  </section>
+  <section class="row rev">
+    <div class="txt"><h2>Wind simulation</h2><p>The air flows around the actual shape of your model. The computed pressures become load cases, next to those from the code.</p></div>
+    <figure><div class="film" role="img" aria-label="Pressure on a group of buildings, wind along the X axis."><video data-src="/video/wind_win.mp4?v=3" poster="/video/wind_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>Pressure on a group of buildings, wind along the X axis.</figcaption></figure>
+  </section>
+  <section class="row">
+    <div class="txt"><h2>Buckling</h2><p>Critical loads and buckling modes of bars, shells and solids, including the ones hand formulas do not cover.</p></div>
+    <figure><div class="film" role="img" aria-label="Lateral-torsional buckling of a 12 m plate girder with a T section. The critical load factor is 0.752, so the program warns that the load is too high."><video data-src="/video/ltb_win.mp4?v=3" poster="/video/ltb_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>Lateral-torsional buckling of a 12 m plate girder with a T section. The critical load factor is 0.752, so the program warns that the load is too high.</figcaption></figure>
+  </section>
+  <section class="row rev">
+    <div class="txt"><h2>Concrete reinforcement</h2><p>Required reinforcement, crack width and deflection of slabs and walls to PN-EN 1992-1-1, from the combinations of loads.</p></div>
+    <figure><div class="film" role="img" aria-label="A multi-span slab on columns: bottom reinforcement, then top reinforcement in both directions."><video data-src="/video/slab_win.mp4?v=3" poster="/video/slab_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>A multi-span slab on columns: bottom reinforcement, then top reinforcement in both directions.</figcaption></figure>
+  </section>
+  <section class="row">
+    <div class="txt"><h2>Slope stability</h2><p>The strength of the soil is reduced until the slope fails. The slip surface comes out of the calculation.</p></div>
+    <figure><div class="film" role="img" aria-label="A loaded slope in clay, in three dimensions: factor of safety 1.32."><video data-src="/video/slope_win.mp4?v=3" poster="/video/slope_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>A loaded slope in clay, in three dimensions: factor of safety 1.32.</figcaption></figure>
+  </section>
+  <section class="row rev">
+    <div class="txt"><h2>Heat flow</h2><p>Steady or changing in time. Temperatures can be passed on to the structure as a load.</p></div>
+    <figure><div class="film" role="img" aria-label="A balcony slab during 36 hours of frost: the cold gets through the insulation into the wall."><video data-src="/video/heat_win.mp4?v=3" poster="/video/heat_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>A balcony slab during 36 hours of frost: the cold gets through the insulation into the wall.</figcaption></figure>
+  </section>
+  <section class="row">
+    <div class="txt"><h2>Vibrations</h2><p>Natural frequencies and mode shapes, with the mass of the structure and the loads you choose.</p></div>
+    <figure><div class="film" role="img" aria-label="The second natural vibration of a ten-storey building, 1.15 Hz."><video data-src="/video/tower_win.mp4?v=3" poster="/video/tower_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>The second natural vibration of a ten-storey building, 1.15 Hz.</figcaption></figure>
   </section>
 
-  <section id="loads">
-    <div class="split">
-      <div>
-        <h2>Code loads, with their basis</h2>
-        <p class="intro">Snow, wind and imposed loads to the Eurocodes with the Polish National Annexes, on a 3D model of the building.</p>
-        <ul>
-          <li>snow (PN-EN 1991-1-3), wind (PN-EN 1991-1-4), imposed loads (PN-EN 1991-1-1),</li>
-          <li>every value with its clause, table or formula,</li>
-          <li>zones and altitude from a map, also by land parcel number,</li>
-          <li>own loads from a database with over two thousand steel sections.</li>
-        </ul>
-      </div>
-      <img src="/img/wiatr-3d.png" width="798" height="720" alt="3D model of a building with the wind load distribution in KAYENN" loading="lazy">
-    </div>
+  <section class="row rev" id="loads">
+    <div class="txt"><h2>Code loads, with their basis</h2><p>Snow, wind and imposed loads to the Eurocodes with the Polish National Annexes, on a 3D model. Every value comes with its clause, table or formula. Change a dimension and the loads follow.</p></div>
+    <figure><div class="film" role="img" aria-label="Wind on a duopitch building to PN-EN 1991-1-4."><video data-src="/video/codes_win.mp4?v=3" poster="/video/codes_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>Wind on a duopitch building to PN-EN 1991-1-4.</figcaption></figure>
+  </section>
+  <section class="row">
+    <div class="txt"><h2>One project manager</h2><p>Loads and calculations live in one file: a list you group, order and rename, then turn into one printout with the results, their basis and 3D drawings.</p></div>
+    <figure><div class="film" role="img" aria-label="A project with imposed, wind and snow loads and two finite element calculations."><video data-src="/video/manager_win.mp4?v=3" poster="/video/manager_win.jpg?v=3" width="1440" height="810" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video></div><figcaption>A project with imposed, wind and snow loads and two finite element calculations.</figcaption></figure>
   </section>
 
-  <section>
-    <div class="split rev">
-      <img src="/img/snieg-3d.png" width="798" height="720" alt="Snow load on a duopitch roof on the 3D model" loading="lazy">
-      <div>
-        <h2>One project manager</h2>
-        <p class="intro">Loads and calculations live in one file: a list you group, order and rename, then turn into a printout with the results, their basis and 3D drawings.</p>
-        <ul>
-          <li>code loads, own loads and FEM calculations side by side,</li>
-          <li>undo and redo everywhere, a command console for every function,</li>
-          <li>a report you can print or open in a text editor.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="download">
+  <section class="plain" id="download">
     <h2>Download</h2>
-    <p class="intro">The current version is on the <a href="https://github.com/damiankozuszek/kayenn/releases/latest">GitHub Releases page</a>.</p>
+    <p>All packages are on the <a href="https://github.com/damiankozuszek/kayenn/releases/latest">GitHub Releases page</a>.</p>
     <div class="tbl"><table>
       <tr><th>System</th><th>File</th><th>Installation</th></tr>
       <tr><td><b>Windows</b> 10 / 11</td><td><code>…-windows-x64-setup.exe</code><br><code>…-windows-x64.zip</code> (portable)</td><td>run the installer</td></tr>
       <tr><td><b>macOS</b> 12+</td><td><code>…-macos-arm64.dmg</code> (M1, M2…)<br><code>…-macos-x64.dmg</code> (Intel)</td><td>drag to Applications</td></tr>
       <tr><td><b>Linux</b></td><td><code>…_amd64.deb</code><br><code>…-linux-x86_64.tar.gz</code></td><td><code>sudo apt install ./kayenn_….deb</code></td></tr>
     </table></div>
-    <div class="note">The program is not digitally signed yet, so the system may warn about an unknown publisher. Windows: “More info” → “Run anyway”. macOS: right click → “Open”.</div>
+    <p class="small">The program is not digitally signed yet, so the system may warn you at the first start. Windows: “More info”, then “Run anyway”. macOS: right-click the program and choose “Open”.</p>
   </section>
 
-  <section id="help">
-    <div class="help">
-      <h2>A testing release</h2>
-      <p>This is version <span class="relver">0.3.0</span>. The FEM calculations are new and still being tested: they are checked against hand calculations and published solutions, but one person cannot catch everything. Compare important results with another method and report anything that looks wrong.</p>
-      <div class="btns">
-        <a class="btn" href="https://github.com/damiankozuszek/kayenn/issues/new/choose">Report a problem</a>
-        <a class="btn ghost" href="https://github.com/damiankozuszek/kayenn/blob/main/CONTRIBUTING.md">How to help</a>
-      </div>
-      <p class="support">If you think this project is worth developing, you can support it financially – the <b>Sponsor</b> button in the <a href="https://github.com/damiankozuszek/kayenn">repository</a>.</p>
+  <section class="plain" id="help">
+    <h2>Help test it</h2>
+    <p>This is version <span class="relver">0.3.0</span>. The finite element calculations are new and still being tested. They are checked against hand calculations and published solutions, but one person cannot catch everything, so compare important results with another program and report what you find.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/damiankozuszek/kayenn/issues/new/choose">Report a problem</a>
+      <a class="btn ghost" href="https://github.com/damiankozuszek/kayenn/blob/main/CONTRIBUTING.md">How to help</a>
     </div>
+    <p class="small">If you find KAYENN useful, you can support its development with the Sponsor button on GitHub.</p>
   </section>
+</main>
 
-  <footer>
-    <p><b>KAYENN</b> · licence <a href="https://github.com/damiankozuszek/kayenn/blob/main/LICENSE">MIT</a>.</p>
-    <p>The program is an auxiliary tool – verify the results; the responsibility for the design rests with the designer. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
-  </footer>
-</div>
+<footer>
+  <p><a href="https://github.com/damiankozuszek/kayenn">Source code</a> · <a href="https://github.com/damiankozuszek/kayenn/blob/main/LICENSE">MIT licence</a></p>
+  <p>The program is an auxiliary tool. Verify the results: the responsibility for the design rests with the designer.</p>
+</footer>
 <script>
-// The language link remembers the choice.
-document.querySelectorAll("a[data-lang]").forEach(function(a){
-  a.addEventListener("click", function(){ try { localStorage.setItem("kayenn-lang", a.dataset.lang); } catch (e) {} });
-});
-// The films play by themselves, muted, in a loop – only while they are in sight; the visitor cannot stop them.
-(function(){
-  var films = Array.prototype.slice.call(document.querySelectorAll(".film video")), seen = new Set();
-  function play(v){ v.muted = true; var p = v.play(); if (p) p.catch(function(){}); }
-  function all(){ films.forEach(function(v){ if (seen.has(v) && v.paused) play(v); }); }
-  if (!("IntersectionObserver" in window)) { films.forEach(play); return; }
-  var io = new IntersectionObserver(function(list){
-    list.forEach(function(e){ if (e.isIntersecting) { seen.add(e.target); play(e.target); } else { seen.delete(e.target); e.target.pause(); } });
-  }, {rootMargin: "150px"});
-  films.forEach(function(v){ io.observe(v); });
-  document.addEventListener("visibilitychange", all);
-  ["touchstart", "click", "keydown"].forEach(function(n){ document.addEventListener(n, all, {passive: true}); });   // (a browser that refused before)
+// The films play only while they are in sight; there is nothing to control.
+(function () {
+  var v = [].slice.call(document.querySelectorAll(".film video"));
+  function play(x) { if (!x.src && x.dataset.src) x.src = x.dataset.src; x.muted = true; var p = x.play(); if (p) p.catch(function () {}); }
+  if (!("IntersectionObserver" in window)) { v.forEach(play); return; }
+  var o = new IntersectionObserver(function (e) {
+    e.forEach(function (i) { if (i.isIntersecting) play(i.target); else i.target.pause(); });
+  }, { rootMargin: "200px 0px" });
+  v.forEach(function (x) { o.observe(x); x.addEventListener("contextmenu", function (e) { e.preventDefault(); }); });
+  function again() { if (!document.hidden) v.forEach(function (x) { var r = x.getBoundingClientRect(); if (x.paused && r.bottom > 0 && r.top < innerHeight) play(x); }); }
+  ["visibilitychange", "touchstart", "click", "keydown"].forEach(function (n) { document.addEventListener(n, again, { passive: true }); });   // (a browser that refused before)
 })();
-// Shows the current version on the button (the page works without it).
-fetch("https://api.github.com/repos/damiankozuszek/kayenn/releases/latest")
-  .then(function(r){return r.ok?r.json():null})
-  .then(function(j){
-    if(!j||!j.tag_name) return;
-    document.querySelectorAll(".relver").forEach(function(e){e.textContent=j.tag_name.replace(/^v/,"");});
-    document.getElementById("dl").textContent="Download KAYENN "+j.tag_name.replace(/^v/,"");
-    document.getElementById("ver").textContent="Latest version: "+j.tag_name+" · MIT licence · Windows, macOS, Linux";
-  }).catch(function(){});
+// The language link remembers the choice.
+document.querySelector("[data-lang]").addEventListener("click", function () {
+  try { localStorage.setItem("kayenn-lang", this.dataset.lang); } catch (e) {}
+});
+// The version: always the latest published release.
+fetch("https://api.github.com/repos/damiankozuszek/kayenn/releases/latest").then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
+  if (!r || !r.tag_name) return;
+  var n = r.tag_name.replace(/^v/, "");
+  document.querySelectorAll(".relver").forEach(function (x) { x.textContent = n; });
+  document.getElementById("ver").textContent = "Version " + n + " · Windows, macOS, Linux";
+}).catch(function () {});
 </script>
 </body>
 </html>

@@ -52,9 +52,12 @@ The page is in English (`site/index.html`, the default) and Polish (`site/pl/ind
 remembers the visitor's choice (localStorage). The page has its own dark theme (`prefers-color-scheme`,
 `color-scheme: light dark` – browsers do not darken it themselves); the wordmark keeps its colours.
 
-The films in `site/video/` (H.264, 1280×720, no sound; a `.jpg` poster for each) show results calculated by KAYENN.
-The page plays them by itself, muted and in a loop, only while they are in sight; there are no controls and no context
-menu on purpose. When a film or a poster changes, raise the number in `?v=` in both pages – browsers keep the old file.
+The films in `site/video/` (H.264, no sound; a `.jpg` poster for each) are **recorded in KAYENN itself**, of models it has
+calculated. `hero.mp4` (1920×1080) fills the first screen: the 3D view of the calculation window with a moving camera, short
+takes joined into one loop, on a dark background set for the recording. `*_win.mp4` / `*_win_pl.mp4` (1440×810) show the
+windows of the program with the English / Polish interface. The page plays them by itself, muted and in a loop, only while
+they are in sight; there are no controls and no context menu on purpose. When a film, a poster or `style.css` changes, raise
+the number in `?v=` in both pages – browsers keep the old file.
 
 So: edit `site/` in the repository, commit and push – the page is live within 5 minutes (nginx serves the
 files at once, no restart). After a change of `nginx.conf`: `docker compose restart` in `kayenn/website`.

@@ -14,80 +14,75 @@
 >
 > ⚠️ Please report any error you find in [Issues](../../issues) – it is the fastest way to get it fixed. ⚠️
 
-**KAYENN** is a program for structural engineers for determining building loads and calculating structures.
+**KAYENN** is a finite element package for structural engineers. It calculates bars, shells and 3D solids in one model –
+from a simple beam to yielding, contact, large displacements, construction stages, wind simulation, heat flow and soil.
 
-You work on a **project**: you add load cases – snow, wind, imposed loads, self-weight – and the program collects
-them in one list, with drawings, calculations and a printout. Since version 0.3.0 it also calculates structures by the
-finite element method (FEM).
+Everything is kept in one **project**: the calculations, the snow, wind and imposed loads to the design codes, your own
+loads, and a printout of all of them.
 
 > [!NOTE]
-> The program interface is available in **English** (the default) and **Polish** – menu *Language*, the change
-> works at once (since version 0.2.0). The load calculations follow the Polish
-> editions of the Eurocodes with the Polish National Annexes (PN-EN); the material database stays in Polish.
+> The finite element calculations are new in version 0.3.0 and still being tested – compare important results with
+> another program or a hand calculation. The interface is in **English** (the default) and **Polish** – menu *Language*.
+> The code parts follow the Polish editions of the Eurocodes with the National Annexes (PN-EN).
 
-## What it can do
+## Finite element calculations
 
-> [!IMPORTANT]
-> All loads of the code loads and own loads are **characteristic values** – without partial factors γ and combination
-> factors ψ. Combinations of actions (EN 1990) are made only in the calculation window, for a structural model.
+### Model
 
-### Code loads
+- Bars, shells and 3D solids joined in one mesh; ribs under slabs, hinges, elastic supports.
+- Draw it in the program or load it from AutoCAD (DXF; DWG needs AutoCAD or the free ODA File Converter).
+- KAYENN's own mesher: quadrilaterals and triangles on shells, second-order tetrahedra in solids, local refinement.
+- Steel, concrete, timber and soils from a database, standard steel sections or your own.
 
-- **Snow** per PN-EN 1991-1-3 with the National Annex – flat, monopitch, duopitch, multispan and cylindrical roofs,
-  roofs next to taller buildings and roofs with parapets or obstructions; drifts, snow overhangs and exceptional
-  drifts.
-- **Wind** per PN-EN 1991-1-4 with the National Annex – buildings with various roofs (flat, monopitch, duopitch,
-  hipped, multispan, vaulted, domes) and canopies; all wind directions and pressure/suction variants.
-- **Wind on other structures** (Wind tab, the Structure list – together with the building shapes) – free-standing walls and fences, signboards, structural elements
-  (rectangular, sharp-edged and polygonal sections, circular cylinders), spheres, lattice structures and flags,
-  with the structural factor cₛcd (procedure 1).
-- **Terrain** – a smoother terrain upwind (NA.16), a building more than twice as high nearby (A.4) and the
-  displacement height in towns (A.5).
-- **Imposed loads** per PN-EN 1991-1-1 – area categories A–K and horizontal loads on walls, with the code ranges
-  and recommended values.
-- **Zone map** for snow and wind – you pick the location on a map (also by cadastral parcel number) and the
-  program sets the zone and the altitude above sea level.
-- **3D model** of the building or structure with the load distribution – rotate and zoom, a view cube for the
-  views from above, from a side or from a corner, with dimensions you can change by clicking them.
-- **Validated against the codes** – every kind of object checked against a hand calculation made strictly to the
-  code (635 comparisons, all in agreement): [validation document (Polish)](validation/walidacja_pl.md) and the
-  scripts in [`validation/`](validation/).
+### Analyses
 
-### Own loads
+| | |
+|---|---|
+| **Statics** | linear, or nonlinear with the load increased up to the collapse |
+| **Material** | yielding of solids, shells and bars, soils (Mohr–Coulomb), cracking of concrete |
+| **Contact** | parts that press, slide with friction and lift off – e.g. a footing on soil |
+| **Bars in solids** | slip of reinforcement in concrete, of piles and nails in soil |
+| **Large displacements** | cables, buckling and snap-through of slender structures |
+| **Stability** | linear buckling of bars, shells and solids |
+| **Vibrations** | natural frequencies and mode shapes |
+| **Construction stages** | parts, supports, tensioned cables and loads that come and go |
+| **Heat** | steady and transient flow, thermal stresses |
+| **Water in soil** | seepage with the free surface found by the program |
 
-- **Area, line and point loads** entered by hand or derived from the **material database** (unit weight ×
-  thickness, width, length), with a multiplier, e.g. a number of pieces.
-- **Formulas** in their own window (the **fx** button in the value field, Ctrl+G): a worksheet like in SMath –
-  fractions, roots, powers and brackets written as mathematics, variables (`:=`), Greek letters, units after `'`
-  (e.g. `25'kN/'m^3`) and comments anywhere on the sheet. The program checks the units (adding metres to
-  kilonewtons is an error) and sets the unit of the result itself; the value field shows only the result, and the
-  printout shows the whole worksheet.
-- The database contains all materials from Annex A of PN-EN 1991-1-1, the weights of over two thousand steel
-  sections (from “Tablice do projektowania konstrukcji metalowych”) and many finishing materials. You can extend
-  and change it freely, and every item shows its source.
-- The program adds the items up and makes sure they all have the same unit.
+### Loads on the model
 
-### Calculations (finite element method)
+- Typed in, taken from the snow and wind cases of the project, or **computed**: a simulation of the air flow around the
+  actual shape of the building and of drifting snow.
+- Combinations to PN-EN 1990, imposed loads arranged in zones, envelopes of the results.
 
-New in version 0.3.0 and still being tested – compare the results with another program or a hand calculation.
+### Add-ons
 
-- **Model** of bars, plates and 3D solids, drawn in the program or loaded from AutoCAD (DXF; DWG needs AutoCAD or
-  the free ODA File Converter); the program's own mesher; supports, hinges, claddings that pass loads to the bars.
-- **Loads** – typed in, taken from the project (snow and wind zones put on the model) or computed: a simulation of the
-  wind flow and of snow drifting around the model. Combinations and envelopes to PN-EN 1990, imposed loads in zones.
-- **Analyses** – statics, buckling, natural frequencies, construction stages, steady and transient heat flow, seepage
-  of water in soil; nonlinear: cables, yielding, cracking, contact of parts, slip of bars in solids, large
-  displacements, ultimate resistance.
-- **Add-ons** – reinforcement, cracks and deflection of concrete plates (PN-EN 1992-1-1) and slope stability
-  (PN-EN 1997-1).
-- Example projects: [`przyklady/`](przyklady/).
+- **Concrete slabs and walls** – required reinforcement, crack width and deflection to PN-EN 1992-1-1.
+- **Slope stability** – strength reduction checked by Bishop's method, ground water, nails, anchors and geosynthetics,
+  PN-EN 1997-1.
 
-### Project and printout
+### Results
 
-- All cases in a single `.kayenn` project file – edit, duplicate and reorder them.
-- **Recently added** – a window with the cases added recently (in any project), previewed like in the project
-  (3D model, report) and added again with one click.
-- Printout with preview: calculations, 3D drawings and the sources of values.
+- Maps, deformed shapes and animations on the 3D model, sections through solids, diagrams along bars, readings at a point.
+- Ten example projects are in [`przyklady/`](przyklady/) – open one and press *Calculate*.
+
+## Loads
+
+- **Snow, wind and imposed loads** to PN-EN 1991-1-1, 1991-1-3 and 1991-1-4 – buildings, canopies, free-standing walls,
+  signboards, chimneys, lattices and more, on a 3D model, each value with its clause, table or formula.
+- **Zone map** – pick the location; the program sets the snow and wind zones and the altitude.
+- **Own loads** – from a material database with over two thousand steel sections, or from formulas with units, written as
+  mathematics.
+- **Validated against the codes** – 635 comparisons with hand calculations, all in agreement:
+  [validation document (Polish)](validation/walidacja_pl.md).
+
+These are always **characteristic values**; the factors γ and ψ appear only in the combinations of the structural model.
+
+## Project and printout
+
+- Loads and calculations in one `.kayenn` file: a list you group, order and duplicate.
+- A printout with the results, their basis and 3D drawings, also as a document for a text editor.
+- Undo and redo everywhere, and a console with a command for every function.
 
 ## Installation
 

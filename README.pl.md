@@ -13,80 +13,75 @@
 >
 > ⚠️ Znalezione błędy zgłaszaj w [Issues](../../issues) – to najszybszy sposób na ich poprawienie. ⚠️
 
-**KAYENN** to program dla konstruktorów do wyznaczania obciążeń budynków i obliczania konstrukcji.
+**KAYENN** to pakiet MES dla inżynierów konstrukcji. Liczy pręty, powłoki i bryły 3D w jednym modelu – od prostej belki
+po uplastycznienie, kontakt, duże przemieszczenia, etapy budowy, symulację wiatru, przepływ ciepła i grunt.
 
-Pracujesz na **projekcie**: dodajesz przypadki obciążeń – śnieg, wiatr, obciążenia użytkowe, ciężar własny – a program
-zbiera je na jednej liście, z rysunkami, obliczeniami i wydrukiem. Od wersji 0.3.0 liczy też konstrukcje
-metodą elementów skończonych (MES).
+Wszystko jest w jednym **projekcie**: obliczenia, obciążenia śniegiem, wiatrem i użytkowe według norm, obciążenia własne
+oraz wspólny wydruk.
 
 > [!NOTE]
-> Interfejs programu jest dostępny po **angielsku** (domyślnie) i po **polsku** – menu *Język*, zmiana działa od
-> razu (od wersji 0.2.0). Obliczenia obciążeń opierają się na polskich
-> wydaniach Eurokodów z Załącznikami Krajowymi (PN-EN); baza materiałów pozostaje po polsku.
+> Obliczenia metodą elementów skończonych są nowością wersji 0.3.0 i wciąż są testowane – ważne wyniki porównaj z innym
+> programem albo obliczeniem ręcznym. Interfejs jest po **angielsku** (domyślnie) i po **polsku** – menu *Język*.
+> Części normowe opierają się na polskich wydaniach Eurokodów z Załącznikami Krajowymi (PN-EN).
 
-## Co potrafi
+## Obliczenia metodą elementów skończonych
 
-> [!IMPORTANT]
-> Obciążenia normowe i własne to zawsze **wartości charakterystyczne** – bez współczynników częściowych γ
-> i kombinacyjnych ψ. Kombinacje oddziaływań (PN-EN 1990) układa dopiero okno obliczeń, dla modelu konstrukcji.
+### Model
 
-### Obciążenia normowe
+- Pręty, powłoki i bryły 3D połączone w jednej siatce; żebra pod płytami, przeguby, podpory sprężyste.
+- Rysujesz go w programie albo wczytujesz z AutoCADa (DXF; DWG wymaga AutoCADa lub darmowego ODA File Converter).
+- Własny generator siatki: czworokąty i trójkąty na powłokach, czworościany drugiego rzędu w bryłach, lokalne zagęszczenia.
+- Stal, beton, drewno i grunty z bazy, kształtowniki katalogowe albo własne przekroje.
 
-- **Śnieg** wg PN-EN 1991-1-3 z Załącznikiem Krajowym – dachy płaskie, jednospadowe, dwuspadowe, wielospadowe
-  i walcowe, dachy przylegające do wyższych budynków oraz dachy z attykami lub przeszkodami; zaspy, nawisy śnieżne
-  i zaspy wyjątkowe.
-- **Wiatr** wg PN-EN 1991-1-4 z Załącznikiem Krajowym – budynki z różnymi dachami (płaskie, jednospadowe,
-  dwuspadowe, czterospadowe, wielospadowe, łukowe, kopuły) oraz wiaty; wszystkie kierunki wiatru i warianty
-  parcie/ssanie.
-- **Wiatr na inne konstrukcje** (zakładka Wiatr, lista Budowla – razem z kształtami budynków) – ściany wolno stojące i ogrodzenia, tablice, elementy
-  konstrukcyjne (przekroje prostokątne, o ostrych krawędziach, wielokątne, walce kołowe), kule, kratownice i flagi,
-  ze współczynnikiem konstrukcyjnym cₛcd (procedura 1).
-- **Teren** – teren niższej kategorii od strony nawietrznej (NA.16), budynek ponad dwa razy wyższy w sąsiedztwie
-  (A.4) i wysokość przemieszczenia w zabudowie (A.5).
-- **Obciążenia użytkowe** wg PN-EN 1991-1-1 – kategorie powierzchni A–K i obciążenia poziome ścian, z zakresami
-  normowymi i wartościami zalecanymi.
-- **Mapa stref** śniegu i wiatru – wskazujesz lokalizację na mapie (także po numerze działki ewidencyjnej),
-  a program ustawia strefę i wysokość nad poziomem morza.
-- **Model 3D** budynku lub budowli z rozkładem obciążeń – obracanie i powiększanie, kostka widoków (z góry, z boku,
-  z narożnika), z wymiarami, które możesz zmieniać kliknięciem.
-- **Walidacja z normami** – każdy rodzaj obiektu porównany z obliczeniem ręcznym wykonanym ściśle według normy
-  (635 porównań, wszystkie zgodne): [dokument walidacyjny](validation/walidacja_pl.md) i skrypty w
-  [`validation/`](validation/).
+### Analizy
 
-### Obciążenia własne
+| | |
+|---|---|
+| **Statyka** | liniowa albo nieliniowa, z obciążeniem zwiększanym aż do zniszczenia |
+| **Materiał** | uplastycznienie brył, powłok i prętów, grunty (Mohr–Coulomb), pękanie betonu |
+| **Kontakt** | części, które dociskają się, ślizgają z tarciem i odrywają – np. stopa na gruncie |
+| **Pręty w bryłach** | poślizg zbrojenia w betonie, pali i gwoździ w gruncie |
+| **Duże przemieszczenia** | cięgna, wyboczenie i przeskok smukłych konstrukcji |
+| **Stateczność** | wyboczenie liniowe prętów, powłok i brył |
+| **Drgania** | częstotliwości i postacie drgań własnych |
+| **Etapy budowy** | elementy, podpory, napinane cięgna i obciążenia, które pojawiają się i znikają |
+| **Ciepło** | przepływ ustalony i zmienny w czasie, naprężenia termiczne |
+| **Woda w gruncie** | filtracja ze swobodnym zwierciadłem znajdowanym przez program |
 
-- **Obciążenia powierzchniowe, liniowe i skupione** wpisywane ręcznie lub tworzone z **bazy materiałów**
-  (ciężar objętościowy × grubość, szerokość, długość), z mnożnikiem, np. liczbą sztuk.
-- **Formuły** we własnym oknie (przycisk **fx** w polu wartości, Ctrl+G): arkusz jak w SMath – ułamki,
-  pierwiastki, potęgi i nawiasy zapisane jak w matematyce, zmienne (`:=`), litery greckie, jednostki po `'`
-  (np. `25'kN/'m^3`) i komentarze w dowolnym miejscu arkusza. Program sprawdza jednostki (dodanie metrów do
-  kiloniutonów jest błędem) i sam ustala jednostkę wyniku; w polu wartości jest tylko wynik, a na wydruku – cały
-  arkusz.
-- Baza zawiera wszystkie materiały z Załącznika A do PN-EN 1991-1-1, ciężary ponad dwóch tysięcy kształtowników
-  stalowych (z „Tablic do projektowania konstrukcji metalowych”) i wiele materiałów wykończeniowych. Możesz ją
-  dowolnie rozbudowywać i zmieniać, a każda pozycja pokazuje swoje źródło.
-- Program sumuje pozycje i pilnuje, by wszystkie miały tę samą jednostkę.
+### Obciążenia modelu
 
-### Obliczenia (metoda elementów skończonych)
+- Wpisane, pobrane z przypadków śniegu i wiatru w projekcie albo **policzone**: symulacja opływu powietrza wokół
+  rzeczywistego kształtu budynku i zawiewania śniegu.
+- Kombinacje według PN-EN 1990, obciążenie użytkowe układane strefami, obwiednie wyników.
 
-Nowość w wersji 0.3.0, w trakcie testów – porównuj wyniki z innym programem albo obliczeniem ręcznym.
+### Dodatki
 
-- **Model** z prętów, płyt i brył 3D, narysowany w programie albo wczytany z AutoCADa (DXF; DWG wymaga AutoCADa lub
-  darmowego ODA File Converter); własny generator siatki; podpory, przeguby, okładziny przekazujące obciążenia na pręty.
-- **Obciążenia** – wpisane, pobrane z projektu (strefy śniegu i wiatru położone na modelu) albo policzone: symulacja
-  opływu wiatru i zawiewania śniegu wokół modelu. Kombinacje i obwiednie wg PN-EN 1990, obciążenia użytkowe strefami.
-- **Analizy** – statyka, wyboczenie, częstotliwości drgań własnych, etapy budowy, ustalony i zmienny w czasie przepływ
-  ciepła, filtracja wody w gruncie; nieliniowe: cięgna, uplastycznienie, zarysowanie, kontakt części, poślizg prętów
-  w bryłach, duże przemieszczenia, nośność graniczna.
-- **Dodatki** – zbrojenie, rysy i ugięcie płyt żelbetowych (PN-EN 1992-1-1) oraz stateczność zboczy (PN-EN 1997-1).
-- Przykładowe projekty: [`przyklady/`](przyklady/).
+- **Płyty i ściany żelbetowe** – wymagane zbrojenie, szerokość rys i ugięcie według PN-EN 1992-1-1.
+- **Stateczność zboczy** – redukcja wytrzymałości sprawdzana metodą Bishopa, woda gruntowa, gwoździe, kotwy
+  i geosyntetyki, PN-EN 1997-1.
 
-### Projekt i wydruk
+### Wyniki
 
-- Wszystkie przypadki w jednym pliku projektu `.kayenn` – można je edytować, duplikować i zmieniać ich kolejność.
-- **Ostatnio dodane** – okno z ostatnio dodanymi przypadkami (z dowolnego projektu), z podglądem jak w projekcie
-  (model 3D, raport) i dodawaniem jednym kliknięciem.
-- Wydruk z podglądem: obliczenia, rysunki 3D i źródła wartości.
+- Mapy, deformacje i animacje na modelu 3D, przekroje przez bryły, wykresy wzdłuż prętów, odczyt w punkcie.
+- Dziesięć projektów przykładowych jest w [`przyklady/`](przyklady/) – otwórz jeden z nich i naciśnij *Oblicz*.
+
+## Obciążenia
+
+- **Śnieg, wiatr i obciążenia użytkowe** według PN-EN 1991-1-1, 1991-1-3 i 1991-1-4 – budynki, wiaty, ściany wolno
+  stojące, tablice, kominy, kratownice i inne, na modelu 3D, przy każdej wartości punkt normy, tablica lub wzór.
+- **Mapa stref** – wskazujesz lokalizację, a program ustawia strefy śniegu i wiatru oraz wysokość nad poziomem morza.
+- **Obciążenia własne** – z bazy materiałów z ponad dwoma tysiącami kształtowników stalowych albo z formuł
+  z jednostkami, zapisanych jak w matematyce.
+- **Walidacja z normami** – 635 porównań z obliczeniami ręcznymi, wszystkie zgodne:
+  [dokument walidacyjny](validation/walidacja_pl.md).
+
+To zawsze **wartości charakterystyczne**; współczynniki γ i ψ pojawiają się dopiero w kombinacjach modelu konstrukcji.
+
+## Projekt i wydruk
+
+- Obciążenia i obliczenia w jednym pliku `.kayenn`: na liście, którą grupujesz, porządkujesz i powielasz.
+- Wydruk z wynikami, ich podstawą i rysunkami 3D, także jako dokument do edytora tekstu.
+- Cofanie i ponawianie wszędzie oraz konsola z poleceniem dla każdej funkcji.
 
 ## Instalacja
 
@@ -110,8 +105,8 @@ Program działa i wygląda tak samo w systemach Windows, macOS i Linux.
 
 ## Plany
 
-Kolejne kierunki rozwoju – metody inżynierskie dla obciążeń własnych, wspólny format projektu i w dalszej
-perspektywie obliczenia MES – opisano w [ROADMAP.md](ROADMAP.md).
+Kolejne kierunki rozwoju – metody inżynierskie dla obciążeń własnych, wspólny format projektu i dalsze
+zagadnienia fizyki w obliczeniach – opisano w [ROADMAP.md](ROADMAP.md).
 
 ## Licencja i wsparcie
 

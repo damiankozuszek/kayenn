@@ -1,84 +1,90 @@
 /* Shared by the English (/) and Polish (/pl/) pages. */
 :root{
   color-scheme:light dark;   /* the page has its own dark theme – browsers must not darken it themselves */
-  --bg:#f6f7f9; --card:#fff; --text:#1f2937; --muted:#5b6472; --line:#e3e6eb;
-  --accent:#2563eb; --accent-d:#1d4ed8; --accent-soft:#e8effd; --btn-text:#fff;
-  --shadow:0 10px 40px rgba(20,30,60,.10);
+  --bg:#fff; --text:#1c2430; --muted:#566070; --line:#dfe3ea; --accent:#2563eb; --accent-d:#1d4ed8; --btn-text:#fff;
+  --pad:clamp(20px,6vw,96px);
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0f1218; --card:#171c25; --text:#e6e9ef; --muted:#9aa4b2; --line:#283041;
-        --accent:#6b9bff; --accent-d:#8fb2ff; --accent-soft:#1b2640; --btn-text:#0f1218;
-        --shadow:0 10px 40px rgba(0,0,0,.45)}
+  :root{--bg:#0e131d; --text:#e8ebf1; --muted:#a0aaba; --line:#283142; --accent:#7aa5ff; --accent-d:#9bbcff; --btn-text:#0e131d}
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);
-  font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+  font:18px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif}
 a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
 code{font-size:.92em;overflow-wrap:anywhere}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;padding:18px 0}
-header.top nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px}
-header.top nav a{color:var(--muted);font-size:15px}
-header.top nav a:hover{color:var(--accent)}
-header.top nav a.lang{border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-weight:600}
-header.top nav a.lang:hover{border-color:var(--accent);text-decoration:none}
-/* The wordmark keeps its colours in both themes (yellow letters with a black outline read on dark too). */
-.wordmark{height:26px;width:auto;display:block}
-.hero{padding:56px 0 40px;text-align:center}
-.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.15;margin:0 0 16px;letter-spacing:-.02em}
-.hero p.lead{font-size:clamp(17px,2.2vw,21px);color:var(--muted);max-width:720px;margin:0 auto 28px}
-.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-block;padding:12px 24px;border-radius:8px;font-weight:600;font-size:16px;
-  border:1px solid var(--accent);background:var(--accent);color:var(--btn-text)}
-.btn:hover{background:var(--accent-d);border-color:var(--accent-d);text-decoration:none}
-.btn.ghost{background:transparent;color:var(--accent)}
-.btn.ghost:hover{background:var(--accent-soft)}
-.sub{font-size:14px;color:var(--muted);margin-top:14px}
-.shot{margin:44px auto 0;max-width:860px;background:var(--card);border:1px solid var(--line);
-  border-radius:12px;padding:10px;box-shadow:var(--shadow)}
-.shot img{width:100%;height:auto;display:block;border-radius:6px}
+h1,h2{font-weight:400;letter-spacing:-.025em;line-height:1.1;margin:0;text-wrap:balance}
+
 /* The films: played by the page – no controls, no menu, no pointer. */
 figure{margin:0}
-.film{position:relative;aspect-ratio:16/9;background:#0b0e15;overflow:hidden;border-radius:12px}
+.film{position:relative;aspect-ratio:16/9;background:#0a1020;overflow:hidden}
 .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;
   -webkit-user-select:none;user-select:none}
 .film video::-webkit-media-controls{display:none!important}
-.lead-film{margin:44px 0 0}
-.lead-film .film{box-shadow:var(--shadow)}
-.lead-film figcaption{font-size:14.5px;color:var(--muted);max-width:680px;margin:14px auto 0}
-.films{display:grid;grid-template-columns:1fr 1fr;gap:36px 24px}
-.ex.wide{grid-column:1/-1}
-.ex figcaption{padding:14px 2px 0}
-.ex h3{margin:0 0 4px;font-size:18px;line-height:1.35}
-.ex p{margin:0;color:var(--muted);font-size:15.5px;max-width:720px}
-section{padding:56px 0}
-section h2{font-size:clamp(24px,3.5vw,32px);margin:0 0 8px;letter-spacing:-.01em}
-section .intro{color:var(--muted);margin:0 0 28px;max-width:720px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
-.card h3{margin:0 0 6px;font-size:18px}
-.card p{margin:0;color:var(--muted);font-size:15.5px}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
-.split img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.split img.tall{max-height:620px;object-fit:cover;object-position:top}
-.split ul{padding-left:20px;margin:10px 0 0} .split li{margin:6px 0}
-.split .intro{margin-bottom:6px}
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-table{width:100%;border-collapse:collapse;background:var(--card);font-size:15.5px}
-th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:0} th{background:var(--accent-soft);font-weight:600}
-.note{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 18px;
-  border-radius:6px;font-size:15.5px;margin-top:22px}
-.help{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:40px 24px}
-.help p{max-width:640px;margin:0 auto 22px;color:var(--muted)}
-.help p.support{margin:26px auto 0}
-footer{padding:36px 0 48px;color:var(--muted);font-size:14.5px;text-align:center;border-top:1px solid var(--line)}
-footer a{color:var(--muted);text-decoration:underline}
-@media(max-width:760px){
-  .films{grid-template-columns:1fr;gap:30px} .film{border-radius:9px}
-  .split{grid-template-columns:1fr}.split.rev img{order:-1}
-  header.top nav{gap:6px 14px}
-  section{padding:40px 0} .hero{padding:36px 0 28px}
-  th,td{padding:10px 12px}
+
+/* The title: one film over the whole window, the words on it. */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#fff;background:#0a1020;overflow:hidden}
+.hero .film{position:absolute;inset:0;aspect-ratio:auto}
+.hero .film::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,16,32,.7),rgba(10,16,32,0) 20%),linear-gradient(90deg,rgba(10,16,32,.82),rgba(10,16,32,.5) 45%,rgba(10,16,32,0) 78%)}
+.hero header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding:28px var(--pad)}
+.wordmark{height:30px;width:auto;display:block}
+nav{display:flex;align-items:center;gap:8px clamp(16px,2.6vw,40px)}
+nav a{color:#fff;font-weight:600;font-size:16px}
+nav a.lang{border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:3px 11px}
+nav a.lang:hover{background:#fff;color:#0a1020;text-decoration:none}
+.say{position:relative;margin:auto 0;padding:24px var(--pad) 72px;max-width:calc(var(--pad) + 900px)}
+.say h1{font-size:clamp(38px,6.2vw,92px);line-height:1.05}
+.say p{font-size:clamp(18px,1.7vw,24px);line-height:1.5;max-width:620px;margin:28px 0 34px}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 28px;border-radius:8px;font-weight:600;font-size:17px;
+  border:1px solid var(--accent);background:var(--accent);color:var(--btn-text)}
+.btn:hover{background:var(--accent-d);border-color:var(--accent-d);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.ghost:hover{border-color:var(--accent-d);color:var(--accent-d)}
+.hero .btn{background:#2563eb;border-color:#2563eb;color:#fff} .hero .btn:hover{background:#1d4ed8}
+.hero .btn.ghost{background:rgba(10,16,32,.35);border-color:rgba(255,255,255,.7)}
+.hero .btn.ghost:hover{background:#fff;color:#0a1020}
+.sub{font-size:15px;margin-top:20px;opacity:.85}
+
+/* The functions: words on one side, the window of the program running to the edge on the other. */
+.intro{padding:clamp(72px,10vw,150px) var(--pad) clamp(40px,5vw,72px);max-width:calc(2*var(--pad) + 1000px)}
+.intro h2{font-size:clamp(34px,4.8vw,68px)}
+.intro p{font-size:clamp(18px,1.6vw,23px);color:var(--muted);max-width:760px;margin:26px 0 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:clamp(28px,4.5vw,76px);align-items:center;
+  padding:clamp(36px,5vw,72px) 0 clamp(36px,5vw,72px) var(--pad)}
+.row.rev{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);padding:clamp(36px,5vw,72px) var(--pad) clamp(36px,5vw,72px) 0}
+.row.rev .txt{order:2}
+.row h2{font-size:clamp(29px,3.1vw,48px)}
+.row .txt p{color:var(--muted);margin:20px 0 0;max-width:460px}
+.row .film{background:#fbfbfc;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px}
+.row.rev .film{border-right:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0}
+figcaption{color:var(--muted);font-size:15.5px;line-height:1.5;margin-top:14px;max-width:760px;padding-right:20px}
+.row.rev figcaption{padding:0 0 0 var(--pad);max-width:calc(760px + var(--pad))}
+
+.plain{padding:clamp(64px,8vw,120px) var(--pad) 0;max-width:calc(2*var(--pad) + 1000px)}
+.plain h2{font-size:clamp(32px,4vw,56px);margin-bottom:20px}
+.plain p{color:var(--muted);max-width:760px;margin:0 0 28px}
+.plain p.small{font-size:16px;margin:24px 0 0}
+.tbl{overflow-x:auto;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:14px 18px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+footer{margin-top:clamp(64px,8vw,120px);padding:32px var(--pad) 44px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+footer p{margin:0 0 6px} footer a{color:var(--text);text-decoration:underline}
+
+@media(max-width:860px){
+  .hero header{padding:20px var(--pad);align-items:flex-start}
+  .wordmark{height:24px}
+  .hero header{flex-direction:column;gap:14px} nav{gap:18px} nav a{font-size:15px;padding:4px 0}
+  nav a.lang{position:absolute;top:16px;right:var(--pad)}
+  .say{margin-top:auto;margin-bottom:0;padding-bottom:44px}
+  .hero .film::after{background:linear-gradient(180deg,rgba(10,16,32,.72),rgba(10,16,32,0) 24%,rgba(10,16,32,.25) 45%,rgba(10,16,32,.9) 85%)}
+  .row,.row.rev{grid-template-columns:1fr;padding:32px var(--pad);gap:22px}
+  .row.rev .txt{order:0}
+  .row .film{aspect-ratio:4/3} .row .film video{object-position:0 50%}   /* the model large, the palette beside it cut off */
+  .row .film,.row.rev .film{margin:0 calc(-1*var(--pad));border:solid var(--line);border-width:1px 0;border-radius:0}
+  .row.rev figcaption,figcaption{padding:0}
+  th,td{padding-right:14px}
 }
