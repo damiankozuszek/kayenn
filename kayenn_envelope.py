@@ -344,6 +344,23 @@ def envelope(m, els=(), ground=None, closed=True, bars=False, bare=False):
 
 
 # ------------------------------------------------------------------------------------------------ the loads on the elements
+def _covered(T, N, k=8):
+    """The part of every cell of the grid N = (nu, nv) covered by the triangles T (n, 3, 2) given in cells: k × k points in each."""
+    nu, nv = int(N[0]) * k, int(N[1]) * k
+    hit = np.zeros((nv, nu), bool)
+    for t in T * k:
+        lo, hi = np.floor(t.min(axis=0)).astype(int), np.ceil(t.max(axis=0)).astype(int)
+        lo, hi = np.maximum(lo, 0), np.minimum(hi, (nu, nv))
+        if np.any(hi <= lo):
+            continue
+        x, y = np.arange(lo[0], hi[0]) + 0.5, (np.arange(lo[1], hi[1]) + 0.5)[:, None]
+        e = np.roll(t, -1, axis=0) - t
+        w = [e[j, 0] * (y - t[j, 1]) - e[j, 1] * (x - t[j, 0]) for j in range(3)]
+        s = 1.0 if e[0, 0] * e[1, 1] - e[0, 1] * e[1, 0] > 0 else -1.0
+        hit[lo[1]:hi[1], lo[0]:hi[0]] |= (s * w[0] >= -1e-9) & (s * w[1] >= -1e-9) & (s * w[2] >= -1e-9)
+    return hit.reshape(int(N[1]), k, int(N[0]), k).mean(axis=(1, 3)).reshape(-1)
+
+
 class Catch:
     """Which element (a cladding, a plate) takes the load of every point of a surface (P, A, W – Surface.samples)."""
 
@@ -374,7 +391,8 @@ class Catch:
             j = np.clip(((P[k] @ v - b.min()) / dv).astype(int), 0, N[1] - 1)
             at = i + N[0] * j
             cov = np.bincount(at, A[k], minlength=N[0] * N[1])
-            self.plates.append(dict(on=on, k=k, at=at, cov=cov, n=N.tolist(), o=o.tolist(), du=(du * u).tolist(), dv=(dv * v).tolist(),
+            part = _covered(np.stack([(t @ u - a.min()) / du, (t @ v - b.min()) / dv], axis=-1).reshape(-1, 3, 2), N)
+            self.plates.append(dict(on=on, k=k, at=at, cov=cov, part=part, n=N.tolist(), o=o.tolist(), du=(du * u).tolist(), dv=(dv * v).tolist(),
                                     nrm=n, cell=float(du * dv), w=w))
 
     def parts(self, F, down=False):
@@ -383,10 +401,20 @@ class Catch:
         for g in self.plates:
             d = np.array([0, 0, -1.0]) if down else g["nrm"]
             f = np.bincount(g["at"], F[g["k"]] @ d, minlength=len(g["cov"]))
-            a = np.minimum(g["cov"] / g["cell"], 1.0)
-            a[a > 0.93] = 1.0                            # (the points of the surface do not fill the cells evenly)
-            a[(a > 0) & (a < 0.02)] = 0.02
-            q = np.where(a > 0, f / np.maximum(a * g["cell"], 1e-12), 0.0)
+            # the load per area of the points, not of the cell: they do not fill the cells evenly
+            a, has = np.where(g["part"] > 0.998, 1.0, np.where(g["part"] < 0.02, 0.0, g["part"])), g["cov"] > 0
+            q = np.where(has, f / np.maximum(g["cov"], 1e-12), 0.0)
+            none = np.nonzero((a > 0) & ~has)[0]
+            if len(none):                                # (a cell without a point: as the nearest one)
+                from scipy.spatial import cKDTree
+                xy = lambda k: np.column_stack([k % g["n"][0], k // g["n"][0]])
+                k = np.nonzero(has)[0]
+                q[none] = q[k[cKDTree(xy(k)).query(xy(none))[1]]]
+            q = np.where(a > 0, q, 0.0)
+            # the sum exactly
+            on = np.abs(q) @ a * g["cell"]
+            if on > 0:
+                q += np.abs(q) * (f.sum() - q @ a * g["cell"]) / on
             if np.max(np.abs(q)) < 1e-6:
                 continue
             out.append(dict(on=g["on"], kind="map", o=_r(g["o"]), du=_r(g["du"]), dv=_r(g["dv"]), n=g["n"], dir=_r(d), q=pack(q),

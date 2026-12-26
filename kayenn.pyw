@@ -18489,7 +18489,8 @@ class CheckCellDelegate(QStyledItemDelegate):
 
 
 FLOW_WIND_COLS = ("#1d4ed8", "#5b8def", "#b9cdf5", "#f1f3f6", "#f6c6bd", "#ea7f6c", "#c81e1e")      # suction … pressure
-FLOW_SNOW_COLS = ("#f3f7fb", "#d3e6f7", "#a6cdef", "#72aee2", "#4189cd", "#1f62ab", "#123f78")      # none … the most
+FLOW_SNOW_COLS = ("#ffffff", "#cfe8f7", "#8fc7ea", "#4f97d6", "#4a62c4", "#6a35a8", "#8c1a75")      # none … the most
+FLOW_BASE_COL = "#d3d8df"      # the model under a map of the wind or the snow: its own colours are not mixed with the scale
 FLOW_QUALITY = (("fast", "szybkie", "FAST"), ("normal", "dokładne", "NORMAL"), ("fine", "bardzo dokładne", "FINE"))
 FLOW_CMD = {"wiatr": "CALCWINDCFD", "śnieg": "CALCSNOWCFD"}
 FLOW_NAME = {"wiatr": "Wiatr CFD", "śnieg": "Śnieg CFD"}
@@ -18560,6 +18561,7 @@ def flow_basis(kind, c, face, bars):
              f"{N}, 5.3.2" + ("" if p.get("guard") else f"; droga zsuwania – {own}")), *flow[1:],
             ("Opad", f"płatki opadają {n(F.FALL)} m/s, natężenie {n(F.RATE * 3600)} mm wody na godzinę", own),
             ("Zwiewanie śniegu przy powierzchni", "strumień śniegu zależny od prędkości tarcia", "Pomeroy, Gray 1990"),
+            ("Droga dostosowania zwiewania do wiatru", f"{n(F.BLEND)} m – strumień śniegu wyrównany na tej drodze, nie mniej niż na jednej komórce siatki", own),
             ("Próg zwiewania", f"prędkość tarcia {n(F.U_T)} m/s (świeży śnieg), szorstkość śniegu {n(F.Z0_SNOW * 1000)} mm", own),
             ("Ciężar śniegu w zaspie", f"{n(F.GAMMA)} kN/m³", f"{N}, 5.3.6"),
             ("Wiatr w czasie opadu", f"prędkości {n(lo)}–{n(hi)} m/s (średnia, 10 m nad terenem)",
@@ -19043,6 +19045,25 @@ class FemFlow:
             raise fem_core().FemError("model zmienił się od obliczeń – policz ponownie")
         self.flow_apply(s["res"], s["run"])
 
+    def flow_map(self):
+        """Does the view show a map of a computed wind or snow (of one case) on the surfaces?"""
+        if self.mode != "loads":
+            return False
+        if self.code is not None and self.code.get("flow"):
+            return self.code["res"] is not None and len(self.code["res"]["T"]) > 0
+        m = self.spec
+        if not self.vis["kinds"].get("loads", True) or self.disp["barloads"]:
+            return False
+        cmb = next((c for c in m.get("combos") or () if c["name"] == self.result_name), None)
+        f = (cmb.get("f") or {}) if cmb else {self.load_case(): 1.0}
+        return len({x["case"] for x in m.get("parts") or () if x["kind"] == "map" and x.get("o") and float(f.get(x["case"]) or 0)}) == 1
+
+    def flow_mates(self, x):
+        """The maps of the calculation the load x comes from – all its cases: one scale of the colours."""
+        run = {r["id"]: (r["kind"], r["cfd"]["run"]) for r in self.flow_recs()}
+        k = run.get(x.get("src"))
+        return [y for y in self.spec.get("parts") or () if y["kind"] == "map" and y.get("o") and k is not None and run.get(y.get("src")) == k]
+
     def scene_flow(self, sc, size):
         """The surface in the wind (before the calculation), the pressures or the snow on it (after it)."""
         s = self.code
@@ -19077,7 +19098,8 @@ class FemFlow:
             up = np.where(r["S"].nrm[:, 2:] < 0, -1.0, 1.0)[:, 0] if not wind else r["S"].out
             T = r["T"] + (off * r["S"].nrm * up[:, None])[r["W"]][:, None]
             rgb = np.array([[*QColor(q).getRgb()[:3], 255] for q in cols], float)
-            sc["faces"].append(dict(P=T.reshape(-1, 3), c=rgb[of(c["val"])], alpha=255))
+            on = np.ones(len(T), bool) if wind else np.abs(r["S"].nrm[r["W"], 2]) > 0.05        # (no snow on the walls)
+            sc["faces"].append(dict(P=T[on].reshape(-1, 3), c=rgb[of(c["val"])][on], alpha=255))
             sc["legend"], sc["bands"] = leg, True
         degs = fem_flow().directions(s["p"]["axis"], s["p"]["dirs"]) if r is None else [r["cases"][s["show"]]["deg"]]
         P = S.points()
@@ -19102,7 +19124,9 @@ class FemFlow:
         if plates and one:
             snow = plates[0][0].get("out") is None
             val = [f[x["case"]] * (np.linalg.norm(q, axis=1) if snow else -(V.unpack(x["q"])) * x["out"]) for x, P, q, a in plates]
-            of, cols, leg = flow_scale([v[a > 0] for v, (x, P, q, a) in zip(val, plates)], snow)
+            f0 = abs(f[plates[0][0]["case"]])
+            all_ = [f0 * V.unpack(y["q"]) for y in self.flow_mates(plates[0][0])]
+            of, cols, leg = flow_scale(all_ or [v[a > 0] for v, (x, P, q, a) in zip(val, plates)], snow)
             for v, (x, P, q, a) in zip(val, plates):
                 du, dv, o = (np.asarray(x[k], float) for k in ("du", "dv", "o"))
                 n = np.cross(du, dv)
@@ -20395,6 +20419,7 @@ def rc_basis(s):
         ("Największy rozstaw prętów", "główne 3h ≤ 400 mm, poprzeczne 3,5h ≤ 450 mm", f"{E}, 9.3.1.1(3)"),
         ("Ściany", "pionowe 0,002·Ac, poziome 25 % pionowych i 0,001·Ac – po połowie na stronę", f"{E}, 9.6"),
         ("Minimum ze względu na rysy", "As,min·σs = kc·k·fct,eff·Act", f"{E}, 7.3.2"),
+        ("Znikome rozciąganie podłużne", "naprężenie od siły podłużnej do 0,05·fctm: kc jak przy zginaniu (7.2), nie jak przy czystym rozciąganiu", own),
         ("Szerokość rys", "wk = sr,max·(εsm − εcm), kombinacja quasi-stała", f"{E}, 7.3.4, Tabl. 7.1N z załącznikiem krajowym"),
         ("Rysy ukośne do prętów", "rozstaw rys (7.15), stopień zbrojenia z obu kierunków", f"{E}, 7.3.4(4); stopień zbrojenia – {own}"),
         ("Naprężenia", "stal ≤ 0,8·fyk, beton ≤ fck (charakterystyczna), 0,45·fck (quasi-stała)", f"{E}, 7.2, załącznik krajowy"),
@@ -25182,12 +25207,17 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemStaging, FemPatter
         def fill(T, col, a):
             if len(T):
                 faces.setdefault((col, a), []).append(np.asarray(T, float).reshape(-1, 3))
+        grey = not rest and self.flow_map()
         for i in self.shown_ids():
             e = E[i]
             r = e.get("role") or ""
             if rest and r in ("pręty", "płyty", "bryły"):
                 continue
             g = self.el_geo(i)
+            if grey and r in ("okładziny", "płyty", "bryły"):
+                fill(g["T"], FLOW_BASE_COL, 255)
+                segs(g["S"], "#6b7280", 1.0)
+                continue
             if r == "okładziny":
                 self.scene_clad(i, fill, segs, size)
                 continue

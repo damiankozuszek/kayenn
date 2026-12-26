@@ -247,6 +247,8 @@ class WindField:
         self.c, self.s, self.closed = np.zeros((2, len(self.P))), np.zeros((2, len(self.P))), np.zeros((2, len(self.P)), bool)
         if len(self.P):
             self._read(surf, f, deg)
+        if not (np.isfinite(self.c).all() and np.isfinite(self.s).all()):
+            raise CfdError("obliczenia przepływu stały się niestabilne – zmień dokładność obliczeń")
         if rods is not None:
             self._bars(w, site, f)
 
@@ -299,7 +301,7 @@ class WindField:
             r, i = tree.query(np.hstack([Q, far * sg * nq]), k=k)
             r, i = r.reshape(len(Q), -1), i.reshape(len(Q), -1)
             w = np.exp(-(r / d) ** 2) + 1e-12
-            w *= f.at[i, 4]
+            w *= np.maximum(f.at[i, 4], 1e-6)            # (a gap narrower than a cell: only grazing links – the pressure at its mouth)
             w /= w.sum(axis=1)[:, None]
             self.c[j] = (w * f.cp[i]).sum(axis=1)
             self.s[j] = (w * f.rms[i]).sum(axis=1)
@@ -347,12 +349,29 @@ FALL = 0.5             # the falling speed of snow flakes [m/s]
 U_T = 0.20             # the threshold friction velocity of fresh snow [m/s]
 RATE = 1.0 / 3600      # the intensity of a snowfall: 1 mm of water in an hour [kg/m²s]
 Z0_SNOW = 5e-4         # the roughness of snow [m]
+BLEND = 1.0            # the way over which the blown snow follows the wind (a standard deviation) [m]
 GAMMA = 2.0            # the weight density of snow (5.3.6) [kN/m³]
 
 
 def keeps(alpha):
     """The part of the snow a roof of the slope alpha [°] keeps: μ₁(α)/0.8 (Table 5.2)."""
     return np.clip((60.0 - np.asarray(alpha, float)) / 30.0, 0.0, 1.0)
+
+
+def even_out(q, H, tan, roof, nx, ny, d, times):
+    """The values q (columns, m) of the plan evened out `times` with the weights 1-2-1 (each – a variance of half a cell²), only between
+    the columns of one roof."""
+    q = np.where(roof[:, None], q, 0.0)
+    i, j = np.arange(nx * ny) % nx, np.arange(nx * ny) // nx
+    for st, a, n in ((1, i, nx), (nx, j, ny)):
+        p = np.nonzero(a + 1 < n)[0]
+        p = p[roof[p] & roof[p + st] & (np.abs(H[p] - H[p + st]) < 0.3 + 1.5 * d * np.maximum(tan[p], tan[p + st]))]
+        for _ in range(times):
+            g = 0.25 * (q[p + st] - q[p])
+            q = q.copy()
+            q[p] += g
+            q[p + st] -= g
+    return q
 
 
 class SnowField:
@@ -389,15 +408,6 @@ class SnowField:
         dev = np.sqrt(np.maximum(v ** 2 - (u ** 2).sum(axis=-1), 0.0) / 3)
         K = 0.1 * wind.h * dev + 0.02 * v * d
         nz, ny, nx = flag.shape
-        # the friction velocity over the surfaces: the wind in the second cell above them
-        up = np.concatenate([v[1:], v[-1:]])
-        shut = flag & 4 != 0
-        w = np.where(shut, v, up)
-        ust = 0.4 * w / np.log(np.where(shut, 0.5, 1.5) * d / Z0_SNOW)
-        # the snow blown along the surface (Pomeroy, Gray 1990) [kg/ms]
-        qs = 0.68 * 1.25 / 9.81 * U_T / np.maximum(ust, U_T) * np.maximum(ust ** 2 - U_T ** 2, 0.0)
-        near = np.where(shut[..., None], u, np.concatenate([u[1:], u[-1:]]))[..., :2]
-        near = near / np.maximum(np.hypot(near[..., 0], near[..., 1]), 1e-9)[..., None]
         r = np.frombuffer(M.snow_drift([nx, ny, nz], d, _b(np.concatenate([u, K[..., None]], axis=-1), np.float32), flag.tobytes(),
                                        _b(np.zeros(N), np.float32)[:4 * nx * ny * nz], FALL, 400), np.float32).reshape(nz, ny, nx)
         # in plan: the highest surface of every column
@@ -443,7 +453,18 @@ class SnowField:
             ok = np.nonzero(roof & ~bad)[0]
             z = cKDTree(np.column_stack([xy[ok], 3 * H[ok] / d])).query(np.column_stack([xy[bad], 3 * H[bad] / d]))[1]
             s[bad] = s[ok[z]]
-        qv = (qs[..., None] * near).reshape(nz, -1, 2)[kb, np.arange(nx * ny)]
+        # the friction velocity: the wind at one height over the true surface (not over the steps of the cells: those made stripes)
+        zc = np.clip((H + 1.5 * d) / d - 0.5, 0, nz - 1.001)
+        k1, x, c = zc.astype(int), zc % 1.0, np.arange(nx * ny)
+        read = lambda a: (a[k1, c].T * (1 - x) + a[k1 + 1, c].T * x).T
+        ust = 0.4 * read(v.reshape(nz, -1)) / np.log(1.5 * d / Z0_SNOW)
+        near = read(u.reshape(nz, -1, 3))[:, :2]
+        near = near / np.maximum(np.hypot(near[:, 0], near[:, 1]), 1e-9)[:, None]
+        # the snow blown along the surface (Pomeroy, Gray 1990) [kg/ms]; it follows the changes of the wind over some way
+        qs = 0.68 * 1.25 / 9.81 * U_T / np.maximum(ust, U_T) * np.maximum(ust ** 2 - U_T ** 2, 0.0)
+        times = int(math.ceil(2 * (max(BLEND, d) / d) ** 2))
+        qv = even_out(qs[:, None] * near, H, t, roof, nx, ny, d, times)
+        s = even_out(s[:, None], H, t, roof, nx, ny, d, times)[:, 0]
         s = np.frombuffer(M.snow_blow(nx, ny, d, _b(np.where(roof, H, 0.0), np.float32), _b(t, np.float32), _b(qv, np.float32),
                                       _b(np.where(roof, s, 0.0), np.float32), sk / 9.81 * 1000, RATE, GAMMA / 9.81 * 1000),
                           np.float32) / (sk / 9.81 * 1000)

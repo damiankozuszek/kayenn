@@ -103,11 +103,6 @@ wydawcy:
 
 Program działa i wygląda tak samo w systemach Windows, macOS i Linux.
 
-## Plany
-
-Kolejne kierunki rozwoju – metody inżynierskie dla obciążeń własnych, wspólny format projektu i dalsze
-zagadnienia fizyki w obliczeniach – opisano w [ROADMAP.md](ROADMAP.md).
-
 ## Licencja i wsparcie
 
 KAYENN jest darmowym oprogramowaniem open source na licencji [MIT](LICENSE); składniki zewnętrzne wymieniono

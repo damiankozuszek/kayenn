@@ -103,11 +103,6 @@ The program is not digitally signed yet, so on the first start your system may w
 
 The program works and looks the same on Windows, macOS and Linux.
 
-## Plans
-
-The next development directions – engineering methods for own loads, a common project format and further
-physics in the calculations – are described in [ROADMAP.md](ROADMAP.md).
-
 ## Licence and support
 
 KAYENN is free and open source software under the [MIT licence](LICENSE); third-party components are listed

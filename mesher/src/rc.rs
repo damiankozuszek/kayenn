@@ -436,7 +436,11 @@ pub fn stress72(fi: f64, w: f64) -> f64 {
     450e3
 }
 
-/// The minimum bars for crack control (7.3.2) of a strip: n, m – the quasi-permanent forces (m stretches the face).
+/// The axial tension of a slab that counts, a part of fctm (7.3.3(1): „without significant axial tension” – an own assumption).
+const AXIAL: f64 = 0.05;
+
+/// The minimum bars for crack control (7.3.2) of a strip: n, m – the quasi-permanent forces (m stretches the face). Pure tension (kc = 1)
+/// only when the axial tension counts: at the lines of zero moments of a slab a trace of it is not a tie; there – (7.2), bending.
 fn crack_min(e: &Sec, k: usize, n: f64, m: f64) -> f64 {
     let h = e.h;
     let kf = (1.0 - 0.35 * (h - 0.3) / 0.5).clamp(0.65, 1.0);
@@ -444,7 +448,7 @@ fn crack_min(e: &Sec, k: usize, n: f64, m: f64) -> f64 {
     let fct = e.fctm;
     let w = e.w[k / 2];
     let a = e.a[k];
-    let (kc, act, f) = if n > 0.0 && m.abs() <= n * h / 6.0 {
+    let (kc, act, f) = if sn > AXIAL * fct && m.abs() <= n * h / 6.0 {
         (1.0, h / 2.0, fct / 2900.0 * h / (8.0 * a))
     } else {
         let hs = h.min(1.0);
@@ -498,7 +502,7 @@ fn design1(l: &Load, i: usize, e: &Sec) -> Des {
         for k in 0..4 {
             if !tens[k] { continue; }
             let (j, sg) = (k % 2, if k < 2 { 1.0 } else { -1.0 });
-            let a = f.qp.iter().filter(|s| !(h <= 0.2 + 1e-9 && s[j] / h <= 0.05 * e.fctm)).map(|s| crack_min(e, k, s[j], sg * s[3 + j])).fold(0.0, f64::max);
+            let a = f.qp.iter().filter(|s| !(h <= 0.2 + 1e-9 && s[j] / h <= AXIAL * e.fctm)).map(|s| crack_min(e, k, s[j], sg * s[3 + j])).fold(0.0, f64::max);
             raise(&mut o, k, a, R_CMIN);
         }
     }
