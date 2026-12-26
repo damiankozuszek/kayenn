@@ -1,9 +1,22 @@
-# KAYENN 0.3.0 – finite element calculations
+# KAYENN 0.3.1 – corrections of the calculations
 
 KAYENN is a program for structural engineers for determining building loads and calculating structures, released under
 the open source **MIT** licence.
 
-## What's new in 0.3.0
+## What's new in 0.3.1
+
+- **Reinforcement of concrete plates:** at the lines of zero moments the minimum reinforcement for cracks (7.3.2 of
+  PN-EN 1992-1-1) was calculated as for pure tension, although the axial force was negligible – the map showed spots of
+  needless reinforcement. Such places are now calculated as in bending; the limit (5 % of fctm) is the program's own
+  assumption, marked in the report.
+- **Simulated snow and wind:** the snow drifts no longer form steps and a chequered pattern, which also changes the
+  values of the loads; the maps have a neutral model under them and one scale of colours for all cases of a
+  calculation; wind results no longer disappear in a gap narrower than a cell of the simulation.
+
+> [!IMPORTANT]
+> Run the reinforcement and the snow and wind simulations of existing projects again to get the corrected results.
+
+## New in 0.3.0
 
 **A new part of the program: calculations by the finite element method** (menu **Calculations**).
 
@@ -29,7 +42,7 @@ adds exactly the clicked case.
 > second-order effects of walls, anchorage or fire.
 
 > [!IMPORTANT]
-> Projects with calculations saved in 0.3.0 cannot be calculated in older versions of the program.
+> Projects with calculations saved in 0.3.0 or later cannot be calculated in older versions of the program.
 
 > [!NOTE]
 > **Updating:** from 0.2.3 use **About → Check for updates → Install**; from older versions download the package
@@ -61,9 +74,9 @@ clause of the code), crashes, unclear behaviour and awkward English wording are 
 
 | System | File |
 |---|---|
-| Windows 10 / 11 | `KAYENN-0.3.0-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
-| macOS 12+ | `KAYENN-0.3.0-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
-| Linux | `kayenn_0.3.0_amd64.deb` or `KAYENN-0.3.0-linux-x86_64.tar.gz` |
+| Windows 10 / 11 | `KAYENN-0.3.1-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
+| macOS 12+ | `KAYENN-0.3.1-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
+| Linux | `kayenn_0.3.1_amd64.deb` or `KAYENN-0.3.1-linux-x86_64.tar.gz` |
 
 The program is not digitally signed yet – on the first start the system may warn about an unknown publisher
 (Windows: “More info” → “Run anyway”; macOS: right click → “Open”).

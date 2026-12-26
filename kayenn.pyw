@@ -35,7 +35,7 @@ import time
 import kayenn_combos
 import kayenn_mats
 
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.3.1"
 # program resources folder (fonts, icons, material database) – also inside the PyInstaller bundle (sys._MEIPASS)
 BASE_DIR = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
 FROZEN = bool(getattr(sys, "frozen", False))
