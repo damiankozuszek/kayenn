@@ -56,7 +56,9 @@ oraz wspólny wydruk.
 
 ### Dodatki
 
-- **Płyty i ściany żelbetowe** – wymagane zbrojenie, szerokość rys i ugięcie według PN-EN 1992-1-1.
+- **Płyty i ściany żelbetowe** – wymagane zbrojenie, szerokość rys, ugięcie, ścinanie, przebicie przy słupach,
+  ścianach i siłach skupionych, redystrybucja momentów, wyboczenie ścian, zakotwienie i zakłady prętów według PN-EN 1992-1-1,
+  odporność ogniowa według PN-EN 1992-1-2.
 - **Stateczność zboczy** – redukcja wytrzymałości sprawdzana metodą Bishopa, woda gruntowa, gwoździe, kotwy
   i geosyntetyki, PN-EN 1997-1.
 

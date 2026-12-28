@@ -15049,6 +15049,8 @@ QPushButton#kind {{ padding: 4px 4px; }}
 QPushButton#kind:checked {{ background: #dbe6fd; border-color: {ACCENT}; color: {ACCENT}; font-weight: bold; }}
 QPushButton#flat {{ border: none; background: transparent; padding: 2px; border-radius: 4px; }}
 QPushButton#flat:hover {{ background: #e8eefb; }}
+QLabel#femLink {{ padding: 2px 4px; border-radius: 4px; }}
+QLabel#femLink:hover {{ background: #e8eefb; }}
 QFrame#femGroup {{ border: none; border-radius: 5px; background: transparent; }}
 QFrame#femGroup:hover {{ background: #eef3fb; }}
 QFrame#femGroup[sel="true"] {{ background: #dbe6fd; }}
@@ -19500,7 +19502,22 @@ FEM_RC_QUANTS = (("as", "Pole zbrojenia", "mm²/m", "layer", "AREA"), ("s", "Roz
                  ("sc", "Naprężenie ściskające w betonie (komb. charakterystyczna)", "MPa", "all", "CONCRETE"),
                  ("use", "Wytężenie ściskanego betonu (SGN)", "%", "all", "COMPRESSION"),
                  ("f", "Ugięcie z zarysowaniem", "mm", "all", "DEFLECTION"),
-                 ("fr", "Wykorzystanie dopuszczalnego ugięcia", "%", "all", "DEFLECTIONUSE"))
+                 ("fr", "Wykorzystanie dopuszczalnego ugięcia", "%", "all", "DEFLECTIONUSE"),
+                 ("lam", "Smukłość ścian – część granicznej λlim", "%", "all", "SLENDERNESS"),
+                 ("pu", "Przebicie", "%", "all", "PUNCHING"),
+                 ("v", "Ścinanie – część nośności vRd,c", "%", "all", "SHEAR"),
+                 ("asw", "Strzemiona na ścinanie", "mm²/m²", "all", "STIRRUPS"),
+                 ("fire", "Odporność ogniowa – wymagane do przyjętego", "%", "all", "FIRE"))
+# the schemes of slabs in fire (kayenn_rcdetail.KINDS) and what the check of a plate was
+FEM_FIRE = (("auto", "samoczynnie: płaska na słupach albo jednokierunkowa"), ("one", "jednokierunkowa"), ("two", "dwukierunkowa, ly/lx ≤ 1,5"),
+            ("long", "dwukierunkowa, 1,5 < ly/lx ≤ 2"), ("cont", "ciągła"), ("flat", "płaska, na słupach"))
+FEM_FIRE_OF = {"one": "płyta jednokierunkowa, Tabl. 5.8", "two": "płyta dwukierunkowa ly/lx ≤ 1,5, Tabl. 5.8", "long": "płyta dwukierunkowa ly/lx ≤ 2, Tabl. 5.8",
+               "cont": "płyta ciągła, Tabl. 5.8", "flat": "płyta płaska na słupach, Tabl. 5.9", "side": "ściana, ogień z jednej strony, Tabl. 5.4",
+               "both": "ściana, ogień z dwóch stron, Tabl. 5.4"}
+# the state of a place of punching: (the colour, what it says)
+FEM_PUNCH = {"ok": ("#15803d", "bez strzemion"), "bars": ("#c2410c", "potrzebne strzemiona"), "fail": ("#b91c1c", "nośność przekroczona"),
+             "size": ("#6b7280", "podaj wymiary podpory"), "off": ("#6b7280", "wyłączone ze sprawdzania"),
+             "line": ("#6b7280", "w ciągu ściany – płyta oparta z obu stron"), "none": ("#6b7280", "bez siły")}
 FEM_RC_Q = {q[0]: q for q in FEM_RC_QUANTS}
 FEM_RC_STAGES = (("req", "Policzone", "REQUIRED"), ("bars", "Przyjęte (własne i policzone)", "ADOPTED"), ("user", "Tylko własne", "OWN"))
 FEM_RC_SIDES, FEM_RC_DIRS = (("b", "Dół", "BOTTOM"), ("t", "Góra", "TOP")), (("x", "x", "X"), ("y", "y", "Y"), ("xy", "x i y", "XY"))
@@ -19509,7 +19526,7 @@ FEM_RC_DRAW = (("rcrect", "Zbrojenie prostokąta", "lrect", "RECT"), ("rcarea", 
 FEM_RC_TIP = {"rcrect": "Dodatkowe pręty w prostokątnej części płyty – dwa przeciwległe narożniki",
               "rcarea": "Dodatkowe pręty w dowolnej części płyty – kolejne narożniki, Enter zamyka",
               "rcspan": "Własne przęsło do sprawdzenia ugięcia – odcinek między podporami, dwa punkty"}
-FEM_RC_COL = {0: "#d1d5db", 1: "#2563eb", 2: "#a7c7e7", 3: "#cbd5e1", 4: "#86c5a0", 5: "#ea580c", 6: "#facc15", 7: "#9333ea"}
+FEM_RC_COL = {0: "#d1d5db", 1: "#2563eb", 2: "#a7c7e7", 3: "#cbd5e1", 4: "#86c5a0", 5: "#ea580c", 6: "#facc15", 7: "#9333ea", 8: "#0d9488"}
 # the parameters: (key, label, unit, group, tip, the word of the command)
 FEM_RC_PARAMS = (
     ("cb", "Otulina – dół", "mm", 0, "Otulina nominalna cnom zewnętrznej warstwy prętów po stronie przeciwnej do osi lokalnej z", "COVERBOTTOM"),
@@ -19521,6 +19538,14 @@ FEM_RC_PARAMS = (
     ("wt", "Rysy wk,max – góra", "mm", 0, "PN-EN 1992-1-1, Tablica 7.1N z załącznikiem krajowym: X0, XC1 – 0,4 mm; pozostałe klasy ekspozycji – 0,3 mm; "
      "szczelność – według PN-EN 1992-3", "CRACKTOP"),
     ("fyk", "Stal fyk", "MPa", 0, "Granica plastyczności zbrojenia, 400–600 MPa (B500 – 500)", "FYK"),
+    ("fw", "Strzemiona na przebicie i ścinanie", "mm", 0, "Średnica pionowych ramion zbrojenia na przebicie i ścinanie (6.4.5, 9.3.2, 9.4.3)", "PUNCHSTIRRUP"),
+    ("avgw", "Uśrednianie nad podporami", "m", 0, "Szerokość pasma, na której uśrednia się momenty nad słupem, podporą punktową, końcem i narożem ściany; "
+     "puste – najmniejsza z 3h i 1/10 rozpiętości, co najmniej 2h; 0 – bez uśredniania", "AVERAGE"),
+    ("redis", "Redystrybucja momentów δ", "", 0, "Moment nad podporą po redystrybucji do sprężystego (5.5): 1 – bez redystrybucji, najmniej 0,7 "
+     "(stal klasy B albo C); tylko SGN, przęsła przejmują resztę", "REDISTRIBUTION"),
+    ("l0w", "Wyboczenie ścian l₀ / l", "", 0, "l – wysokość ściany między stropami; puste – według Tablicy 12.1: 1 przy podparciu u góry i dołu, mniej przy ścianach "
+     "poprzecznych, 2 – wspornik", "BUCKLING"),
+    ("lap", "Zakłady w jednym przekroju", "%", 0, "Część prętów łączonych na zakład w jednym przekroju (8.7.3) – od niej zależy długość zakładu", "LAPSHARE"),
     ("angle", "Kąt prętów x", "°", 0, "Obrót kierunku prętów x od osi lokalnej x płyty; pręty y – prostopadłe", "ANGLE"),
     ("dg", "Kruszywo dg", "mm", 0, "Największy wymiar kruszywa – najmniejszy odstęp prętów (8.2(2))", "AGGREGATE"),
     ("rh", "Wilgotność RH", "%", 1, "Średnia wilgotność otoczenia: wnętrza – 50 %, na zewnątrz – 80 %", "HUMIDITY"),
@@ -19528,7 +19553,38 @@ FEM_RC_PARAMS = (
     ("phi", "Pełzanie φ(∞,t₀)", "", 1, "Puste – obliczone według Załącznika B", "CREEP"),
     ("ecs", "Skurcz εcs", "‰", 1, "Puste – obliczony według 3.1.4(6) i Załącznika B", "SHRINKAGE"),
     ("limit", "Ugięcie dopuszczalne L /", "", 1, "PN-EN 1992-1-1, 7.4.1(4): L/250 w kombinacji quasi-stałej; L/500, gdy ugięcie może uszkodzić "
-     "elementy przylegające", "LIMIT"))
+     "elementy przylegające", "LIMIT"),
+    ("mufi", "Ściany – wykorzystanie μfi", "", 2, "Część nośności ściany wykorzystana w pożarze (PN-EN 1992-1-2, 5.3.2(3)); 0,7 – bezpiecznie bez obliczeń", "FIRELOAD"))
+FEM_RC_WORDS = {"outer": "OUTER", "cem": "CEMENT", "full": "FULL", "cmin": "CRACKMIN", "comp": "COMPRESSION", "pbeta": "PUNCHBETA", "wall2": "SECONDORDER",
+                "shift": "SHIFT", "hook": "EDGEHOOKS", "only": "OWNONLY", "fire": "FIRE", "fkind": "FIRESCHEME", "fside": "FIRESIDES"}
+
+
+# the parameters shown at once; those of slabs ("s") or walls ("w") only; the groups of the panel
+FEM_RC_BASIC = ("cb", "ct", "fb", "ft", "wb", "wt", "fyk", "fire")
+FEM_RC_ONLY = dict(avgw="s", redis="s", pbeta="s", fkind="s", l0w="w", wall2="w", fside="w", mufi="w")
+FEM_RC_GROUPS = (("Zbrojenie i rysy", ("cb", "ct", "fb", "ft", "wb", "wt", "fyk", "fire", "fkind", "fside", "mufi")),
+                 ("Układ prętów", ("outer", "angle", "hook", "lap", "dg", "fw")),
+                 ("Siły i zbrojenie minimalne", ("avgw", "redis", "pbeta", "l0w", "full", "cmin", "comp", "wall2", "shift")),
+                 ("Pełzanie, skurcz, ugięcie", ("limit", "rh", "t0", "phi", "ecs", "cem")))
+# the states of the checks (kayenn_rcverdict): the colour, the mark
+FEM_CHECK = {"ok": ("#15803d", "✓"), "stir": ("#c2410c", "✓"), "fail": ("#b91c1c", "✗"), "none": ("#6b7280", "–")}
+FEM_CHECK_PLATES = 12
+
+
+class FemLink(QLabel):
+    """A line of text that does something when clicked."""
+
+    def __init__(self, text, fn):
+        super().__init__()
+        no_tr(self).setText(text)
+        self._fn = fn
+        self.setWordWrap(True)
+        self.setObjectName("femLink")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def mouseReleaseEvent(self, e):
+        if e.button() == Qt.MouseButton.LeftButton and self.rect().contains(e.position().toPoint()):
+            self._fn()
 
 
 class FemRc:
@@ -19538,7 +19594,8 @@ class FemRc:
     def _rc_init(self):
         self.rc, self.rcv = None, dict(q="as", layer="xb", stage="req", cmb=None)
         self.rc_opt = dict(side="b", dir="xy", fi=10.0, s=200.0)
-        self._rc_open, self._rc_again, self._rc_dirty = False, False, False
+        self._rc_open, self._rc_again, self._rc_dirty = False, False, False      # (open: "s" – slabs, "w" – walls, True – all)
+        self._rc_more, self._rc_mark, self._rc_seen = False, None, None
 
     def _rc_key(self):
         d = self.spec.get("rc") or {}
@@ -19597,7 +19654,71 @@ class FemRc:
         """The plates the parameters concern: the selected ones, else all the designed ones."""
         P = fem_rc().plates(self.spec)
         sel = [i for i in self.sel_els("płyty") if i in P]
-        return sel if self.sel else P
+        return sel if self.sel else [i for i in P if self.rc_is_wall(i) == self._rc_open] if self._rc_open in ("s", "w") else P
+
+    def rc_is_wall(self, i):
+        """ "w" – the plate is a wall, "s" – a slab."""
+        return "w" if fem_rcverdict().vertical(self.spec["els"][i]["p"][0]) else "s"
+
+    def rc_plate_name(self, i):
+        return f"{tr('Ściana' if self.rc_is_wall(i) == 'w' else 'Płyta')} {i}"
+
+    def rc_more(self, on=True, echo=True):
+        """The less used parameters in the panel."""
+        self._rc_more = bool(on)
+        if echo:
+            self.echo(f"CALCREINF MORE {'ON' if on else 'OFF'}")
+        self._later_do(self.sync_page)
+
+    def rc_open(self, kind, echo=True):
+        """The parameters of all the slabs ("s"), walls ("w"), plates (True) in the panel; False – closed."""
+        self._rc_open = kind
+        if echo:
+            self.echo("CALCREINF PARAMS " + {"s": "SLABS", "w": "WALLS", True: "ALL", False: "OFF"}[kind])
+        self._later_do(self.sync_page)
+
+    # --- the checks
+    def rc_verdict(self):
+        """The checks of the present design: {plate: rows} (kayenn_rcverdict)."""
+        s = self.rc_study()
+        if s is None or s.sls is None:
+            return {}
+        self.rc_places()                                 # (the data of the punching up to date)
+        key = (s, s.punch, s.sls, s.defl)
+        if self._rc_seen is None or any(a is not b for a, b in zip(self._rc_seen[0], key)):
+            self._rc_seen = key, fem_rcverdict().check(s)
+        return self._rc_seen[1]
+
+    def rc_check_text(self, r, plate=None):
+        """A check in one line."""
+        t = f"{FEM_CHECK[r['state']][1]} {tr(fem_rcverdict().NAMES[r['key']])}"
+        if r["use"] is not None:
+            t += f": {100 * r['use']:.0f} %"
+        if r["why"]:
+            t += f" – {tr(r['why'])}"
+        return t + (f" ({self.rc_plate_name(plate).lower()})" if plate is not None else "")
+
+    def rc_goto(self, i, key, echo=True):
+        """The map of a check of the plate i with its worst place marked."""
+        r = next((r for r in self.rc_verdict().get(i) or () if r["key"] == key), None)
+        if r is None:
+            raise fem_core().FemError("ta płyta nie ma tego sprawdzenia – najpierw Oblicz zbrojenie")
+        if echo:
+            self.echo(f"CALCREINF CHECKS {i} {next(c for k, _, c in fem_rcverdict().CHECKS if k == key)}")
+        s = self.rc_study()
+        if key == "defl" and not s.defl and s.linear:
+            self.rc_run(defl=True, done=lambda _: self.rc_goto(i, key, echo=False))
+            return
+        if not r["show"]:
+            self.msg(self.rc_check_text(r, i))
+            return
+        if key == "punch":
+            got = self.rc_place(r["p"])
+            self._rc_pick = got[0] if got else None
+        self.rc_show(echo=False, **r["show"])
+        self._rc_mark = None if r["p"] is None or key == "punch" else (s, np.asarray(r["p"], float), f"{tr(fem_rcverdict().NAMES[key])}" + (f" {100 * r['use']:.0f} %" if r["use"] is not None else ""),
+                                                                      FEM_CHECK[r["state"]][0])
+        self.redraw()
 
     def rc_set(self, els, key, v, echo=True):
         R = fem_rc()
@@ -19617,8 +19738,7 @@ class FemRc:
             d.update(old)
             raise
         if echo:
-            word = {**{p[0]: p[5] for p in FEM_RC_PARAMS}, "outer": "OUTER", "cem": "CEMENT", "full": "FULL", "cmin": "CRACKMIN",
-                    "comp": "COMPRESSION"}[key]
+            word = {**{p[0]: p[5] for p in FEM_RC_PARAMS}, **FEM_RC_WORDS}[key]
             t = "AUTO" if v is None else ("ON" if v else "OFF") if isinstance(v, bool) else str(v).upper() if isinstance(v, str) else fem_num(v)
             self.echo(f"CALCREINF {self.tgt(els)} SET {word} {t}")
         self._rc_changed()
@@ -19666,6 +19786,8 @@ class FemRc:
                 if st.sls is None:
                     q.put(("stage", "check"))
                     st.check()
+                if st.punch is None:
+                    st.punching()
                 if cancel.is_set():
                     raise InterruptedError
                 if defl:
@@ -19750,6 +19872,7 @@ class FemRc:
     def rc_show(self, echo=True, **kw):
         """The map: q – FEM_RC_QUANTS, layer – xb, yb, xt, yt, stage – req, bars, user, cmb – the combination of the deflection."""
         self.rcv.update({k: v for k, v in kw.items() if v is not None})
+        self._rc_mark = None
         if echo:
             v, (_, _, _, per, c) = self.rcv, FEM_RC_Q[self.rcv["q"]]
             t = f"CALCREINF SHOW {c}"
@@ -19770,7 +19893,9 @@ class FemRc:
         bad = self.rc_problems(s)
         A = s.des["req"].max(axis=0) * 1e6
         t = f"Zbrojenie policzone: dół x {A[0]:.0f}, y {A[1]:.0f}, góra x {A[2]:.0f}, y {A[3]:.0f} mm²/m (największe)."
-        return t + (f" Uwagi: {len(bad)} – w palecie." if bad else "")
+        t += f" Uwagi: {len(bad)} – w palecie." if bad else ""
+        n = sum(any(r["state"] == "fail" for r in rows) for rows in self.rc_verdict().values())
+        return t + (f" Płyty z niespełnionymi sprawdzeniami: {n}." if n else "")
 
     def rc_problems(self, s):
         """What the engineer must know: texts."""
@@ -19789,6 +19914,8 @@ class FemRc:
         d = s.dense()
         if d.any():
             out.append(f"Pręty podstawowe się nie mieszczą – za mały odstęp (8.2(2)), zwiększ średnicę – {where(d)}")
+        out += self.rc_punch_problems(s)
+        out += self.rc_shear_problems(s, where) + self.rc_force_problems(s, where) + self.rc_fire_problems(s, where)
         g, least = s.gap()
         if (g < -1e-6).any():
             out.append(f"Pręty dolne i górne z otulinami nie mieszczą się w grubości płyty – {where(g < -1e-6)}")
@@ -19796,14 +19923,35 @@ class FemRc:
         if c.any():
             out.append(f"Między prętami dolnymi i górnymi zostaje {fem_short(max(g[c].min(), 0))} mm – mniej niż "
                        f"{fem_short(least[c].max())} mm (8.2(2)) – {where(c)}")
-        if (s.short > 0).any():
-            out.append(f"Zbrojenie własne mniejsze od potrzebnego – brakuje do {s.short.max() * 1e6:.0f} mm²/m, tam zostaje policzone "
-                       f"– {where((s.short > 0).any(axis=1))}")
+        for O, t in ((~s.only, ", tam zostaje policzone"), (s.only, "")):
+            x = (s.short > 0).any(axis=1) & O
+            if x.any():
+                out.append(f"Zbrojenie własne mniejsze od potrzebnego – brakuje do {s.short[x].max() * 1e6:.0f} mm²/m{t} – {where(x)}")
+        d = fem_rcdetail()
+        for kind, t in (("none", "Pręty własne bez haków są przy krawędzi płyty za słabo zakotwione – wybierz haki albo wprowadź pręty w podporę"),
+                        ("90", "Pręty własne z hakami 90° są przy krawędzi płyty za słabo zakotwione – daj cieńsze i gęstsze pręty"),
+                        ("180", "Pręty własne z hakami 180° są przy krawędzi płyty za słabo zakotwione – daj cieńsze i gęstsze pręty")):
+            mine = np.array([s.pd[i]["p"]["hook"] == kind for i in s.ids])[s.pl]
+            if (s.loose.any(axis=1) & mine).any():
+                out.append(f"{t} – {where(s.loose.any(axis=1) & mine)}")
+            for k, i in enumerate(s.ids) if kind != "none" else ():
+                p = s.pd[i]["p"]
+                fi = max([p["fb"], p["ft"]] + [b["fi"] for b in s.m["rc"]["bars"] if i in b["on"]])
+                room = s.pd[i]["h"] * 1000 - p["cb"] - p["ct"]
+                if mine[s.pl == k].any() and d.hook_height(kind, fi) > room + 1e-6:
+                    out.append(f"Hak {kind}° pręta φ{fem_short(fi)} ma wysokość {d.hook_height(kind, fi):.0f} mm, a między otulinami jest {room:.0f} mm – pochyl hak albo zmniejsz średnicę – płyta {i}")
+        for nr, bd in s.ends:
+            out.append(f"Zbrojenie własne nr {nr}: pręty za krótkie – przy końcach, na długości zakotwienia {fem_up(bd * 1000)} mm, niosą tylko część siły; przedłuż je")
         if s.sls is not None:
             lim = np.array([[s.pd[s.ids[k]]["p"]["wb"], s.pd[s.ids[k]]["p"]["wt"]] for k in range(len(s.ids))])[s.pl]
             w = (s.sls["w"] > lim * 1.01).any(axis=1)
             if w.any() and not (fl & R.F_SLS > 0).any():
                 out.append(f"Rysy szersze od dopuszczalnych – {where(w)}")
+            if s.bare.any():
+                out.append(f"Beton zarysowany, a w poprzek rysy nie ma prętów – rys nie policzono, ugięcie policzono tam ze zbrojeniem potrzebnym – {where(s.bare)}")
+            q = s.sls["ss"] > 1.01 * fem_rcverdict().STEEL * np.array([s.pd[i]["p"]["fyk"] for i in s.ids])[s.pl]
+            if (q & s.only).any():
+                out.append(f"Naprężenie w zbrojeniu ponad 0,8·fyk (7.2(5)) – {where(q & s.only)}")
             q = s.sls["scq"] > 0.45 * np.array([s.pd[i]["fck"] for i in s.ids])[s.pl]
             if q.any():
                 out.append(f"Ściskanie betonu w kombinacji quasi-stałej ponad 0,45·fck – pełzanie nieliniowe (7.2(3)), ugięcia zaniżone – {where(q)}")
@@ -19816,6 +19964,54 @@ class FemRc:
             for x in q["slabs"]:
                 if x["at"] is None:
                     out.append(f"Płyty {', '.join(x['ids'][:6])}: program nie znalazł podpór – wskaż własne przęsło")
+        return out
+
+    def rc_fire_problems(self, s, where):
+        """The remarks on the fire resistance."""
+        x, out = s.fire, []
+        if not x:
+            return out
+        for k, i in enumerate(s.ids):
+            at = np.nonzero((s.pl == k) & (x["use"] > 1 + 1e-9))[0]
+            if len(at):
+                e, t = at[int(np.argmax(x["use"][at]))], []
+                if x["h"][e] < x["hreq"][e] - 1e-6:
+                    t.append(f"grubość {x['h'][e]:.0f} < {x['hreq'][e]:.0f} mm")
+                if x["a"][e] < x["areq"][e] - 1e-6:
+                    t.append(f"oś prętów od powierzchni {fem_short(round(x['a'][e], 1))} < {fem_short(round(x['areq'][e], 1))} mm – zwiększ otulinę")
+                out.append(f"Pożar REI {s.pd[i]['p']['fire']}, płyta {i}: {'; '.join(t)}")
+        if x["none"]:
+            out.append(f"Pożar: beton powyżej C80/95 – tablice normy go nie obejmują, nie sprawdzono – płyty: {', '.join(x['none'])}")
+        if x["slim"].any():
+            out.append(f"Pożar: ściana wyższa niż 40 grubości (PN-EN 1992-1-2, 5.4.1(3)) – {where(x['slim'])}")
+        return out
+
+    def rc_fire_line(self, s, k):
+        """The fire resistance at the element k."""
+        x, i = s.fire, s.ids[s.pl[k]]
+        if not x or not np.isfinite(x["use"][k]):
+            return []
+        return [f"pożar REI {s.pd[i]['p']['fire']}: a = {fem_short(round(x['a'][k], 1))} mm (potrzeba {fem_short(round(x['areq'][k], 1))}), "
+                f"h = {x['h'][k]:.0f} mm (potrzeba {x['hreq'][k]:.0f})"]
+
+    def rc_force_problems(self, s, where):
+        """The remarks on the redistribution of moments and on the slenderness of walls."""
+        out, F = [], fem_rcforce()
+        if s.redis_no:
+            out.append("Redystrybucji momentów nie wykonano – działa tylko w analizie liniowej" + (" bez temperatury" if s.redis_no == "temperature" else ""))
+        mask = lambda L: np.isin(np.arange(len(s.el)), np.concatenate(L))
+        bad = F.redistribution_ok(s)
+        if bad:
+            _, x, need = max(bad, key=lambda q: q[2])
+            out.append(f"Redystrybucja za duża – strefa ściskana xu/d do {fem_fmt(x, '', 2)} wymaga δ ≥ {fem_fmt(need, '', 2)} (5.5(4)) – {where(mask([z['at'] for z, _, _ in bad]))}")
+        far = [z["at"] for z in s.redis if z["got"] > z["d"] + 0.02]
+        if far:
+            out.append(f"Redystrybucja mniejsza od zadanej – momentu z równowagi (np. wspornika) nie da się zmniejszyć – {where(mask(far))}")
+        w = s.walls
+        free = np.zeros(len(s.el), bool)
+        free[w.at] = w.kind[w.at] == 2
+        if free.any():
+            out.append(f"Ściany bez podparcia z boku – wyboczenia nie sprawdzono – {where(free)}")
         return out
 
     # --- the bars of the user
@@ -19918,6 +20114,233 @@ class FemRc:
         self.changed(mesh=False, model=False)
         self.redraw()
 
+    # --- punching
+    def rc_places(self):
+        """The places of punching of the design, numbered from the left, along y, up."""
+        s = self.rc_study()
+        if s is not None and s.punch is not None:
+            L = (self.spec.get("rc") or {}).get("punch") or []
+            if s.m["rc"].get("punch", []) != L:          # (undone, redone)
+                s.m["rc"]["punch"] = copy.deepcopy(L)
+                s.punching()
+        return sorted(s.punch or [], key=lambda r: [round(c, 2) for c in (r["p"][2], r["p"][0], r["p"][1])]) if s is not None else []
+
+    def rc_place(self, p):
+        """(the number, the place) nearest to a point."""
+        L = self.rc_places()
+        if not L:
+            return None
+        k = min(range(len(L)), key=lambda j: math.dist(L[j]["p"], p))
+        return k + 1, L[k]
+
+    def rc_punch_set(self, p, echo=True, **kw):
+        """What the user gives for a place at the point p: b, h [m] – the loaded area (h None – a circle; b None – by the program), beta, off."""
+        K = fem_core()
+        got = self.rc_place(p)
+        if got is None or math.dist(got[1]["p"], p) > 0.05:
+            raise K.FemError("w tym miejscu nie ma miejsca przebicia wymiarowanej płyty – najpierw Oblicz zbrojenie")
+        if kw.get("b") is not None and (got[1].get("members") or got[1]["kind"] in ("obciążenie pola", "koniec ściany", "naroże ściany")):
+            raise K.FemError("wymiary tego miejsca wynikają z modelu")
+        for k in ("b", "h"):
+            if kw.get(k) is not None and not 0.05 <= kw[k] <= 5:
+                raise K.FemError("wymiar podpory – od 50 do 5000 mm")
+        if kw.get("beta") is not None and not 1 <= kw["beta"] <= 5:
+            raise K.FemError("współczynnik β – od 1 do 5")
+        q = [round(float(c), 4) + 0.0 for c in got[1]["p"]]
+        L = fem_rc().data(self.spec)["punch"]
+        x = next((x for x in L if math.dist(x["p"], q) < 0.02), None)
+        if x is None:
+            x = dict(p=q)
+            L.append(x)
+        x.update(kw)
+        for k in [k for k, v in x.items() if v is None or v is False]:
+            x.pop(k)
+        if len(x) == 1:
+            L.remove(x)
+        if echo:
+            t = f"CALCPUNCH {fem_pt(q)}"
+            if "b" in kw:
+                self.echo(t + (" SIZE AUTO" if kw["b"] is None else f" SIZE {fem_num(kw['b'] * 1000)}" + (f" {fem_num(kw['h'] * 1000)}" if kw.get("h") else "")))
+            if "beta" in kw:
+                self.echo(t + " BETA " + ("AUTO" if kw["beta"] is None else fem_num(kw["beta"])))
+            if "off" in kw:
+                self.echo(t + (" OFF" if kw["off"] else " ON"))
+        fem_rc().clean(self.spec)
+        self.changed(mesh=False, model=False)
+        self.redraw()
+
+    def rc_punch_text(self, k, r, short=False):
+        """A place in one line."""
+        t = f"{k}. {tr(r['kind'])} ({'; '.join(fem_short(c) for c in r['p'])}): "
+        if r["state"] in ("ok", "bars", "fail"):
+            t += f"{fem_fmt(100 * r['use'], '%', 0)}, "
+        return t + tr(FEM_PUNCH[r["state"]][1])
+
+    @staticmethod
+    def rc_punch_at(r):
+        """(at the face, from the face) of the loaded area – words."""
+        return {"koniec ściany": ("przy ścianie", "od ściany"), "naroże ściany": ("przy ścianie", "od ściany"), "siła skupiona": ("przy obciążeniu", "od obciążenia"),
+                "obciążenie pola": ("przy obciążeniu", "od obciążenia"), "podpora": ("przy podporze", "od podpory"),
+                "wspólny obwód": ("przy słupach", "od słupów")}.get(r["kind"], ("przy słupie", "od słupa"))
+
+    def rc_punch_area(self, r):
+        """The loaded area in words."""
+        D, mm = r["dims"], lambda x: f"{x * 1000:.0f}"
+        if r["pos"] in ("wend", "wcor"):
+            return f"ściana {mm(D[0])} mm, na długości {mm(D[1])} mm"
+        if r.get("members"):
+            at = [self.rc_place(p)[0] for p in r["members"]]
+            return f"miejsca {', '.join(map(str, sorted(at)))} razem, {mm(D[0])} × {mm(D[1])} mm"
+        return ("głowica " if r["head"] else "") + (f"Ø{mm(D[0])} mm" if r["circ"] else f"{mm(D[0])} × {mm(D[1])} mm")
+
+    def rc_punch_lines(self, r):
+        """The check of a place, line by line (Polish source)."""
+        P = fem_punch()
+        if r["state"] not in ("ok", "bars", "fail"):
+            return [FEM_PUNCH[r["state"]][1]]
+        mm, D = lambda x: f"{x * 1000:.0f}", r["dims"]
+        at = self.rc_punch_at(r)
+        out = [self.rc_punch_area(r) + ("" if P.POS[r["pos"]] == r["kind"] else f", {P.POS[r['pos']]}"), f"VEd = {fem_fmt(r['V'], 'kN')}, β = {fem_fmt(r['beta'], '', 2)}", f"kombinacja: {r['cmb']}",
+               f"d = {mm(r['d'])} mm, ρl = {fem_fmt(100 * r['rho'], '%', 2)}"]
+        if np.isfinite(r["u0"]):
+            out.append(f"{at[0]}: vEd = {fem_fmt(r['v0'], 'MPa', 2)}, vRd,max = {fem_fmt(r['vmax'], 'MPa', 2)} (u₀ = {fem_fmt(r['u0'], 'm', 2)})")
+        if not r["only0"]:
+            out.append(f"2d {at[1]}: vEd = {fem_fmt(r['v1'], 'MPa', 2)}, vRd,c = {fem_fmt(r['vc'], 'MPa', 2)} (u₁ = {fem_fmt(r['u1'], 'm', 2)})")
+        z = r["stir"]
+        if z:
+            out += [f"zbrojenie na przebicie: {z['n']} obwody co {mm(z['sr'])} mm, pierwszy {mm(z['s0'])} mm {at[1]}",
+                    f"obwód: co najmniej {z['A'] * 1e6:.0f} mm², ramiona φ{mm(z['fw'])}: {', '.join(map(str, z['legs']))}",
+                    f"zbędne od {mm(z['out'])} mm {at[1]} (uout = {fem_fmt(z['uout'], 'm', 2)})"]
+        return out
+
+    def rc_shear_problems(self, s, where):
+        """The remarks on the shear outside the zones of punching."""
+        x, out = s.shear, []
+        if x is not None:
+            for bad, t in ((x["fail"], "Ścinanie: krzyżulce betonowe przeciążone (6.2.3) – zwiększ grubość albo klasę betonu"),
+                           (x["thin"], "Ścinanie: potrzebne strzemiona, a płyta z nimi musi mieć co najmniej 200 mm (9.3.2(1)) – zwiększ grubość"),
+                           ((x["asw"] > 0) & ~x["thin"] & ~x["fail"], "Ścinanie: potrzebne strzemiona")):
+                if bad.any():
+                    out.append(f"{t} – {where(bad)}")
+        return out
+
+    def rc_shear_bars(self, s, k):
+        """The stirrups for the shear at the element k."""
+        x, fw = s.shear, s.pd[s.ids[s.pl[k]]]["p"]["fw"]
+        q = fem_rcshear().layout(x["asw"][k], x["d"][k], fw)
+        return f"φ{fem_short(fw)} co {q[0] * 1000:.0f} × {q[1] * 1000:.0f} mm" if q else f"φ{fem_short(fw)} – za gęsto, zwiększ średnicę"
+
+    def rc_shear_lines(self, s, k):
+        """The shear at the element k (an index of s.el)."""
+        x = s.shear
+        if x is None:
+            return []
+        if x["zone"][k] == 2:
+            return ["ścinanie: strefa przebicia"]
+        if x["zone"][k] == 1:
+            out = [f"ścinanie przy podporze: tylko krzyżulce betonowe {fem_fmt(100 * x['strut'][k], '%', 0)}"]
+        else:
+            row = fem_punch().rows_of(s)[x["row"][k]]
+            out = [f"ścinanie: vEd = {fem_fmt(x['v'][k] * x['d'][k] * 1000, 'kN/m')} ({fem_fmt(x['v'][k], 'MPa', 2)})",
+                   f"vRd,c = {fem_fmt(x['vc'][k], 'MPa', 2)}, wykorzystanie {fem_fmt(100 * x['use'][k], '%', 0)}", f"kombinacja: {row}"]
+        if x["asw"][k] > 0:
+            out.append(f"strzemiona: {x['asw'][k] * 1e6:.0f} mm²/m² – {self.rc_shear_bars(s, k)}")
+        return out
+
+    def rc_punch_problems(self, s):
+        """The remarks on punching."""
+        out, L = [], [(k, r) for k, r in enumerate(self.rc_places(), 1)] if s is self.rc_study() else []
+        which = lambda f: ", ".join(str(k) for k, r in L if f(r))
+        for f, t in ((lambda r: r["state"] == "fail", "Przebicie: nośność przekroczona – zwiększ grubość płyty, klasę betonu, zbrojenie albo słup – miejsca"),
+                     (lambda r: r["state"] == "bars", "Przebicie: potrzebne strzemiona – miejsca"),
+                     (lambda r: r.get("thin"), "Przebicie: płyta ze strzemionami musi mieć co najmniej 200 mm (9.3.2(1)) – miejsca"),
+                     (lambda r: r["state"] == "size", "Przebicie: podaj wymiary podpór punktowych i sił skupionych – miejsca"),
+                     (lambda r: r.get("close"), "Przebicie: obwody zachodzą na siebie, a program nie sprawdził tych miejsc razem – miejsca"),
+                     (lambda r: r.get("coarse"), "Przebicie: siatka za rzadka – siła przy ścianach i słupach z belkami pochodzi ze ścinania płyty, zagęść tam siatkę do 2d – miejsca")):
+            if which(f):
+                out.append(f"{t}: {which(f)}")
+        return out
+
+    def rc_punch_overlay(self, sc):
+        """The loaded areas, the control perimeters u1, the ends of the stirrups; the use of every place."""
+        now = self.rc_picked()
+        for k, r in enumerate(self.rc_places(), 1):
+            col = FEM_PUNCH[r["state"]][0]
+            X = np.asarray(r["p"], float)
+            t = f"{k}: {fem_fmt(100 * r['use'], '%', 0)}" if r["state"] in ("ok", "bars", "fail") else f"{k}: –"
+            sc.setdefault("tags", []).append((X, t, col))
+            L = r["lines"]
+            if not L:
+                sc.setdefault("dots", []).append((X, col))
+                continue
+            up = 0.52 * r["h"] * r["side"] * r["n"]
+            A = L["area"] + up
+            sc["lines"].append(dict(P=np.stack([A, np.roll(A, -1, axis=0)], axis=1).reshape(-1, 3), col="#111827", w=2.0))
+            for key, c, w in (("u1", col, 3.2 if k == now else 2.2), ("out", "#7c3aed", 1.6)):
+                if key in L and len(L[key]) > 1:
+                    M, l = L[key] + up, L[key + "l"]
+                    go = np.linalg.norm(np.diff(M, axis=0), axis=1) < 1.3 * (l[1:] + l[:-1]) / 2 + 1e-9
+                    S = np.stack([M[:-1], M[1:]], axis=1)[go]
+                    if len(S):
+                        sc["lines"].append(dict(P=S.reshape(-1, 3), col=c, w=w))
+                    if np.linalg.norm(M[0] - M[-1]) < 1.3 * (l[0] + l[-1]) / 2 + 1e-9:
+                        sc["lines"].append(dict(P=np.array([M[-1], M[0]]), col=c, w=w))
+
+    def rc_picked(self):
+        """The number of the place shown in the palette: the chosen one, else the worst."""
+        L = self.rc_places()
+        if not L:
+            return None
+        k = getattr(self, "_rc_pick", None)
+        if k and k <= len(L):
+            return k
+        rank = {"fail": 3, "bars": 2, "size": 1}
+        return max(range(len(L)), key=lambda j: (rank.get(L[j]["state"], 0), L[j]["use"])) + 1
+
+    def _rc_punch_rows(self, add, title, info, combo, line):
+        L = self.rc_places()
+        title("Przebicie")
+        if not L:
+            info("Na wymiarowanych płytach nie ma miejsc przebicia.")
+            return
+        now = self.rc_picked()
+        r = L[now - 1]
+
+        def pick(k):
+            self._rc_pick = k
+            self._later_do(self.sync_page)
+            self.redraw()
+        add("Miejsce", no_tr(combo([(k, self.rc_punch_text(k, x)) for k, x in enumerate(L, 1)], now, pick)))
+        for k, t in enumerate(self.rc_punch_lines(r)):
+            line(tr(t), None, FEM_PUNCH[r["state"]][0] if k == 0 and r["state"] not in ("ok", "bars") else None)
+        u, p = r["own"], r["p"]
+        D = r.get("dims") or (None, None)
+        mm = lambda v: None if v is None else v * 1000
+        size = [u.get("b"), u.get("h")]
+
+        def dim(j, v):
+            size[j] = None if v is None else v / 1000
+            if size[0] is None and size[1] is not None:
+                return                                   # (first the width)
+            self.rc_punch_set(p, b=size[0], h=size[1])
+        for j, (lab, tip) in enumerate((("Pole nacisku b", "Wymiar pola nacisku; puste – przekrój słupa z modelu"),
+                                        ("Pole nacisku h", "Drugi wymiar pola nacisku; puste – pole okrągłe o średnicy b"))):
+            if r.get("members") or r["kind"] in ("obciążenie pola", "koniec ściany", "naroże ściany"):
+                continue                                 # (the area follows from the model)
+            e = self._num_edit(mm(size[j]), lambda v, j=j: self._try(lambda: dim(j, v)), tip=tip)
+            if size[0] is None and D[j] is not None and not (j and r["circ"]):
+                e.setPlaceholderText(f"{D[j] * 1000:.0f}")
+            add(lab, e, "mm")
+        e = self._num_edit(u.get("beta"), lambda v: self._try(lambda: self.rc_punch_set(p, beta=v)),
+                           tip="Współczynnik niecentrycznego obciążenia (6.4.3); puste – według parametrów płyty")
+        if r.get("beta"):
+            e.setPlaceholderText(fem_fmt(r["beta"], "", 2))
+        add("Własne β", e)
+        ck = QCheckBox("Sprawdzaj to miejsce")
+        ck.setChecked(not u.get("off"))
+        ck.clicked.connect(lambda on: self._later_do(lambda: self._try(lambda: self.rc_punch_set(p, off=not on))))
+        add("", ck)
+
     # --- reading at a point
     def rc_read(self, p, echo=True):
         s = self.rc_study()
@@ -19942,6 +20365,9 @@ class FemRc:
             return ["brak wyników"]
         R, out, bars = fem_rc(), [f"Płyta {s.ids[s.pl[k]]}"], s.bars_at(k)
         q, (key, name, unit, per, _) = self.rc_defl(), FEM_RC_Q[self.rcv["q"]]
+        if key == "pu":                                  # the place of punching nearest to the point
+            got = self.rc_place(p)
+            return out + ([f"{got[0]}. {got[1]['kind']}"] + self.rc_punch_lines(got[1]) if got else ["bez miejsc przebicia"])
         if q is not None:
             K, n = fem_core(), s.fe.shells[s.el[k]]["n"]
             nd, sh = K._kayenn_mesh().point_load(K._b(s.fe.X), K._b([[*n, 0xFFFFFFFF][:4]], np.uint32), K._b([list(map(float, p))]), 0.1 + s.sec[k, 0])
@@ -19970,18 +20396,34 @@ class FemRc:
             name = f"{'dół' if lay[1] == 'b' else 'góra'} {lay[0]}"
             if bars[lay]:
                 t = " + ".join(f"φ{fem_short(f)} co {fem_short(q)}" for f, q, _ in bars[lay])
-                own = s.user["A"][k, j] * 1e6
-                out.append(f"{name}: {t} = {own:.0f} mm²/m (potrzeba {need:.0f}" + (f", brakuje {need - own:.0f})" if s.short[k, j] > 0 else ")"))
+                own, held = s.user["A"][k, j] * 1e6, s.anch[k, j] * 1e6
+                out.append(f"{name}: {t} = {own:.0f} mm²/m (potrzeba {need:.0f}" + (f", brakuje {s.short[k, j] * 1e6:.0f})" if s.short[k, j] > 0 else ")"))
+                if held < own * 0.995:
+                    out.append(f"przy końcach prętów zakotwione {held:.0f} mm²/m")
+            elif s.only[k]:
+                out.append(f"{name}: brak prętów (potrzeba {need:.0f})" if need > 0 else f"{name}: niepotrzebne")
             elif A > 0:
                 out.append(f"{name}: {A:.0f} mm²/m – φ{fem_short(s.user['fi'][k, j])} co {s.space[k, j] * 1000:.0f}")
             else:
                 out.append(f"{name}: niepotrzebne")
+        out += self.rc_shear_lines(s, k) + self.rc_wall_lines(s, k) + self.rc_fire_line(s, k)
         if s.sls is not None:
             w = s.sls["w"][k]
             out.append(f"rysy: dół {fem_fmt(w[0], 'mm')}, góra {fem_fmt(w[1], 'mm')}")
         if q is not None:
             out.append(f)
         return out
+
+    def rc_wall_lines(self, s, k):
+        """The slenderness of a wall at the element k (an index of s.el)."""
+        w = s.walls
+        if k not in w.at:
+            return []
+        if w.kind[k] == 2:
+            return ["ściana: brak podparcia z boku – wyboczenia nie sprawdzono"]
+        return [f"ściana: l = {fem_fmt(w.lw[k], 'm', 2)}, l₀ = {fem_fmt(w.beta[k], '', 2)}·l = {fem_fmt(w.l0[k], 'm', 2)}",
+                f"λ = {fem_fmt(w.lam[k], '', 1)}, λlim = " + (fem_fmt(w.lim[k], "", 1) if np.isfinite(w.lim[k]) else "∞") +
+                f", mimośród dodany {fem_fmt(w.e[k] * 1000, 'mm', 1)}"]
 
     def rc_defl(self):
         """The deflection of the chosen combination (else the worst one)."""
@@ -19997,6 +20439,8 @@ class FemRc:
         if s is None:
             return None
         k, name, unit, per, _ = FEM_RC_Q[v["q"]]
+        if k == "pu":                                    # (no map – the perimeters: rc_punch_overlay)
+            return None
         if k in ("f", "fr"):
             q = self.rc_defl()
             if q is None:
@@ -20016,10 +20460,16 @@ class FemRc:
             t = f"{tr(name)}" + (f" [{tr(unit)}]" if unit else "") + f" – {tr(side)}, {tr('pręty')} {v['layer'][0]}" + (
                 "" if k in ("why", "short") else f" – {tr(next(b for a, b, _ in FEM_RC_STAGES if a == stage)).lower()}")
         elif per == "face":
-            x = s.sls["w"][:, 0 if v["layer"][1] == "b" else 1]
+            x = np.where(s.bare, np.nan, s.sls["w"][:, 0 if v["layer"][1] == "b" else 1])
             t = f"{tr(name)} [{unit}] – {tr(side)}, {tr('kombinacja quasi-stała')}"
         else:
-            x = dict(ss=s.sls["ss"], sc=s.sls["sc"], use=s.des["use"] * 100)[k]
+            x = dict(ss=s.sls["ss"], sc=s.sls["sc"], use=s.des["use"] * 100, lam=None, v=np.where(s.shear["zone"] == 0, s.shear["use"] * 100, np.nan),
+                     asw=np.where(s.shear["zone"] < 2, s.shear["asw"] * 1e6, np.nan), fire=None)[k]
+            if k == "fire":
+                x = 100 * s.fire["use"] if s.fire else np.full(len(s.el), np.nan)
+            if k == "lam":
+                w = s.walls
+                x = np.where(w.kind < 2, 100 * w.lam / w.lim, np.nan)
             t = f"{tr(name)} [{unit}]"
         out = np.full(len(s.fe.shells), np.nan)
         out[s.el] = x
@@ -20050,16 +20500,16 @@ class FemRc:
             sc["faces"].append(dict(P=P[~ok].reshape(-1, 3), c=np.tile(grey, (int((~ok).sum()), 1))))
         if self.rcv["q"] == "why" and ok.any():
             k = v[ok, 0].astype(int)
-            pal = np.array([QColor(FEM_RC_COL[i]).getRgb() for i in range(8)], float)
+            pal = np.array([QColor(FEM_RC_COL[i]).getRgb() for i in range(len(FEM_RC_COL))], float)
             sc["faces"].append(dict(P=P[ok].reshape(-1, 3), c=pal[k]))
-            sc["legend"] = [(FEM_RC_COL[i], fem_rc().WHY[i] if i else "zbrojenie niepotrzebne") for i in range(8) if (k == i).any()]
+            sc["legend"] = [(FEM_RC_COL[i], fem_rc().WHY[i] if i else "zbrojenie niepotrzebne") for i in FEM_RC_COL if (k == i).any()]
             return []
         if not ok.any():
             return []
         x = v[ok].reshape(-1)
         if x.max() - x.min() < 1e-6 * max(abs(x.max()), 1e-6):   # (the same everywhere – one colour, no scale)
             sc["faces"].append(dict(P=P[ok].reshape(-1, 3), c=np.tile(plain, (len(x), 1))))
-            none = {"w": "bez rys", "short": "nigdzie nie brakuje"}.get(self.rcv["q"])
+            none = {"w": "bez rys", "short": "nigdzie nie brakuje", "asw": "strzemiona niepotrzebne"}.get(self.rcv["q"])
             sc["legend"] = [(QColor(*map(int, plain[:3])).name(), none if none and x.max() <= 0 else
                              f"{fem_fmt(float(x.max()), tr(unit))} – {tr('wszędzie')}")]
             return []
@@ -20081,11 +20531,11 @@ class FemRc:
         s, v, d = self.rc_study(), self.rcv, self.spec.get("rc") or {}
         per = FEM_RC_Q[v["q"]][3]
         for b in d.get("bars") or ():
-            if b.get("p") and (per == "all" or b["side"] == v["layer"][1] and (per == "face" or b["dir"] == v["layer"][0])) and v["q"] not in ("f", "fr"):
+            if b.get("p") and (per == "all" or b["side"] == v["layer"][1] and (per == "face" or b["dir"] == v["layer"][0])) and v["q"] not in ("f", "fr", "pu"):
                 P = [np.asarray(q, float) for q in b["p"]]
                 sc["lines"].append(dict(P=np.array([x for q in zip(P, P[1:] + P[:1]) for x in q]), col="#7c3aed", w=2.2))
                 sc.setdefault("tags", []).append((P[0], f"φ{fem_short(b['fi'])} {tr('co')} {fem_short(b['s'])}", "#7c3aed"))
-        for x in d.get("spans") or ():
+        for x in (d.get("spans") or ()) if v["q"] != "pu" else ():
             A, B = (np.asarray(q, float) for q in x["p"])
             sc["lines"].append(dict(P=np.array([A, B]), col="#0f766e", w=2.6))
             sc.setdefault("dots", []).extend([(A, "#0f766e"), (B, "#0f766e")])
@@ -20097,6 +20547,14 @@ class FemRc:
             sc.setdefault("tags", []).append(((A + B) / 2, t, "#0f766e"))
         if s is None:
             return
+        if self._rc_mark is not None and self._rc_mark[0] is s:      # (the worst place of the check that was clicked)
+            sc.setdefault("dots", []).append((self._rc_mark[1], self._rc_mark[3]))
+            got = self.rc_values()
+            k = s.at(self._rc_mark[1]) if got is not None and not got[0] else None
+            if k is None and v["q"] not in ("f", "fr") or k is not None and not got[1][s.el[k]] >= np.nanmax(got[1]) - 1e-9:
+                sc.setdefault("tags", []).append(self._rc_mark[1:])      # (the largest value has its own label)
+        if v["q"] == "pu":
+            self.rc_punch_overlay(sc)
         if v["q"] == "w":
             k, L = s.crack_lines(0 if v["layer"][1] == "b" else 1)
             if len(k) > 20000:                           # (a fine mesh – every n-th line)
@@ -20160,6 +20618,10 @@ class FemRc:
                     ([("Usuń z wymiarowania", lambda: self.rc_set_plates([i for i in sel if i in D], False))] if len(new) < len(sel) else []), 1)
             if len(new) == len(sel):
                 return
+            for i in [i for i in sel if i in D][:4] if s is not None else ():
+                if len(sel) > 1:
+                    no_tr(info("")).setText(self.rc_plate_name(i))
+                self._rc_check_rows(s, title, info, add, only=i)
         elif not D:
             info("Zaznacz na widoku płyty i ściany żelbetowe, które chcesz zwymiarować, i kliknij Wymiaruj zaznaczone.")
             buttons([("Wymiaruj wszystkie płyty betonowe", self.rc_all)], 1)
@@ -20177,7 +20639,10 @@ class FemRc:
             else:
                 buttons([("Oblicz zbrojenie" if s is None else "Oblicz ponownie", self.rc_design), ("Sprawdź ugięcie", self.rc_check_deflection)])
             if s is not None:
+                self._rc_check_rows(s, title, info, add)
                 self._rc_map_rows(add, title, combo)
+                if self.rcv["q"] == "pu":
+                    self._rc_punch_rows(add, title, info, combo, line)
                 self._rc_result_rows(s, title, info, line)
         bad = [t for t in (R.unfit(m, i) for i in (sel or D) if i in D) if t]
 
@@ -20191,24 +20656,27 @@ class FemRc:
         self._rc_bar_rows(add, title, info, buttons, combo, line, sel or None, s)
         if not self.sel:
             self._rc_span_rows(title, info, buttons, line)
-            b = QPushButton("Parametry wszystkich płyt")
-            b.setCheckable(True)
-            b.setChecked(self._rc_open)
-            b.setObjectName("kind")
-
-            def flip(on):
-                self._rc_open = bool(on)
-                self._later_do(self.sync_page)
-            b.clicked.connect(flip)
-            add("", b)
+            kinds = {self.rc_is_wall(i) for i in D}
+            if len(kinds) == 1 and self._rc_open in ("s", "w"):
+                self._rc_open = next(iter(kinds))
+            for kind, name in (("s", "Parametry płyt"), ("w", "Parametry ścian")):
+                if kind not in kinds:
+                    continue
+                b = QPushButton(name)
+                b.setCheckable(True)
+                b.setChecked(self._rc_open == kind or self._rc_open is True)
+                b.setObjectName("kind")
+                b.clicked.connect(lambda on, kind=kind: self.rc_open(kind if on else False))
+                add("", b)
         if self.sel or self._rc_open:
-            self._rc_param_rows(add, title, info, combo, unfit)
+            self._rc_param_rows(add, title, info, combo, unfit, buttons)
 
     def _rc_map_rows(self, add, title, combo):
         v, per = self.rcv, FEM_RC_Q[self.rcv["q"]][3]
         s = self.rc_study()
         title("Mapa")
-        add("Wielkość", combo([(q[0], q[1]) for q in FEM_RC_QUANTS if q[0] not in ("f", "fr") or s.defl], v["q"], lambda k: self.rc_show(q=k)))
+        add("Wielkość", combo([(q[0], q[1]) for q in FEM_RC_QUANTS if (q[0] not in ("f", "fr") or s.defl) and (q[0] != "lam" or len(s.walls.at))
+                               and (q[0] != "fire" or s.fire)], v["q"], lambda k: self.rc_show(q=k)))
         if per != "all":
             add("Strona płyty", combo([(a, b) for a, b, _ in FEM_RC_SIDES], v["layer"][1], lambda k: self.rc_show(layer=v["layer"][0] + k)))
         if per == "layer":
@@ -20219,6 +20687,39 @@ class FemRc:
             cb = no_tr(combo([(n, n) for n in s.defl], self.rc_defl()["name"], lambda k: self.rc_show(cmb=k)))
             add("Kombinacja", cb)
 
+    def _rc_check_rows(self, s, title, info, add, only=None):
+        """The checks: fulfilled or not – of the plate only or the worst of all of them, then the plates; a click shows the map and the place."""
+        V = self.rc_verdict()
+        title("Sprawdzenia")
+
+        def row(text, state, fn, tip):
+            lb = FemLink(text, fn)
+            lb.setStyleSheet(f"color: {FEM_CHECK[state][0]};")
+            lb.setToolTip(tr(tip))
+            add("", lb)
+        tip = "Kliknij, aby zobaczyć mapę i najgorsze miejsce"
+        if only is not None:
+            for r in V.get(only) or ():
+                row(self.rc_check_text(r), r["state"], lambda r=r: self.rc_goto(only, r["key"]), tip)
+            return
+        for i, r in fem_rcverdict().joined(V):
+            row(self.rc_check_text(r, i if len(V) > 1 else None), r["state"], lambda i=i, r=r: self.rc_goto(i, r["key"]), tip)
+        if len(V) < 2:
+            return
+        title("Płyty i ściany")
+        L = [(i, [r for r in rows if r["state"] == "fail"], max((r["use"] or 0.0 for r in rows), default=0.0)) for i, rows in V.items()]
+        miss = {i: [r for r in rows if r["state"] == "none"] for i, rows in V.items()}
+        L.sort(key=lambda x: (not x[1], not miss[x[0]], -x[2]))
+        for i, bad, use in L[:FEM_CHECK_PLATES]:
+            state = "fail" if bad else "none" if miss[i] else "ok"
+            t = f"{self.rc_plate_name(i)}: {tr({'fail': 'niespełnione', 'none': 'nie sprawdzono', 'ok': 'spełnione'}[state])}"
+            if state != "ok":
+                t += " – " + ", ".join(tr(fem_rcverdict().NAMES[r["key"]]).lower() for r in bad or miss[i])
+            row(f"{FEM_CHECK[state][1]} {t}", state, lambda i=i: self.select([i]), "Kliknij, aby zaznaczyć")
+        if len(L) > FEM_CHECK_PLATES:
+            n = sum(bool(x[1]) for x in L[FEM_CHECK_PLATES:])
+            no_tr(info("")).setText(f"… {tr('pozostałe')}: {len(L) - FEM_CHECK_PLATES}, {tr('niespełnione')}: {n}")
+
     def _rc_result_rows(self, s, title, info, line):
         title("Największe wartości")
         R = fem_rc()
@@ -20227,9 +20728,12 @@ class FemRc:
             k = int(np.argmax(A))
             t = f"{tr('Dół' if lay[1] == 'b' else 'Góra')} {lay[0]}: "
             own = s.bars_at(k)[lay]
+            if A[k] <= 0 and s.only.any():
+                line(t + tr("brak prętów"), None)
+                continue
             t += f"{A[k] * 1e6:.0f} mm²/m" + ("" if A[k] <= 0 else f" – φ{fem_short(s.sec[k, 7 + j] * 1000)} {tr('co')} "
                                               f"{R.bar_area(s.sec[k, 7 + j] * 1000) / A[k] * 1000:.0f}, " + tr(R.WHY[int(s.des['why'][k, j])])
-                                              if not own or s.short[k, j] > 0 else
+                                              if not own or s.short[k, j] > 0 and not s.only[k] else
                                               " – " + " + ".join(f"φ{fem_short(f)} {tr('co')} {fem_short(q)}" for f, q, _ in own) + f", {tr('własne')}")
             line(t, None)
         if s.sls is not None:
@@ -20242,8 +20746,20 @@ class FemRc:
                     line(f"{tr('Ugięcie, płyty')} {', '.join(x['ids'][:6])}: {fem_fmt(abs(x['f']) * 1000, 'mm')} ≤ L/{fem_short(x['lim'])} = "
                          f"{fem_fmt(x['L'] / x['lim'] * 1000, 'mm')} (L = {fem_fmt(x['L'], 'm')})".replace("≤", "≤" if x["ratio"] <= 1 else ">"),
                          None, None if x["ratio"] <= 1 else "#b91c1c")
-        for t in self.rc_problems(s):
+        L = self.rc_problems(s)
+        if L:
+            title("Uwagi")
+        for t in L:
             line(tr(t), None, "#b45309")
+        L = {}
+        for _, q in fem_rcdetail().table(s):             # (the longest of the plates)
+            z = L.setdefault((q["layer"], q["fi"]), [0, 0])
+            z[0], z[1] = max(z[0], q["bd"]), max(z[1], q["lap"])
+        if not self._rc_more:
+            return
+        title("Zakotwienie i zakłady prętów prostych – największe")
+        for (lay, fi), (bd, lap) in L.items():
+            line(f"{tr('Dół' if lay[1] == 'b' else 'Góra')} {lay[0]}, φ{fem_short(fi)}: lbd = {fem_up(bd)} mm, l₀ = {fem_up(lap)} mm", None)
 
     def _rc_bar_rows(self, add, title, info, buttons, combo, line, sel, s):
         o, R, m = self.rc_opt, fem_rc(), self.spec
@@ -20263,6 +20779,14 @@ class FemRc:
             t = f"{b['nr']}. {self.rc_bar_name(b)}"
             t += f" – {tr('obszar')} {fem_fmt(fem_core_model().area([b['p']]), 'm²')}" if b.get("p") else f" – {tr('płyty')} {', '.join(b['on'][:8])}"
             line(t, lambda nr=b["nr"]: self.rc_del_bars(nr))
+        P = [R.params(m, i) for i in on]
+        if P and (B or any(p["only"] for p in P)):
+            ck = QCheckBox("Sprawdzaj tylko ułożone pręty")
+            ck.setChecked(bool(P[0]["only"]))
+            ck.setToolTip("Rysy, ugięcie, ścinanie i przebicie liczone z prętami, które naprawdę leżą w płycie. Wyłączone – gdzie własnych prętów "
+                          "brakuje, zostaje zbrojenie policzone")
+            ck.clicked.connect(lambda v: self._later_do(lambda: self._try(lambda: self.rc_set(on, "only", bool(v)))))
+            add("", ck, mix=any(p["only"] != P[0]["only"] for p in P))
         if not B:
             info("Kolejne zbrojenia w tym samym miejscu sumują się i zastępują policzone. Gdzie własnych prętów jest za mało, "
                  "zostaje zbrojenie policzone.")
@@ -20283,44 +20807,68 @@ class FemRc:
             line(t, lambda nr=x["nr"]: self.rc_del_span(nr), "#b91c1c" if o and o["ratio"] > 1 else None)
         buttons([("Dodaj przęsło", lambda: self.set_tool("rcspan"))], 1)
 
-    def _rc_param_rows(self, add, title, info, combo, unfit):
+    def _rc_param_rows(self, add, title, info, combo, unfit, buttons):
+        """The parameters: the basic ones; the others with „Więcej parametrów”, those changed from the usual values always. Only what concerns the
+        kind of the plates (FEM_RC_ONLY)."""
         R, els = fem_rc(), self.rc_targets()
         P = [R.params(self.spec, i) for i in els]
         if not P:
             return
         mix = lambda k: any(p[k] != P[0][k] for p in P)
+        kinds = {self.rc_is_wall(i) for i in els}
+        fire = any(p["fire"] for p in P)
+
+        def shown(key):
+            if key in FEM_RC_ONLY and FEM_RC_ONLY[key] not in kinds or key in ("fkind", "fside", "mufi") and not fire:
+                return False
+            return key in FEM_RC_BASIC or self._rc_more or any(p[key] != R.DEFAULTS[key] for p in P)
         self.rc_eds = {}
-        for grp, name in ((0, "Zbrojenie i rysy"), (1, "Pełzanie, skurcz, ugięcie")):
+        nums = {q[0]: q for q in FEM_RC_PARAMS}
+        lists = {"outer": ("Zewnętrzna warstwa", [("x", "pręty x"), ("y", "pręty y")]),
+                 "pbeta": ("Przebicie – β", [("calc", "z momentów (6.4.3(3)–(5))"), ("code", "stałe (Rys. 6.21N)")]),
+                 "hook": ("Haki na krawędzi", [("90", "haki 90°"), ("180", "haki 180°"), ("none", "brak haków")]),
+                 "full": ("Minimum (9.3.1.1)", [(True, "na całej powierzchni, obie strony"), (False, "tylko po stronie rozciąganej")]),
+                 "cem": ("Cement", [("S", "klasa S"), ("N", "klasa N"), ("R", "klasa R")]),
+                 "fire": ("Klasa odporności ogniowej", [(0, "bez sprawdzania")] + [(k, f"REI {k}") for k in fem_rcdetail().FIRE[1:]]),
+                 "fkind": ("Płyty – schemat", list(FEM_FIRE)), "fside": ("Ściany – ogień", [("one", "z jednej strony"), ("both", "z dwóch stron")])}
+        checks = {"cmin": ("Minimum ze względu na rysy (7.3.2)", "Zbrojenie przejmujące siłę rysującą – w miejscach zarysowanych; "
+                           "płyty do 200 mm bez istotnego rozciągania tego nie wymagają (7.3.3(1))"),
+                  "comp": ("Zbrój strefy ściskane", "Gdy beton nie przenosi ściskania, program dobiera pręty ściskane; wymagają "
+                           "podparcia prętami poprzecznymi (9.2.1.2(3))"),
+                  "wall2": ("Ściany: wyboczenie i efekty II rzędu", "Imperfekcja l₀/400 i mimośród II rzędu metodą nominalnej krzywizny "
+                            "(5.2, 5.8.8) w pionowym kierunku ścian"),
+                  "shift": ("Przesuń linię momentów o d", "Ścinanie powiększa siłę w prętach podłużnych (6.2.2(5), 9.2.1.3): zbrojenie "
+                            "potrzebne w danym miejscu sięga o wysokość użyteczną d dalej")}
+        first = True
+        for name, keys in FEM_RC_GROUPS:
+            keys = [k for k in keys if shown(k)]
+            if not keys:
+                continue
             title(name)
-            if grp == 0:
+            if first:
                 unfit()
-            for key, lab, unit, gr, tip, _ in FEM_RC_PARAMS:
-                if gr != grp:
-                    continue
-                e = self._num_edit(P[0][key], lambda v, key=key: self.rc_set(els, key, v), tip=tip)
-                if key in ("phi", "ecs") and P[0][key] is None:
-                    try:
-                        d = R.plate_data(self.spec, els[0], fit=False)
-                        e.setPlaceholderText(fem_fmt(d["creep"] if key == "phi" else d["ecs"] * 1000))
-                    except fem_core().FemError:
-                        pass
-                add(lab, e, unit, mix(key))
-                self.rc_eds[key] = e
-            if grp == 0:
-                add("Zewnętrzna warstwa", combo([("x", "pręty x"), ("y", "pręty y")], P[0]["outer"], lambda k: self.rc_set(els, "outer", k)), mix=mix("outer"))
-                add("Minimum (9.3.1.1)", combo([(True, "na całej powierzchni, obie strony"), (False, "tylko po stronie rozciąganej")], P[0]["full"],
-                                               lambda k: self.rc_set(els, "full", k)), mix=mix("full"))
-                for key, lab, tip in (("cmin", "Minimum ze względu na rysy (7.3.2)", "Zbrojenie przejmujące siłę rysującą – w miejscach zarysowanych; "
-                                       "płyty do 200 mm bez istotnego rozciągania tego nie wymagają (7.3.3(1))"),
-                                      ("comp", "Zbrój strefy ściskane", "Gdy beton nie przenosi ściskania, program dobiera pręty ściskane; wymagają "
-                                       "podparcia prętami poprzecznymi (9.2.1.2(3))")):
-                    ck = QCheckBox(lab)
+                first = False
+            for key in keys:
+                if key in nums:
+                    _, lab, unit, _, tip, _ = nums[key]
+                    e = self._num_edit(P[0][key], lambda v, key=key: self.rc_set(els, key, v), tip=tip)
+                    if key in ("phi", "ecs") and P[0][key] is None:
+                        try:
+                            d = R.plate_data(self.spec, els[0], fit=False)
+                            e.setPlaceholderText(fem_fmt(d["creep"] if key == "phi" else d["ecs"] * 1000))
+                        except fem_core().FemError:
+                            pass
+                    add(lab, e, unit, mix(key))
+                    self.rc_eds[key] = e
+                elif key in lists:
+                    add(lists[key][0], combo(lists[key][1], P[0][key], lambda k, key=key: self.rc_set(els, key, k)), mix=mix(key))
+                else:
+                    ck = QCheckBox(checks[key][0])
                     ck.setChecked(bool(P[0][key]))
-                    ck.setToolTip(tip)
+                    ck.setToolTip(checks[key][1])
                     ck.clicked.connect(lambda on, key=key: self._later_do(lambda: self._try(lambda: self.rc_set(els, key, bool(on)))))
                     add("", ck, mix=mix(key))
-            else:
-                add("Cement", combo([("S", "klasa S"), ("N", "klasa N"), ("R", "klasa R")], P[0]["cem"], lambda k: self.rc_set(els, "cem", k)), mix=mix("cem"))
+        buttons([("Mniej parametrów" if self._rc_more else "Więcej parametrów", lambda: self.rc_more(not self._rc_more))], 1)
         if len(els) == 1:
             try:
                 d = R.plate_data(self.spec, els[0], fit=False)
@@ -20366,6 +20914,16 @@ class FemRc:
             d, p = s.pd[i], s.pd[i]["p"]
             rows.append((i, f"{esc(s.m['els'][i].get('mat', fem_core().MATERIAL_DEFAULT))}, h = {d['h'] * 1000:.0f} mm", f"fyk = {n(p['fyk'])} MPa", f"{n(p['cb'])} / {n(p['ct'])}", f"{n(p['fb'])} / {n(p['ft'])}",
                          f"{n(p['wb'])} / {n(p['wt'])}", f"{fem_fmt(d['creep'])}", f"{fem_fmt(d['ecs'] * 1000)}"))
+        V, C = self.rc_verdict(), fem_rcverdict().CHECKS
+        have = [k for k, _, _ in C if any(r["key"] == k for L in V.values() for r in L)]
+        word = {"ok": "spełnione", "stir": "spełnione ze strzemionami", "fail": "<b>niespełnione</b>", "none": "nie sprawdzono"}
+
+        def cell(r):
+            if r is None:
+                return "–"
+            return word[r["state"]] + (f", {100 * r['use']:.0f} %" if r["use"] is not None else "") + (f" – {esc(r['why'])}" if r["why"] and r["state"] in ("fail", "none") else "")
+        if V:
+            out += table("Sprawdzenia", ("Płyta", *(fem_rcverdict().NAMES[k] for k in have)), [(i, *(cell(next((r for r in L if r["key"] == k), None)) for k in have)) for i, L in V.items()])
         out += table("Parametry", ("Płyta", "Beton", "Stal", "Otulina dół / góra [mm]", "φ dół / góra [mm]", "wk,max dół / góra [mm]", "φ(∞,t₀)", "εcs [‰]"), rows)
         rows = []
         for k, i in enumerate(s.ids):
@@ -20384,6 +20942,19 @@ class FemRc:
             out += table("Zbrojenie własne", ("Nr", "Pręty", "Płyty", "Obszar"),
                          [(b["nr"], esc(self.rc_bar_name(b)), esc(", ".join(b["on"])),
                            "; ".join(f"({n(q[0])}, {n(q[1])}, {n(q[2])})" for q in b["p"]) if b.get("p") else "cała płyta") for b in bars])
+        rows = [(", ".join(ids), f"{'dół' if q['layer'][1] == 'b' else 'góra'} {q['layer'][0]}", f"φ{n(q['fi'])} co {q['s']:.0f}", "słabe" if q["poor"] else "dobre",
+                 fem_fmt(q["fbd"], "", 2), f"{fem_up(q['rqd'])}", f"{fem_up(q['bd'])}", f"{fem_up(q['hook'])}", f"{fem_up(q['lap'])}") for ids, q in fem_rcdetail().table(s)]
+        out += table("Zakotwienie i zakłady [mm]", ("Płyta", "Warstwa", "Pręty", "Warunki przyczepności", "fbd [MPa]", "lb,rqd", "lbd – pręt prosty", "lbd – hak albo pętla",
+                                                     "l₀ – zakład"), rows)
+        x, rows = s.fire, []
+        for k, i in enumerate(s.ids) if x else ():
+            at = np.nonzero((s.pl == k) & np.isfinite(x["use"]))[0]
+            if len(at):
+                e = at[int(np.argmax(x["use"][at]))]
+                two = lambda a, b: f"{n(round(a, 1))} ≥ {n(round(b, 1))}" if a >= b - 1e-6 else f"<b>{n(round(a, 1))} &lt; {n(round(b, 1))}</b>"
+                rows.append((i, f"REI {s.pd[i]['p']['fire']}", FEM_FIRE_OF[x["kind"][i]].replace("<", "&lt;"), two(x["h"][e], x["hreq"][e]), two(x["a"][e], x["areq"][e])))
+        if rows:
+            out += table("Odporność ogniowa", ("Płyta", "Klasa", "Schemat", "Grubość [mm]", "Odległość osi prętów a [mm]"), rows)
         if s.sls is not None:
             rows = []
             for k, i in enumerate(s.ids):
@@ -20393,6 +20964,57 @@ class FemRc:
                              f"{fem_fmt(w[1])} ≤ {n(p['wt'])}" if w[1] <= p["wt"] * 1.01 else f"<b>{fem_fmt(w[1])} &gt; {n(p['wt'])}</b>",
                              f"{s.sls['ss'][at].max():.0f}", f"{s.sls['sc'][at].max():.1f}".replace(".", ","), f"{100 * s.des['use'][at].max():.0f}"))
             out += table("Rysy i naprężenia z przyjętym zbrojeniem", ("Płyta", "wk dół [mm]", "wk góra [mm]", "σs [MPa]", "σc [MPa]", "Beton w SGN [%]"), rows)
+        w = s.walls
+        rows = []
+        for k, i in enumerate(s.ids):
+            at = w.at[(s.pl[w.at] == k) & (w.kind[w.at] < 2)]
+            if len(at):
+                e = at[int(np.argmax(w.lam[at] / w.lim[at]))]
+                rows.append((i, fem_fmt(w.lw[e]), fem_fmt(w.beta[e], "", 2), fem_fmt(w.l0[e]), fem_fmt(w.lam[e], "", 1),
+                             fem_fmt(w.lim[e], "", 1) if np.isfinite(w.lim[e]) else "∞", "tak" if w.lam[e] > w.lim[e] else "nie", f"{w.e[at].max() * 1000:.0f}"))
+        if rows:
+            out += table("Ściany – wyboczenie i efekty II rzędu", ("Płyta", "l [m]", "l₀ / l", "l₀ [m]", "λ", "λlim", "II rząd", "Największy mimośród dodany [mm]"), rows)
+        if s.redis:
+            rows = []
+            for k, i in enumerate(s.ids):
+                z = [q["got"] for q in s.redis if (s.pl[q["at"]] == k).any()]
+                if z:
+                    rows.append((i, fem_fmt(s.pd[i]["p"]["redis"], "", 2), f"{fem_fmt(min(z), '', 2)} – {fem_fmt(max(z), '', 2)}"))
+            out += table("Redystrybucja momentów (SGN)", ("Płyta", "Zadane δ", "Uzyskane δ nad podporami"), rows)
+        L = self.rc_places()
+        if L:
+            two = lambda a, b: f"{fem_fmt(a, '', 2)} ≤ {fem_fmt(b, '', 2)}" if a <= b * (1 + 1e-9) else f"<b>{fem_fmt(a, '', 2)} &gt; {fem_fmt(b, '', 2)}</b>"
+            rows, bars_ = [], []
+            for k, r in enumerate(L, 1):
+                xyz = "; ".join(n(c) for c in r["p"])
+                if r["state"] not in ("ok", "bars", "fail"):
+                    rows.append((k, f"{r['kind']} ({xyz})", FEM_PUNCH[r["state"]][1]) + ("–",) * 7)
+                    continue
+                rows.append((k, f"{r['kind']} ({xyz})", self.rc_punch_lines(r)[0], esc(r["cmb"]), fem_fmt(r["V"]), fem_fmt(r["beta"], "", 2),
+                             f"{r['d'] * 1000:.0f}", fem_fmt(100 * r["rho"], "", 2), two(r["v0"], r["vmax"]) if np.isfinite(r["u0"]) else "–", "–" if r["only0"] else two(r["v1"], r["vc"])))
+                z = r["stir"]
+                if z:
+                    bars_.append((k, z["n"], f"{z['s0'] * 1000:.0f}", f"{z['sr'] * 1000:.0f}", f"{z['A'] * 1e6:.0f}", f"φ{z['fw'] * 1000:.0f}: " + ", ".join(map(str, z["legs"])),
+                                  f"{z['out'] * 1000:.0f}"))
+            out += table("Przebicie", ("Nr", "Miejsce", "Pole nacisku", "Kombinacja", "VEd [kN]", "β", "d [mm]", "ρl [%]", "Przy polu nacisku vEd ≤ vRd,max [MPa]",
+                                       "Obwód 2d vEd ≤ vRd,c [MPa]"), rows)
+            if bars_:
+                out += table("Strzemiona na przebicie", ("Nr", "Obwody", "Pierwszy od pola nacisku [mm]", "Rozstaw obwodów [mm]", "Pole obwodu [mm²]", "Ramiona w kolejnych obwodach",
+                                                         "Zbędne od [mm]"), bars_)
+        rows, x = [], s.shear
+        names = fem_punch().rows_of(s) if x is not None else ()
+        for j, i in enumerate(s.ids) if x is not None else ():
+            k = fem_rcshear().worst(s, j)
+            if k is not None and x["use"][k] > 0:
+                at = np.nonzero(s.pl == j)[0]
+                m = at[int(np.argmax(x["asw"][at]))]
+                a, b = fem_fmt(x["v"][k], "", 2), fem_fmt(x["vc"][k], "", 2)
+                st = x["strut"][at].max()
+                rows.append((i, "; ".join(n(round(float(c), 2)) for c in s.C[k]), esc(names[x["row"][k]]), fem_fmt(x["v"][k] * x["d"][k] * 1000), f"{x['d'][k] * 1000:.0f}",
+                             fem_fmt(100 * x["rho"][k], "", 2), f"{a} ≤ {b}" if x["use"][k] <= 1 else f"<b>{a} &gt; {b}</b>", f"{100 * st:.0f}" if st <= 1 else f"<b>{100 * st:.0f}</b>",
+                             f"{x['asw'][m] * 1e6:.0f} mm²/m² – {self.rc_shear_bars(s, m)}" if x["asw"][m] > 0 else "niepotrzebne"))
+        if rows:
+            out += table("Ścinanie poza przebiciem", ("Płyta", "Miejsce", "Kombinacja", "vEd [kN/m]", "d [mm]", "ρl [%]", "vEd ≤ vRd,c [MPa]", "Krzyżulce [%]", "Strzemiona"), rows)
         rows = []
         for q in s.defl.values():
             for x in q["slabs"]:
@@ -20430,6 +21052,72 @@ def rc_basis(s):
         ("Naprężenia", "stal ≤ 0,8·fyk, beton ≤ fck (charakterystyczna), 0,45·fck (quasi-stała)", f"{E}, 7.2, załącznik krajowy"),
         ("Miejsce rys", "powierzchnia pęka, gdy jej własne naprężenie rozciągające przekracza fctm; druga powierzchnia – tylko przy rysie na wskroś", own),
         ("Przekrój zarysowany", "beton nie przenosi rozciągania, rysy prostopadłe do największego odkształcenia, 40 warstw", own)]
+    if s.strips:
+        w = [q["w"] for q in s.strips]
+        t = fem_fmt(min(w), "m", 2) if max(w) - min(w) < 5e-3 else f"{fem_fmt(min(w), '', 2)} – {fem_fmt(max(w), 'm', 2)}"
+        out += [("Uśrednianie momentów nad podporami", f"średnia na paśmie szerokości {t} w poprzek prętów; samoczynnie: najmniejsza z 3h i L/10, co najmniej 2h",
+                 "Pacoste, Plos, Johansson, KTH 2012, (4.11), (4.23)"),
+                ("Moment w obrysie słupa", "wartość z lica słupa", f"{E}, 5.3.2.2(3)"),
+                ("Uśrednianie przy końcach i narożach ścian", "jak nad słupem o boku równym grubości ściany", own)]
+    if any(q["got"] < 0.999 for q in s.redis):
+        out += [("Redystrybucja momentów", "tylko SGN, δ ≥ 0,7 dla stali klasy B i C, δ ≥ k₁ + k₂·xu/d", f"{E}, 5.5(4)"),
+                ("Redystrybucja – rozkład sił", "ponowne rozwiązanie modelu z mniejszą sztywnością stref nad podporami – siły są w równowadze z obciążeniem", own),
+                ("Redystrybucja – słupy, ściany, ścinanie i przebicie", "z sił sprężystych, bez redystrybucji", f"{E}, 5.5(6)"),
+                ("Redystrybucja – rozpiętości", "nie sprawdzono, czy stosunek sąsiednich przęseł mieści się w 0,5 – 2", f"{E}, 5.5(4)")]
+    if len(s.walls.at):
+        out += [("Ściany – długość efektywna", "l₀ = β·l; podparcie górą i dołem β = 1, trzy i cztery krawędzie – z długości ściany, wspornik β = 2", f"{E}, 12.6.5.1, Tabl. 12.1"),
+                ("Ściany – imperfekcja", "mimośród l₀/400", f"{E}, 5.2(9)"),
+                ("Ściany – II rząd", "gdy λ > λlim = 20·A·B·C/√n (B = 1,1, C = 0,7): nominalna krzywizna, Kr = 1", f"{E}, 5.8.3.1, 5.8.8; Kr = 1 – {own}, po bezpiecznej stronie"),
+                ("Ściany – rozkład mimośrodu", "sinusoida między stropami, w obie strony; we wsporniku i przy β > 1 stały na wysokości", own),
+                ("Ściany – ściana poprzeczna", "podpiera, gdy ma co najmniej połowę grubości i przecina ścianę na całej wysokości bez otworów", f"{E}, 12.6.5.1; dokładność siatki – {own}")]
+    if s.punch:
+        got = [r for r in s.punch if r["state"] in ("ok", "bars", "fail")]
+        if any(r["pos"] in ("wend", "wcor") for r in got):
+            out += [("Przebicie – końce i naroża ścian", "obwód 2d wokół końca ściany, wzdłuż ściany do 1,5d od końca", f"{own}; wzorowane na 6.4.2 i DIN EN 1992-1-1/NA"),
+                    ("Przebicie – β ścian", "z najbardziej obciążonego wycinka obwodu albo stałe 1,35 (koniec) i 1,20 (naroże)", "DIN EN 1992-1-1/NA, 6.4.3; DAfStb Heft 600 – brak ustaleń w PN-EN")]
+        if any(r.get("flux") for r in got):
+            out += [("Przebicie – siła przy ścianach i belkach", "ze ścinania samej płyty wzdłuż obwodu kontrolnego; resztę niosą ściana i belki", own),
+                    ("Przebicie – słup z belkami", "belka wyższa od płyty odcina z obwodu swoją szerokość", own)]
+        if any(r["kind"] in ("siła skupiona", "obciążenie pola") for r in got):
+            out += [("Przebicie – obciążenia skupione", "siły punktowe i obciążenia pól o obwodzie do 12d; siła bez odejmowania odporu wewnątrz obwodu", own)]
+        if any(r.get("members") for r in got):
+            out += [("Przebicie – wspólny obwód", "obrys obejmujący słupy, których obwody się stykają: suma sił i mimośród ich wypadkowej; pary i grupy do 4 słupów", own)]
+        out += [("Przebicie – obwody", "lico słupa i 2d od niego, wzdłuż swobodnych krawędzi najkrótszy obwód; bez części za otworami bliższymi niż 6d", f"{E}, 6.4.2, 6.4.5(3)"),
+                ("Przebicie – nośność", "vRd,c (6.47) z CRd,c = 0,18/γC i k₁ = 0,1; vRd,max = 0,4·ν·fcd; ze strzemionami do 1,5·vRd,c", f"{E}, 6.4.4, 6.4.5 ze zmianami AC:2010 i A1:2014"),
+                ("Przebicie – mimośród", "β z momentów słupa (6.39)–(6.46) albo stałe 1,15 / 1,4 / 1,5", f"{E}, 6.4.3"),
+                ("Przebicie – mimośród w dwóch kierunkach", "pierwiastek z sumy kwadratów udziałów obu kierunków", f"{own}; wzorowane na (6.43)"),
+                ("Przebicie – słup cofnięty od krawędzi", "gdy (6.44) i (6.46) dają więcej – wzór ogólny (6.39) względem środka obwodu, β nie mniejsze niż 1,4 / 1,5", own),
+                ("Przebicie – siła", "różnica sił w słupach nad i pod płytą, bez odejmowania obciążenia i odporu gruntu wewnątrz obwodu", f"{own} – po bezpiecznej stronie"),
+                ("Przebicie – naprężenie σcp", "średnie na szerokości pola nacisku powiększonej o 3d z każdej strony, najwyżej 0,2·fcd", own),
+                ("Przebicie – strzemiona", "(6.52), pierwszy obwód do 0,5d od słupa, rozstaw do 0,75d, ramiona co 1,5d, dalej co 2d, co najmniej dwa obwody", f"{E}, 6.4.5, 9.4.3")]
+    if s.shear is not None:
+        out += [("Ścinanie – nośność bez strzemion", "vRd,c (6.2) z CRd,c = 0,18/γC, k₁ = 0,15, vmin (6.3N)", f"{E}, 6.2.2"),
+                ("Ścinanie – strzemiona", "z = 0,9d, cot θ od 1 do 2, co najmniej 0,08·√fck/fyk; rozstaw do 0,75d wzdłuż i 1,5d w poprzek siły; płyta od 200 mm", f"{E}, 6.2.3, 9.2.2, 9.3.2, załącznik krajowy"),
+                ("Ścinanie – przy podporze", "od d od lica podpory; bliżej tylko krzyżulce betonowe, a strzemiona jak w odległości d", f"{E}, 6.2.1(8)"),
+                ("Ścinanie – kierunek", "siła główna √(vx² + vy²), pręty rozciągane w tym kierunku: As·cos²", f"{own}; norma nie rozstrzyga płyt dwukierunkowych"),
+                ("Ścinanie – szczyty z siatki", "średnia na odcinku 4d w poprzek siły", own),
+                ("Ścinanie – zakotwienie", "pręty własne liczone, gdy sięgają lbd + d poza przekrój; zbrojenie policzone i pręty przy krawędziach uznano za tak zakotwione", f"{E}, 6.2.2(1)")]
+    P = [s.pd[i]["p"] for i in s.ids]
+    if any(p["shift"] for p in P):
+        out += [("Siła podłużna od ścinania", "zbrojenie potrzebne w SGN przesunięte o al = d wzdłuż prętów w obie strony; ze strzemionami al = 0,5·z·cot θ jest mniejsze", f"{E}, 6.2.2(5), 9.2.1.3(2)")]
+    if not all(p["shift"] for p in P):
+        out += [("Siła podłużna od ścinania", "wyłączona w parametrach – linię momentów przesuwa projektant", f"{E}, 6.2.2(5), 9.2.1.3(2)")]
+    out += [("Zakotwienie", "lbd = α₁·α₂·lb,rqd przy naprężeniu fyd, α₃ = α₄ = α₅ = 1; fctd = fctk,0,05/γC", f"{E}, 8.4.2–8.4.4"),
+            ("Warunki przyczepności", "słabe – pręty ponad 250 mm od spodu betonu: górne płyt, poziome ścian", f"{E}, 8.4.2, Rys. 8.2"),
+            ("Zakłady", "α₆ z udziału prętów łączonych w jednym przekroju; przy φ ≥ 20 mm potrzebne zbrojenie poprzeczne zakładu – nie dobrano go", f"{E}, 8.7.3, 8.7.4.1")]
+    if any(b.get("p") for b in s.m["rc"]["bars"]):
+        out += [("Końce prętów własnych", "siła narasta liniowo na długości lbd", f"{E}, 9.2.1.3(3)"),
+                ("Końce prętów własnych – wyjątki", "na granicy z innymi prętami albo ze zbrojeniem policzonym – zakład", own)]
+    H = {p["hook"] for p in P}
+    out += [("Krawędzie płyt i otworów", "; ".join(t for k, t in (("90", "haki 90°"), ("180", "haki 180°"), ("none", "bez haków")) if k in H) +
+             " – siła narasta liniowo od krawędzi na długości lbd; pręty własne sprawdzone na siłę w SGN, zbrojenie policzone uznano za zakotwione", f"{E}, 8.4.4, 9.2.1.3(3)"),
+            ("Krawędzie połączone", "pręty ścian przechodzą dalej (pręty startowe)" + ("; górne pręty płyt z hakami 90° wchodzą w ścianę albo belkę" if "90" in H else ""), own)]
+    if any(p["fire"] for p in P):
+        out += [("Pożar", "dane tabelaryczne: grubość i odległość osi prętów od ogrzewanej powierzchni; dolna warstwa płyt, pionowe pręty ścian", "PN-EN 1992-1-2, 5.4.2, 5.7.2–5.7.4"),
+                ("Pożar – ogrzewanie", "płyty od spodu; przy redystrybucji większej niż 15 % jak płyty jednokierunkowe", "PN-EN 1992-1-2, 5.7.3(2), 5.7.4(1)"),
+                ("Pożar – beton powyżej C50/60", "wymagania powiększone współczynnikiem k = 1,1 albo 1,3", "PN-EN 1992-1-2, 6.4.3")]
+        if s.fire and any(k in ("cont", "flat") for k in s.fire["kind"].values()):
+            out += [("Pożar – pręty górne", "od REI 90 zasięgu prętów górnych płyt ciągłych (5.11) i 20 % ciągłych prętów górnych płyt płaskich nie sprawdzono", "PN-EN 1992-1-2, 5.6.3(3), 5.7.4(2)")]
     if s.defl:
         out += [("Ugięcie", "krzywizna między stanem niezarysowanym i zarysowanym, β = 0,5; raz zarysowane miejsce pozostaje zarysowane", f"{E}, 7.4.3 (7.18), (7.19)"),
                 ("Pełzanie i skurcz", "Ec,eff = Ecm/(1 + φ); krzywizna od skurczu", f"{E}, 7.4.3(5), (6), Załącznik B, 3.1.4"),
@@ -20437,7 +21125,8 @@ def rc_basis(s):
                 ("Rozpiętość", "najkrótszy odcinek między podporami przez dany punkt (podpory po obu stronach, kąt co najmniej 130°), inaczej wysięg wspornika", own),
                 ("Żebra i słupy", "niezarysowane, z modułem Ec,eff", own),
                 ("Rozpory w płaszczyźnie płyty", "bez korzystnego wpływu ściskania powstałego przy zarysowaniu", own)]
-    return out + [("Nie sprawdzono", "ścinania, przebicia, wyboczenia ścian (II rząd), zakotwień i zakładów prętów, pożaru", f"{E}, 6.2, 6.4, 5.8, 8")]
+    return out + [("Nie sprawdzono", "doprowadzenia połowy prętów przęsłowych do podpór skrajnych i ich zakotwienia za licem podpory" + ("" if any(p["fire"] for p in P) else "; pożaru – nie wybrano klasy"),
+                   f"{E}, 9.3.1.2" + ("" if any(p["fire"] for p in P) else "; PN-EN 1992-1-2"))]
 
 
 # the design of concrete bars (kayenn_rcbar): (key, name, unit, both sides of the bar, the word of the command)
@@ -20483,6 +21172,36 @@ FEM_RCB_FLAGS = (("torsion", "Zbrój na skręcanie", 0, "Wyłącz, gdy skręcani
 def fem_whole(v):
     """A whole number without decimals in a field."""
     return int(v) if isinstance(v, float) and v == int(v) else v
+
+
+def fem_rcforce():
+    import kayenn_rcforce
+    return kayenn_rcforce
+
+
+def fem_rcverdict():
+    import kayenn_rcverdict
+    return kayenn_rcverdict
+
+
+def fem_rcshear():
+    import kayenn_rcshear
+    return kayenn_rcshear
+
+
+def fem_rcdetail():
+    import kayenn_rcdetail
+    return kayenn_rcdetail
+
+
+def fem_up(v):
+    """A length [mm] rounded up to 10 mm."""
+    return f"{math.ceil(v / 10 - 1e-6) * 10}"
+
+
+def fem_punch():
+    import kayenn_punch
+    return kayenn_punch
 
 
 def fem_rcb():
@@ -23149,7 +23868,7 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemStaging,
         if k is not None and not self.addon(k):
             self.addons_off.discard(k)
             self.addons.add(k)
-            self._sync_addons()
+        self._sync_addons()                              # (used before it was shown – the button of its mode, too)
 
     def set_addon(self, k, on, echo=True):
         """Dodatki, CALCADDON: shows / hides the add-on here and in the calculations opened later; its data stay in the calculation."""
@@ -26467,6 +27186,8 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemStaging,
             self.rcb_design if self.rc_side() == "b" else self.rc_design)))
         item(rm, "Sprawdź ugięcie", "CALCREINF", lambda checked=False: (self.set_mode("rc"), self._try(
             self.rcb_check_deflection if self.rc_side() == "b" else self.rc_check_deflection)))
+        item(rm, "Przebicie", "CALCREINF", lambda checked=False: (self.set_mode("rc"), self.rc_set_kind("p"), self._try(lambda: self.rc_show(q="pu"))))
+        item(rm, "Ścinanie poza przebiciem", "CALCREINF", lambda checked=False: (self.set_mode("rc"), self.rc_set_kind("p"), self._try(lambda: self.rc_show(q="v"))))
         rm.addSeparator()
         self.sel_acts.append(item(rm, "Wymiaruj zaznaczone", "CALCREINF", lambda checked=False: (
             self.set_mode("rc"), self._try(self.rc_set_selected))))
@@ -30326,6 +31047,8 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemStaging,
             if self.rckind == "b":
                 got = self.rcb_title() or (tr("Zbrojenie belek i słupów – kliknij Oblicz zbrojenie"), "")
                 sc["title"], sc["unit"] = got[0], tr(got[1]) if got[1] else ""
+            elif self.rcv["q"] == "pu" and self.rc_study() is not None:
+                sc["title"], sc["unit"] = tr("Przebicie – wykorzystanie nośności, obwód kontrolny, zasięg strzemion"), ""
             else:
                 got = self.rc_values()
                 sc["title"] = got[3] if got else tr("Zbrojenie płyt – kliknij Oblicz zbrojenie")
@@ -35816,9 +36539,11 @@ def _c_calcmode(app, a):
 
 
 @command("CALCREINF", "cel ON|OFF | cel SET pole wartość|AUTO | RUN | DEFLECTION | SHOW mapa [BOTTOM|TOP] [X|Y] [REQUIRED|ADOPTED|OWN] | "
-         "SHOW DEFLECTION [kombinacja] | READ x;y;z | READ REMOVE x;y;z | DRAW RECT|AREA|SPAN",
+         "SHOW DEFLECTION [kombinacja] | CHECKS [płyta [sprawdzenie]] | PARAMS SLABS|WALLS|ALL|OFF | MORE ON|OFF | READ x;y;z | READ REMOVE x;y;z | DRAW RECT|AREA|SPAN",
          "Zbrojenie płyt żelbetowych (PN-EN 1992-1-1): ON – płyty do wymiarowania; SET – parametry (" + ", ".join(p[5] for p in FEM_RC_PARAMS) +
-         ", OUTER X|Y, CEMENT S|N|R, FULL, CRACKMIN, COMPRESSION ON|OFF); RUN – oblicza zbrojenie i rysy, DEFLECTION – ugięcie z zarysowaniem; "
+         ", OUTER X|Y, CEMENT S|N|R, PUNCHBETA CALC|CODE, FULL, CRACKMIN, COMPRESSION, SECONDORDER, SHIFT, OWNONLY ON|OFF, EDGEHOOKS 90|180|NONE, FIRE 0|30|60|90|120|180|240, "
+         "FIRESCHEME AUTO|ONE|TWO|LONG|CONT|FLAT, FIRESIDES ONE|BOTH); RUN – oblicza zbrojenie i rysy, DEFLECTION – ugięcie z zarysowaniem; "
+         "CHECKS – sprawdzenia płyt (BENDING, CRACKS, DEFLECTION, SHEAR, PUNCHING, BUCKLING, FIRE, BARS – mapa i najgorsze miejsce); PARAMS, MORE – parametry w palecie; "
          "SHOW – mapa (" + ", ".join(q[4] for q in FEM_RC_QUANTS) + "); READ – zbrojenie w punkcie; DRAW – rysowanie na widoku. Bez argumentów – wyniki.",
          group="Obliczenia")
 def _c_calcreinf(app, a):
@@ -35861,6 +36586,30 @@ def _c_calcreinf(app, a):
             return f"Usunięto odczyty: {w.remove_marks(keys, echo=False)}."
         w.set_mode("rc", echo=False)
         return [t for q in pts for t in _fem_try(lambda: w.rc_read(q[1], echo=False))]
+    if k == "PARAMS" or k == "MORE":
+        got = ({"SLABS": "s", "WALLS": "w", "ALL": True, "OFF": False} if k == "PARAMS" else {"ON": True, "OFF": False}).get(b[0] if b else "")
+        if got is None:
+            raise CmdError("CALCREINF PARAMS SLABS, WALLS, ALL albo OFF; CALCREINF MORE ON albo OFF.")
+        w.set_mode("rc", echo=False)
+        (w.rc_open if k == "PARAMS" else w.rc_more)(got, echo=False)
+        return "OK"
+    if k == "CHECKS":
+        V = w.rc_verdict()
+        if not V:
+            raise CmdError("Najpierw CALCREINF RUN.")
+        if not b:
+            return [w.rc_check_text(r, i) for i, rows in V.items() for r in rows]
+        els = [i for i in _fem_refs(w, a[1], els=True) if i in V]
+        if not els:
+            raise CmdError("Podaj płyty albo ściany.")
+        if len(b) == 1:
+            return [w.rc_check_text(r, i) for i in els for r in V[i]]
+        key = next((k_ for k_, _, c in fem_rcverdict().CHECKS if c == b[1]), None)
+        if key is None:
+            raise CmdError("Sprawdzenia: " + ", ".join(c for _, _, c in fem_rcverdict().CHECKS) + ".")
+        w.set_mode("rc", echo=False)
+        _fem_try(lambda: w.rc_goto(els[0], key, echo=False))
+        return w.rc_check_text(next(r for r in V[els[0]] if r["key"] == key), els[0])
     if k == "SHOW":
         q = next((q for q in FEM_RC_QUANTS if b and q[4] == b[0]), None)
         if q is None:
@@ -35879,6 +36628,10 @@ def _c_calcreinf(app, a):
                 raise CmdError(f"Nieznany argument: {raw}.")
         if q[0] in ("f", "fr") and (s is None or not s.defl):
             raise CmdError("Najpierw CALCREINF DEFLECTION.")
+        if q[0] == "lam" and s is not None and not len(s.walls.at):
+            raise CmdError("Wśród wymiarowanych płyt nie ma ścian z efektami II rzędu.")
+        if q[0] == "fire" and s is not None and not s.fire:
+            raise CmdError("Najpierw klasa odporności ogniowej: CALCREINF cel SET FIRE 60.")
         w.set_mode("rc", echo=False)
         w.rc_show(echo=False, layer="".join(lay), **kw)
         return tr(q[1])
@@ -35890,16 +36643,16 @@ def _c_calcreinf(app, a):
         w.set_mode("rc", echo=False)
         return "OK"
     if len(b) == 3 and b[0] == "SET":
-        words = {**{p[5]: p[0] for p in FEM_RC_PARAMS}, "OUTER": "outer", "CEMENT": "cem", "FULL": "full", "CRACKMIN": "cmin", "COMPRESSION": "comp"}
+        words = {**{p[5]: p[0] for p in FEM_RC_PARAMS}, **{c: k_ for k_, c in FEM_RC_WORDS.items()}}
         key = words.get(b[1])
         if key is None:
             raise CmdError("Pola: " + ", ".join(words) + ".")
-        if key in ("full", "cmin", "comp"):
+        if key in ("full", "cmin", "comp", "wall2", "shift", "only"):
             if b[2] not in ("ON", "OFF"):
                 raise CmdError("ON albo OFF.")
             v = b[2] == "ON"
-        elif key in ("outer", "cem"):
-            v = b[2].lower() if key == "outer" else b[2]
+        elif key in ("outer", "cem", "pbeta", "fkind", "fside", "hook"):
+            v = b[2] if key == "cem" else b[2].lower()
         else:
             v = None if b[2] == "AUTO" else parse_num(a[3])
             if v is None and b[2] != "AUTO":
@@ -36111,6 +36864,42 @@ def _c_calcspan(app, a):
     if len(q) < 2 or any(x is None or not isinstance(x[1], list) or len(x[1]) != 3 for x in q):
         raise CmdError("Podaj dwa punkty x;y;z.")
     _fem_try(lambda: w.rc_add_span([x[1] for x in q], echo=False))
+    return "OK"
+
+
+@command("CALCPUNCH", "miejsce SIZE b [h]|AUTO | miejsce BETA wartość|AUTO | miejsce ON|OFF",
+         "Przebicie płyt przy słupach, podporach punktowych, końcach i narożach ścian i pod siłami skupionymi (PN-EN 1992-1-1, 6.4): miejsce – numer z listy albo punkt x;y;z; SIZE – pole nacisku [mm] "
+         "(sam wymiar b – okrągłe), BETA – własny współczynnik β, OFF – bez sprawdzania. Bez argumentów – wyniki.", group="Obliczenia")
+def _c_calcpunch(app, a):
+    w = _fem_win(app)
+    if w.rc_study() is None:
+        raise CmdError("Najpierw CALCREINF RUN.")
+    L = w.rc_places()
+    if not a:
+        return [w.rc_punch_text(k, r) for k, r in enumerate(L, 1)] or "Na wymiarowanych płytach nie ma miejsc przebicia."
+    if a[0].isdigit():
+        if not 1 <= int(a[0]) <= len(L):
+            raise CmdError("Nie ma miejsca o tym numerze.")
+        p = L[int(a[0]) - 1]["p"]
+    else:
+        q = fem_coords(a[0])
+        if q is None or not isinstance(q[1], list) or len(q[1]) != 3:
+            raise CmdError("Podaj numer miejsca albo punkt x;y;z.")
+        p = q[1]
+    b = [cmd_name(x) for x in a[1:]]
+    if not b:
+        k, r = w.rc_place(p)
+        return [w.rc_punch_text(k, r)] + w.rc_punch_lines(r)
+    num = [None if x == "AUTO" else parse_num(y) for x, y in zip(b[1:], a[2:])]
+    if b[0] in ("ON", "OFF") and len(b) == 1:
+        kw = dict(off=b[0] == "OFF")
+    elif b[0] == "BETA" and len(b) == 2 and (num[0] is not None or b[1] == "AUTO"):
+        kw = dict(beta=num[0])
+    elif b[0] == "SIZE" and len(b) in (2, 3) and (b[1:] == ["AUTO"] or None not in num):
+        kw = dict(b=num[0] and num[0] / 1000, h=num[1] / 1000 if len(num) > 1 else None)
+    else:
+        raise CmdError("CALCPUNCH miejsce SIZE b [h] | BETA wartość | ON | OFF.")
+    _fem_try(lambda: w.rc_punch_set(p, echo=False, **kw))
     return "OK"
 
 

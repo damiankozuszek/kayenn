@@ -6,6 +6,7 @@ The model keeps spec["rc"] = dict(els={plate: parameters}, bars=[…], spans=[�
   bars   dict(nr, on=[plates], side "b"|"t", dir "x"|"y", fi, s [mm], p – the corners of the area, None – the whole plates); bars lying in one
          place add up
   spans  dict(nr, p=[A, B]) – a span of the user for the deflection
+  punch  dict(p, b, h – the size of the loaded area [m] (no h – a circle), beta, off) – what the user gave for a place of punching (kayenn_punch)
 Layers of bars: xb, yb, xt, yt – x, y at the bottom (the side opposite to the local axis z), x, y at the top."""
 import copy
 import math
@@ -14,9 +15,11 @@ import re
 import numpy as np
 
 import kayenn_fem as K
+import kayenn_rcdetail as D
 
 LAYERS = ("xb", "yb", "xt", "yt")
-DEFAULTS = dict(fyk=500.0, cb=25.0, ct=25.0, fb=10.0, ft=10.0, outer="x", angle=0.0, wb=0.3, wt=0.3, full=True, cmin=True, comp=False,
+DEFAULTS = dict(fyk=500.0, cb=25.0, ct=25.0, fb=10.0, ft=10.0, outer="x", angle=0.0, wb=0.3, wt=0.3, full=True, cmin=True, comp=False, pbeta="calc", fw=10.0,
+                avgw=None, redis=1.0, wall2=True, l0w=None, shift=True, lap=100.0, hook="90", only=False, fire=0, fkind="auto", fside="one", mufi=0.7,
                 rh=50.0, t0=28.0, cem="N", phi=None, ecs=None, dg=16.0, limit=250.0)
 ES = 200e6
 DIAMETERS = (6, 8, 10, 12, 14, 16, 20, 25, 28, 32)
@@ -25,13 +28,19 @@ CEMENTS = ("S", "N", "R")
 LIMITS = dict(fyk=(400, 600, "granica plastyczności stali – od 400 do 600 MPa (PN-EN 1992-1-1, 3.2.2(3)P)"),
               cb=(5, 150, "otulina – od 5 do 150 mm"), ct=(5, 150, "otulina – od 5 do 150 mm"),
               fb=(4, 40, "średnica prętów – od 4 do 40 mm"), ft=(4, 40, "średnica prętów – od 4 do 40 mm"),
+              fw=(6, 25, "średnica strzemion – od 6 do 25 mm"),
+              avgw=(0, 5, "szerokość uśredniania momentów – od 0 (bez uśredniania) do 5 m"),
+              redis=(0.7, 1, "redystrybucja momentów δ – od 0,7 do 1 (PN-EN 1992-1-1, 5.5(4))"),
+              lap=(1, 100, "udział prętów łączonych w jednym przekroju – od 1 do 100 %"),
+              mufi=(0.2, 0.7, "stopień wykorzystania nośności ściany w pożarze μfi – od 0,2 do 0,7"),
+              l0w=(0.1, 5, "współczynnik długości wyboczeniowej ścian – od 0,1 do 5"),
               wb=(0.05, 0.4, "szerokość rysy – od 0,05 do 0,4 mm"), wt=(0.05, 0.4, "szerokość rysy – od 0,05 do 0,4 mm"),
               angle=(-90, 90, "kąt prętów x – od −90 do 90°"),
               rh=(20, 100, "wilgotność względna – od 20 do 100 %"), t0=(1, 10000, "wiek betonu przy obciążeniu – od 1 dnia"),
               phi=(0, 10, "współczynnik pełzania – od 0 do 10"), ecs=(0, 2, "odkształcenie skurczowe – od 0 do 2 ‰"),
               dg=(4, 63, "wymiar kruszywa – od 4 do 63 mm"), limit=(100, 1000, "ugięcie graniczne – od L/100 do L/1000"))
 WHY = {0: "–", 1: "nośność (SGN)", 2: "zbrojenie minimalne", 3: "największy rozstaw prętów", 4: "zbrojenie minimalne ze względu na zarysowanie",
-       5: "szerokość rys", 6: "naprężenie w zbrojeniu", 7: "ściskanie betonu"}
+       5: "szerokość rys", 6: "naprężenie w zbrojeniu", 7: "ściskanie betonu", 8: "siła od ścinania (przesunięcie momentów)"}
 F_CONC, F_MAX, F_SLS = 1, 2, 4
 # what the design needs: the kinds of the combinations (kayenn_combos.SETS)
 NEED = (("nośności (SGN)", ("str", "geo")), ("charakterystycznej", ("char",)), ("quasi-stałej", ("quasi",)))
@@ -40,7 +49,7 @@ NEED = (("nośności (SGN)", ("str", "geo")), ("charakterystycznej", ("char",)),
 def data(m):
     """The design data of the model (made when missing)."""
     d = m.setdefault("rc", {})
-    for k, v in (("els", {}), ("bars", []), ("spans", [])):
+    for k, v in (("els", {}), ("bars", []), ("spans", []), ("punch", [])):
         d.setdefault(k, v)
     return d
 
@@ -61,10 +70,22 @@ def check_param(key, v):
         ok = v in ("x", "y")
     elif key == "cem":
         ok = v in CEMENTS
-    elif key in ("full", "cmin", "comp"):
+    elif key == "pbeta":
+        ok = v in ("calc", "code")
+    elif key == "fkind":
+        ok = v in D.KINDS
+    elif key == "hook":
+        ok = v in D.HOOKS
+    elif key == "fside":
+        ok = v in ("one", "both")
+    elif key == "fire":
+        if v not in D.FIRE:
+            raise K.FemError("klasa odporności ogniowej – 30, 60, 90, 120, 180 albo 240 minut (0 – bez sprawdzania)")
+        return int(v)
+    elif key in ("full", "cmin", "comp", "wall2", "shift", "only"):
         return bool(v)
     else:
-        if v is None and key in ("phi", "ecs"):
+        if v is None and key in ("phi", "ecs", "avgw", "l0w"):
             return None
         lo, hi, text = LIMITS[key]
         if v is None or not lo <= float(v) <= hi:
@@ -85,7 +106,7 @@ def clean(m):
     for b in d.get("bars", []):
         b["on"] = [i for i in b["on"] if i in d["els"]]
     d["bars"] = [b for b in d.get("bars", []) if b["on"]]
-    if not (d["els"] or d["bars"] or d.get("spans")):
+    if not (d["els"] or d["bars"] or d.get("spans") or d.get("punch")):
         m.pop("rc")
 
 
@@ -197,6 +218,30 @@ def combinations(low, res):
     return res, sets, not (getattr(res[0], "nonlinear", False) or getattr(res[0], "cracking", False))
 
 
+def shell_geometry(fe):
+    """(the local axes, the centres, the areas) of all the shells at once – as kayenn_fem.shell_axes."""
+    n = len(fe.shells)
+    R, C, A = np.zeros((n, 3, 3)), np.zeros((n, 3)), np.zeros(n)
+    size = np.array([len(q["n"]) for q in fe.shells], int)
+    for m in (3, 4):
+        at = np.nonzero(size == m)[0]
+        if not len(at):
+            continue
+        P = fe.X[np.array([fe.shells[k]["n"] for k in at])]
+        C[at] = P.mean(axis=1)
+        a = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+        A[at] = np.linalg.norm(a, axis=1) / 2
+        if m == 4:
+            A[at] += np.linalg.norm(np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 0]), axis=1) / 2
+            a = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1])
+        a /= np.linalg.norm(a, axis=1, keepdims=True)
+        ref = np.where(np.abs(a[:, :1]) > 0.95, [[0.0, 1.0, 0.0]], [[1.0, 0.0, 0.0]])
+        x = ref - a * (ref * a).sum(axis=1, keepdims=True)
+        x /= np.linalg.norm(x, axis=1, keepdims=True)
+        R[at] = np.stack([x, np.cross(a, x), a], axis=1)
+    return R, C, A
+
+
 class Study:
     """The design of the chosen plates on the results of a calculation: spec – the model, low – its compiled form, fe, res – the finite
     element model with the results of the load cases."""
@@ -213,9 +258,8 @@ class Study:
         if not len(self.el):
             raise K.FemError("siatka nie ma elementów wskazanych płyt – oblicz model")
         self.pl = np.array([at[fe.layer_of_shell[k]] for k in self.el], np.int64)
-        X = fe.X
-        geo = [K.shell_axes(X[list(fe.shells[k]["n"])]) for k in self.el]
-        self.R, self.C = np.array([g[0] for g in geo]), np.array([g[1] for g in geo])
+        self.geo = shell_geometry(fe)
+        self.R, self.C, self._area = (x[self.el] for x in self.geo)
         ang = np.radians([self.pd[ids[k]]["p"]["angle"] for k in self.pl])
         self.cs = np.column_stack([np.cos(ang), np.sin(ang)])
         # the directions of the bars x, y in the space
@@ -223,8 +267,15 @@ class Study:
         self.by = np.cross(self.R[:, 2], self.bx)
         self.sec = self.sections(np.array([[self.pd[ids[k]]["p"][x] for x in ("fb", "fb", "ft", "ft")] for k in self.pl]))
         self._forces(low, res)
+        # the forces of the design: the ultimate states (after the redistribution), the serviceability, both with the means over the supports
+        import kayenn_rcforce as F
+        Su = F.redistribute(self)
+        A = F.average(self)
+        self.Ss = F.smooth(self, self.S, A)
+        self.Su = self.Ss if Su is self.S else F.smooth(self, Su, A)
+        self.walls = F.Walls(self)
         self.des = self.sls = self.eff = None
-        self.short = None
+        self.short = self.punch = self.shear = self.fire = None
         self.defl = {}
 
     # --- the forces
@@ -243,6 +294,16 @@ class Study:
         rows = lambda q: np.unique(q, axis=0)
         acc = np.array([c.get("ls") == "acc" for c in sets["str"]], np.uint8)
         U = np.unique(np.column_stack([acc, F[:a]]), axis=0)
+        # the names of the load cases and their factors in the rows of U (the arrangements of a case count as the case)
+        self.low, self.names = low, [c["name"] for c in low.get("cases") or ()] or [r.name for r in res]
+        base = {c["name"]: c.get("of") or c["name"] for c in low.get("cases") or ()}
+        col = {n: k for k, n in enumerate(self.names)}
+        G = np.zeros((F.shape[1], len(self.names)))
+        for j in range(F.shape[1]):
+            for n, x in ({res[j].name: 1.0} if self.linear else allc[j].get("f") or {}).items():
+                if base.get(n, n) in col:
+                    G[j, col[base.get(n, n)]] += float(x or 0.0)
+        self.Fc = U[:, 1:] @ G
         self.S, self.acc, self.U, self.Ch, self.Q = S, U[:, 0].astype(np.uint8), U[:, 1:], rows(F[a:b]), rows(F[b:])
 
     def sections(self, fi):
@@ -262,17 +323,44 @@ class Study:
         return out
 
     def _design(self, sec, at=None):
-        at = slice(None) if at is None else at
-        sec = sec[at]
-        with K._rust():
-            r = K._kayenn_mesh().rc_design(K._b(sec), K._b(self.S[:, at]), K._b(self.U), K._b(self.acc, np.uint8), K._b(self.Ch), K._b(self.Q))
-        r = np.frombuffer(r, float).reshape(-1, 30)
+        at = np.arange(len(self.el)) if at is None else np.asarray(at)
+        W = self.walls
+        wall = np.isin(at, W.at)
+        r = np.zeros((len(at), 30))
+
+        def run(k, S, U, acc, Ch, Q):
+            with K._rust():
+                d = K._kayenn_mesh().rc_design(K._b(sec[at[k]]), K._b(S), K._b(U), K._b(acc, np.uint8), K._b(Ch), K._b(Q))
+            r[k] = np.frombuffer(d, float).reshape(-1, 30)
+        nc = self.S.shape[0]
+        zero = lambda F, n: np.zeros((len(F), n))
+        k = np.nonzero(~wall)[0]
+        if len(k):
+            if self.Su is self.Ss:
+                run(k, self.Ss[:, at[k]], self.U, self.acc, self.Ch, self.Q)
+            else:                                        # (the ultimate states – forces of their own)
+                run(k, np.concatenate([self.Su[:, at[k]], self.Ss[:, at[k]]]), np.hstack([self.U, zero(self.U, nc)]), self.acc,
+                    np.hstack([zero(self.Ch, nc), self.Ch]), np.hstack([zero(self.Q, nc), self.Q]))
+        # the walls: every combination of the ultimate states with its own second-order moments, to both sides
+        k = np.nonzero(wall)[0]
+        nu = 2 * len(self.U)
+        step = max(int(4e6 / (6 * (nu + nc))), 1)
+        for a in range(0, len(k), step):
+            q = k[a:a + step]
+            S = self.Ss[:, at[q]]
+            mix = lambda F: np.einsum("uc,cek->uek", F, S)
+            T = W.forces(sec, at[q], mix(self.U), mix(self.Q))
+            run(q, np.concatenate([T, S]), np.hstack([np.eye(nu), np.zeros((nu, nc))]), np.tile(self.acc, 2),
+                np.hstack([zero(self.Ch, nu), self.Ch]), np.hstack([zero(self.Q, nu), self.Q]))
         return dict(req=r[:, :4], ten=r[:, 4:8], com=r[:, 8:12], why=r[:, 12:16].astype(int), use=r[:, 16], flag=r[:, 17].astype(int), sls=r[:, 18:])
 
     # --- the required bars
     def design(self):
         """The required bars [m²/m] with the basic diameters."""
-        self.des = self._design(self.sec)
+        d = self.des = self._design(self.sec)
+        d["req0"] = d["req"]                             # (before the shift of the tensile force)
+        d["req"], up = D.shift(self, d["req0"], d["ten"], self.sec)
+        d["why"] = np.where(up, D.SHIFTED, d["why"])
         self.set_bars(self.m["rc"]["bars"])
         return self.des
 
@@ -293,7 +381,10 @@ class Study:
         return out
 
     def set_bars(self, bars):
-        """The bars of the user: their sums, the bars taken for the check (where the user's are too few – the calculated ones)."""
+        """The bars of the user: their sums, the bars taken for the check (where the user's are too few – the calculated ones; plates with
+        the parameter only – nothing but the user's)."""
+        only = self.only = np.array([bool(self.pd[i]["p"]["only"]) for i in self.ids])[self.pl]
+        O = only[:, None]
         self.m["rc"]["bars"] = copy.deepcopy(bars)
         n = len(self.el)
         A, N, NF, NF2 = np.zeros((n, 4)), np.zeros((n, 4)), np.zeros((n, 4)), np.zeros((n, 4))
@@ -306,23 +397,58 @@ class Study:
             NF2[c, k] += q * b["fi"] ** 2
         base = self.sec[:, 7:11] * 1000
         self.user = dict(A=A, n=N, fi=np.where(N > 0, NF2 / np.maximum(NF, 1e-12), base))      # φeq (7.12)
-        self.need = self.des["req"]
+        self.need, self._raw = self.des["req"], (self.des["req0"], self.des["ten"])
         if (N > 0).any():
             # the need for the diameters of the user: other levels of the bars, other cracks
             sec = self.sections(self.user["fi"])
             at = np.nonzero((np.abs(sec - self.sec) > 1e-12).any(axis=1))[0]
-            self.need = self.des["req"].copy()
             if len(at):
-                self.need[at] = self._design(sec, at)["req"]
+                d, (r, t) = self._design(sec, at), (q.copy() for q in self._raw)
+                r[at], t[at] = d["req"], d["ten"]
+                self._raw = r, t
+                self.need = D.shift(self, r, t, sec)[0]
         has = N > 0
-        less = has & (A < self.need * (1 - 2e-3) - 1e-9)
-        self.short = np.where(less, self.need - A, 0.0)
-        self.eff = np.where(has, np.maximum(A, self.need), self.need)
+        # near the cut ends the bars carry only a part of their strength; asl – those going on by lbd + d (6.2.2(1))
+        held, asl, self.ends = A.copy(), A.copy(), []
+        cut = D.ends(self, bars, self.need)
+        for b, e in zip(bars, cut):
+            if e is not None:
+                k, c = LAYERS.index(b["dir"] + b["side"]), self.covered(b)
+                a = 1000.0 / b["s"] * float(bar_area(b["fi"]))
+                held[c, k] -= a * (1 - e["f"][c])
+                asl[c & (e["x"] < e["bd"] + self.sec[:, 0]), k] -= a
+        less = (has | O) & (held < self.need * (1 - 2e-3) - 1e-9)
+        self.short = np.where(less, self.need - held, 0.0)
+        # at the edges of the slab: what is anchored there against the tension of the ultimate states (the minimum bars need no anchorage);
+        # the shift belongs to the shear, so only to the supported edges
+        anch, pull = held.copy(), self._raw[1].copy()
+        moved = D.shift(self, pull, pull, self.sections(self.user["fi"]))[0] if bars else pull
+        for b, e in zip(bars, cut):
+            k = LAYERS.index(b["dir"] + b["side"])
+            c, a = self.covered(b), 1000.0 / b["s"] * float(bar_area(b["fi"]))
+            for i in b["on"]:
+                if i in self.ids:
+                    at, f, sup = D.at_edges(self, i, LAYERS[k], b["fi"], b["s"])
+                    g = 1.0 if e is None else e["f"][at]
+                    anch[at, k] -= c[at] * a * (g - np.minimum(g, f))
+                    pull[at, k] = np.where(c[at] & sup, moved[at, k], pull[at, k])
+        enough = pull * (1 - 2e-3) - 1e-9
+        self.loose = has & (held >= enough) & (anch < enough)
+        self.short = np.where(self.loose, np.maximum(self.short, pull - anch), self.short)
+        self.held = held
+        self.anch = np.where(has, anch, 0.0)
+        for b, e in zip(bars, cut):
+            if e is not None:                            # (enough bars, too short an anchorage)
+                k = LAYERS.index(b["dir"] + b["side"])
+                if (less[:, k] & (e["f"] < 1) & self.covered(b) & (A[:, k] >= self.need[:, k] * (1 - 2e-3) - 1e-9)).any():
+                    self.ends.append((b["nr"], float(e["bd"][self.covered(b)].max())))
+        self.eff = np.where(O, held, np.where(has, np.maximum(held, self.need), self.need))
+        self.asl = np.where(O, asl, np.where(has, np.maximum(asl, self.need), self.need))
         fi = self.user["fi"]
         with np.errstate(divide="ignore"):
             s = np.where(self.eff > 0, bar_area(fi) / np.maximum(self.eff, 1e-12), 1e9)
-        self.space = np.where(has & ~less, 1 / np.maximum(N, 1e-9), s)
-        self.sls = None
+        self.space = np.where(has & (~less | O), 1 / np.maximum(N, 1e-9), s)
+        self.sls = self.punch = self.shear = self.fire = None
         self.defl = {}
 
     def suggest(self, on, side, dir_, fi, poly=None, step=10.0):
@@ -334,9 +460,12 @@ class Study:
             raise K.FemError("w tym obszarze nie ma wymiarowanej płyty")
         at = np.nonzero(c)[0]
         f = self.user["fi"].copy()
-        have, n = self.user["A"][at, k], self.user["n"][at, k]
+        have, n = self.held[at, k], self.user["n"][at, k]
         f[at, k] = np.where(n > 0, np.maximum(f[at, k], fi), fi)
-        need = self._design(self.sections(f), at)["req"][:, k]
+        sec = self.sections(f)
+        d, (r, t) = self._design(sec, at), (q.copy() for q in self._raw)
+        r[at], t[at] = d["req"], d["ten"]
+        need = D.shift(self, r, t, sec)[0][at, k]
         d = float((need - have).max())
         if d <= 1e-9:
             return None
@@ -362,14 +491,6 @@ class Study:
         return np.where(both, g, np.inf), np.maximum(np.maximum(fi.max(axis=1), cov[:, 2] + 5), 20.0)
 
     def areas(self):
-        if not hasattr(self, "_area"):
-            X = self.fe.X
-            out = []
-            for k in self.el:
-                P = X[list(self.fe.shells[k]["n"])]
-                a = np.linalg.norm(np.cross(P[1] - P[0], P[2] - P[0])) / 2
-                out.append(a + (np.linalg.norm(np.cross(P[2] - P[0], P[3] - P[0])) / 2 if len(P) == 4 else 0.0))
-            self._area = np.array(out)
         return self._area
 
     def at(self, p, on=None):
@@ -401,11 +522,21 @@ class Study:
         """Cracks and stresses of the quasi-permanent and characteristic combinations with the bars taken."""
         sec = self.sec2 = self.sections(self.user["fi"])
         with K._rust():
-            r = K._kayenn_mesh().rc_check(K._b(sec), K._b(self.S), K._b(self.Ch), K._b(self.Q), K._b(self.eff), K._b(self.space))
+            r = K._kayenn_mesh().rc_check(K._b(sec), K._b(self.Ss), K._b(self.Ch), K._b(self.Q), K._b(self.eff), K._b(self.space))
         r = np.frombuffer(r, float).reshape(-1, 12)
         self.sls = dict(w=r[:, :2] * 1000, dir=r[:, 2:6].reshape(-1, 2, 2), ss=r[:, 6] / 1000, sc=r[:, 7] / 1000, scq=r[:, 8] / 1000,
                         cr=r[:, 9], crq=r[:, 10], fail=r[:, 11] > 0)
+        self.bare = self.only & self.sls["fail"]         # (cracked concrete with no bars to carry its tension)
         return self.sls
+
+    def punching(self):
+        """The punching (6.4) with the bars taken, the shear (6.2) outside its zones, the fire resistance."""
+        import kayenn_punch
+        import kayenn_rcshear
+        self.punch = kayenn_punch.check(self)
+        self.shear = kayenn_rcshear.check(self)
+        self.fire = D.fire(self)
+        return self.punch
 
     def crack_lines(self, face, scale=0.7):
         """The lines of the cracks on a face (0 bottom, 1 top): (the elements, their segments n×2×3) – across the tension."""
@@ -454,6 +585,8 @@ class Study:
         m = self._long_model()
         was = (self.sls["cr"] > 1.0).astype(np.uint8)
         ecs = np.array([self.pd[self.ids[k]]["ecs"] for k in self.pl])
+        # (without bars across a crack there is no balance: there the calculated ones – rc_problems says it)
+        eff = np.where(self.bare[:, None], np.maximum(self.eff, self.need), self.eff)
         self.defl = {}
         loads = {}
         for c in self.sets["quasi"]:
@@ -466,7 +599,7 @@ class Study:
                 if progress:
                     K.say(progress, "solve", f"{name} – iteracja {int(it)}", (n + min(it / 25, 0.95)) / len(loads))
             with K._rust():
-                d = m.rc_deflect(K._b(F), K._b(self.el, np.uint32), K._b(self.sec2), K._b(self.eff), was.tobytes(), 0.5, K._b(ecs), cb)
+                d = m.rc_deflect(K._b(F), K._b(self.el, np.uint32), K._b(self.sec2), K._b(eff), was.tobytes(), 0.5, K._b(ecs), cb)
             nn = len(self.fe.X)
             q = dict(name=name, U=np.frombuffer(d["U"], float).reshape(nn, 6), U1=np.frombuffer(d["U1"], float).reshape(nn, 6),
                      shell=np.frombuffer(d["shell"], float).reshape(-1, 8), zeta=np.frombuffer(d["zeta"], float),
@@ -513,14 +646,10 @@ class Study:
             for k in b.get("mn", b["n"]):
                 if k in at:
                     (rigid if d > 0.5 else beam)[at[k]] = True
-        cand = getattr(self, "_cross", None)
-        if cand is None:
-            cand = self._cross = [(s["n"], K.shell_axes(fe.X[list(s["n"])])[0][2]) for s in fe.shells]
-        for ns, m in cand:
-            if abs(m @ n) < 0.8:
-                for k in ns:
-                    if k in at:
-                        rigid[at[k]] = True
+        for e in np.nonzero(np.abs(self.geo[0][:, 2] @ n) < 0.8)[0]:
+            for k in fe.shells[e]["n"]:
+                if k in at:
+                    rigid[at[k]] = True
         if len(fe.tets):
             rigid |= np.isin(nd, np.unique(fe.tets))
         return rigid, beam & ~rigid

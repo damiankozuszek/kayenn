@@ -83,7 +83,7 @@ The part names are internal – the user sees only the name **KAYENN**.
 | `kayenn_model.py`, `kayenn_mats.py`, `kayenn_brep.py` | the model of objects, materials and soils, solids of a drawing |
 | `kayenn_combos.py`, `kayenn_pattern.py` | combinations to PN-EN 1990, imposed loads in zones |
 | `kayenn_cfd.py`, `kayenn_envelope.py`, `kayenn_clad.py`, `kayenn_windbar.py` | computed wind and snow, claddings, wind on bars |
-| `kayenn_field.py`, `kayenn_rc.py`, `kayenn_slope.py` | heat and water, concrete plates, slope stability |
+| `kayenn_field.py`, `kayenn_rc.py`, `kayenn_rcforce.py`, `kayenn_punch.py`, `kayenn_rcshear.py`, `kayenn_rcdetail.py`, `kayenn_rcverdict.py`, `kayenn_slope.py` | heat and water, concrete plates, slope stability |
 | `mesher/` | the Rust module: meshing and numerics |
 | `kayenn_lang_en.json` | English translations |
 | `przyklady/` | example projects of the calculations |

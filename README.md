@@ -57,7 +57,8 @@ loads, and a printout of all of them.
 
 ### Add-ons
 
-- **Concrete slabs and walls** – required reinforcement, crack width and deflection to PN-EN 1992-1-1.
+- **Concrete slabs and walls** – required reinforcement, crack width, deflection, shear, punching at columns, walls and concentrated
+  loads, redistribution of moments, buckling of walls, anchorage and laps to PN-EN 1992-1-1, fire resistance to PN-EN 1992-1-2.
 - **Slope stability** – strength reduction checked by Bishop's method, ground water, nails, anchors and geosynthetics,
   PN-EN 1997-1.
 
