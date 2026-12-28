@@ -30,7 +30,7 @@ a = Analysis(
                    "vtkmodules.vtkCommonCore", "vtkmodules.vtkCommonDataModel", "vtkmodules.vtkRenderingCore",
                    "vtkmodules.vtkRenderingOpenGL2", "vtkmodules.vtkRenderingUI",
                    # the calculation module (imported when the window opens)
-                   "kayenn_fem", "kayenn_brep", "kayenn_model", "kayenn_combos", "kayenn_cfd", "kayenn_envelope", "kayenn_clad", "kayenn_windbar", "kayenn_rc", "kayenn_rcbar", "kayenn_punch", "kayenn_rcforce", "kayenn_rcshear", "kayenn_rcdetail", "kayenn_rcverdict", "kayenn_slope", "kayenn_field", "kayenn_pattern", "kayenn_mats", "kayenn_mesh", "ezdxf", "ezdxf.acis.api", "ezdxf.math.triangulation", "ezdxf.render",
+                   "kayenn_fem", "kayenn_brep", "kayenn_model", "kayenn_combos", "kayenn_cfd", "kayenn_envelope", "kayenn_clad", "kayenn_windbar", "kayenn_rc", "kayenn_rcbar", "kayenn_bars", "kayenn_steel", "kayenn_cold", "kayenn_lcr", "kayenn_timber", "kayenn_punch", "kayenn_rcforce", "kayenn_rcshear", "kayenn_rcdetail", "kayenn_rcverdict", "kayenn_slope", "kayenn_field", "kayenn_pattern", "kayenn_mats", "kayenn_mesh", "ezdxf", "ezdxf.acis.api", "ezdxf.math.triangulation", "ezdxf.render",
                    "ezdxf.recover", "ezdxf.path", "scipy.interpolate"],
     excludes=["tkinter", "matplotlib", "PySide6.Qt3DCore", "PySide6.Qt3DRender", "PySide6.QtBluetooth", "PySide6.QtCharts",
               "PySide6.QtDataVisualization", "PySide6.QtGraphs", "PySide6.QtMultimedia", "PySide6.QtNfc",

@@ -137,7 +137,7 @@ impl Bar {
 
     /// The geometric stiffness (local) of the axial force n (+ tension): cubic deflection + the twist term; an axial
     /// bar – the matrix of the straight chord.
-    pub fn kg(&self, n: f64) -> Sq<12> {
+    pub fn kg(&self, n: f64, twist: bool) -> Sq<12> {
         let mut k = [[0.0; 12]; 12];
         let l = self.l;
         if self.axial {
@@ -154,7 +154,7 @@ impl Bar {
                 k[[2, 4, 8, 10][i]][[2, 4, 8, 10][j]] = m[i][j] * c * sg[i] * sg[j];
             }
         }
-        if self.a > 0.0 {
+        if twist && self.a > 0.0 {
             let w = n * (self.iy + self.iz) / self.a / l;
             k[3][3] = w; k[9][9] = w; k[3][9] = -w; k[9][3] = -w;
         }

@@ -323,7 +323,7 @@ class Study:
         acc = np.array([c.get("ls") == "acc" for c in sets["str"]], float)
         U, self.uname = rows(np.column_stack([acc, F[:a]]), sets["str"])
         self.S, self.acc, self.U = S, U[:, 0].astype(np.uint8), U[:, 1:]
-        self.Ch, _ = rows(F[a:b], sets["char"])
+        self.Ch, self.cname = rows(F[a:b], sets["char"])
         self.Q, self.qname = rows(F[b:], sets["quasi"])
 
     def station_forces(self, r):
@@ -618,7 +618,8 @@ class Study:
         K.say(progress, "solve", "", 1.0)
         return self.defl
 
-    def _line(self, q, kap, line, props):
+    def _line(self, q, kap, line, props, shear=None, key="limit"):
+        """The deflections of a line of beams with the curvatures kap; shear – the deflection of shear M / (G·As) [m], key – the parameter with the limit."""
         at = np.concatenate([np.arange(len(self.el))[self.mem[j]["at"]][::1 if f else -1] for j, f in line])
         s, s0 = [], 0.0
         for j, f in line:
@@ -627,11 +628,13 @@ class Study:
             s.append(s0 + (u if f else (m["L"] - u)[::-1]))
             s0 += m["L"]
         s, ka = np.concatenate(s), kap[at]
-        lim = max(self.bd[self.mem[j]["id"]]["p"]["limit"] for j, _ in line)
+        lim = max(self.bd[self.mem[j]["id"]]["p"][key] for j, _ in line)
         ids = list(dict.fromkeys(self.mem[j]["id"] for j, _ in line))
         ds = np.diff(s)
         th = np.concatenate([[0.0], np.cumsum(0.5 * (ka[1:] + ka[:-1]) * ds)])                       # the slope, w″ = κ (a sag – upwards curved)
         w = np.concatenate([[0.0], np.cumsum(th[:-1] * ds + (2 * ka[:-1] + ka[1:]) * ds * ds / 6)])
+        if shear is not None:
+            w = w - shear[at]
         end = props[-1][0]
         hard = [x for x, h, _ in props if h]
         free = lambda x: not next(h or o for y, h, o in props if y == x)

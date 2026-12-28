@@ -115,6 +115,11 @@ stal S275 ; 78,5 ; kN/m³ ; PN-EN 1993-1-1, 3.2.6 i Tablica 3.1 (t ≤ 40 mm) ; 
 stal S355 ; 78,5 ; kN/m³ ; PN-EN 1993-1-1, 3.2.6 i Tablica 3.1 (t ≤ 40 mm) ; MES | rodzina: Stal | nazwa: S355 | E: 210000 | v: 0,3 | fy: 355
 stal S420 ; 78,5 ; kN/m³ ; PN-EN 1993-1-1, 3.2.6 i Tablica 3.1 (t ≤ 40 mm) ; MES | rodzina: Stal | nazwa: S420 | E: 210000 | v: 0,3 | fy: 420
 stal S460 ; 78,5 ; kN/m³ ; PN-EN 1993-1-1, 3.2.6 i Tablica 3.1 (t ≤ 40 mm) ; MES | rodzina: Stal | nazwa: S460 | E: 210000 | v: 0,3 | fy: 460
+stal S220GD (ocynkowana blacha konstrukcyjna) ; 78,5 ; kN/m³ ; PN-EN 1993-1-3, Tablica 3.1b (EN 10326) ; MES | rodzina: Stal | nazwa: S220GD | E: 210000 | v: 0,3 | fy: 220
+stal S250GD (ocynkowana blacha konstrukcyjna) ; 78,5 ; kN/m³ ; PN-EN 1993-1-3, Tablica 3.1b (EN 10326) ; MES | rodzina: Stal | nazwa: S250GD | E: 210000 | v: 0,3 | fy: 250
+stal S280GD (ocynkowana blacha konstrukcyjna) ; 78,5 ; kN/m³ ; PN-EN 1993-1-3, Tablica 3.1b (EN 10326) ; MES | rodzina: Stal | nazwa: S280GD | E: 210000 | v: 0,3 | fy: 280
+stal S320GD (ocynkowana blacha konstrukcyjna) ; 78,5 ; kN/m³ ; PN-EN 1993-1-3, Tablica 3.1b (EN 10326) ; MES | rodzina: Stal | nazwa: S320GD | E: 210000 | v: 0,3 | fy: 320
+stal S350GD (ocynkowana blacha konstrukcyjna) ; 78,5 ; kN/m³ ; PN-EN 1993-1-3, Tablica 3.1b (EN 10326) ; MES | rodzina: Stal | nazwa: S350GD | E: 210000 | v: 0,3 | fy: 350
 stal zbrojeniowa B500 ; 78,5 ; kN/m³ ; PN-EN 1992-1-1, 3.2.7 ; MES | rodzina: Stal | nazwa: B500 | E: 200000 | v: 0,3 | fy: 500
 
 [Szkło i tworzywa sztuczne]

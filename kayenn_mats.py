@@ -490,20 +490,33 @@ def outline(p):
         k = math.sqrt(2 * math.pi / 72 / math.sin(2 * math.pi / 72))      # (the area of the circle)
         c = lambda q: np.column_stack([q * k * np.cos(a), q * k * np.sin(a)])
         return [c(d / 2)] + ([c(d / 2 - t)] if s == "RO" else [])
+    return [_band(_cold_path(p), t, ri)]
+
+
+def _cold_path(p):
+    """The outer line [mm] of a cold-formed profile – the strip on its left side."""
+    s = p["ksztalt"]
+    h, b, b2, c, t = (float(p.get(k) or 0.0) for k in ("h", "b", "b2", "c", "t"))
     if s == "CZ":
-        return [_band([(b, -h / 2), (0, -h / 2), (0, h / 2), (b, h / 2)][::-1], t, ri)]
+        return [(b, -h / 2), (0, -h / 2), (0, h / 2), (b, h / 2)][::-1]
     if s == "CP":
-        c = g("c")
-        return [_band([(b, -h / 2 + c), (b, -h / 2), (0, -h / 2), (0, h / 2), (b, h / 2), (b, h / 2 - c)][::-1], t, ri)]
+        return [(b, -h / 2 + c), (b, -h / 2), (0, -h / 2), (0, h / 2), (b, h / 2), (b, h / 2 - c)][::-1]
     if s == "LZ":
-        return [_band([(0, h), (0, 0), (b, 0)], t, ri)]
+        return [(0, h), (0, 0), (b, 0)]
     # cold-formed Z: the web in the middle, the lower flange b to the right, the upper one b2 to the left
-    b2, c = g("b2"), g("c")
     web = [(b - t / 2, -h / 2), (-t / 2, -h / 2), (-t / 2, h / 2 - t), (t / 2 - b2, h / 2 - t)]
     if s == "ZP":
         web = [(b - t / 2, -h / 2 + c)] + web + [(t / 2 - b2 + t, h / 2 - c)]
         web[-2] = (t / 2 - b2 + t, h / 2 - t)
-    return [_band(web[::-1], t, ri)]
+    return web[::-1]
+
+
+def cold_middle(p):
+    """The middle line [mm] of a cold-formed profile with sharp corners: the nodes from one free edge to the other."""
+    P, t = np.array(_cold_path(p), float), float(p["t"])
+    d = np.diff(P, axis=0) / np.linalg.norm(np.diff(P, axis=0), axis=1)[:, None]
+    n = np.column_stack([-d[:, 1], d[:, 0]]) * t / 2
+    return np.vstack([P[:1] + n[:1], [P[i] + (n[i - 1] + n[i]) / (1 + n[i - 1] @ n[i] / (t * t / 4)) for i in range(1, len(P) - 1)], P[-1:] + n[-1:]])
 
 
 def _torsion(p, A):

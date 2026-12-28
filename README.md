@@ -59,6 +59,11 @@ loads, and a printout of all of them.
 
 - **Concrete slabs and walls** – required reinforcement, crack width, deflection, shear, punching at columns, walls and concentrated
   loads, redistribution of moments, buckling of walls, anchorage and laps to PN-EN 1992-1-1, fire resistance to PN-EN 1992-1-2.
+- **Steel bars** – classes of sections, resistance, buckling, lateral-torsional buckling, deflection and the choice of a profile to
+  PN-EN 1993-1-1; cold-formed channels, angles and Z sections to PN-EN 1993-1-3. Buckling lengths from the buckling of the whole
+  structure.
+- **Timber bars** – resistance, stability, instantaneous and final deflection of solid timber and glulam to PN-EN 1995-1-1, fire
+  resistance to PN-EN 1995-1-2.
 - **Slope stability** – strength reduction checked by Bishop's method, ground water, nails, anchors and geosynthetics,
   PN-EN 1997-1.
 

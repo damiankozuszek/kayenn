@@ -382,11 +382,12 @@ impl Model {
     }
 
     /// The buckling modes (buck.rs) of the axial forces of the bars n (f64), the membrane forces of the shells s (f64 ×3), the
-    /// stresses of the solids sig (f64 ×60): [(μ = 1/α, the global displacements)], descending.
-    fn buckling<'py>(&self, py: Python<'py>, n: &[u8], s: &[u8], sig: &[u8], nev: usize) -> PyResult<Vec<(f64, Bound<'py, PyByteArray>)>> {
+    /// stresses of the solids sig (f64 ×60), twist – geometric(): [(μ = 1/α, the global displacements)], descending.
+    #[pyo3(signature = (n, s, sig, nev, twist = true))]
+    fn buckling<'py>(&self, py: Python<'py>, n: &[u8], s: &[u8], sig: &[u8], nev: usize, twist: bool) -> PyResult<Vec<(f64, Bound<'py, PyByteArray>)>> {
         let m = &self.m;
         if !m.ready || n.len() != 8 * m.bars.len() || s.len() != 24 * m.sn.len() || sig.len() != 480 * m.tn.len() { return Err(PyValueError::new_err("buckling")); }
-        let r = run(py, || Ok(buck::modes(m, &buck::geometric(m, &nums(n), &rows(s), &nums(sig)), nev)))?;
+        let r = run(py, || Ok(buck::modes(m, &buck::geometric(m, &nums(n), &rows(s), &nums(sig), twist), nev)))?;
         Ok(r.into_iter().map(|(mu, u)| (mu, out(py, &u))).collect())
     }
 

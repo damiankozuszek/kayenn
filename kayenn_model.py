@@ -768,6 +768,10 @@ def clean(m):
     if m.get("rcb"):
         from kayenn_rcbar import clean as clean_rcb
         clean_rcb(m)
+    for k in ("steel", "timber"):
+        if m.get(k):
+            from importlib import import_module
+            import_module("kayenn_" + k).clean(m)
 
 
 def set_role(m, which, role):
