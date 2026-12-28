@@ -18494,7 +18494,8 @@ class CheckCellDelegate(QStyledItemDelegate):
 FLOW_WIND_COLS = ("#1d4ed8", "#5b8def", "#b9cdf5", "#f1f3f6", "#f6c6bd", "#ea7f6c", "#c81e1e")      # suction … pressure
 FLOW_SNOW_COLS = ("#ffffff", "#cfe8f7", "#8fc7ea", "#4f97d6", "#4a62c4", "#6a35a8", "#8c1a75")      # none … the most
 FLOW_BASE_COL = "#d3d8df"      # the model under a map of the wind or the snow: its own colours are not mixed with the scale
-FLOW_QUALITY = (("fast", "szybkie", "FAST"), ("normal", "dokładne", "NORMAL"), ("fine", "bardzo dokładne", "FINE"))
+FLOW_QUALITY = (("fast", "szybkie", "FAST"), ("normal", "dokładne", "NORMAL"), ("fine", "bardzo dokładne", "FINE"),
+                ("ultra", "najdokładniejsze", "ULTRA"))
 FLOW_CMD = {"wiatr": "CALCWINDCFD", "śnieg": "CALCSNOWCFD"}
 FLOW_NAME = {"wiatr": "Wiatr CFD", "śnieg": "Śnieg CFD"}
 FLOW_NO_SNOW = "śnieg CFD wymaga powierzchni – okładzin, płyt albo brył; konstrukcja z samych prętów nie zatrzymuje śniegu"
@@ -18567,9 +18568,15 @@ def flow_basis(kind, c, face, bars):
             ("Droga dostosowania zwiewania do wiatru", f"{n(F.BLEND)} m – strumień śniegu wyrównany na tej drodze, nie mniej niż na jednej komórce siatki", own),
             ("Próg zwiewania", f"prędkość tarcia {n(F.U_T)} m/s (świeży śnieg), szorstkość śniegu {n(F.Z0_SNOW * 1000)} mm", own),
             ("Ciężar śniegu w zaspie", f"{n(F.GAMMA)} kN/m³", f"{N}, 5.3.6"),
+            ("Podmuchy przy zwiewaniu", "strumień uśredniony po prędkościach podmuchów (rozkład normalny), osobno w każdą stronę", own),
+            ("Oderwanie wiatru za krawędzią i kalenicą", f"przy połaci przepływ wsteczny {n(F.BACK)} prędkości nad nią; tarcie odbudowuje się na drodze równej "
+             f"{n(F.BACK_WAY)} długościom oderwania", own),
+            ("Śnieg przeniesiony przez krawędź lub kalenicę", f"{n(100 * F.TRAP)} % zostaje w osłonie za nią, resztę wiatr zabiera", f"O'Rourke; wartość – {own}"),
+            ("Kształt zaspy", "śnieg wypełnia osłonę od ściany, attyki lub kosza, grubość maleje 1:4; osłona sięga 8 wysokości przeszkody; zaspa nie wyższa niż "
+             "przeszkoda", f"nachylenie jak w ASCE 7; reszta – {own}"),
             ("Wiatr w czasie opadu", f"prędkości {n(lo)}–{n(hi)} m/s (średnia, 10 m nad terenem)",
              f"dolna granica – próg zwiewania około 4,5 m/s (O'Rourke i in. 2005); górna granica – {own}"),
-            ("Wybór najgorszego wiatru", "najwięcej śniegu w zaspach; drugi przypadek, gdy przy innej prędkości zaspa jest wyższa o ponad 15 %", own)]
+            ("Wybór najgorszego wiatru", "najwięcej śniegu w zaspach; drugi przypadek, gdy przy innej prędkości zaspa jest wyższa o ponad 15 %; bez zasp – śnieg najbardziej nierówny", own)]
 
 
 def fem_flow():
@@ -18975,7 +18982,8 @@ class FemFlow:
         h.addStretch(1)
         add("", w)
         combo("quality", "Obliczenia", [(t, k) for k, t, _ in FLOW_QUALITY], p["quality"],
-              "Szybkie – do pierwszego przybliżenia. Dokładne i bardzo dokładne – gęstsza siatka powietrza i dłuższe uśrednianie")
+              "Im dokładniej, tym gęstsza siatka powietrza i gęstsza mapa obciążeń, ale dłuższe obliczenia. Szybkie – do pierwszego przybliżenia. Bardzo "
+              "dokładne trwają kilka razy dłużej niż dokładne, najdokładniejsze – kilkanaście razy")
         if S is not None:
             hh = S.top - S.ground
             if wind:
@@ -37548,7 +37556,7 @@ def _calc_flow(app, a, kind):
 
 
 FLOW_ARGS = ("OPEN | RUN [ON cel] [DIRS 0 90 180 270] [AXIS kąt] {}[ZONE strefa] [ALTITUDE A] [TERRAIN 0|I|II|III|IV] "
-             "[OPENINGS CLOSED|OPEN] [GROUND z] [QUALITY FAST|NORMAL|FINE] [REPLACE nr] | "
+             "[OPENINGS CLOSED|OPEN] [GROUND z] [QUALITY FAST|NORMAL|FINE|ULTRA] [REPLACE nr] | "
              "REFRESH nr | OFF nr")
 
 

@@ -35,9 +35,9 @@ def unpack(p):
 
 
 # ------------------------------------------------------------------------------------------------ the surface
-def cell_size(S, d=0.0):
-    """The cells of the loads on the plates: not finer than the cells d of the flow."""
-    return round(float(max(d, 0.3, S.size / 80)), 3)
+def cell_size(S, d=0.0, n=80):
+    """The cells of the loads on the plates: not finer than the cells d of the flow, about n of them along the model."""
+    return round(float(max(d, 24.0 / n, S.size / n)), 3)
 
 
 class Surface:

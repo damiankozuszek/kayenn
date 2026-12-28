@@ -88,34 +88,38 @@ pub fn drift(n: [usize; 3], d: f64, u: &[[f32; 4]], flag: &[u8], e: &[f32], fall
     Ok((0..m).map(|p| if flag[p] & BED != 0 && flag[p] & SOLID == 0 { (f[p] - e[p]).max(0.0) } else { 0.0 }).collect())
 }
 
-/// Snow blown along the surfaces in plan (saltation) while it falls: q – the transport the wind can carry [kg/ms] (a vector), land –
-/// the falling snow that reaches the surface (1 – all of it), total – the snowfall [kg/m²] coming at `rate` [kg/m²s], dens – [kg/m³].
+/// Snow blown along the surfaces in plan (saltation) while it falls: q – the transport in the gusts towards +x, −x, +y, −y [kg/ms],
+/// land – the falling snow that reaches the surface (1 – all of it), wall – the top of the walls on the faces towards +x, +y (parapets;
+/// 0 – none), lee – 0 in the open wind, 1 – in the back flow, 2 – where the wind has left the surface; total – the snowfall [kg/m²]
+/// coming at `rate` [kg/m²s], dens – [kg/m³], trap – the part of the snow carried over an edge or a ridge that stays behind it.
 /// Over an edge it falls on the surface below, a wall stops it. Returns what lies on every cell [kg/m²].
 #[allow(clippy::too_many_arguments)]
-pub fn blow(nx: usize, ny: usize, d: f64, h: &[f32], tan: &[f32], q: &[[f32; 2]], land: &[f32], total: f64, rate: f64, dens: f64) -> Result<Vec<f32>, String> {
+pub fn blow(nx: usize, ny: usize, d: f64, h: &[f32], tan: &[f32], q: &[[f32; 4]], land: &[f32], wall: &[[f32; 2]], lee: &[u8],
+            total: f64, rate: f64, dens: f64, trap: f64) -> Result<Vec<f32>, String> {
     let m = nx * ny;
     let roof = |p: usize| h[p] > 0.3;
     // the faces: from a cell to where its snow goes
-    struct Way { from: u32, to: u32, q: f64, spread: Vec<(u32, f32)> }
+    struct Way { from: u32, to: u32, q: f64, keep: f64, wall: f64, spread: Vec<(u32, f32)> }
     let mut ways: Vec<Way> = Vec::new();
     for p in 0..m {
         if !roof(p) { continue; }
         let (i, j) = ((p % nx) as isize, (p / nx) as isize);
-        for (a, e) in [(0usize, [1isize, 0isize]), (1, [0, 1])] {
-            let s = if q[p][a] > 0.0 { 1 } else { -1 };
-            let v = q[p][a].abs() as f64;
-            let (x, y) = (i + s * e[0], j + s * e[1]);
+        for (a, e) in [[1isize, 0isize], [-1, 0], [0, 1], [0, -1]].into_iter().enumerate() {
+            let v = q[p][a] as f64;
+            let (x, y) = (i + e[0], j + e[1]);
             if v <= 0.0 || x < 0 || y < 0 || x >= nx as isize || y >= ny as isize { continue; }
             let t = x as usize + nx * y as usize;
-            let up = 0.5 + 1.5 * d as f32 * tan[p].max(if roof(t) { tan[t] } else { 0.0 });
+            let up = 0.3 + 1.5 * d as f32 * tan[p].max(if roof(t) { tan[t] } else { 0.0 });
             if h[t] - h[p] > up { continue; }                                  // (a wall)
-            let mut w = Way { from: p as u32, to: t as u32, q: v, spread: Vec::new() };
+            let b = wall[if a % 2 == 0 { p } else { t }][a / 2];
+            let keep = if lee[p] == 0 && lee[t] == 2 { trap } else { 1.0 };
+            let mut w = Way { from: p as u32, to: t as u32, q: v, keep, wall: b as f64, spread: Vec::new() };
             if h[p] - h[t] > up {
                 if roof(t) {                                   // falls: a triangle as long as twice the step
                     let ls = (2.0 * (h[p] - h[t]) as f64).clamp(2.0 * d, 15.0) / d;
                     let k = ls.ceil() as isize;
                     for r in 0..k {
-                        let (x, y) = (x + r * s * e[0], y + r * s * e[1]);
+                        let (x, y) = (x + r * e[0], y + r * e[1]);
                         if x < 0 || y < 0 || x >= nx as isize || y >= ny as isize { break; }
                         let z = x as usize + nx * y as usize;
                         let g = (1.0 - (r as f64 + 0.5) / ls).max(0.0) as f32;
@@ -123,7 +127,7 @@ pub fn blow(nx: usize, ny: usize, d: f64, h: &[f32], tan: &[f32], q: &[[f32; 2]]
                         w.spread.push((z as u32, g));
                     }
                     let all: f32 = (0..k).map(|r| (1.0 - (r as f64 + 0.5) / ls).max(0.0) as f32).sum();
-                    for x in w.spread.iter_mut() { x.1 /= all; }                // (what lands beyond the roof is lost)
+                    for x in w.spread.iter_mut() { x.1 *= trap as f32 / all; }  // (what lands beyond the roof is lost)
                 }
                 w.to = u32::MAX;
             }
@@ -133,21 +137,23 @@ pub fn blow(nx: usize, ny: usize, d: f64, h: &[f32], tan: &[f32], q: &[[f32; 2]]
     let n = 600;
     let dt = total / rate / n as f64;
     let mut s = vec![0.0f64; m];
-    let mut out = vec![0.0f64; m];
+    let (mut out, mut have) = (vec![0.0f64; m], vec![0.0f64; m]);
     for _ in 0..n {
         if crate::geom::cancelled() { return Err(crate::geom::CANCELLED.into()); }
         for p in 0..m { if roof(p) { s[p] += land[p] as f64 * rate * dt; } }
         out.fill(0.0);
         for w in &ways { out[w.from as usize] += w.q * dt / d; }
-        let have: Vec<f64> = (0..m).map(|p| if out[p] > s[p] { s[p] / out[p] } else { 1.0 }).collect();
+        for p in 0..m { have[p] = if out[p] > s[p] { s[p] / out[p] } else { 1.0 }; }
         for w in &ways {
             let p = w.from as usize;
             let g = w.q * dt / d * have[p];
+            let top = h[p] as f64 + s[p] / dens;
+            if w.wall > top + 0.05 { continue; }                                // (a parapet not buried yet)
             if w.to != u32::MAX {
                 let t = w.to as usize;
                 // (uphill over a drift steeper than the angle of repose – no way)
-                if h[t] as f64 + s[t] / dens > h[p] as f64 + s[p] / dens + 1.2 * d + (tan[p] as f64) * d { continue; }
-                s[t] += g;
+                if h[t] as f64 + s[t] / dens > top + (0.4 + tan[p] as f64) * d + 0.05 { continue; }
+                s[t] += g * w.keep;
             }
             s[p] -= g;
             for &(t, k) in &w.spread { s[t as usize] += g * k as f64; }
@@ -157,11 +163,85 @@ pub fn blow(nx: usize, ny: usize, d: f64, h: &[f32], tan: &[f32], q: &[[f32; 2]]
     Ok(s.into_iter().map(|x| x as f32).collect())
 }
 
+const RISE: f32 = 0.25; // the slope of the snow of a drift against the roof (a drift – about four times as long as high)
+const REACH: f32 = 0.125; // the shelter of an obstacle ends eight heights from it
+
+/// The drifts as the wind shapes them: snow blown into the shelter of a wall or into a valley goes on to its deepest place and fills it from there,
+/// with the slope RISE; no drift is steeper than that nor higher than what makes it. The amount of the snow does not change (besides what stands
+/// over the shelter).
+#[allow(clippy::too_many_arguments)]
+fn shape(nx: usize, ny: usize, d: f32, h: &[f32], down: &[[f32; 3]], keep: &[f32], wall: &[[f32; 2]], s: &mut [f32], free: f32, g: f32) {
+    let m = nx * ny;
+    let roof = |p: usize| h[p] > 0.3;
+    let one = |p: usize, q: usize| roof(p) && roof(q) && (h[p] - h[q]).abs() <= 0.3 + 1.5 * d * down[p][2].max(down[q][2]);
+    let next = |p: usize| [(if p % nx + 1 < nx { p + 1 } else { p }, 0usize), (if p + nx < m { p + nx } else { p }, 1)];
+    // the walls at the cells, what stands beside them
+    let (mut foot, mut top, mut hill) = (vec![0.0f32; m], h.to_vec(), h.to_vec());
+    for p in 0..m { for (q, a) in next(p) {
+        if q == p { continue; }
+        let w = wall[p][a].max(h[p]).max(h[q]);
+        for (c, e) in [(p, q), (q, p)] {
+            if roof(c) && w - h[c] > 0.3 && (!one(c, e) || wall[p][a] - h[c] > 0.3) { foot[c] = foot[c].max(w - h[c]); }
+        }
+        if roof(p) { top[p] = top[p].max(wall[p][a]); }
+        if roof(q) { top[q] = top[q].max(wall[p][a]); }
+    } }
+    // their reach: along the roof, over everything
+    let ring: [(isize, isize, f32); 4] = [(-1, 0, 1.0), (0, -1, 1.0), (-1, -1, 1.414), (1, -1, 1.414)];
+    for _ in 0..3 { for back in [false, true] { for n in 0..m {
+        let p = if back { m - 1 - n } else { n };
+        let (i, j, sg) = ((p % nx) as isize, (p / nx) as isize, if back { -1 } else { 1 });
+        for (a, b, l) in ring {
+            let (x, y) = (i + sg * a, j + sg * b);
+            if x < 0 || y < 0 || x >= nx as isize || y >= ny as isize { continue; }
+            let q = x as usize + nx * y as usize;
+            top[p] = top[p].max(top[q] - l * d * REACH);
+            if one(p, q) {
+                foot[p] = foot[p].max(foot[q] - l * d * REACH);
+                hill[p] = hill[p].max(hill[q] - l * d * REACH);
+            }
+        }
+    } } }
+    // valleys: something higher on both sides
+    let mut deep = foot;
+    let mut line = |at: &dyn Fn(usize) -> usize, n: usize| {
+        let (mut a, mut b) = (vec![0.0f32; n], vec![0.0f32; n]);
+        for k in 0..n { a[k] = h[at(k)].max(if k > 0 { a[k - 1] - d * REACH } else { 0.0 }); }
+        for k in (0..n).rev() { b[k] = h[at(k)].max(if k + 1 < n { b[k + 1] - d * REACH } else { 0.0 }); }
+        for k in 0..n { let p = at(k); if roof(p) { deep[p] = deep[p].max(a[k].min(b[k]) - h[p]); } }
+    };
+    for j in 0..ny { line(&|k| j * nx + k, nx); }
+    for i in 0..nx { line(&|k| k * nx + i, ny); }
+    let sl = RISE * d * g;
+    for it in 0..4000 {
+        let mut far = 0.0f32;
+        for n in 0..m {
+            let p = if it % 2 == 0 { n } else { m - 1 - n };
+            for (q, _) in next(p) {
+                if q == p || !one(p, q) { continue; }
+                let z = deep[q] - deep[p];
+                // the difference q − p the place asks for
+                let (lo, hi) = if z > 0.02 * d { (sl, sl) } else if z < -0.02 * d { (-sl, -sl) } else { (-sl, sl) };
+                let e = s[q] - s[p];
+                let (a, b, v, blown) = if e < lo { (p, q, 0.5 * (lo - e), e >= -sl) } else if e > hi { (q, p, 0.5 * (e - hi), e <= sl) } else { continue };
+                let v = v.min(if blown { s[a] - free * keep[a] } else { s[a] });      // (the even cover stays where it fell)
+                if v <= 0.0 { continue; }
+                s[a] -= v;
+                s[b] += v;
+                far = far.max(v);
+            }
+        }
+        if far < 2e-4 * free { break; }
+    }
+    // up to the top of the wall; behind a ridge – with the snow lying on it
+    for p in 0..m { if roof(p) { s[p] = s[p].min((g * (top[p] - h[p])).max(free + g * (hill[p] - h[p]))); } }
+}
+
 /// The snow s [kN/m²] on the cells in plan (nx × ny of the size d): h – the height of the surface (the ground – 0), down – the
 /// direction of the steepest fall and the slope tan α, keep – the part that a roof so steep keeps. free – the snow on the ground
-/// sk (the drift higher than the steps beside it is blown away), g – the weight density.
+/// sk (the drift higher than the steps and the walls beside it is blown away), wall – the top of the walls on the faces towards +x, +y, g – the weight density.
 #[allow(clippy::too_many_arguments)]
-pub fn settle(nx: usize, ny: usize, d: f64, h: &[f32], down: &[[f32; 3]], keep: &[f32], s: &mut [f32], free: f32, g: f32) {
+pub fn settle(nx: usize, ny: usize, d: f64, h: &[f32], down: &[[f32; 3]], keep: &[f32], wall: &[[f32; 2]], s: &mut [f32], free: f32, g: f32) {
     let roof = |p: usize| h[p] > 0.3;
     // sliding: down to a roof under the edge
     let mut add = vec![0.0f32; s.len()];
@@ -198,18 +278,7 @@ pub fn settle(nx: usize, ny: usize, d: f64, h: &[f32], down: &[[f32; 3]], keep: 
         }
     }
     for p in 0..s.len() { s[p] = s[p] * keep[p] + add[p]; }
-    // a drift is not higher than what makes it
-    let r = ((8.0 / d).ceil() as isize).clamp(2, 30);
-    for p in 0..s.len() {
-        if s[p] <= free { continue; }
-        let (i, j) = ((p % nx) as isize, (p / nx) as isize);
-        let mut top = h[p];
-        for b in -r..=r { for a in -r..=r {
-            let (x, y) = (i + a, j + b);
-            if x >= 0 && y >= 0 && x < nx as isize && y < ny as isize { top = top.max(h[x as usize + nx * y as usize]); }
-        } }
-        s[p] = s[p].min(free.max(g * (top - h[p]).max(0.0)));
-    }
+    shape(nx, ny, d as f32, h, down, keep, wall, s, free, g);
     // the angle of repose of about 50°
     let lim = 1.2 * d as f32;
     for _ in 0..400 {
@@ -239,28 +308,28 @@ pub fn snow_drift<'py>(py: Python<'py>, n: [usize; 3], d: f64, u: &[u8], flag: &
     Ok(out(py, &guard(py, move || drift(n, d, &u, flag, &e, fall, most))?))
 }
 
-/// h, tan, land – f32 per cell in plan, q – f32 ×2; → the snow lying on the cells [kg/m²] (f32).
+/// h, tan, land – f32 per cell in plan, q – f32 ×4, wall – f32 ×2, lee – u8; → the snow lying on the cells [kg/m²] (f32).
 #[pyfunction]
 #[allow(clippy::too_many_arguments)]
-pub fn snow_blow<'py>(py: Python<'py>, nx: usize, ny: usize, d: f64, h: &[u8], tan: &[u8], q: &[u8], land: &[u8], total: f64, rate: f64,
-                      dens: f64) -> PyResult<Bound<'py, PyByteArray>> {
+pub fn snow_blow<'py>(py: Python<'py>, nx: usize, ny: usize, d: f64, h: &[u8], tan: &[u8], q: &[u8], land: &[u8], wall: &[u8], lee: &[u8],
+                      total: f64, rate: f64, dens: f64, trap: f64) -> PyResult<Bound<'py, PyByteArray>> {
     let one = |b: &[u8]| rows::<f32, 1>(b).into_iter().map(|[x]| x).collect::<Vec<f32>>();
-    let (h, tan, land, q) = (one(h), one(tan), one(land), rows::<f32, 2>(q));
-    if [h.len(), tan.len(), land.len(), q.len()].iter().any(|&x| x != nx * ny) {
+    let (h, tan, land, q, wall) = (one(h), one(tan), one(land), rows::<f32, 4>(q), rows::<f32, 2>(wall));
+    if [h.len(), tan.len(), land.len(), q.len(), wall.len(), lee.len()].iter().any(|&x| x != nx * ny) {
         return Err(pyo3::exceptions::PyRuntimeError::new_err("śnieg w rzucie"));
     }
-    Ok(out(py, &guard(py, move || blow(nx, ny, d, &h, &tan, &q, &land, total, rate, dens))?))
+    Ok(out(py, &guard(py, move || blow(nx, ny, d, &h, &tan, &q, &land, &wall, lee, total, rate, dens, trap))?))
 }
 
-/// h, keep, s – f32 per cell in plan, down – f32 ×3; → the settled snow (f32).
+/// h, keep, s – f32 per cell in plan, wall – f32 ×2, down – f32 ×3; → the settled snow (f32).
 #[pyfunction]
 #[allow(clippy::too_many_arguments)]
-pub fn snow_settle<'py>(py: Python<'py>, nx: usize, ny: usize, d: f64, h: &[u8], down: &[u8], keep: &[u8], s: &[u8], free: f32, g: f32)
-                        -> PyResult<Bound<'py, PyByteArray>> {
+pub fn snow_settle<'py>(py: Python<'py>, nx: usize, ny: usize, d: f64, h: &[u8], down: &[u8], keep: &[u8], wall: &[u8], s: &[u8], free: f32,
+                        g: f32) -> PyResult<Bound<'py, PyByteArray>> {
     let one = |b: &[u8]| rows::<f32, 1>(b).into_iter().map(|[x]| x).collect::<Vec<f32>>();
-    let (h, keep, mut s, down) = (one(h), one(keep), one(s), rows::<f32, 3>(down));
-    if [h.len(), keep.len(), s.len(), down.len()].iter().any(|&x| x != nx * ny) {
+    let (h, keep, wall, mut s, down) = (one(h), one(keep), rows::<f32, 2>(wall), one(s), rows::<f32, 3>(down));
+    if [h.len(), keep.len(), wall.len(), s.len(), down.len()].iter().any(|&x| x != nx * ny) {
         return Err(pyo3::exceptions::PyRuntimeError::new_err("śnieg w rzucie"));
     }
-    Ok(out(py, &guard(py, move || { settle(nx, ny, d, &h, &down, &keep, &mut s, free, g); Ok(s) })?))
+    Ok(out(py, &guard(py, move || { settle(nx, ny, d, &h, &down, &keep, &wall, &mut s, free, g); Ok(s) })?))
 }

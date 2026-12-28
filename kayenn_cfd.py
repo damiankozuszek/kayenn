@@ -197,7 +197,9 @@ class Flow:
 
 # ------------------------------------------------------------------------------------------------ the wind on a surface
 PEAK = 3.5             # the peak factor of qp (4.8): 1 + 7·Iv = 1 + 2·3.5·Iv
-QUALITY = {"fast": (9, 25.0, 0.9e6), "normal": (13, 40.0, 1.6e6), "fine": (18, 60.0, 4.0e6)}   # cells per height, time [h/U], cells
+QUALITY = {"fast": (9, 25.0, 0.9e6), "normal": (13, 40.0, 1.6e6), "fine": (18, 60.0, 4.0e6),   # cells per height, time [h/U], cells
+           "ultra": (26, 60.0, 11.0e6)}
+MAP = {"fast": 80, "normal": 120, "fine": 160, "ultra": 240}     # the cells of the maps of the loads along the model
 
 
 def turned(P, deg):
@@ -226,7 +228,7 @@ class WindField:
         self.h = h = surf.top - surf.ground
         cells, time, most = QUALITY[quality]
         w = wind(h)
-        self.deg, self.iv = deg, float(w["iv"])
+        self.deg, self.iv, self.map = deg, float(w["iv"]), MAP[quality]
         B = surf.bars
         box = turned(np.vstack([surf.tri.reshape(-1, 3)] + ([B.a, B.b] if B is not None else [])), deg)
         box[:, 2] -= surf.ground
@@ -240,7 +242,7 @@ class WindField:
                 rods = self.rods = R.Rods(B, i, P, L, lambda v: turned(v, deg), surf.ground, site, g.d)
                 self.piece = (i, P, L, s)
         f = self.flow = flow(T, w, time=time, tell=tell, stop=stop, grid=g, rods=rods)
-        self.step = step or V.cell_size(surf, f.d)
+        self.step = step or V.cell_size(surf, f.d, self.map)
         self.P, self.A, self.W = surf.samples(self.step / 2.5)
         self.N = surf.nrm[self.W]
         self.slow = self.iv * math.sqrt(max(1.0 - f.share, 0.0))
@@ -349,7 +351,11 @@ FALL = 0.5             # the falling speed of snow flakes [m/s]
 U_T = 0.20             # the threshold friction velocity of fresh snow [m/s]
 RATE = 1.0 / 3600      # the intensity of a snowfall: 1 mm of water in an hour [kg/m²s]
 Z0_SNOW = 5e-4         # the roughness of snow [m]
-BLEND = 1.0            # the way over which the blown snow follows the wind (a standard deviation) [m]
+BLEND = 0.5            # the way over which the blown snow follows the wind (a standard deviation) [m]
+BACK = 0.25            # the back flow under a wind that has left the surface: the part of the speed over it
+BACK_WAY = 3.0         # the way over which the friction recovers behind it, in the lengths of the back flow
+LEAVE = 0.12           # the wind leaves a surface: the part of its velocity along the normal of the surface
+TRAP = 0.5             # the part of the snow carried over an edge or a ridge that stays behind it (O'Rourke: about a half)
 GAMMA = 2.0            # the weight density of snow (5.3.6) [kN/m³]
 
 
@@ -374,17 +380,18 @@ def even_out(q, H, tan, roof, nx, ny, d, times):
     return q
 
 
-class SnowField:
-    """The snow blown by the wind of a WindField at the points of its surface: s – the load on the horizontal projection as a part of
-    the snow on the ground; v10 – the wind at 10 m during the snowfall [m/s], vm – the mean velocity of the terrain (its profile),
-    sk [kN/m²]; guard – snow guards (nothing slides)."""
+class SnowPlan:
+    """The surface of a WindField in plan and the wind over it (relative to the one at the height of the building): what does not depend on the
+    speed of the wind. Right behind a sharp edge or a ridge the wind leaves the surface: the cells of the air over it show the free wind,
+    under it is a slow back flow – taken from the place where the wind comes back to the surface (else a bare strip as wide as the
+    cells came out along every edge)."""
 
-    def __init__(self, surf, wind, vm, v10=5.0, sk=0.9, guard=False):
-        f, M = wind.flow, rust()
+    def __init__(self, surf, wind):
+        from scipy.ndimage import map_coordinates
+        from scipy.spatial import cKDTree
+        f = wind.flow
         d, n = f.d, f.n
-        U = v10 * float(vm(wind.h)) / float(vm(10.0))
-        N = n[0] * n[1] * n[2]
-        flag = np.zeros(N, np.uint8)
+        flag = np.zeros(n[0] * n[1] * n[2], np.uint8)
         flag[f.dead.reshape(-1)] = 8
         st = np.array([1, n[0], n[0] * n[1]])
         # the walls between the cells
@@ -401,83 +408,183 @@ class SnowField:
             if a == 2:
                 np.bitwise_or.at(flag, i[q], 16)
         g = 2                                            # (the ghost cells of the level)
-        box = (slice(g, n[2] - g), slice(g, n[1] - g), slice(g, n[0] - g))
-        flag = flag.reshape(n[::-1])[box].copy()
+        self.box = box = tuple(slice(g, m - g) for m in n[::-1])
+        self.flag = flag = flag.reshape(n[::-1])[box].copy()
         flag[0] |= 16
-        u, v = f.u[box] * U, f.speed[box] * U
-        dev = np.sqrt(np.maximum(v ** 2 - (u ** 2).sum(axis=-1), 0.0) / 3)
-        K = 0.1 * wind.h * dev + 0.02 * v * d
-        nz, ny, nx = flag.shape
-        r = np.frombuffer(M.snow_drift([nx, ny, nz], d, _b(np.concatenate([u, K[..., None]], axis=-1), np.float32), flag.tobytes(),
-                                       _b(np.zeros(N), np.float32)[:4 * nx * ny * nz], FALL, 400), np.float32).reshape(nz, ny, nx)
-        # in plan: the highest surface of every column
-        Q = turned(wind.P, wind.deg)
+        nz, ny3, nx3 = flag.shape
+        # in plan: the highest surface of every column (the cells of the air divided)
+        m = max(int(math.ceil(d / max(24.0 / wind.map, surf.size / (1.5 * wind.map)) - 1e-6)), 1)
+        self.d = dp = d / m
+        self.nx, self.ny = nx, ny = nx3 * m, ny3 * m
+        self.lo = lo = f.o[:2] + g * d
+        self.step = V.cell_size(surf, dp, wind.map)
+        self.P, self.A, self.W = surf.samples(dp / 2.5)
+        self.N = surf.nrm[self.W]
+        Q = turned(self.P, wind.deg)
         Q[:, 2] -= surf.ground
-        N_ = turned(wind.N, wind.deg)
+        N_ = turned(self.N, wind.deg)
         N_ = N_ * np.where(N_[:, 2:] < 0, -1.0, 1.0)
-        lo = f.o[:2] + g * d
-        at = np.clip(((Q[:, :2] - lo) / d).astype(int), 0, [nx - 1, ny - 1])
+        at = np.clip(((Q[:, :2] - lo) / dp).astype(int), 0, [nx - 1, ny - 1])
         col = at[:, 0] + nx * at[:, 1]
         flat = N_[:, 2] > 0.05
         h = np.zeros(nx * ny)
         np.maximum.at(h, col[flat], Q[flat, 2])
         tan = np.hypot(N_[:, 0], N_[:, 1]) / np.maximum(N_[:, 2], 1e-6)
-        tol = 0.3 + 1.5 * tan * d
-        part = wind.A * N_[:, 2]
+        tol = 0.3 + 1.5 * tan * dp
+        part = self.A * N_[:, 2]
         for _ in range(3):                               # (a surface over less than a half of the column – not its height)
             top = flat & (np.abs(Q[:, 2] - h[col]) < tol)
-            thin = (np.bincount(col[top], part[top], minlength=nx * ny) < 0.45 * d * d) & (h > 0)
+            thin = (np.bincount(col[top], part[top], minlength=nx * ny) < 0.45 * dp * dp) & (h > 0)
             if not thin.any():
                 break
             low = flat & thin[col] & (Q[:, 2] <= h[col] - tol)
             h[thin] = 0.0
             np.maximum.at(h, col[low], Q[low, 2])
         top = flat & (np.abs(Q[:, 2] - h[col]) < tol) & (h[col] > 0)
-        cnt = np.maximum(np.bincount(col[top], minlength=nx * ny), 1)
-        mean = lambda x: np.bincount(col[top], x[top], minlength=nx * ny) / cnt
-        H = np.where(np.bincount(col[top], minlength=nx * ny) > 0, mean(Q[:, 2]), 0.0)
+        cnt = np.bincount(col[top], minlength=nx * ny)
+        mean = lambda x: np.bincount(col[top], x[top], minlength=nx * ny) / np.maximum(cnt, 1)
+        self.H = H = np.where(cnt > 0, mean(Q[:, 2]), 0.0)
         gx, gy = mean(N_[:, 0] / np.maximum(N_[:, 2], 1e-6)), mean(N_[:, 1] / np.maximum(N_[:, 2], 1e-6))
-        t = np.hypot(gx, gy)
-        down = np.column_stack([gx / np.maximum(t, 1e-9), gy / np.maximum(t, 1e-9), t])
-        # what stays on it: the lowest open cell over the surface
-        k0 = np.clip((H / d - 0.5).astype(int), 0, nz - 1)
-        k = np.arange(nz)[:, None]
-        bed = (flag.reshape(nz, -1) & 16 != 0) & (flag.reshape(nz, -1) & 8 == 0) & (np.abs(k - H / d) <= 1.6 + t * 1.0)
-        kb = np.where(bed.any(axis=0), nz - 1 - np.argmax(bed[::-1], axis=0), k0)
-        s = r.reshape(nz, -1)[kb, np.arange(nx * ny)]
-        roof = H > 0.3
-        bad = roof & ~bed.any(axis=0)
+        self.tan = t = np.hypot(gx, gy)
+        self.down = np.column_stack([gx / np.maximum(t, 1e-9), gy / np.maximum(t, 1e-9), t])
+        self.roof = roof = H > 0.3
+        self.at, self.col, self.top, self.flat, self.nz, self.Q, self.tan_p = at, col, top, flat, N_[:, 2], Q, tan
+        # the tops of the walls on the faces of the columns (parapets)
+        self.wall = np.zeros((nx * ny, 2))
+        for a, size in ((0, nx), (1, ny)):
+            v = np.nonzero(~flat & (np.abs(N_[:, a]) > 0.38))[0]
+            c = at[v].copy()
+            c[:, a] = np.round((Q[v, a] - lo[a]) / dp).astype(int) - 1
+            ok = (c[:, a] >= 0) & (c[:, a] < size)
+            np.maximum.at(self.wall[:, a], c[ok, 0] + nx * c[ok, 1], Q[v[ok], 2])
+        i, j = np.arange(nx * ny) % nx, np.arange(nx * ny) // nx
+        # where the falling snow lands: the lowest open cell over the surface
+        c3 = i // m + nx3 * (j // m)
+        F = flag.reshape(nz, -1)
+        bed = (F & 16 != 0) & (F & 8 == 0)
+        far = np.abs(np.arange(nz)[:, None] - (H / d)[None]) + np.where(bed[:, c3], 0.0, 1e6)
+        kb, bad = np.argmin(far, axis=0), roof & (far.min(axis=0) > 1.6 + 1.5 * t)
         if bad.any() and (roof & ~bad).any():            # (at the edge of the building: as beside it)
-            from scipy.spatial import cKDTree
-            xy = np.column_stack([np.arange(nx * ny) % nx, np.arange(nx * ny) // nx])
+            xy = lambda q: np.column_stack([i[q], j[q], 3 * H[q] / dp])
             ok = np.nonzero(roof & ~bad)[0]
-            z = cKDTree(np.column_stack([xy[ok], 3 * H[ok] / d])).query(np.column_stack([xy[bad], 3 * H[bad] / d]))[1]
-            s[bad] = s[ok[z]]
-        # the friction velocity: the wind at one height over the true surface (not over the steps of the cells: those made stripes)
-        zc = np.clip((H + 1.5 * d) / d - 0.5, 0, nz - 1.001)
-        k1, x, c = zc.astype(int), zc % 1.0, np.arange(nx * ny)
-        read = lambda a: (a[k1, c].T * (1 - x) + a[k1 + 1, c].T * x).T
-        ust = 0.4 * read(v.reshape(nz, -1)) / np.log(1.5 * d / Z0_SNOW)
-        near = read(u.reshape(nz, -1, 3))[:, :2]
-        near = near / np.maximum(np.hypot(near[:, 0], near[:, 1]), 1e-9)[:, None]
-        # the snow blown along the surface (Pomeroy, Gray 1990) [kg/ms]; it follows the changes of the wind over some way
-        qs = 0.68 * 1.25 / 9.81 * U_T / np.maximum(ust, U_T) * np.maximum(ust ** 2 - U_T ** 2, 0.0)
+            z = ok[cKDTree(xy(ok)).query(xy(np.nonzero(bad)[0]))[1]]
+            kb[bad], c3[bad] = kb[z], c3[z]
+        self.bed = kb * nx3 * ny3 + c3
+        # the wind over the true surface (not over the steps of the cells), between the cells that are air
+        air = (~f.dead[box]).astype(float)
+        u, v = f.u[box], f.speed[box]
+        times = int(math.ceil(2 * (0.5 * d / dp) ** 2))
+        nr = np.column_stack([gx, gy, np.ones(nx * ny)]) / np.sqrt(1 + t * t)[:, None]
+
+        def look(z):                                     # (z cells over it: the wind along it, the deviation of the gusts, the speed, the part leaving it)
+            co = np.array([H / d + z * np.sqrt(1 + t * t) - 0.5, (j + 0.5) / m - 0.5, (i + 0.5) / m - 0.5])
+            read = lambda a: map_coordinates(a * air, co, order=1, mode="nearest")
+            q = np.column_stack([read(u[..., a]) for a in range(3)] + [read(v)]) / np.maximum(read(np.ones_like(air)), 1e-3)[:, None]
+            q = even_out(q, H, t, roof, nx, ny, dp, times)
+            s = np.linalg.norm(q[:, :3], axis=1)
+            un = (q[:, :3] * nr).sum(axis=1)
+            return ((q[:, :3] - un[:, None] * nr)[:, :2], np.sqrt(np.maximum(q[:, 3] ** 2 - s ** 2, 0.0) / 3 + (wind.slow * q[:, 3]) ** 2),
+                    q[:, 3], un / np.maximum(s, 1e-9), q[:, :2])
+        ut, dev, sp, leave, uh = look(1.5)
+        off = roof & (leave > LEAVE)
+        ut0, dev0, sp0 = ut.copy(), dev.copy(), sp
+        slow = np.where(off, BACK, 1.0)
+        ut[off] *= -BACK
+        dev[off] *= BACK
+        pos = np.column_stack([i[off], j[off]]) + 0.5
+        go = uh[off] / np.maximum(np.linalg.norm(uh[off], axis=1), 1e-9)[:, None]
+        cur = todo = np.nonzero(off)[0]
+        land = np.full(len(todo), -1)                    # (the step at which it comes back to the surface)
+        for k in range(int(3 * wind.h / dp)):
+            if not len(todo):
+                break
+            pos = pos + go
+            a, b = np.floor(pos[:, 0]).astype(int), np.floor(pos[:, 1]).astype(int)
+            ok = (a >= 0) & (b >= 0) & (a < nx) & (b < ny)
+            q = np.where(ok, a + nx * b, cur)
+            ok &= roof[q] & (np.abs(H[q] - H[cur]) < 0.3 + 1.5 * dp * np.maximum(t[q], t[cur]))
+            hit = ok & ~off[q] & (land < 0)
+            land[hit] = k + 1
+            p, z = todo[hit], q[hit]
+            low = sp0[z] < BACK * sp0[p]                 # (a back flow slower than that)
+            ut[p[low]], dev[p[low]] = ut0[z[low]], dev0[z[low]]
+            # from there the friction grows from nothing: over BACK_WAY times the way it was away
+            on = land > 0
+            way = BACK_WAY * np.maximum(land, 2 * d / dp)
+            r = BACK + (1 - BACK) * (k + 1 - land) / way
+            np.minimum.at(slow, q[ok & on], np.minimum(r, 1.0)[ok & on])
+            on = ok & (~on | (r < 1.0))
+            todo, pos, go, cur, land = todo[on], pos[on], go[on], q[on], land[on]
+        slow = np.where(ut0[:, 0] < 0, 1.0, slow)
+        ut[~off] *= slow[~off, None]
+        dev[~off] *= slow[~off]
+        # in a back flow the fastest air is right at the surface: the largest friction of the lowest cells
+        ut1, dev1, sp1, _, _ = look(0.75)
+        r = math.log(1.5 * d / Z0_SNOW) / math.log(0.75 * d / Z0_SNOW)
+        more = roof & ~off & (slow == 1.0) & (r * sp1 > sp0)
+        ut[more], dev[more] = r * ut1[more], r * dev1[more]
+        self.u, self.dev, self.lg = ut, dev, 0.4 / math.log(1.5 * d / Z0_SNOW)
+        self.lee = np.where(off, 2, np.where(roof & (ut0[:, 0] < 0), 1, 0)).astype(np.uint8)
+
+    def carry(self, U):
+        """What the gusts carry towards +x, −x, +y, −y [kg/ms] – the mean over the velocities at a place (a normal distribution round the mean
+        one); U – the wind at the height of the building [m/s]. The transport of a velocity: Pomeroy, Gray 1990."""
+        a, w = np.polynomial.hermite_e.hermegauss(7)
+        w = w / w.sum()
+        out = np.zeros((len(self.H), 4))
+        on = np.nonzero(self.roof)[0]
+        u, s = self.u[on] * U, self.dev[on] * U
+        r = np.zeros((len(on), 4))
+        for ai, wi in zip(a, w):
+            for aj, wj in zip(a, w):
+                x, y = u[:, 0] + ai * s, u[:, 1] + aj * s
+                v = np.hypot(x, y)
+                ust = self.lg * v
+                q = wi * wj * 0.68 * 1.25 / 9.81 * U_T / np.maximum(ust, U_T) * np.maximum(ust ** 2 - U_T ** 2, 0.0) / np.maximum(v, 1e-9)
+                r += q[:, None] * np.maximum(np.column_stack([x, -x, y, -y]), 0.0)
+        out[on] = r
+        return out
+
+
+class SnowField:
+    """The snow blown by the wind of a WindField at the points P of its surface (areas A, panels W): s – the load on the horizontal
+    projection as a part of the snow on the ground; v10 – the wind at 10 m during the snowfall [m/s], vm – the mean velocity of the
+    terrain (its profile), sk [kN/m²]; guard – snow guards (nothing slides)."""
+
+    def __init__(self, surf, wind, vm, v10=5.0, sk=0.9, guard=False):
+        f, M = wind.flow, rust()
+        g = getattr(wind, "plan", None)
+        if g is None:
+            g = wind.plan = SnowPlan(surf, wind)
+        d, nx, ny, H, t, roof = g.d, g.nx, g.ny, g.H, g.tan, g.roof
+        U = v10 * float(vm(wind.h)) / float(vm(10.0))
+        u, v = f.u[g.box] * U, f.speed[g.box] * U
+        dev = np.sqrt(np.maximum(v ** 2 - (u ** 2).sum(axis=-1), 0.0) / 3)
+        K = 0.1 * wind.h * dev + 0.02 * v * f.d
+        nz, my, mx = g.flag.shape
+        r = np.frombuffer(M.snow_drift([mx, my, nz], f.d, _b(np.concatenate([u, K[..., None]], axis=-1), np.float32), g.flag.tobytes(),
+                                       _b(np.zeros(g.flag.size), np.float32), FALL, 400), np.float32)
+        # the snow blown along the surface; it follows the changes of the wind over some way
         times = int(math.ceil(2 * (max(BLEND, d) / d) ** 2))
-        qv = even_out(qs[:, None] * near, H, t, roof, nx, ny, d, times)
-        s = even_out(s[:, None], H, t, roof, nx, ny, d, times)[:, 0]
-        s = np.frombuffer(M.snow_blow(nx, ny, d, _b(np.where(roof, H, 0.0), np.float32), _b(t, np.float32), _b(qv, np.float32),
-                                      _b(np.where(roof, s, 0.0), np.float32), sk / 9.81 * 1000, RATE, GAMMA / 9.81 * 1000),
+        q = even_out(np.column_stack([g.carry(U), np.where(roof, r[g.bed], 0.0)]), H, t, roof, nx, ny, d, times)
+        qv, s = q[:, :4], q[:, 4]
+        h = np.where(roof, H, 0.0)
+        s = np.frombuffer(M.snow_blow(nx, ny, d, _b(h, np.float32), _b(t, np.float32), _b(qv, np.float32), _b(s, np.float32),
+                                      _b(g.wall, np.float32), g.lee.tobytes(), sk / 9.81 * 1000, RATE, GAMMA / 9.81 * 1000, TRAP),
                           np.float32) / (sk / 9.81 * 1000)
-        self.raw, self.qv, self.tan_ = s.copy(), qv, t
-        keep = np.ones(nx * ny) if guard else keeps(np.degrees(np.arctan(t)))
+        self.raw, self.qv = s.copy(), qv
+        keep, down = np.ones(nx * ny) if guard else keeps(np.degrees(np.arctan(t))), g.down
         if guard:
-            down[:, 2] = np.minimum(down[:, 2], 0.2)
-        s = np.frombuffer(M.snow_settle(nx, ny, d, _b(np.where(roof, H, 0.0), np.float32), _b(down, np.float32), _b(keep, np.float32),
+            down = np.column_stack([down[:, :2], np.minimum(down[:, 2], 0.2)])
+        s = np.frombuffer(M.snow_settle(nx, ny, d, _b(h, np.float32), _b(down, np.float32), _b(keep, np.float32), _b(g.wall, np.float32),
                                         _b(np.where(roof, s, 0.0) * sk, np.float32), sk, GAMMA), np.float32) / sk
-        self.plan, self.H, self.nx, self.ny, self.lo, self.d = s, H, nx, ny, lo, d
-        self.s = np.where(top, s[col], 0.0)
+        s = even_out(s[:, None], H, t, roof, nx, ny, d, int(math.ceil(2 * (0.3 / d) ** 2)))[:, 0]       # (the steps of the cells)
+        self.plan, self.H, self.nx, self.ny, self.lo, self.d = s, H, nx, ny, g.lo, d
+        self.P, self.A, self.W, self.step, self.flat = g.P, g.A, g.W, g.step, g.nz
+        self.s = np.where(g.top, s[g.col], 0.0)
         # a point beside a wall in a column of the higher roof: as in the next column of its own roof
-        off = np.nonzero(flat & ~top)[0]
+        at, Qz, tan = g.at, g.Q[:, 2], g.tan_p
+        off = np.nonzero(g.flat & ~g.top)[0]
         if len(off):
             i, j = at[off, 0], at[off, 1]
             best, val = np.full(len(off), 9.0), np.zeros(len(off))
@@ -486,20 +593,18 @@ class SnowField:
                     x, y = i + a, j + b
                     ok = (x >= 0) & (y >= 0) & (x < nx) & (y < ny)
                     p = np.where(ok, x + nx * y, 0)
-                    far = np.abs(H[p] - Q[off, 2]) + 0.01 * (a * a + b * b)
+                    far = np.abs(H[p] - Qz[off]) + 0.01 * (a * a + b * b)
                     use = ok & roof[p] & (far < 0.3 + 1.6 * tan[off] * d) & (far < best)
                     best, val = np.where(use, far, best), np.where(use, s[p], val)
             # … when nothing covers it (more than a cell under the higher roof it is inside)
             z = np.stack([np.where((i + a >= 0) & (i + a < nx) & (j + b >= 0) & (j + b < ny), H[np.clip(i + a, 0, nx - 1) + nx * np.clip(
                 j + b, 0, ny - 1)], 1e9) for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1))])
-            val[~np.any(np.abs(z - Q[off, 2]) < 0.3 + 1.6 * tan[off] * d, axis=0)] = 0.0
+            val[~np.any(np.abs(z - Qz[off]) < 0.3 + 1.6 * tan[off] * d, axis=0)] = 0.0
             self.s[off] = val
-        self.flat = N_[:, 2]
-        self.wind = wind
 
     def forces(self, sk):
         F = np.zeros((len(self.s), 3))
-        F[:, 2] = -sk * self.s * self.flat * self.wind.A
+        F[:, 2] = -sk * self.s * self.flat * self.A
         return F
 
 
@@ -529,22 +634,25 @@ SPEEDS = np.arange(4.0, 10.01, 0.5)    # the mean winds during the snowfalls tri
 def drifts(surf, wind, vm, sk, guard=False):
     """The most unfavourable snow blown by the wind of a WindField: [(the speed, SnowField)]. A stronger wind blows more snow off the
     building, yet the drifts behind ridges, steps and parapets grow up to some speed – that one is looked for: the speed with the most
-    snow above the natural cover, and another one when its deepest drift is by over 15 % higher. [] – no drifts form: the undrifted snow
-    decides."""
-    got = []
+    snow above the natural cover, and another one when its deepest drift is by over 15 % higher. Without drifts – the speed that makes the snow the
+    most uneven (blown off one side of a ridge, as the case of 5.3.3 (4) with a half of the snow there); [] – nor that: the undrifted snow decides."""
+    got, side = [], []
     for v in SPEEDS:
         q = SnowField(surf, wind, vm, float(v), sk, guard)
-        a = wind.A * np.where(q.flat > 0.05, q.flat, 0.0)
+        a = q.A * np.where(q.flat > 0.05, q.flat, 0.0)
         o = np.argsort(-q.s)
         c = np.cumsum(a[o])
         lim = max(0.002 * float(a.sum()), 0.5)           # (the mean of the deepest 0.5 m² or more: not a single cell)
         n = int(np.searchsorted(c, lim)) + 1
         top = float((q.s[o][:n] * a[o][:n]).sum() / max(c[min(n, len(c)) - 1], 1e-9))
+        e = (q.P[:, :2] - (a[:, None] * q.P[:, :2]).sum(axis=0) / max(a.sum(), 1e-9))
+        side.append(float(np.max(np.abs((a * q.s) @ e) / np.maximum(a @ np.abs(e), 1e-9))))      # (all of it on one half – 0.5)
         got.append((float((a * np.maximum(q.s - 1.0, 0.0)).sum() / max(a.sum(), 1e-9)), top, float(v), q))
     best = max(got, key=lambda g: g[0])
     deep = max(got, key=lambda g: g[1])
     if best[0] < 0.002 and deep[1] < 1.1:
-        return []
+        k = int(np.argmax(np.array(side) > 0.95 * max(side)))
+        return [(got[k][2], got[k][3])] if side[k] > 0.1 else []
     out = [best]
     if deep[1] > 1.15 * best[1]:
         out.append(deep)
@@ -572,7 +680,7 @@ def study(m, p, site, tell=None, stop=None, keep=None):
         raise CfdError("model jest niższy niż 0,5 m nad terenem – sprawdź poziom terenu")
     qp = float(site["qp"](h))
     wind = terrain_wind(site["vm"], site["iv"], site["z0"])
-    show = max(S.size / 110, 0.1)
+    show = max(S.size / (1.4 * MAP[p["quality"]]), 0.1)
     T, (C, _, CW) = S.pieces(show), S.samples(show)
     out = dict(S=S, bars=[], h=h, qp=qp, T=T, W=CW, cases=[], calm=[], vh=float(site["vm"](h)))
 
@@ -589,7 +697,7 @@ def study(m, p, site, tell=None, stop=None, keep=None):
         out["cases"].append(dict(key=key, parts=parts, sum=total, val=val[near], bars=bars, **kw))
         out["step"] = step
     if snow:
-        step = V.cell_size(S)
+        step = V.cell_size(S, 0.0, MAP[p["quality"]])
         P, A, W, mu, F = still_snow(S, step, p["sk"], p.get("guard"))
         put("0", P, A, W, step, F, mu * p["sk"], deg=None, v10=0.0)
     todo = directions(p["axis"], p["dirs"])
@@ -612,7 +720,7 @@ def study(m, p, site, tell=None, stop=None, keep=None):
             if not got:
                 out["calm"].append(deg)
             for n, (v, q) in enumerate(got, 1):
-                put(f"{deg:g}/{n}", f.P, f.A, f.W, f.step, q.forces(p["sk"]), q.s * p["sk"] * (q.flat > 0.05), deg=deg, v10=float(v), n=n)
+                put(f"{deg:g}/{n}", q.P, q.A, q.W, q.step, q.forces(p["sk"]), q.s * p["sk"] * (q.flat > 0.05), deg=deg, v10=float(v), n=n)
         else:
             for c in CPI if f.has_inside else (None,):
                 F = f.forces(qp, c or 0.0)
