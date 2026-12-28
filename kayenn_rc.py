@@ -180,6 +180,23 @@ def inside(P, poly):
     return out
 
 
+def combinations(low, res):
+    """What the design counts from: (the results of the load cases, {"str" – with the geotechnical and accidental ones, "char", "quasi": the
+    combinations}, a linear model); FemError – what is missing."""
+    combos = low.get("combos") or []
+    sets = {}
+    for name, keys in NEED:
+        L = [c for c in combos if c.get("ls") in keys]
+        if not L:
+            raise K.FemError(f"brakuje kombinacji {name} – wygeneruj kombinacje według PN-EN 1990")
+        sets[keys[0]] = L
+    sets["str"] = sets["str"] + [c for c in combos if c.get("ls") == "acc"]
+    res = [r for r in res if not getattr(r, "buckling", None) and not getattr(r, "modal", None)]
+    if not res:
+        raise K.FemError("najpierw oblicz model (statyka)")
+    return res, sets, not (getattr(res[0], "nonlinear", False) or getattr(res[0], "cracking", False))
+
+
 class Study:
     """The design of the chosen plates on the results of a calculation: spec – the model, low – its compiled form, fe, res – the finite
     element model with the results of the load cases."""
@@ -212,19 +229,8 @@ class Study:
 
     # --- the forces
     def _forces(self, low, res):
-        combos = low.get("combos") or []
-        sets = {}
-        for name, keys in NEED:
-            L = [c for c in combos if c.get("ls") in keys]
-            if not L:
-                raise K.FemError(f"brakuje kombinacji {name} – wygeneruj kombinacje według PN-EN 1990")
-            sets[keys[0]] = L
-        sets["str"] = sets["str"] + [c for c in combos if c.get("ls") == "acc"]
-        res = [r for r in res if not getattr(r, "buckling", None) and not getattr(r, "modal", None)]
-        if not res:
-            raise K.FemError("najpierw oblicz model (statyka)")
-        self.res, self.sets = res, sets
-        self.linear = not (getattr(res[0], "nonlinear", False) or getattr(res[0], "cracking", False))
+        self.res, self.sets, self.linear = combinations(low, res)
+        res, sets = self.res, self.sets
         allc = sets["str"] + sets["char"] + sets["quasi"]
         if self.linear:
             names = [r.name for r in res]

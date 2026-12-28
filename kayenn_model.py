@@ -765,6 +765,9 @@ def clean(m):
     if m.get("rc"):
         from kayenn_rc import clean as clean_rc
         clean_rc(m)
+    if m.get("rcb"):
+        from kayenn_rcbar import clean as clean_rcb
+        clean_rcb(m)
 
 
 def set_role(m, which, role):

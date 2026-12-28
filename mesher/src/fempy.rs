@@ -1,7 +1,7 @@
 //! The finite element model for Python: numpy arrays in and out as bytes. The computation runs without the GIL; a panic
 //! becomes an exception.
 
-use crate::{bishop, buck, cell, crack, elem, fem, gnl, nl, rc, scalar, sim, slope};
+use crate::{bishop, buck, cell, crack, elem, fem, gnl, nl, rc, rcbar, scalar, sim, slope};
 use crate::geom::V3;
 use elem::{Bar, ShellP};
 use pyo3::exceptions::{PyArithmeticError, PyRuntimeError, PyValueError};
@@ -464,6 +464,79 @@ pub fn rc_level<'py>(py: Python<'py>, p: &[u8], tri: &[u8], r: &[u8], fixed: &[u
     if r.len() != p.len() || fixed.len() != p.len() || tri.iter().flatten().any(|&i| i as usize >= p.len()) { return Err(PyValueError::new_err("rc_level")); }
     let u = run(py, || Ok(rc::level(&p, &tri, &r, &fixed, len)))?;
     Ok(out(py, &u))
+}
+
+/// The reinforcement of concrete bars (rcbar.rs): m – the members (f64 × rcbar::NMEM, their stations one after another), s – N Vy Vz T My Mz
+/// of the load cases at the stations (f64 ×6, case after case), xi – the places of the stations (f64), uls, acc, chr, qp – as rc_design.
+/// f64 ×28 per station: the bars required ×2, by the ultimate limit state ×2, what decides ×2, the stirrups (legs along z, y, the use of the
+/// struts, cot θ, calculated, the bars for torsion, Vz, Vy, T), flags, numbers of bars ×2, λ, λlim ×2, e₂ ×2, the deciding n, My, Mz, its combination.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+pub fn rc_bar_design<'py>(py: Python<'py>, m: &[u8], s: &[u8], xi: &[u8], uls: &[u8], acc: &[u8], chr: &[u8], qp: &[u8]) -> PyResult<Bound<'py, PyByteArray>> {
+    let (m, l) = bar_load(m, s, xi, uls, acc, chr, qp)?;
+    let r = run(py, || Ok(rcbar::design(&l, &m).iter().map(|d| {
+        let mut o = [0.0; 28];
+        for k in 0..2 { o[k] = d.a[k]; o[2 + k] = d.uls[k]; o[4 + k] = d.why[k] as f64; o[16 + k] = d.n[k] as f64; o[22 + k] = d.e2[k]; }
+        o[6..15].copy_from_slice(&shear_row(&d.sh));
+        o[15] = d.flag as f64;
+        o[18..22].copy_from_slice(&d.lam);
+        o[24..27].copy_from_slice(&d.gov);
+        o[27] = d.combo as f64;
+        o
+    }).collect::<Vec<_>>()))?;
+    Ok(out(py, &r))
+}
+fn shear_row(q: &rcbar::Shear) -> [f64; 9] { [q.az, q.ay, q.strut, q.cot, q.calc as u8 as f64, q.al, q.vz, q.vy, q.t] }
+
+fn bar_load(m: &[u8], s: &[u8], xi: &[u8], uls: &[u8], acc: &[u8], chr: &[u8], qp: &[u8]) -> PyResult<(Vec<rcbar::Mem>, rcbar::Load)> {
+    let m: Vec<rcbar::Mem> = rows::<f64, { rcbar::NMEM }>(m).iter().map(rcbar::Mem::new).collect();
+    let xi = nums(xi);
+    let n = xi.len();
+    let nc = if n == 0 { 0 } else { s.len() / (48 * n) };
+    let c = |f: &[u8]| rc::Combos { nc, f: nums(f) };
+    let l = rcbar::Load { s: rows(s), n, xi, uls: c(uls), acc: acc.iter().map(|&b| b != 0).collect(), chr: c(chr), qp: c(qp) };
+    let row = m.iter().try_fold(0, |a, q| (q.i0 == a && q.i1 > a).then_some(q.i1));
+    if nc == 0 || l.s.len() != nc * n || l.uls.f.len() != nc * l.acc.len() || l.chr.f.len() % nc != 0 || l.qp.f.len() % nc != 0 || row != Some(n) { return Err(PyValueError::new_err("rc_bar")); }
+    Ok((m, l))
+}
+fn bar_rows(b: &[u8], n: usize) -> PyResult<Vec<rcbar::Bars>> {
+    let r: Vec<rcbar::Bars> = rows::<f64, 6>(b).iter().map(|p| rcbar::Bars { a: [p[0], p[1]], n: [p[2] as usize, p[3] as usize], fi: [p[4], p[5]] }).collect();
+    if r.len() != n || r.iter().any(|q| q.n[0] > 1000 || q.n[1] > 1000) { return Err(PyValueError::new_err("rc_bar")); }
+    Ok(r)
+}
+
+/// The check of given bars – at every station (f64 ×6: the areas ×2, the numbers ×2, the diameters ×2). f64 ×27 per station: the use of the
+/// resistance, its combination, n, My, Mz, the shear ×9 as in rc_bar_design, the crack widths ×2, the stress of the bars, of the concrete
+/// (characteristic, quasi-permanent), the tensile stress / fctm, no balance, λ, λlim ×2, e₂ ×2.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+pub fn rc_bar_check<'py>(py: Python<'py>, m: &[u8], s: &[u8], xi: &[u8], uls: &[u8], acc: &[u8], chr: &[u8], qp: &[u8], bars: &[u8]) -> PyResult<Bound<'py, PyByteArray>> {
+    let (m, l) = bar_load(m, s, xi, uls, acc, chr, qp)?;
+    let b = bar_rows(bars, l.n)?;
+    let r = run(py, || Ok(rcbar::check(&l, &m, &b).iter().map(|d| {
+        let mut o = [0.0; 27];
+        o[0] = d.use_; o[1] = d.combo as f64;
+        o[2..5].copy_from_slice(&d.gov);
+        o[5..14].copy_from_slice(&shear_row(&d.sh));
+        let q = &d.sls;
+        o[14..21].copy_from_slice(&[q.w[0], q.w[1], q.ss, q.sc, q.scq, q.cr, q.fail as u8 as f64]);
+        o[21..25].copy_from_slice(&d.lam);
+        o[25..27].copy_from_slice(&d.e2);
+        o
+    }).collect::<Vec<_>>()))?;
+    Ok(out(py, &r))
+}
+
+/// The mean curvatures about y, z and ζ (f64 ×3) at the stations under the quasi-permanent combination k (rcbar::curvatures); cr (f64) – the
+/// tensile stress / fctm of the check.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+pub fn rc_bar_curv<'py>(py: Python<'py>, m: &[u8], s: &[u8], xi: &[u8], qp: &[u8], bars: &[u8], cr: &[u8], k: usize) -> PyResult<Bound<'py, PyByteArray>> {
+    let (m, l) = bar_load(m, s, xi, &[], &[], &[], qp)?;
+    let (b, cr) = (bar_rows(bars, l.n)?, nums(cr));
+    if cr.len() != l.n || (k + 1) * l.qp.nc > l.qp.f.len() { return Err(PyValueError::new_err("rc_bar")); }
+    let r = run(py, || Ok(rcbar::curvatures(&l, &m, &b, &cr, k)))?;
+    Ok(out(py, &r))
 }
 
 /// The nodal forces (f64 ×3) of a load on a part of plates (field.rs): x – nodes, sn – the elements (u32 ×4), poly – the corners,

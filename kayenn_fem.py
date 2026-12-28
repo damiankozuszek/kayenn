@@ -166,8 +166,8 @@ class LoadCase:
 
 
 def bar_forces(f, q, s):
-    """FeModel.beam_forces of many results at once: f – their end forces (n×12), q – the loads (n×3), s [m]: {force: n values}."""
-    c = -f[:, :3] - q * s
+    """FeModel.beam_forces of many results at once: f – their end forces (n×12), q – the loads (n×3), s [m] – one place or one per row: {force: n values}."""
+    c = -f[:, :3] - q * np.reshape(s, (-1, 1))
     return dict(N=c[:, 0], Vy=-c[:, 1], Vz=-c[:, 2], T=-f[:, 3], My=f[:, 4] + s * f[:, 2] + s * s * q[:, 2] / 2, Mz=-f[:, 5] + s * f[:, 1] + s * s * q[:, 1] / 2)
 
 

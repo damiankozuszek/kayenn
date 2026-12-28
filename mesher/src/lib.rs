@@ -23,6 +23,7 @@ pub mod prof;
 pub mod seq;
 pub mod quad;
 pub mod rc;
+pub mod rcbar;
 pub mod size;
 mod bishop;
 mod cell;
@@ -188,6 +189,9 @@ fn kayenn_mesh(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(fempy::rc_check, m)?)?;
     m.add_function(wrap_pyfunction!(fempy::rc_spans, m)?)?;
     m.add_function(wrap_pyfunction!(fempy::rc_level, m)?)?;
+    m.add_function(wrap_pyfunction!(fempy::rc_bar_design, m)?)?;
+    m.add_function(wrap_pyfunction!(fempy::rc_bar_check, m)?)?;
+    m.add_function(wrap_pyfunction!(fempy::rc_bar_curv, m)?)?;
     m.add_function(wrap_pyfunction!(fempy::slope_srm, m)?)?;
     m.add_function(wrap_pyfunction!(fempy::slope_ties, m)?)?;
     m.add_function(wrap_pyfunction!(fempy::slope_bishop, m)?)?;

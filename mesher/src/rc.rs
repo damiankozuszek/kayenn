@@ -441,7 +441,7 @@ const AXIAL: f64 = 0.05;
 
 /// The minimum bars for crack control (7.3.2) of a strip: n, m – the quasi-permanent forces (m stretches the face). Pure tension (kc = 1)
 /// only when the axial tension counts: at the lines of zero moments of a slab a trace of it is not a tie; there – (7.2), bending.
-fn crack_min(e: &Sec, k: usize, n: f64, m: f64) -> f64 {
+pub fn crack_min(e: &Sec, k: usize, n: f64, m: f64) -> f64 {
     let h = e.h;
     let kf = (1.0 - 0.35 * (h - 0.3) / 0.5).clamp(0.65, 1.0);
     let sn = n / h;
