@@ -70,7 +70,8 @@ oraz wspólny wydruk.
 
 ### Wyniki
 
-- Mapy, deformacje i animacje na modelu 3D, przekroje przez bryły, wykresy wzdłuż prętów, odczyt w punkcie.
+- Mapy, deformacje i animacje na modelu 3D, przekroje przez płyty i bryły z wynikami w płaszczyźnie cięcia, wykresy wzdłuż prętów, odczyt w punkcie.
+- Kilka okien jednych obliczeń, każde z własną wielkością, kombinacją i widokiem.
 - Dziesięć projektów przykładowych jest w [`przyklady/`](przyklady/) – otwórz jeden z nich i naciśnij *Oblicz*.
 
 ## Obciążenia

@@ -1,15 +1,46 @@
-# KAYENN 0.4.0 – design of concrete, steel and timber bars, corrected wind simulation
+# KAYENN 0.5.0 – clearer results: new map colours, sections, more views of one model
 
 KAYENN is a program for structural engineers for determining building loads and calculating structures, released under
 the open source **MIT** licence.
 
 > [!IMPORTANT]
-> **Corrected error of the simulated wind (Wind CFD), present in 0.3.0 and 0.3.1.** Depending on where a wall lay in the grid of
-> the simulation, the pressure on it could come out up to about twice too high; thin closed parts of a building could be
-> treated as free-standing plates, which made the load on their walls too small. Run the simulations of **wind and snow** in existing
-> projects again. The wind to the tables of PN-EN 1991-1-4 was not affected.
+> **Coming from 0.3.0 or 0.3.1?** Run the simulations of **wind and snow** (Wind CFD, Snow CFD) in existing projects again: the pressures
+> of the simulated wind could come out too high or too low before 0.4.0. The wind to the tables of PN-EN 1991-1-4 was not affected.
 
-## What's new in 0.4.0
+## What's new in 0.5.0
+
+**Results of the calculations**
+
+- **New colours of the maps:** zero is white, positive values are shades of red, negative ones shades of blue – the same shade means
+  the same distance from zero. The former rainbow can be chosen in **File → Options** or
+  **View → Map colours**.
+- **The animation shows the values too:** colours, diagrams, labels and readings grow from zero together with the deformation
+  (can be switched off in the same place).
+- **Results in the plane of a section:** diagrams across plates and maps on cut solids; the plane can be typed as a coordinate or dragged.
+- **Values of plates as a surface** – like the diagram of a bar, stretched over the slab.
+- **More windows of one calculation:** the last button of the bar below the view opens another view of the same model – with its own
+  quantity, combination and camera.
+- **View of the sections:** bars and plates drawn translucent with their real thickness and eccentricity.
+- Bars joined with plates (ribs, beams under a slab): the diagrams follow the equilibrium of the bar, without the former teeth.
+
+**Reinforcement**
+
+- **Bars and stirrups on a part of a beam** are shown with two clicks on the view and corrected by dragging or by typing the dimensions;
+  the program can also propose the stirrups. The areas of own bars in plates can be changed in the same way.
+- The design of plates is calculated again **only when you click the button**, so it does not interrupt the work.
+- Three recommendations of PN-EN 1992-1-1 on detailing (9.2.2(8), 9.2.3(3), 9.5.3(4)) can be switched off; the report says so.
+
+**Modelling:** lining up with the points of the model while drawing, the Tab key between the fields, buttons for the visibility of the
+parts of the model beside the command line, only the quantities that exist for the calculation in the lists.
+
+**Corrected**
+
+- A support given to a bar on the edge of a plate stayed on the plate after the bar had been deleted. Check the supports of models in
+  which you deleted such bars.
+- “Largest displacement” in the panel of the results was the largest of the components ux, uy, uz, not the resultant displacement.
+- An unexpected error is now written to the console and to the file `errors.log` in the settings folder – please attach it to a report.
+
+## New in 0.4.0
 
 **New add-ons of the calculations** (menu **Add-ons** of the calculation window):
 
@@ -57,7 +88,7 @@ adds exactly the clicked case.
 > concrete bars, fire of steel and of concrete bars, and the vibrations of floors are **not** checked.
 
 > [!IMPORTANT]
-> Projects with calculations saved in 0.4.0 may not open correctly in older versions of the program.
+> Projects with calculations saved in 0.5.0 may not open correctly in older versions of the program.
 
 > [!NOTE]
 > **Updating:** from 0.2.3 use **About → Check for updates → Install**; from older versions download the package
@@ -89,9 +120,9 @@ clause of the code), crashes, unclear behaviour and awkward English wording are 
 
 | System | File |
 |---|---|
-| Windows 10 / 11 | `KAYENN-0.4.0-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
-| macOS 12+ | `KAYENN-0.4.0-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
-| Linux | `kayenn_0.4.0_amd64.deb` or `KAYENN-0.4.0-linux-x86_64.tar.gz` |
+| Windows 10 / 11 | `KAYENN-0.5.0-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
+| macOS 12+ | `KAYENN-0.5.0-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
+| Linux | `kayenn_0.5.0_amd64.deb` or `KAYENN-0.5.0-linux-x86_64.tar.gz` |
 
 The program is not digitally signed yet – on the first start the system may warn about an unknown publisher
 (Windows: “More info” → “Run anyway”; macOS: right click → “Open”).

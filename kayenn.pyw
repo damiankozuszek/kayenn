@@ -35,7 +35,7 @@ import time
 import kayenn_combos
 import kayenn_mats
 
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.5.0"
 # program resources folder (fonts, icons, material database) – also inside the PyInstaller bundle (sys._MEIPASS)
 BASE_DIR = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
 FROZEN = bool(getattr(sys, "frozen", False))
@@ -4319,7 +4319,7 @@ try:
                                QPalette, QPainterPath, QPen, QPixmap, QPolygonF, QTransform)
     from PySide6.QtWidgets import (QAbstractItemView, QApplication, QAbstractButton, QCheckBox, QComboBox, QCompleter, QDialog, QFrame,
                                    QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QProgressBar,
-                                   QMessageBox, QMenu, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QTabWidget, QTextBrowser,
+                                   QMessageBox, QMenu, QPushButton, QRadioButton, QScrollArea, QSizePolicy, QStackedWidget, QTabWidget, QTextBrowser,
                                    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget, QFileDialog, QDialogButtonBox, QStyle, QStyledItemDelegate,
                                    QStyleOptionViewItem,
                                    QTableWidget, QToolTip)
@@ -12543,13 +12543,59 @@ def fem_band_rgb(t):
 
 FEM_SHADES = {1: ((250, 249, 246), (252, 205, 180), (250, 145, 105), (222, 60, 45), (135, 8, 22)),      # zero → the largest value above it
               -1: ((250, 249, 246), (190, 215, 238), (105, 170, 214), (32, 110, 180), (8, 45, 105))}   # zero → the largest value below it
-FEM_COLOURS = {"kind": None}              # the kind of the scale of the maps: "shades" | "rainbow" (settings.json – fem_colours)
+# the colours of the maps (settings.json; Opcje, Widok → Kolory map): the kind of the scale – "shades" | "rainbow" (fem_colours); do the
+# colours and the values follow the animation (fem_colours_grow)
+FEM_COLOURS = {"kind": None, "grow": None}
+FEM_COLOUR_KINDS = (("shades", "Od bieli – odcienie koloru, biel to zero"), ("rainbow", "Tęcza – od niebieskiego do czerwonego"))
+FEM_COLOUR_GROW = "Kolory i wartości zmieniają się razem z animacją"
 
 
 def fem_colours():
     if FEM_COLOURS["kind"] is None:
         FEM_COLOURS["kind"] = "rainbow" if settings_get("fem_colours") == "rainbow" else "shades"
     return FEM_COLOURS["kind"]
+
+
+def fem_colours_grow():
+    if FEM_COLOURS["grow"] is None:
+        FEM_COLOURS["grow"] = settings_get("fem_colours_grow") is not False
+    return FEM_COLOURS["grow"]
+
+
+def fem_set_colours(app, kind=None, grow=None, echo=True):
+    """The colours of the maps in all the windows of calculations, kept in the settings (kind, grow – see FEM_COLOURS; None – unchanged)."""
+    if kind is not None:
+        FEM_COLOURS["kind"] = kind
+        settings_set("fem_colours", kind)
+    if grow is not None:
+        FEM_COLOURS["grow"] = bool(grow)
+        settings_set("fem_colours_grow", bool(grow))
+    for w in {id(v): v for w in app.fem_windows for v in (w, *w._windows())}.values():
+        w.redraw()
+    if echo:
+        if kind is not None:
+            app.echo("CALCCOLOURS " + kind.upper())
+        if grow is not None:
+            app.echo("CALCCOLOURS ANIMATE " + ("ON" if grow else "OFF"))
+
+
+def fem_colour_strip(kind, W=300, H=16):
+    """A picture of the scale: from the lowest value to the highest one, zero in the middle."""
+    now = fem_colours()
+    FEM_COLOURS["kind"] = kind
+    try:
+        cols = fem_band_colours(-1.0, 1.0)
+    finally:
+        FEM_COLOURS["kind"] = now
+    pm = QPixmap(W, H)
+    p = QPainter(pm)
+    for i, c in enumerate(cols):
+        a, b = round(i * W / len(cols)), round((i + 1) * W / len(cols))
+        p.fillRect(a, 0, b - a, H, QColor(*c))
+    p.setPen(QColor("#6b7280"))
+    p.drawRect(0, 0, W - 1, H - 1)
+    p.end()
+    return pm
 
 
 def fem_shade(v, lo, hi):
@@ -30032,11 +30078,14 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
         self.act_rel = item(vm, "Płyty – powierzchnia wartości", "CALCRELIEF", lambda on: self.set_relief(on), checkable=True)
         cm = vm.addMenu("Kolory map")
         self.col_acts, grp2 = {}, QActionGroup(self)
-        for k, lab_ in (("shades", "Od bieli – odcienie koloru, biel to zero"), ("rainbow", "Tęcza – od niebieskiego do czerwonego")):
-            a = item(cm, lab_, "CALCCOLOURS", lambda checked=False, k=k: self.set_colours(k), checkable=True)
+        for k, lab_ in FEM_COLOUR_KINDS:
+            a = item(cm, lab_, "CALCCOLOURS", lambda checked=False, k=k: fem_set_colours(self.app, k), checkable=True)
             grp2.addAction(a)
             self.col_acts[k] = a
-        cm.aboutToShow.connect(lambda: self.col_acts[fem_colours()].setChecked(True))
+        cm.addSeparator()
+        self.act_grow = item(cm, FEM_COLOUR_GROW, "CALCCOLOURS", lambda on: fem_set_colours(self.app, grow=on), checkable=True)
+        cm.aboutToShow.connect(self._sync_colours)
+        self._sync_colours()
         self.act_meshv = item(vm, "Siatka elementów", "CALCMESHVIEW", lambda on: self.set_mesh_view(on),
                               checkable=True)
         vm.addSeparator()
@@ -33358,7 +33407,7 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
         """Do the values follow the animation: the maps, the diagrams and their labels go from zero to the result together with the
         deformation? (Not the fields of heat and water: they are not zero without the load.)"""
         r = self.current_result()
-        return (self.animating and self.mode == "results" and r is not None and FEM_QUANT[self.quant][2] != "field"
+        return (self.animating and fem_colours_grow() and self.mode == "results" and r is not None and FEM_QUANT[self.quant][2] != "field"
                 and self.deform_factor(r) > 0)
 
     def _in_steps(self):
@@ -34416,14 +34465,12 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
             return (lo, hi) if hi > lo else (hi, lo)
         return vmin, vmax
 
-    def set_colours(self, kind, echo=True):
-        """Kolory map: "shades" – shades from white at zero, "rainbow" – blue to red; in all the windows, kept in the settings."""
-        FEM_COLOURS["kind"] = kind
-        settings_set("fem_colours", kind)
-        for w in {id(w): w for w in [self, *self._windows(), *self.app.fem_windows]}.values():
-            w.redraw()
-        if echo:
-            self.echo("CALCCOLOURS " + kind.upper())
+    def _sync_colours(self):
+        """The check marks of Widok → Kolory map."""
+        for a, on in ((self.col_acts[fem_colours()], True), (self.act_grow, fem_colours_grow())):
+            a.blockSignals(True)
+            a.setChecked(on)
+            a.blockSignals(False)
 
     def set_cscale(self, mode, lo=None, hi=None, echo=True):
         """The colour scale: "full" or "own" with lo, hi (None – the min / max) – the sliders beside the legend."""
@@ -39338,7 +39385,7 @@ class OptionsDialog(QDialog):
         super().__init__(parent)
         self.app = app
         self.setWindowTitle("Opcje")
-        self.resize(560, 380)
+        self.resize(600, 500)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(16, 14, 16, 14)
         lay.setSpacing(8)
@@ -39376,6 +39423,24 @@ class OptionsDialog(QDialog):
         self.r_status.setObjectName("muted")
         self.r_status.setWordWrap(True)
         lay.addWidget(self.r_status)
+        t4 = QLabel("Mapy wyników obliczeń")
+        t4.setObjectName("cardTitle")
+        lay.addWidget(t4)
+        self.rb_col = {}
+        for k, lab in FEM_COLOUR_KINDS:
+            row = QHBoxLayout()
+            rb = self.rb_col[k] = QRadioButton(lab)
+            rb.setChecked(fem_colours() == k)
+            rb.clicked.connect(lambda checked=False, k=k: fem_set_colours(self.app, k))
+            strip = QLabel()
+            strip.setPixmap(fem_colour_strip(k, 200))
+            row.addWidget(rb, 1)
+            row.addWidget(strip)
+            lay.addLayout(row)
+        self.ck_grow = QCheckBox(FEM_COLOUR_GROW)
+        self.ck_grow.setChecked(fem_colours_grow())
+        self.ck_grow.toggled.connect(lambda on: fem_set_colours(self.app, grow=on))
+        lay.addWidget(self.ck_grow)
         lay.addStretch(1)
         hb = QHBoxLayout()
         hb.addStretch(1)
@@ -42228,16 +42293,18 @@ def _c_calcscale(app, a):
     return f"{'min' if vals[0] is None else fem_fmt(vals[0])} … {'max' if vals[1] is None else fem_fmt(vals[1])}"
 
 
-@command("CALCCOLOURS", "SHADES|RAINBOW", "Kolory map wyników we wszystkich oknach obliczeń: SHADES – od bieli (zero) do pełnego koloru, czerwony dla wartości "
-         "dodatnich, niebieski dla ujemnych; RAINBOW – tęcza od niebieskiego (min) do czerwonego (max).", group="Obliczenia",
-         params=(("SHADES albo RAINBOW:", True, "one"),))
+@command("CALCCOLOURS", "SHADES|RAINBOW | ANIMATE ON|OFF", "Kolory map wyników we wszystkich oknach obliczeń: SHADES – od bieli (zero) do pełnego koloru, czerwony dla wartości "
+         "dodatnich, niebieski dla ujemnych; RAINBOW – tęcza od niebieskiego (min) do czerwonego (max); ANIMATE – czy kolory i wartości zmieniają się "
+         "razem z animacją.", group="Obliczenia", params=(("SHADES, RAINBOW albo ANIMATE ON|OFF:", True, "all"),))
 def _c_calccolours(app, a):
-    w = _fem_win(app)
-    k = cmd_name(a[0]) if len(a) == 1 else ""
-    if k not in ("SHADES", "RAINBOW"):
-        raise CmdError("SHADES albo RAINBOW.")
-    w.set_colours(k.lower(), echo=False)
-    return k
+    k = [cmd_name(x) for x in a]
+    if len(k) == 1 and k[0] in ("SHADES", "RAINBOW"):
+        fem_set_colours(app, k[0].lower(), echo=False)
+    elif len(k) == 2 and k[0] == "ANIMATE" and k[1] in ("ON", "OFF"):
+        fem_set_colours(app, grow=k[1] == "ON", echo=False)
+    else:
+        raise CmdError("SHADES, RAINBOW albo ANIMATE ON|OFF.")
+    return " ".join(k)
 
 
 @command("CALCRELOAD", "", "Wczytuje ponownie rysunek obliczeń (ten sam plik po zmianach w AutoCADzie – elementy "

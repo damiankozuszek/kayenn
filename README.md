@@ -71,7 +71,8 @@ loads, and a printout of all of them.
 
 ### Results
 
-- Maps, deformed shapes and animations on the 3D model, sections through solids, diagrams along bars, readings at a point.
+- Maps, deformed shapes and animations on the 3D model, sections through plates and solids with the results in their plane, diagrams along bars, readings at a point.
+- Several windows of one calculation, each with its own quantity, combination and view.
 - Ten example projects are in [`przyklady/`](przyklady/) – open one and press *Calculate*.
 
 ## Loads
