@@ -939,6 +939,8 @@ class Shares:
                 f = 1.0 if q is None or n not in q else float(q[n][on].sum())
                 if f:
                     out.add_force(n, np.asarray(v) * f)
+                    if (src, n) in lc.points:
+                        out.points[src, n] = lc.points[src, n] * f
         return out
 
 

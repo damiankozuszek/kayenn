@@ -158,6 +158,13 @@ class LoadCase:
         self.src = None                              # the element whose load is being given
         self.of = {}                                 # element → {node: its forces} (the stages of construction)
         self.part = False                            # a part of a case – an arrangement of an imposed load (kayenn_pattern)
+        self.points = {}                             # (the element, the node) → its concentrated force (they are in nodal, too)
+
+    def add_point(self, node, F):
+        """A concentrated force (add_force – also the nodal forces of loads on lines and areas)."""
+        v = self.points.setdefault((self.src, int(node)), np.zeros(6))
+        v[:len(F)] += F
+        self.add_force(node, F)
 
     def add_force(self, node, F):
         for d in (self.nodal, self.of.setdefault(self.src, {})):
@@ -165,10 +172,21 @@ class LoadCase:
             v[:len(F)] += F
 
 
-def bar_forces(f, q, s):
-    """FeModel.beam_forces of many results at once: f – their end forces (n×12), q – the loads (n×3), s [m] – one place or one per row: {force: n values}."""
+def bar_forces(f, q, s, t=None, L=None):
+    """FeModel.beam_forces of many results at once: f – their end forces (n×12), q – the loads (n×3), s [m] – one place or one per row: {force: n values}.
+    t – the line loads from the plate (n×12, FeModel.line_loads) of bars of the lengths L."""
     c = -f[:, :3] - q * np.reshape(s, (-1, 1))
-    return dict(N=c[:, 0], Vy=-c[:, 1], Vz=-c[:, 2], T=-f[:, 3], My=f[:, 4] + s * f[:, 2] + s * s * q[:, 2] / 2, Mz=-f[:, 5] + s * f[:, 1] + s * s * q[:, 1] / 2)
+    out = dict(N=c[:, 0], Vy=-c[:, 1], Vz=-c[:, 2], T=-f[:, 3], My=f[:, 4] + s * f[:, 2] + s * s * q[:, 2] / 2, Mz=-f[:, 5] + s * f[:, 1] + s * s * q[:, 1] / 2)
+    if t is None:
+        return out
+    # what the line load t1 → t2 changes against its nodal forces: a force – zero on the mean of the element, the moment of a force across the
+    # bar – zero at both ends (the solution of the mesh is exact there)
+    a, b, s, L = t[:, :6], t[:, 6:], np.reshape(s, (-1, 1)), np.reshape(L, (-1, 1))
+    g = L * (2 * a + b) / 6 - a * s - (b - a) * s * s / (2 * L)
+    h = L * (2 * a + b) / 6 * s - a * s * s / 2 - (b - a) * s ** 3 / (6 * L)
+    for k, v in (("N", g[:, 0]), ("Vy", -g[:, 1]), ("Vz", -g[:, 2]), ("T", g[:, 3]), ("My", -g[:, 4] - h[:, 2]), ("Mz", g[:, 5] - h[:, 1])):
+        out[k] = out[k] + v
+    return out
 
 
 def cable_forces(N):
@@ -395,6 +413,9 @@ class FeModel:
                     keys.append(k)
                     jobs.append((c["name"], self._sum_loads(dict(k))))
             got = self._solve_jobs(m, jobs, self._one(), progress, nc)
+            for r, k in zip(got, [((n, 1.0),) for n, _ in jobs[:nc]] + keys):
+                if r is not None:
+                    r.mix = {n: f * float(getattr(r, "lam", None) or 1.0) for n, f in k}
             self.results = got[:nc]
             self._combos = {k: r for k, r in zip(keys, got[nc:]) if r is not None}
             return self.results
@@ -413,6 +434,7 @@ class FeModel:
                 r.shell = r.shell - w[2]
                 r.solid = None if r.solid is None else r.solid - w[3]
             r.beam_q = self._bar_q(L[2])
+            r.mix = {case.name: 1.0}
             if not np.abs(r.U[:, :3]).max() <= 1e3 * max(np.ptp(self.X, axis=0).max(), 1e-3):
                 raise FemError(VARIABLE)             # a singular matrix that could still be factorised
             out.append(r)
@@ -853,11 +875,114 @@ class FeModel:
         (My, Mz positive – tension at the −z / −y fibres; dM/ds = V)."""
         f = r.beam_end[bi]
         q = r.beam_q[bi]
-        cut = -f[:3] - q * s
         if self.beams[bi]["p"].get("work") == "cięgno":
-            return cable_forces(cut[0])
-        m = -f[3:6] - np.array([0.0, s * f[2] + s * s * q[2] / 2, -s * f[1] - s * s * q[1] / 2])
-        return dict(N=cut[0], Vy=-cut[1], Vz=-cut[2], T=m[0], My=-m[1], Mz=m[2])
+            return cable_forces(-f[0] - q[0] * s)
+        t = self.line_loads(r)
+        n = np.size(s)
+        many = lambda v: np.broadcast_to(v, (n, len(v)))
+        out = bar_forces(many(f), many(q[:3]), np.reshape(s, -1), None if t is None else many(t[bi]), self.beams[bi]["L"])
+        return {k: np.broadcast_to(v, n).reshape(np.shape(s)) if np.ndim(s) else float(v[0]) for k, v in out.items()}
+
+    # --- bars joined with plates: what the plate gives them, as a load along the bar
+    # In the mesh a plate acts on a bar only at the nodes, so N, V, T and the moments jump there (the eccentricity, the twisting of the plate).
+    # In the structure they are joined along the whole length: the line load t (force and moment per metre, linear between the nodes) is found
+    # whose nodal forces are exactly those of the mesh – ∫ Nᵢ t ds = Dᵢ – and the forces of the bar follow from its equilibrium under t. The
+    # resultants stay those of the solution; no averaging. Jumps stay where something concentrated acts: a point support, a force, another bar.
+    def _tie_plan(self):
+        """The chains of the bars in the edges of plates (or on a line of supports): (the bars n×2 rows of unknowns, the nodes of the
+        unknowns …) – once for a model."""
+        got = getattr(self, "_fact_ties", None)
+        if got is not None and got[0] == (len(self.beams), len(self.shells)):
+            return got[1]
+        nn = len(self.X)
+        edge = set()
+        for s in self.shells:
+            n = s["n"]
+            edge |= {(min(a, b), max(a, b)) for a, b in zip(n, n[1:] + n[:1])}
+        held = np.zeros((nn, 6), bool)
+        for n, f in self.fix.items():
+            held[n] |= np.array(f, bool)
+        for n, v in self.spring.items():
+            held[n] |= np.asarray(v, float) != 0
+        any_ = held.any(axis=1)
+        plan = None
+        ends = {}                                        # node → [(bar, end, its direction away from the node)]
+        for bi, b in enumerate(self.beams):
+            i, j = b["n"]
+            p = b["p"]
+            if p.get("work", "pręt") != "pręt" or p.get("limits") or p.get("plast") or not ((min(i, j), max(i, j)) in edge or any_[i] and any_[j]):
+                continue
+            d = (self.X[j] - self.X[i]) / b["L"]
+            for e, n, u in ((0, i, d), (1, j, -d)):
+                if np.all(np.asarray(self.rel.get(bi, np.full(12, -1.0)))[6 * e:6 * e + 6] < 0):     # (a hinge – the end as in the mesh)
+                    ends.setdefault(n, []).append((bi, e, u))
+        if ends and not self.large:
+            un = np.full((len(self.beams), 2), -1)       # the unknown of every end; both ends of a chain through a node – one
+            at, share, line = [], [], []
+            for n, L in ends.items():
+                left, tot = list(L), sum(self.beams[x[0]]["L"] for x in L)
+                while left:
+                    a = left.pop(0)
+                    b = min(left, key=lambda x: float(x[2] @ a[2]), default=None)
+                    if b is not None and float(b[2] @ a[2]) < -0.94:             # straight on, or a segment of a curve (up to 20°)
+                        left.remove(b)
+                    else:
+                        b = None
+                    for x in (a, b) if b else (a,):
+                        un[x[0], x[1]] = len(at)
+                    far = [self.beams[x[0]]["n"][1 - x[1]] for x in ((a, b) if b else ())]
+                    at.append(n)
+                    share.append(sum(self.beams[x[0]]["L"] for x in ((a, b) if b else (a,))) / tot)
+                    line.append(bool(far) and all((held[f] == held[n]).all() for f in far))
+            k = np.nonzero((un >= 0).any(axis=1))[0]
+            m = len(at)                                  # (an end not taking part – an unknown of its own with no load)
+            for a, b in zip(*np.nonzero(un[k] < 0)):
+                un[k[a], b] = m
+                m += 1
+            from scipy.sparse import coo_matrix
+            from scipy.sparse.linalg import splu
+            Lk = np.array([self.beams[b]["L"] for b in k])
+            i, j = un[k].T
+            M = coo_matrix((np.concatenate((Lk / 3, Lk / 3, Lk / 6, Lk / 6)), (np.concatenate((i, j, i, j)), np.concatenate((i, j, j, i)))), (m, m)).tocsc()
+            points = {n for c in self.cases for _, n in getattr(c, "points", ())}
+            plan = dict(bars=k, un=un[k], at=np.array(at), share=np.array(share), M=splu(M), m=m, line=np.array(line), n=np.array([b["n"] for b in self.beams]),
+                        R=np.array([b["R"] for b in self.beams]), e=np.array([b["e"] for b in self.beams], float), L=np.array([b["L"] for b in self.beams]),
+                        pt=np.isin(np.arange(nn), list(points)))
+        self._fact_ties = ((len(self.beams), len(self.shells)), plan)
+        return plan
+
+    def line_loads(self, r):
+        """The line loads on the bars from the plates (local axes): nb×12 – force and moment per metre at both ends; None – none in the model."""
+        t = getattr(r, "beam_t", None)
+        if t is not None:
+            return t if len(t) else None
+        p = self._tie_plan() if len(r.U) == len(self.X) and getattr(r, "F", None) is not None else None
+        if p is None:
+            r.beam_t = np.zeros((0, 12))
+            return None
+        nn = len(self.X)
+        D = np.zeros((nn, 6))                            # what the bars take at the nodes (global, about the node)
+        for a in (0, 1):
+            f = np.einsum("nki,nk->ni", p["R"], r.beam_end[:, 6 * a:6 * a + 3])
+            g = np.einsum("nki,nk->ni", p["R"], r.beam_end[:, 6 * a + 3:6 * a + 6]) + np.cross(p["e"], f)
+            np.add.at(D, p["n"][:, a], np.hstack((f, g)))
+        mix = getattr(r, "mix", None)
+        P = np.zeros((nn, 6)) if mix is not None else np.where(p["pt"][:, None], r.F, 0.0)      # the concentrated forces (the factors of the cases not known – the whole load of such a node)
+        for c in self.cases if mix else ():
+            for (_, n), v in getattr(c, "points", {}).items():
+                P[n] += mix.get(c.name, 0.0) * v
+        at = p["at"]
+        rhs = np.zeros((p["m"], 6))
+        rhs[:len(at)] = (D[at] - P[at] - np.where(p["line"][:, None], 0.0, r.R[at])) * p["share"][:, None]
+        t = p["M"].solve(rhs)
+        out = np.zeros((len(self.beams), 12))
+        k = p["bars"]
+        for a in (0, 1):
+            v = t[p["un"][:, a]]
+            out[k, 6 * a:6 * a + 3] = np.einsum("nik,nk->ni", p["R"][k], v[:, :3])
+            out[k, 6 * a + 3:6 * a + 6] = np.einsum("nik,nk->ni", p["R"][k], v[:, 3:] - np.cross(p["e"][k], v[:, :3]))
+        r.beam_t = out
+        return out
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -3156,7 +3281,7 @@ def build_fe(spec, md):
             lc.src = layer.partition(":")[2].partition("/")[0]
             for n in ln["points"]:                   # (a separate point at a bar – the bar is loaded)
                 k = to_bar(layer, n)
-                lc.add_force(k if k != n or n not in fe.own else fe.own[n][0][0], v)
+                lc.add_point(k if k != n or n not in fe.own else fe.own[n][0][0], v)
             for pairs, w in ln["lines"]:
                 bis = [beam_pairs.get(pq) for pq in pairs]
                 if all(bi is not None for bi in bis):
@@ -3347,7 +3472,7 @@ def _part_load(x, md, fe, lc, on_layer):
     if kind == "force":
         for n in (md.layer_nodes.get(x["layer"]) or {}).get("points", ())[:1]:
             bi = next((fe.seg_beam[s] for s in on_layer.get(x.get("on"), ()) if n in md.beams[s][:2]), None)
-            lc.add_force(fe.bar_node(bi, n), v)
+            lc.add_point(fe.bar_node(bi, n), v)
         return
     shells = on_layer.get(x["on"], [])
     if not shells:
@@ -3480,6 +3605,7 @@ def combine(fe, results, name, factors):
         if out is None:
             out = Results(name, r.U * f, r.R * f)
             out.F = r.F * f
+            whole = all(getattr(x, "mix", None) is not None for x in results)
             out.beam_end = r.beam_end * f
             out.beam_q = r.beam_q * f
             out.shell = r.shell * f
@@ -3493,6 +3619,13 @@ def combine(fe, results, name, factors):
         out.shell = out.shell + r.shell * f
         if r.solid is not None:
             out.solid = out.solid + r.solid * f
+    if out is not None:
+        out.mix = None
+        if whole:
+            out.mix = {}
+            for r in results:
+                for n, v in r.mix.items():
+                    out.mix[n] = out.mix.get(n, 0.0) + float(factors.get(r.name, 0.0) or 0.0) * v
     if out is None:
         r = results[0]
         out = Results(name, r.U * 0, r.R * 0)

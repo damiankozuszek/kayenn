@@ -717,10 +717,30 @@ def bounded(m, refs):
             all(_spot(q) in at for q, _ in edges(m["els"][i]))] if at else []
 
 
+def _segments(m, els, roles):
+    """[(reference, both ends)] of the straight edges of the elements with one of the functions."""
+    out = []
+    for i in els:
+        e = m["els"][i]
+        if e.get("role") in roles and e["g"] != "point":
+            ed = edges(e)
+            out += [(i if e["g"] == "line" and len(ed) == 1 else f"{i}/e{n}", q) for n, (q, _) in enumerate(ed, 1) if len(q) == 2]
+    return out
+
+
 def remove(m, which, remember=True):
     """Elements removed with everything assigned to them; an assignment on a point or an edge shared with an element that
-    stays – moved to it. remember – the entities of the drawing do not come back when it is read again."""
+    stays – moved to it, but a support given to elements ("own" – their functions) goes with the last of them there.
+    remember – the entities of the drawing do not come back when it is read again. Returns the places whose supports stay."""
     which = {i for i in which if i in m["els"]}
+    here = places(dict(m, els={i: m["els"][i] for i in which}))
+    sups = {r: p for r, p in ((r, _place(m, r)) for r in m["sup"]) if p in here}
+    lines, tol = [], _tol(m)                             # the supports of edges given to elements that lie on them (whole or their parts)
+    inside = lambda q, a, b: all(_on_seg(c, a, b, tol) for c in q)
+    for r, v in m["sup"].items():
+        q = ref_geo(m, r)
+        if v.get("own") and q and q[0] == "line" and len(q[1]) == 2 and any(inside(z, *q[1]) for _, z in _segments(m, which, v["own"])):
+            lines.append((r, q[1]))
     used = {r for k in _marks(m) for r in m[k]} | {x["on"] for x in m["loads"]}
     lost = {r: _place(m, r) for r in used if parse_ref(r)[0] in which}
     for i in which:
@@ -730,6 +750,23 @@ def remove(m, which, remember=True):
             m.setdefault("skip", []).extend(key)
     for e in m["els"].values():
         _clad_bars(e, lambda b: [] if b in which else [b])
+    for r, q in lines:
+        v = m["sup"][r]
+        rest = [(n, z) for n, z in _segments(m, ids(m), v["own"]) if inside(z, *q)]
+        if any(_spot(z) == _spot(q) for _, z in rest):
+            continue
+        m["sup"].pop(r)                                  # (only under those that stay)
+        for n, _ in rest:
+            m["sup"].setdefault(n, json.loads(json.dumps(v)))
+        _stage_refs(m, sup=lambda x: [n for n, _ in rest] if x == r else [x])
+    left = {}                                            # {a function: the places of the elements that stay}
+    for r, p in sups.items():
+        own = m["sup"].get(r, {}).get("own")
+        for role in own or ():
+            if role not in left:
+                left[role] = places(dict(m, els={i: e for i, e in m["els"].items() if e.get("role") == role}))
+        if own and not any(p in left[role] for role in own):
+            m["sup"].pop(r)
     if any(v is not None for v in lost.values()):
         at = places(m)
         to = {r: at[v] for r, v in lost.items() if v in at}
@@ -741,6 +778,8 @@ def remove(m, which, remember=True):
             x["on"] = to.get(x["on"], x["on"])
         _stage_refs(m, sup=lambda r: [to.get(r, r)])
     clean(m)
+    there = {_place(m, r) for r in m["sup"]}
+    return [p for p in sups.values() if p in there]
 
 
 def clean(m):

@@ -17,14 +17,15 @@ from kayenn_rc import CEMENTS, DIAMETERS, ES, bar_area, clear_spacing, combinati
 
 KINDS = ("belka", "słup")
 DEFAULTS = dict(kind=None, fyk=500.0, c=30.0, fb=20.0, ft=16.0, fs=8.0, legs=2.0, legsy=2.0, w=0.3, cot=2.0, torsion=True, cmin=True,
+                legd=True, tors=True, ends=True,         # recommendations of detailing that can be left out: 9.2.2(8), 9.2.3(3), 9.5.3(4)
                 bety=1.0, betz=1.0, swayy=False, swayz=False, rh=50.0, t0=28.0, cem="N", phi=None, ecs=None, dg=16.0, limit=250.0)
 STIRRUPS = (6, 8, 10, 12, 14, 16)
 # number: (the least, the largest value), the message
 LIMITS = dict(fyk=(400, 600, "granica plastyczności stali – od 400 do 600 MPa (PN-EN 1992-1-1, 3.2.2(3)P)"),
               c=(5, 150, "otulina strzemion – od 5 do 150 mm"),
               fb=(6, 40, "średnica prętów podłużnych – od 6 do 40 mm"), ft=(6, 40, "średnica prętów podłużnych – od 6 do 40 mm"),
-              fs=(6, 20, "średnica strzemion – od 6 do 20 mm"), legs=(2, 12, "liczba ramion strzemion – od 2 do 12"),
-              legsy=(2, 12, "liczba ramion strzemion – od 2 do 12"), w=(0.05, 0.4, "szerokość rysy – od 0,05 do 0,4 mm"),
+              fs=(6, 20, "średnica strzemion – od 6 do 20 mm"), legs=(2, 40, "liczba ramion strzemion – od 2 do 40"),
+              legsy=(2, 40, "liczba ramion strzemion – od 2 do 40"), w=(0.05, 0.4, "szerokość rysy – od 0,05 do 0,4 mm"),
               cot=(1, 2, "cot θ – od 1 do 2 (załącznik krajowy do 6.2.3(2))"),
               bety=(0.5, 20, "współczynnik długości wyboczeniowej – od 0,5 do 20"), betz=(0.5, 20, "współczynnik długości wyboczeniowej – od 0,5 do 20"),
               rh=(20, 100, "wilgotność względna – od 20 do 100 %"), t0=(1, 10000, "wiek betonu przy obciążeniu – od 1 dnia"),
@@ -60,7 +61,7 @@ def check_param(key, v):
         ok = v is None or v in KINDS
     elif key == "cem":
         ok = v in CEMENTS
-    elif key in ("torsion", "cmin", "swayy", "swayz"):
+    elif key in ("torsion", "cmin", "swayy", "swayz", "legd", "tors", "ends"):
         return bool(v)
     else:
         if v is None and key in ("phi", "ecs"):
@@ -328,8 +329,17 @@ class Study:
 
     def station_forces(self, r):
         """N, Vy, Vz, T, My, Mz [kN, kNm] of a result at the stations, in the axes of the members."""
-        f = K.bar_forces(r.beam_end[self.bar], r.beam_q[self.bar][:, :3], self.s)
+        t = self.fe.line_loads(r)
+        f = K.bar_forces(r.beam_end[self.bar], r.beam_q[self.bar][:, :3], self.s, None if t is None else t[self.bar], np.array([b["L"] for b in self.fe.beams])[self.bar])
         return np.column_stack([f[k] for k in ("N", "Vy", "Vz", "T", "My", "Mz")]) * self.sg
+
+    @staticmethod
+    def least_legs(d, a):
+        """The legs across the width of a beam needed for their distance: at most 0.75 d and 600 mm (9.2.2(8)); a – the axis of the bottom bars.
+        Two when the user does not require it."""
+        if not d["p"]["legd"]:
+            return 2
+        return max(math.ceil((d["b"] - (2 * d["p"]["c"] + d["p"]["fs"]) / 1000) / min(0.75 * (d["h"] - a), 0.6) - 1e-6) + 1, 2)
 
     # --- the rows for Rust
     def rows(self, fb=None, ft=None, nb=None, nt=None):
@@ -349,7 +359,8 @@ class Study:
                 a, self.layers[j] = [g[0] for g in got], [g[1] for g in got]
             side = (p["c"] + p["fs"] + (f[0] if ring else max(f)) / 2) / 1000
             l0 = [p["bety"] * q["L"], p["betz"] * q["L"]] if col else [0.0, 0.0]
-            out[j] = (col, d["circ"], d["b"], d["h"], *a, side, f[0] / 1000, f[1] / 1000, p["legs"], 2 if d["circ"] else p["legsy"], d["fck"] * 1000,
+            legs = p["legs"] if ring else max(p["legs"], self.least_legs(d, a[0]))
+            out[j] = (col, d["circ"], d["b"], d["h"], *a, side, f[0] / 1000, f[1] / 1000, legs, 2 if d["circ"] else p["legsy"], d["fck"] * 1000,
                       d["fctm"] * 1000, d["Ecm"] * 1000, d["creep"], p["fyk"] * 1000, ES, p["w"] / 1000, p["cot"], *l0,
                       p["swayy"] or p["bety"] > 1, p["swayz"] or p["betz"] > 1,      # (l0 > l – only where the ends move, 5.8.3.2)
                       p["torsion"], p["cmin"], q["at"].start, q["at"].stop, d["ecs"])
@@ -481,17 +492,36 @@ class Study:
                 else:
                     self.eff[at], self.num[at], self.fi[at] = own[0][at], own[1][at], own[2][at]
         # the stirrups
-        Sz, Sy, S = np.zeros(n), np.zeros(n), np.full(n, np.inf)
+        Sz, Sy, S, one, most = np.zeros(n), np.zeros(n), np.full(n, np.inf), np.zeros(n), np.zeros(n)
         for b in stirrups:
             c, q = self.covered(b), 1000.0 / b["s"] * bar_area(b["fi"])
             Sz[c] += q * b["legs"]
             Sy[c] += q * (b.get("legsy") or 2)
             S[c] = np.minimum(S[c], b["s"] / 1000)
-        self.stir = dict(az=Sz, ay=Sy, s=S)
+            one[c] += q
+            most[c] = np.maximum(most[c], b["legs"])
+        self.stir = dict(az=Sz, ay=Sy, s=S, legs=most)
         self.smax = self._smax()
         self.sreq = self._sreq()
         has = Sz > 0
-        self.sshort = has & ((Sz < self.des["az"] * 0.998) | (Sy < self.des["ay"] * 0.998) | (S > self.smax * 1.002))
+        # what these stirrups need: only the legs at the perimeter carry the torsion, so with more legs the whole area grows
+        az, ay = self.des["az"].copy(), self.des["ay"].copy()
+        if has.any() and (self.des["al"][has] > 0).any():
+            legs = np.round(np.column_stack([Sz, Sy]) / np.maximum(one, 1e-12)[:, None], 3)
+            now = self.des["mem"][self.el][:, 9:11]
+            for L in np.unique(legs[has & (np.abs(legs - now) > 1e-6).any(axis=1)], axis=0):
+                mem = self.des["mem"].copy()
+                mem[:, 9:11] = L
+                r, c = self._call("rc_bar_design", mem, *self._loads()), has & (legs == L).all(axis=1)
+                az[c], ay[c] = r[c, 6], r[c, 7]
+        self.stir.update(naz=az, nay=ay, far=np.zeros(n, bool))
+        for j, q in enumerate(self.mem):                 # the legs too far from each other (9.2.2(8))
+            if q["kind"] == "belka" and not self.bd[q["id"]]["circ"]:
+                at = q["at"]
+                self.stir["far"][at] = has[at] & (most[at] < self.least_legs(self.bd[q["id"]], self.des["mem"][j, 4]))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            self.stir["use"] = np.where(has, np.maximum(np.maximum(az / Sz, ay / Sy), S / self.smax), 0.0)
+        self.sshort = has & (self.stir["use"] > 1.002)
         self.defl = {}
 
     def total(self, j, n):
@@ -510,19 +540,18 @@ class Study:
                 lim = min(20 * float(self.fi[at].min()), low, 0.4)
                 u = self.u[at] - q["a"]
                 big = max(d["b"], d["h"])
-                s = np.minimum(s, np.where((u < big + 1e-6) | (u > q["L"] - big - 1e-6), 0.6 * lim, lim))
-            if d["p"]["torsion"]:
+                s = np.minimum(s, np.where((u < big + 1e-6) | (u > q["L"] - big - 1e-6), 0.6 * lim if d["p"]["ends"] else lim, lim))
+            if d["p"]["torsion"] and d["p"]["tors"]:
                 s = np.where(self.des["al"][at] > 0, np.minimum(s, min(d["u"] / 8, low)), s)
             out[at] = s
         return out
 
-    def _sreq(self):
-        """The spacing of the stirrups φ of the parameters that is needed [m] (not rounded)."""
-        p = [self.bd[q["id"]]["p"] for q in self.mem]
-        g = lambda k: np.array([x[k] for x in p])[self.el]
-        a = bar_area(g("fs"))
+    def _sreq(self, fi=None):
+        """The spacing of the stirrups φ of the parameters (fi – of these, mm) that is needed [m] (not rounded)."""
+        a = bar_area(np.array([fi or self.bd[q["id"]]["p"]["fs"] for q in self.mem])[self.el])
+        legs = self.des["mem"][self.el]
         with np.errstate(divide="ignore"):
-            s = np.minimum(g("legs") * a / np.maximum(self.des["az"], 1e-12), g("legsy") * a / np.maximum(self.des["ay"], 1e-12))
+            s = np.minimum(legs[:, 9] * a / np.maximum(self.des["az"], 1e-12), legs[:, 10] * a / np.maximum(self.des["ay"], 1e-12))
         return np.minimum(s, self.smax)
 
     # --- the check
@@ -734,10 +763,14 @@ class Study:
         mk = lambda n, a, b: dict(on=[q["id"]], pos=pos, n=int(n), fi=fi, **self._range(q, a, b))
         return [mk(best[1], q["a"], q["a"] + q["L"])] + [mk(n, a, b) for a, b, n in best[2]]
 
-    def _propose_stirrups(self, j):
+    def propose_stirrups(self, ids, fi=None):
+        """Only the stirrups of these bars; fi – their diameter [mm], None – that of the parameters."""
+        return [x for j, q in enumerate(self.mem) if q["id"] in ids for x in self._propose_stirrups(j, fi)]
+
+    def _propose_stirrups(self, j, fi=None):
         q = self.mem[j]
         p, at = self.bd[q["id"]]["p"], q["at"]
-        s = self.sreq[at] * 1000
+        s = (self.sreq if fi is None else self._sreq(fi))[at] * 1000
         step = np.where(s >= 100, np.floor(s / 25 + 1e-6) * 25, np.maximum(np.floor(s / 10 + 1e-6) * 10, 10))
         step = np.minimum(step, 400.0)
         u, z = self.u[at], []
@@ -762,7 +795,7 @@ class Study:
                     z[i:i + 2] = [[z[i][0], z[i + 1][1], z[i][2]]]
                 else:
                     i += 1
-        return [dict(on=[q["id"]], fi=p["fs"], legs=int(p["legs"]), legsy=int(p["legsy"]), s=float(v), **self._range(q, a, b)) for a, b, v in z]
+        return [dict(on=[q["id"]], fi=float(fi or p["fs"]), legs=int(self.des["mem"][j, 9]), legsy=int(self.des["mem"][j, 10]), s=float(v), **self._range(q, a, b)) for a, b, v in z]
 
     # --- the maps
     def values(self, what, side="b", cmb=None):
