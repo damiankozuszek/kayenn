@@ -32,14 +32,16 @@ U_LAT = 0.07           # the wind at the height of the building [cells per time 
 SMAG = 0.08
 Z0_WALL = 0.002        # the roughness of walls and roofs [m]
 LEVELS = (0.35, 1.2)   # the margins of the finer boxes round the building [heights]
+SKIN = (4, 6)          # the margins of the finest box right round the walls [cells of the level before]: across, behind
 
 
 class Grid:
     """The boxes of cells round the triangles T (n, 3, 3; the wind along +x, the ground z = 0); cells – of the finest level per
     height of the building; bare – only bars: the air blows through them, so the cells follow the distances of their planes and a smaller
-    piece of air is enough."""
+    piece of air is enough; skin – one level more, twice finer, only right round the building, its cells about
+    `skin` [m]: the maps of the pressures."""
 
-    def __init__(self, T, cells=16, most=1.6e6, bare=False):
+    def __init__(self, T, cells=16, most=1.6e6, bare=False, skin=0.0):
         lo, hi = T.reshape(-1, 3).min(axis=0), T.reshape(-1, 3).max(axis=0)
         h = float(hi[2])
         B = float(hi[1] - lo[1])
@@ -51,7 +53,7 @@ class Grid:
             s *= 0.6
             ref = min(max(1.8 * ref, h / 5), h)
             self.time = min(max(2 * ref / h, 0.35), 1.0)
-        d = ref / cells
+        d = min(ref / cells, 2 * skin) if skin else ref / cells        # (a tower on a wide base: the cells after the size)
         while True:
             # the top of the building half way between the centres of cells
             d = h / max(round(h / d), 1)
@@ -77,15 +79,22 @@ class Grid:
             n1 = [2 * (b[1] - b[0]) for b in b1]
             b2 = box(o1, D / 2, n1, m, 1.3 * m, m, 1.2 * m)
             self.cells = [math.prod(n), math.prod(n1), 8 * math.prod(b[1] - b[0] for b in b2)]
-            if self.cells[2] + self.cells[1] / 2 + self.cells[0] / 4 <= most:
+            self.boxes = [b1, b2]
+            if skin:
+                o2 = o1 + D / 2 * np.array([b[0] for b in b2])
+                n2 = [2 * (b[1] - b[0]) for b in b2]
+                self.boxes.append(box(o2, d, n2, SKIN[0] * d, SKIN[1] * d, SKIN[0] * d, SKIN[0] * d))
+                self.cells.append(8 * math.prod(b[1] - b[0] for b in self.boxes[2]))
+            if self.cells[2] + self.cells[1] / 2 + self.cells[0] / 4 <= most and self.cells[-1] <= most * 1.5:
                 break
             d *= 1.06
-        self.d, self.D, self.o, self.n, self.boxes = d, D, o, n, [b1, b2]
-        self.per_h = h / d
+        self.close = d                                   # (the gaps of the walls – after the cells without the skin)
+        self.d, self.D, self.o, self.n = d / 2 if skin else d, D, o, n
+        self.per_h = h / self.d
 
     def work(self):
         """The updates of cells in one step of the coarsest level."""
-        return self.cells[0] + 2 * self.cells[1] + 4 * self.cells[2]
+        return sum(2 ** k * c for k, c in enumerate(self.cells))
 
 
 def gust_waves(grid, L, level=0, count=None, seed=7):
@@ -105,7 +114,7 @@ def gust_waves(grid, L, level=0, count=None, seed=7):
     E *= 1.5 / float(step.sum())
     E = E * np.diff(e)
     last = k > k1 / 2
-    if level == len(grid.boxes):
+    if level == 2:
         E[last] += E[last] / E[last].sum() * 1.5 * float(step[fine[1:] > k1].sum() / step.sum())
     d = r.normal(size=(count, 3))
     d /= np.linalg.norm(d, axis=1)[:, None]
@@ -126,7 +135,7 @@ def flow(T, wind, cells=16, most=1.6e6, spin=1.3, time=110.0, tell=None, stop=No
     prof = np.array([float(wind["u"](x)) for x in z]) / uh * U_LAT
     sig = prof * np.array([float(wind["sigma"](x)) for x in z])
     w = [gust_waves(g, wind["L"], k) if waves else np.zeros((0, 7)) for k in range(3)]
-    f = M.WindFlow(g.D, tuple(g.o), g.n, g.boxes, _b(T, np.float64), grow * g.d, _b(prof, np.float32), _b(sig, np.float32),
+    f = M.WindFlow(g.D, tuple(g.o), g.n, g.boxes, _b(T, np.float64), grow * g.close, _b(prof, np.float32), _b(sig, np.float32),
                    [_b(q, np.float32) for q in w], 2e-5, smag, wind["z0"], Z0_WALL,
                    max(int(1.5 * g.h / g.D), 6))
     if rods is not None:
@@ -200,6 +209,7 @@ PEAK = 3.5             # the peak factor of qp (4.8): 1 + 7·Iv = 1 + 2·3.5·Iv
 QUALITY = {"fast": (9, 25.0, 0.9e6), "normal": (13, 40.0, 1.6e6), "fine": (18, 60.0, 4.0e6),   # cells per height, time [h/U], cells
            "ultra": (26, 60.0, 11.0e6)}
 MAP = {"fast": 80, "normal": 120, "fine": 160, "ultra": 240}     # the cells of the maps of the loads along the model
+FINEST = {"fast": 26, "normal": 36, "fine": 56, "ultra": 84}    # the cells of the air at the walls along the model (at least)
 
 
 def turned(P, deg):
@@ -222,7 +232,7 @@ class WindField:
     (referred to the mean velocity pressure at h) on the side of the normal [0] and on the other one [1], closed – the sides that
     look into the closed inside of the building."""
 
-    def __init__(self, surf, deg, wind, quality="normal", step=None, tell=None, stop=None, site=None):
+    def __init__(self, surf, deg, wind, quality="normal", step=None, tell=None, stop=None, site=None, skin=False):
         T = turned(surf.tri, deg)
         T[..., 2] -= surf.ground
         self.h = h = surf.top - surf.ground
@@ -232,7 +242,9 @@ class WindField:
         B = surf.bars
         box = turned(np.vstack([surf.tri.reshape(-1, 3)] + ([B.a, B.b] if B is not None else [])), deg)
         box[:, 2] -= surf.ground
-        g = Grid(box, cells, most, not len(surf.tri))
+        g = Grid(box, cells, most, not len(surf.tri),
+                 surf.size / FINEST[quality] if skin and B is None and len(surf.tri) else 0.0)
+        self.skin = len(g.boxes) > 2
         rods = self.rods = None
         if B is not None:
             i, P, L, s = B.split(g.d)
@@ -242,7 +254,7 @@ class WindField:
                 rods = self.rods = R.Rods(B, i, P, L, lambda v: turned(v, deg), surf.ground, site, g.d)
                 self.piece = (i, P, L, s)
         f = self.flow = flow(T, w, time=time, tell=tell, stop=stop, grid=g, rods=rods)
-        self.step = step or V.cell_size(surf, f.d, self.map)
+        self.step = step or V.cell_size(surf, 0.0 if self.skin else f.d, self.map)      # (read between the cells of the air)
         self.P, self.A, self.W = surf.samples(self.step / 2.5)
         self.N = surf.nrm[self.W]
         self.slow = self.iv * math.sqrt(max(1.0 - f.share, 0.0))
@@ -298,16 +310,20 @@ class WindField:
         Q = turned(self.P, deg)
         Q[:, 2] -= surf.ground
         nq = n[self.W]
-        k = min(8, len(x))
+        k = min(16 if self.skin else 8, len(x))
         for j, sg in enumerate((1.0, -1.0)):
             r, i = tree.query(np.hstack([Q, far * sg * nq]), k=k)
             r, i = r.reshape(len(Q), -1), i.reshape(len(Q), -1)
             w = np.exp(-(r / d) ** 2) + 1e-12
             w *= np.maximum(f.at[i, 4], 1e-6)            # (a gap narrower than a cell: only grazing links – the pressure at its mouth)
-            w /= w.sum(axis=1)[:, None]
+            # only the pressures of this very wall: the other face of a thin building looks the same way as the inside of this one
+            off = sum(x[i, a] * nq[:, a, None] for a in range(3)) - np.einsum("ij,ij->i", Q, nq)[:, None]
+            own = (np.abs(off) < 0.3 * d) & (r < 3.0 * d)
+            out = ~own.any(axis=1)
+            w = np.where(own, w, 0.0)
+            w /= np.where(out, 1.0, w.sum(axis=1))[:, None]
             self.c[j] = (w * f.cp[i]).sum(axis=1)
             self.s[j] = (w * f.rms[i]).sum(axis=1)
-            out = r[:, 0] > 3.0 * d
             # beside the air of the closed inside?
             p = Q[out] + sg * nq[out] * 0.9 * d
             c = np.floor((p - f.o) / d).astype(int)
@@ -702,12 +718,13 @@ def study(m, p, site, tell=None, stop=None, keep=None):
         put("0", P, A, W, step, F, mu * p["sk"], deg=None, v10=0.0)
     todo = directions(p["axis"], p["dirs"])
     for k, deg in enumerate(todo):
-        sig = (deg, p["quality"], S.tri.tobytes(), round(site["iv"](h), 6), site["z0"], S.ground, S.bar_sig())
+        sig = (deg, p["quality"], S.tri.tobytes(), round(site["iv"](h), 6), site["z0"], S.ground, S.bar_sig(), snow)
         f = (keep or {}).get(sig)
         stage = f"d{k}"
         if f is None:
             say(stage, "", 0.0)
-            f = WindField(S, deg, wind, p["quality"], tell=lambda x: say(stage, "", x), stop=stop, site=site)
+            f = WindField(S, deg, wind, p["quality"], tell=lambda x: say(stage, "", x), stop=stop, site=site,
+                          skin=not snow)               # (the drifts are calibrated on the cells without the skin)
             if keep is not None:
                 while len(keep) >= 8:
                     keep.pop(next(iter(keep)))
@@ -726,5 +743,5 @@ def study(m, p, site, tell=None, stop=None, keep=None):
                 F = f.forces(qp, c or 0.0)
                 put(f"{deg:g}" + ("" if c is None else f"/{c:g}"), f.P, f.A, f.W, f.step, F, qp * f.net(c or 0.0) * S.out[f.W],
                     f=f, deg=deg, cpi=c)
-            out["inside"] = f.has_inside
+            out["inside"], out["skin"] = f.has_inside, f.skin
     return out

@@ -1,20 +1,35 @@
-# KAYENN 0.3.1 – corrections of the calculations
+# KAYENN 0.4.0 – design of concrete, steel and timber bars, corrected wind simulation
 
 KAYENN is a program for structural engineers for determining building loads and calculating structures, released under
 the open source **MIT** licence.
 
-## What's new in 0.3.1
-
-- **Reinforcement of concrete plates:** at the lines of zero moments the minimum reinforcement for cracks (7.3.2 of
-  PN-EN 1992-1-1) was calculated as for pure tension, although the axial force was negligible – the map showed spots of
-  needless reinforcement. Such places are now calculated as in bending; the limit (5 % of fctm) is the program's own
-  assumption, marked in the report.
-- **Simulated snow and wind:** the snow drifts no longer form steps and a chequered pattern, which also changes the
-  values of the loads; the maps have a neutral model under them and one scale of colours for all cases of a
-  calculation; wind results no longer disappear in a gap narrower than a cell of the simulation.
-
 > [!IMPORTANT]
-> Run the reinforcement and the snow and wind simulations of existing projects again to get the corrected results.
+> **Corrected error of the simulated wind (Wind CFD), present in 0.3.0 and 0.3.1.** Depending on where a wall lay in the grid of
+> the simulation, the pressure on it could come out up to about twice too high; thin closed parts of a building could be
+> treated as free-standing plates, which made the load on their walls too small. Run the simulations of **wind and snow** in existing
+> projects again. The wind to the tables of PN-EN 1991-1-4 was not affected.
+
+## What's new in 0.4.0
+
+**New add-ons of the calculations** (menu **Add-ons** of the calculation window):
+
+- **Concrete beams and columns** to PN-EN 1992-1-1 – longitudinal bars and stirrups, biaxial bending with an axial force, shear,
+  torsion, slender columns, cracks and deflection.
+- **Steel bars** to PN-EN 1993-1-1 – classes of sections, resistance, buckling, lateral-torsional buckling, deflection, the choice
+  of a profile; cold-formed channels, angles and Z sections to PN-EN 1993-1-3.
+- **Timber bars** to PN-EN 1995-1-1 – resistance, stability, instantaneous and final deflection; fire to PN-EN 1995-1-2.
+- **Buckling lengths** of steel and timber bars from the buckling of the whole structure under every combination, instead of
+  assumed non-sway joints.
+
+**Concrete plates:** punching at columns, walls and concentrated loads, shear outside punching, averaging and
+redistribution of moments, buckling of walls, anchorage and laps, hooks at edges, fire resistance, and a list of all the checks
+with the worst place of every plate. The new shift of the tensile force and averaging of moments change the reinforcement of
+existing projects a little.
+
+**Wind and snow simulation:** the maps of the wind are as detailed as those of the snow (the calculation takes longer); snow
+drifts behind edges, ridges and parapets are reworked; a new, finest level of accuracy.
+
+**Results:** a new quantity – the normal stress of bars, shown as colours on the structure.
 
 ## New in 0.3.0
 
@@ -38,11 +53,11 @@ adds exactly the clicked case.
 > [!WARNING]
 > **The calculations are new and have not been tested by many users yet.** They were checked against hand calculations and
 > published solutions, but compare every result with another program or a hand calculation before using it. The report
-> marks the assumptions that do not come from the codes. The concrete plate add-on does **not** check shear, punching,
-> second-order effects of walls, anchorage or fire.
+> marks the assumptions that do not come from the codes. Among others, connections of steel and timber bars, joints and laps of
+> concrete bars, fire of steel and of concrete bars, and the vibrations of floors are **not** checked.
 
 > [!IMPORTANT]
-> Projects with calculations saved in 0.3.0 or later cannot be calculated in older versions of the program.
+> Projects with calculations saved in 0.4.0 may not open correctly in older versions of the program.
 
 > [!NOTE]
 > **Updating:** from 0.2.3 use **About → Check for updates → Install**; from older versions download the package
@@ -74,9 +89,9 @@ clause of the code), crashes, unclear behaviour and awkward English wording are 
 
 | System | File |
 |---|---|
-| Windows 10 / 11 | `KAYENN-0.3.1-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
-| macOS 12+ | `KAYENN-0.3.1-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
-| Linux | `kayenn_0.3.1_amd64.deb` or `KAYENN-0.3.1-linux-x86_64.tar.gz` |
+| Windows 10 / 11 | `KAYENN-0.4.0-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
+| macOS 12+ | `KAYENN-0.4.0-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
+| Linux | `kayenn_0.4.0_amd64.deb` or `KAYENN-0.4.0-linux-x86_64.tar.gz` |
 
 The program is not digitally signed yet – on the first start the system may warn about an unknown publisher
 (Windows: “More info” → “Run anyway”; macOS: right click → “Open”).

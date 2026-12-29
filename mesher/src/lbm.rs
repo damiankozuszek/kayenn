@@ -126,6 +126,10 @@ pub struct Level {
     wall_of: Vec<u32>,              // rows (y, z) → the first wall cell of the row (sorted by cell)
 }
 
+/// The nearest a wall may lie to the centre of a cell (parts of the link) in the exchange of momentum. A cell nearly on a wall has half of its
+/// volume inside: it takes the whole of the wind blowing at the wall and lets out too little – mean pressures twice the stagnation pressure.
+const NEAR: f32 = 0.5;
+
 /// A cell beside a wall: q – the part of the link up to the wall (> 1 none), t – its triangle (NONE – the ground).
 #[derive(Clone)]
 pub struct Wall { pub cell: u32, pub dead: bool, stick: bool, pub q: [f32; Q], pub t: [u32; Q], uw: [[f32; 3]; Q] }
@@ -258,7 +262,7 @@ impl Level {
             let first = wi;
             while wi < w.len() && (w[wi].cell as usize) < c0 + r {
                 let (wl, i) = (&w[wi], w[wi].cell as usize - c0);
-                if !wl.dead { self.bounce(wl, &mut f, i, x + i, base * Q, sh); }
+                if !wl.dead { self.bounce(wl, &mut f, i, x + i, base * Q); }
                 wi += 1;
             }
             let mut tau = [self.tau0; L];
@@ -281,7 +285,7 @@ impl Level {
     }
     /// The populations coming back from the walls (Bouzidi's linear interpolation, the velocity of the wall uw).
     #[inline(always)]
-    unsafe fn bounce(&self, w: &Wall, f: &mut [V; Q], i: usize, x: usize, base: usize, sh: &[isize; Q]) {
+    unsafe fn bounce(&self, w: &Wall, f: &mut [V; Q], i: usize, x: usize, base: usize) {
         let at = |q: usize| base + q * self.n[0] + x;
         let f0 = |p: usize| unsafe { *self.f.get_unchecked(p) };
         for q in 0..Q {
@@ -291,12 +295,8 @@ impl Level {
             let e = dir(q);
             let u = &w.uw[q];
             let cu = 6.0 * weight(q) * (e[0] as f32 * u[0] + e[1] as f32 * u[1] + e[2] as f32 * u[2]);
-            f[o].0[i] = if d >= 0.5 || w.q[o] <= 1.0 {
-                let d = if w.q[o] <= 1.0 { 0.5 } else { d };
-                (f0(at(q)) + (2.0 * d - 1.0) * f0(at(o)) - cu) / (2.0 * d)
-            } else {
-                2.0 * d * f0(at(q)) + (1.0 - 2.0 * d) * f0((at(q) as isize - sh[q]) as usize) - cu
-            };
+            let d = if w.q[o] <= 1.0 { 0.5 } else { d.max(NEAR) };
+            f[o].0[i] = (f0(at(q)) + (2.0 * d - 1.0) * f0(at(o)) - cu) / (2.0 * d);
         }
     }
     /// The slip of the walls: such a velocity of the wall that the stress is that of the logarithmic law (the exchange of
@@ -320,7 +320,7 @@ impl Level {
                     let t: [f32; 3] = std::array::from_fn(|a| u[a] - un * n[a]);
                     let s = (t[0] * t[0] + t[1] * t[1] + t[2] * t[2]).sqrt();
                     let c = dir(q);
-                    let d = (w.q[q] * (c[0] as f32 * n[0] + c[1] as f32 * n[1] + c[2] as f32 * n[2]).abs()).max(0.1) as f64 * dx;
+                    let d = (w.q[q].max(NEAR) * (c[0] as f32 * n[0] + c[1] as f32 * n[1] + c[2] as f32 * n[2]).abs()).max(0.1) as f64 * dx;
                     let z = if ground { z0 } else { z0w };
                     let cf = (0.4 / (d / z + 1.0).ln()).powi(2) as f32;
                     let k = if w.stick && !ground { 0.0 } else { 1.0 - (3.0 * cf * s).min(1.0) };

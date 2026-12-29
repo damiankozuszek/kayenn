@@ -35,7 +35,7 @@ import time
 import kayenn_combos
 import kayenn_mats
 
-APP_VERSION = "0.3.1"
+APP_VERSION = "0.4.0"
 # program resources folder (fonts, icons, material database) – also inside the PyInstaller bundle (sys._MEIPASS)
 BASE_DIR = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
 FROZEN = bool(getattr(sys, "frozen", False))
@@ -12318,6 +12318,7 @@ FEM_QUANTS = (
     ("My", "Pręty – moment zginający My", "beam", "kNm", 1.0, None),
     ("Mz", "Pręty – moment zginający Mz", "beam", "kNm", 1.0, None),
     ("T", "Pręty – moment skręcający T", "beam", "kNm", 1.0, None),
+    ("sb", "Pręty – naprężenie normalne σ", "beam", "MPa", 0.001, None),
     ("pb", "Pręty – odkształcenie plastyczne", "beam", "%", 100.0, None),
     ("pbu", "Pręty – odkształcenie plastyczne przy zniszczeniu", "beam", "%", 100.0, None),
     ("tb", "Pręty – naprężenie przyczepności", "beam", "kPa", 1.0, None),
@@ -18496,6 +18497,7 @@ class CheckCellDelegate(QStyledItemDelegate):
 
 FLOW_WIND_COLS = ("#1d4ed8", "#5b8def", "#b9cdf5", "#f1f3f6", "#f6c6bd", "#ea7f6c", "#c81e1e")      # suction … pressure
 FLOW_SNOW_COLS = ("#ffffff", "#cfe8f7", "#8fc7ea", "#4f97d6", "#4a62c4", "#6a35a8", "#8c1a75")      # none … the most
+MAP_LIFT = 0.0007              # the distance of a map from its surface, in the sizes of the model
 FLOW_BASE_COL = "#d3d8df"      # the model under a map of the wind or the snow: its own colours are not mixed with the scale
 FLOW_QUALITY = (("fast", "szybkie", "FAST"), ("normal", "dokładne", "NORMAL"), ("fine", "bardzo dokładne", "FINE"),
                 ("ultra", "najdokładniejsze", "ULTRA"))
@@ -18526,6 +18528,9 @@ def flow_basis(kind, c, face, bars):
         ("Siatka i czas uśredniania", f"około {cells} komórek na wysokość modelu (dla kratownic – zależnie od szerokości), do {n(time_)}·h/v", own),
         ("Obszar obliczeń", "od 3 h przed modelem do 6 h za nim, model na płaskim terenie bez sąsiednich budynków", own)]
     if face:
+        if c.get("skin"):
+            flow.append(("Zagęszczenie siatki przy ścianach", f"komórki dwa razy mniejsze w pasie wokół budynku, co najmniej {F.FINEST[p['quality']]} na największy "
+                         "wymiar modelu", own))
         flow.append(("Szorstkość ścian i dachu", f"z₀ = {n(F.Z0_WALL * 1000)} mm, logarytmiczny rozkład prędkości przy ścianie; brzegi: Bouzidi i in. 2001", own))
     if kind == "wiatr":
         out = [flow[0], ("Bazowa prędkość wiatru", f"strefa {p['zone']}, A = {n(p['A'])} m", f"{W}, 4.2, Tabl. NA.1"),
@@ -18852,7 +18857,8 @@ class FemFlow:
                 tol=0.0, els=p["els"] or None, to=to, sig=res["geo"], sum=[[round(float(q), 3) + 0.0 for q in v] for v in (F, c["sum"])],
                 bars=[[k, len(v)] for k, v in res.get("bars") or ()], qmax=round(self._bar_max(c), 3),
                 cfd=dict(run=run, key=c["key"], v10=c.get("v10"), calm=res.get("calm") or [], p=copy.deepcopy(p), h=round(res["h"], 3), qp=round(res["qp"], 4),
-                         lo=round(float(np.min(c["val"])), 3) if len(c["val"]) else None, hi=round(float(np.max(c["val"])), 3) if len(c["val"]) else None, inside=res.get("inside"))))
+                         lo=round(float(np.min(c["val"])), 3) if len(c["val"]) else None, hi=round(float(np.max(c["val"])), 3) if len(c["val"]) else None, inside=res.get("inside"),
+                         skin=res.get("skin"))))
             first = first or to
         self._auto_combos()
         if first:
@@ -18986,7 +18992,7 @@ class FemFlow:
         add("", w)
         combo("quality", "Obliczenia", [(t, k) for k, t, _ in FLOW_QUALITY], p["quality"],
               "Im dokładniej, tym gęstsza siatka powietrza i gęstsza mapa obciążeń, ale dłuższe obliczenia. Szybkie – do pierwszego przybliżenia. Bardzo "
-              "dokładne trwają kilka razy dłużej niż dokładne, najdokładniejsze – kilkanaście razy")
+              "dokładne trwają kilka razy dłużej niż dokładne, najdokładniejsze – kilkadziesiąt razy")
         if S is not None:
             hh = S.top - S.ground
             if wind:
@@ -19087,7 +19093,7 @@ class FemFlow:
         except fem_core().FemError:
             return
         r = s["res"]
-        off = 0.0025 * size
+        off = MAP_LIFT * size
         if r is None:
             if len(S.tri):
                 T = S.tri + (off * S.nrm * S.out[:, None])[S.panel][:, None]
@@ -19146,14 +19152,14 @@ class FemFlow:
                 n = np.cross(du, dv)
                 n *= (1.0 if n[2] >= 0 else -1.0) / np.linalg.norm(n) if snow else x["out"] / np.linalg.norm(n) * (
                     1.0 if n @ np.asarray(x["dir"], float) > 0 else -1.0)
-                C = P + 0.0025 * size * n
+                C = P + MAP_LIFT * size * n
                 on = (a > 1e-9)
                 k = np.where(on, of(v), -1)
                 edge = on & (a < 0.999)
                 for c in np.unique(k[k >= 0]):
                     e_ = np.nonzero((k == c) & edge)[0]
                     if len(e_):
-                        fill(self._map_edges(x, P, e_, du, dv) + 0.0025 * size * n, cols[c], 255)
+                        fill(self._map_edges(x, P, e_, du, dv) + MAP_LIFT * size * n, cols[c], 255)
                     q0 = C[(k == c) & ~edge]
                     if not len(q0):
                         continue
@@ -19195,6 +19201,21 @@ class FemFlow:
                 if best is None or n[j] > best[0]:
                     best = (float(n[j]), P[j] - A[j])
             sc["tags"].append((best[1], f"max {fem_fmt(best[0], dec=2)} {'kN/m' if bar else 'kN/m²'}", FEM_LOAD_COL))
+
+    @staticmethod
+    def _map_rims(L, n, size):
+        """The edges L (k, 2, 3) of plates (normals n) under a map of the wind or the snow: a little over the map at both sides (under it they showed
+        through in dashes), without those between the facets of one plane or curve (up to 16°) – they covered the colours."""
+        q = np.round(L / (1e-5 * size)).astype(np.int64)
+        turn = (q[:, 0] - q[:, 1])
+        turn = np.where(turn[:, 0] != 0, turn[:, 0], np.where(turn[:, 1] != 0, turn[:, 1], turn[:, 2])) > 0
+        q[turn] = q[turn][:, ::-1]
+        _, first, of, many = np.unique(q.reshape(len(q), 6), axis=0, return_index=True, return_inverse=True, return_counts=True)
+        of = of.reshape(-1)
+        flat = np.abs((n * n[first][of]).sum(axis=1)) > 0.961
+        smooth = (many[of] == 2) & (np.bincount(of, ~flat, len(many))[of] == 0)
+        d = n[~smooth][:, None] * MAP_LIFT * 1.4 * size
+        return np.concatenate([L[~smooth] + d, L[~smooth] - d])
 
     def _map_edges(self, x, P, cells, du, dv):
         """The cells of a computed load on the edge of a surface cut to its outline: the triangles (n, 3) (kept until the next change)."""
@@ -23830,11 +23851,17 @@ class FemPattern:
 
     def _env_beam(self, r, key, bi, s):
         e = r.env
-        if e["lin"] and key in ("N", "Vy", "Vz", "T", "My", "Mz"):
+        if e["lin"] and key in ("N", "Vy", "Vz", "T", "My", "Mz", "sb"):
             if "E" not in e:
                 e["E"] = np.stack([x.beam_end for x in e["cases"]]), np.stack([x.beam_q for x in e["cases"]])
             K = fem_core()
             v = K.bar_forces(e["E"][0][:, bi], e["E"][1][:, bi], s)
+            if key == "sb":
+                w = self.fe.beams[bi]["p"]
+                v = K.cable_forces(v["N"]) if w.get("work") == "cięgno" else v
+                v = 0.001 * K.bar_stress(w, {a: e["F"] @ v[a] for a in ("N", "My", "Mz")}, e["sg"])
+                k = int((e["sg"] * v).argmax())
+                return float(v[k]), k
             v = e["F"] @ (K.cable_forces(v["N"]) if self.fe.beams[bi]["p"].get("work") == "cięgno" else v)[key]
         else:
             if "res" not in e:
@@ -23847,7 +23874,7 @@ class FemPattern:
                             setattr(x, a, v)
                 else:
                     e["res"] = [self._env_result(e, c) for c in e["combos"]]
-            v = np.array([float(self.beam_values(x, key, bi, s)) for x in e["res"]])
+            v = np.array([float(self.beam_values(x, key, bi, s, e["sg"])) for x in e["res"]])
         k = int((e["sg"] * v).argmax())
         return float(v[k]), k
 
@@ -26639,7 +26666,7 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
         elif self.mode == "results":
             r = {E[i].get("role") for i in els}
             if self.res:
-                for role, ks in (("pręty", ("N", "Vz", "My")), ("płyty", ("mx", "my", "nx", "ny")), ("bryły", ("sz", "svm"))):
+                for role, ks in (("pręty", ("N", "Vz", "My", "sb")), ("płyty", ("mx", "my", "nx", "ny")), ("bryły", ("sz", "svm"))):
                     for k in ks if role in r else ():
                         item(m, FEM_QUANT[k][1], lambda k=k: self.set_quant(k))
                 item(m, FEM_QUANT["uz"][1], lambda: self.set_quant("uz"))
@@ -27734,7 +27761,7 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
         def fill(T, col, a):
             if len(T):
                 faces.setdefault((col, a), []).append(np.asarray(T, float).reshape(-1, 3))
-        grey = not rest and self.flow_map()
+        grey, rims = not rest and self.flow_map(), []
         for i in self.shown_ids():
             e = E[i]
             r = e.get("role") or ""
@@ -27743,7 +27770,12 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
             g = self.el_geo(i)
             if grey and r in ("okładziny", "płyty", "bryły"):
                 fill(g["T"], FLOW_BASE_COL, 255)
-                segs(g["S"], "#6b7280", 1.0)
+                Q, L = np.asarray(g["T"], float).reshape(-1, 3), np.asarray(g["S"], float).reshape(-1, 2, 3)
+                if r != "bryły" and len(Q) >= 3 and len(L):
+                    n = np.cross(Q[1] - Q[0], Q[2] - Q[0])
+                    rims.append((L, np.tile(n / max(float(np.linalg.norm(n)), 1e-12), (len(L), 1))))
+                else:
+                    segs(L, "#6b7280", 1.0)
                 continue
             if r == "okładziny":
                 self.scene_clad(i, fill, segs, size)
@@ -27766,6 +27798,8 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
             else:
                 fill(g["T"], "#b6c2d3", 70)
                 segs(g["S"], FEM_GEOM_COL, 1.6)
+        if rims:
+            segs(self._map_rims(np.concatenate([x[0] for x in rims]), np.concatenate([x[1] for x in rims]), size), "#6b7280", 1.0)
         if not rest and self.vis["kinds"].get("supports", True):
             for ref in m["sup"]:
                 if self.vis_layer("podpora:" + ref, None):
@@ -31356,10 +31390,22 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
 
         umax = np.abs(r.U[:, :3]).max() * 1000 if len(r.U) else 0.0
         txt += f"<br>Największe przemieszczenie: {fem_fmt(umax, 'mm')}"
-        for line, bad in self.nl_lines(r, events=4):
+        for line, bad in self.stress_lines() + self.nl_lines(r, events=4):
             txt += "<br>" + (f"<span style='color:#b91c1c'><b>{html.escape(tr(line))}</b></span>" if bad
                              else html.escape(tr(line)))
         self.lbl_reac.setText(txt)
+
+    def stress_lines(self):
+        """What the stress of the bars is and what it does not see: [(Polish text, is it a warning)]."""
+        if self.quant != "sb" or self.fe is None:
+            return []
+        P = [b["p"] for b in self.fe.beams]
+        out = [("Naprężenie σ = N/A z oboma momentami zginającymi, na krawędzi przekroju, gdzie jest największe co do wartości; bez skręcania i ścinania", False)]
+        if any(p.get("edge") is None for p in P):
+            out.append(("Przekrój „własny” bez wymiarów h i b: naprężenie tylko od siły osiowej", True))
+        if any(p.get("plast") for p in P):
+            out.append(("Pręty z uplastycznieniem: naprężenie liczone sprężyście, może przekraczać granicę plastyczności", True))
+        return out
 
     def nl_lines(self, r, events=None):
         """The summary of the nonlinear analysis of a result: [(Polish text, is it a warning)]; events – how many
@@ -31613,7 +31659,8 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
         self._touch_at = (Xd[n[:, :6]].reshape(-1, 3), v.reshape(-1))
         return [s]
 
-    def beam_values(self, r, key, bi, s):
+    def beam_values(self, r, key, bi, s, side=0):
+        """side – the stress: 1 the largest, −1 the smallest in the section, 0 that of the larger absolute value."""
         if getattr(r, "env", None):
             return self._env_beam(r, key, bi, s)[0]
         if key in FEM_BOND_Q:
@@ -31621,6 +31668,8 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
             return v["tb"] if key == "tb" else v["slip"] * 1000.0
         if key in ("pb", "pbu"):
             return np.full(np.shape(s), self.fe.bar_plastic(r, bi, key == "pbu") * 100.0)
+        if key == "sb":
+            return 0.001 * fem_core().bar_stress(self.fe.beams[bi]["p"], self.fe.beam_forces(r, bi, s), side)
         return self.fe.beam_forces(r, bi, s)[key]
 
     # ------------------------------------------------------------------ the scene
@@ -31813,7 +31862,7 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
         if kind == "touch":
             vals_all += self.touch_faces(sc, r, X, Xd)
         if kind == "beam":
-            self.beam_diagrams(sc, r, X, size, vals_all)
+            self.beam_diagrams(sc, r, X, size, vals_all, Xd)
         if kind == "field" and BL:
             s = nod[np.asarray([(i, j) for i, j, _ in beams]).reshape(-1)]
             ok = np.repeat(~np.isnan(s.reshape(-1, 2)).any(axis=1), 2)
@@ -32091,8 +32140,8 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
             ok &= self.in_clip([(X[b["n"][0]] + X[b["n"][1]]) / 2 for b in fe.beams])
         return ok
 
-    def beam_diagrams(self, sc, r, X, size, vals_all):
-        """Diagrams of the bar forces: filled in the plane of the bar and its local axis (z for N, Vz, My, T;
+    def beam_diagrams(self, sc, r, X, size, vals_all, Xd):
+        """The stress – as the colour of the bars. Diagrams of the bar forces: filled in the plane of the bar and its local axis (z for N, Vz, My, T;
         y for Vy, Mz); moments on the side of the tension (My – tension at −z)."""
         fe = self.fe
         key = self.quant
@@ -32105,6 +32154,22 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
         vm = max((abs(v) for vs in vals for v in vs), default=0.0)
         if vm <= 0:
             vm = 1.0
+        if key == "sb":
+            shown = self.fe_beams_shown()
+            P, S = [], []
+            for bi, vs in enumerate(vals):
+                if shown[bi]:
+                    i, j = fe.mesh_nodes(bi)
+                    a, d, n = Xd[i] + fe.beams[bi]["e"], Xd[j] - Xd[i], len(vs) - 1
+                    for m in range(n):
+                        P += [a + d * (m / n), a + d * ((m + 1) / n)]
+                        S += [vs[m], vs[m + 1]]
+            if P:
+                sc["lines"].pop()                        # (the grey bars under the coloured ones)
+                sc["lines"].append(dict(P=np.asarray(P), col="#111827", w=4.0, s=np.asarray(S, float)))
+                vals_all.append(np.asarray(S, float))
+            self._beam_diag = (vals, 0.0)
+            return
         k = 0.12 * size / vm
         T, S, E = [], [], []
         shown = self.fe_beams_shown()
@@ -32179,15 +32244,17 @@ class FemWindow(FemCad, FemParts, FemFlow, FemClad, FemRc, FemRcBar, FemBars, Fe
             best = [(P[a], v[a]), (P[b], v[b])]
         elif kind == "beam":
             vals, k = self._beam_diag
-            cand = []
+            cand, X, shown = [], Xd if self.quant == "sb" else self.md.X, self.fe_beams_shown()
             for bi, vs in enumerate(vals):
+                if not shown[bi]:
+                    continue
                 b = fe.beams[bi]
                 n = len(vs)
                 i, j = fe.mesh_nodes(bi)
                 ax = b["R"][1] if self.quant in ("Vy", "Mz") else b["R"][2]
                 sgn = -1.0 if self.quant in ("My", "Mz") else 1.0
                 for m, v in enumerate(vs):
-                    p = self.md.X[i] + b["e"] + (self.md.X[j] - self.md.X[i]) * (m / (n - 1))
+                    p = X[i] + b["e"] + (X[j] - X[i]) * (m / (n - 1))
                     if within(v):
                         cand.append((v, tuple(p + ax * sgn * v * k)))
             if not cand:

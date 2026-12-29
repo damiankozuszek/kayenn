@@ -59,6 +59,8 @@ loads, and a printout of all of them.
 
 - **Concrete slabs and walls** – required reinforcement, crack width, deflection, shear, punching at columns, walls and concentrated
   loads, redistribution of moments, buckling of walls, anchorage and laps to PN-EN 1992-1-1, fire resistance to PN-EN 1992-1-2.
+- **Concrete beams and columns** – longitudinal bars and stirrups, biaxial bending with an axial force, shear, torsion, slender
+  columns, crack width and deflection to PN-EN 1992-1-1.
 - **Steel bars** – classes of sections, resistance, buckling, lateral-torsional buckling, deflection and the choice of a profile to
   PN-EN 1993-1-1; cold-formed channels, angles and Z sections to PN-EN 1993-1-3. Buckling lengths from the buckling of the whole
   structure.

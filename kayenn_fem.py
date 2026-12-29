@@ -1194,6 +1194,30 @@ def section_loops(sec):
     return None
 
 
+def section_edge(sec):
+    """The points of the outline of a section [m] (n×2 y, z from the centroid, in the axes of the bar) for its stresses; None – a section given
+    only by its numbers, without h and b."""
+    loops = section_loops(sec)
+    p = section_props(sec)
+    if loops is None:
+        b, h = p["b"] / 2, p["h"] / 2
+        return np.array([(-b, -h), (b, -h), (b, h), (-b, h)]) if b > 0 and h > 0 else None
+    al = p.get("alpha", 0.0)
+    return (loops[0] - (p.get("yc", 0.0), p.get("zc", 0.0))) @ np.array([[math.cos(al), -math.sin(al)], [math.sin(al), math.cos(al)]])
+
+
+def bar_stress(p, f, side=0):
+    """The normal stress [kPa] at the edge of the section of a bar (p – its properties, f – beam_forces, bar_forces): N/A with both moments, elastic, + tension.
+    side: 1 – the largest, −1 – the smallest, 0 – that of the larger absolute value."""
+    a = np.asarray(f["N"], float) / p["A"]
+    if p.get("edge") is None:                        # (the axial force alone)
+        return a
+    y, z = p["edge"].T
+    s = -np.multiply.outer(np.asarray(f["My"], float), z / p["Iy"]) - np.multiply.outer(np.asarray(f["Mz"], float), y / p["Iz"])
+    hi, lo = a + s.max(axis=-1), a + s.min(axis=-1)
+    return hi if side > 0 else lo if side < 0 else np.where(hi >= -lo, hi, lo)
+
+
 FIBRES = (16, 8)                       # the fibres of a section along h, along b (at least)
 
 
@@ -2964,7 +2988,7 @@ def build_fe(spec, md):
             truss = work != "pręt"
             p = dict(E=m["E"], G=m["G"], gamma=m["gamma"], angle=math.radians(float(pr.get("angle", 0.0) or 0.0)) + turn,
                      ey=0.0 if truss else float(pr.get("ey", 0.0) or 0.0),
-                     ez=0.0 if truss else float(pr.get("ez", 0.0) or 0.0), work=work, **sp)
+                     ez=0.0 if truss else float(pr.get("ez", 0.0) or 0.0), work=work, edge=section_edge(sec), **sp)
             ns = pr.get("nosnosc") or {}
             lim = {k: float(ns[k]) for k in LIMIT_KEYS if ns.get(k) not in (None, "") and float(ns[k]) > 0}
             if ns.get("fy") not in (None, "") and float(ns["fy"]) > 0:      # the yield strength [MPa] → N [kN]
