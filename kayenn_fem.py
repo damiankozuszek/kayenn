@@ -220,6 +220,7 @@ class FeModel:
         self.spring = {}                             # node → 6 stiffness values [kN/m, kNm/rad]
         self.rel = {}                                # bar → 12 values: −1 rigid, 0 a hinge, > 0 a spring (local axes)
         self.joints = []                             # (node a, node b, 6×6 stiffness between them) – two nodes in one place
+        self.loose = []                              # (node, the own node of a bar going on through a hinge there) – joints, too
         self.bonds = []                              # the bonds of bars in solids: dict(bar, end, j – its joint, v – sim::Bond, …) – see _bonds
         self.touch = None                            # the contacts of parts: dict(n, p, law, …) – see _touch
         self.own = {}                                # mesh node → [(the own node of bars there, {bars})]
@@ -263,6 +264,11 @@ class FeModel:
     def bar_node(self, bi, n):
         """The node of the bar bi at the mesh node n (its own one – a bar with a slip in a solid)."""
         return next((k for k, bars in self.own.get(int(n), ()) if bi in bars), n)
+
+    def joint_nodes(self, bi):
+        """The nodes where a bar meets the others – also at a hinge through which it goes on (it has a node of its own there)."""
+        b = self.beams[bi]
+        return b.get("hn", b["n"])
 
     def mesh_nodes(self, bi):
         """The nodes of the mesh at the ends of a bar (its own nodes in a solid lie at the same places)."""
@@ -736,6 +742,9 @@ class FeModel:
             for q, i in zip(sh, shi):
                 used[q[on[1][i]]] = True
             used[self.tets[on[2]]] = True
+            for a, b in self.loose:                      # (a bar only resting on a support of this stage)
+                if used[b] and (f[a].any() or k[a].any()):
+                    used[a] = True
             joint = used[jn].all(axis=1)
             bond = np.zeros(len(self.bonds), np.uint8)
             if self.bonds:
@@ -3311,18 +3320,37 @@ RIGID = 1e4            # the stiffness of a joint across its free directions, ti
 
 
 def _hinges(spec, md, fe):
-    """Hinges and springs at the ends of bars (`rel` of a layer: {"1" | "2": {at, k: 6 values}}, −1 rigid) and along the edges of
-    plates (`rel`: [{p: (a, b), k}] – the rotation about the edge free or on a spring [kNm/rad per m]): the elements of the plate
+    """Hinges and springs of bars at their nodes (`rel` of a layer: {place: {at, k: 6 values, thru}}, −1 rigid; inside a bar – on both sides of
+    the node; thru – the bar goes on, it gets its own node joined with the one of the model) and along the edges of plates (`rel`: [{p: (a, b), k}] – the rotation about the edge free or on a spring [kNm/rad per m]): the elements of the plate
     get their own nodes there, joined with those of the model."""
     L, X = spec["layers"], np.asarray(md.X, float)
     tol = max(float((spec.get("mesh") or {}).get("tol", 0.001) or 0.001), 1e-6)
     bars = {lay: [e for e in pr["rel"].values()] for lay, pr in L.items() if pr["role"] == "pręty" and pr.get("rel")}
     if bars:
+        meet = {}                                        # node → how many things hold it: inside a bar alone – released on one side
+        for b in fe.beams:
+            for n in b["n"]:
+                meet[n] = meet.get(n, 0) + 1
+        for s in fe.shells:
+            for n in s["n"]:
+                meet[n] = 9
+        for lay, pr in L.items():
+            if pr.get("role") == "podpory" and lay in md.layer_nodes:
+                ln = md.layer_nodes[lay]
+                for n in [*ln["points"], *ln["areas"], *(n for _, w in ln["lines"] for n in w)]:
+                    meet[int(n)] = 9
+        done = set()
+        through = {}                                     # the node of the model → [(the bar, its end, the values)] going on there
         for si, (i, j, lay) in enumerate(md.beams):
             for e in bars.get(lay, ()):
                 for k, n in ((0, i), (6, j)):
                     if np.linalg.norm(X[n] - e["at"]) <= tol and fe.beams[fe.seg_beam[si]]["p"]["work"] == "pręt":
-                        fe.rel.setdefault(fe.seg_beam[si], np.full(12, -1.0))[k:k + 6] = e["k"]
+                        if e.get("thru"):
+                            through.setdefault(int(fe.beams[fe.seg_beam[si]]["n"][k // 6]), []).append((fe.seg_beam[si], k // 6, lay, e["k"]))
+                        elif (n, id(e)) not in done or meet.get(n, 0) > 2:
+                            done.add((n, id(e)))
+                            fe.rel.setdefault(fe.seg_beam[si], np.full(12, -1.0))[k:k + 6] = e["k"]
+        _through(fe, through)
     for lay, pr in L.items():
         if pr["role"] != "płyty" or not pr.get("rel"):
             continue
@@ -3359,6 +3387,38 @@ def _hinges(spec, md, fe):
             q = q[:, sv > 1e-6]
             K[3:, 3:] = kr * (np.eye(3) - q @ q.T) + sum(k * np.outer(u, u) for u, k in ax)
             fe.joints.append((n, new[n], K))
+
+
+def _through(fe, through):
+    """The bars going on through a hinge: an own node of the bar, joined with the node of the model by the values of the hinge in the axes of
+    the bar. The segments of one element belong together, those of two (a bar divided there) – when one goes straight on into the other."""
+    new = []
+    for n, L in through.items():
+        out = lambda q: fe.beams[q[0]]["R"][0] * (1 - 2 * q[1])      # (its direction away from the node)
+        groups = []
+        for q in L:
+            g = next((g for g in groups if any(x[2] == q[2] or out(x) @ out(q) < -0.9999 for x in g)), None)
+            if g is None:
+                groups.append([q])
+            else:
+                g.append(q)
+        for g in groups:
+            b, _, _, v = g[0]
+            bm = fe.beams[b]
+            p, L_ = bm["p"], min(fe.beams[q[0]]["L"] for q in g)
+            hard = np.repeat([RIGID * p["E"] * p["A"] / L_, RIGID * 4 * p["E"] * max(p["Iy"], p["Iz"]) / L_], 3)
+            v = np.asarray(v, float)
+            T = np.kron(np.eye(2), bm["R"])
+            own = len(fe.X) + len(new)
+            new.append(fe.X[n])
+            fe.joints.append((n, own, T.T @ np.diag(np.where(v < 0, hard, v)) @ T))
+            fe.loose.append((n, own))
+            for q in g:
+                bm = fe.beams[q[0]]
+                bm["hn"], bm["mn"] = bm.get("hn", bm["n"]), bm.get("mn", bm["n"])
+                bm["n"] = tuple(own if e == q[1] else x for e, x in enumerate(bm["n"]))
+    if new:
+        fe.X = np.vstack([fe.X, new])
 
 
 def along(path, closed, P):

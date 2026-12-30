@@ -191,7 +191,7 @@ class Study:
         for k, (b, lay) in enumerate(zip(fe.beams, fe.layer_of_beam)):
             if lay in of:
                 of[lay].append(k)
-            for q in b["n"]:
+            for q in fe.joint_nodes(k):
                 meet.setdefault(int(q), []).append((lay, b["R"][0], True))
         for s, lay in zip(fe.shells, fe.layer_of_shell):
             nrm = None
@@ -254,14 +254,14 @@ class Study:
         return self.fe.beams[k]["R"][0] * (1.0 if fwd else -1.0)
 
     def _end(self, step, side):
-        n = self.fe.beams[step[0]]["n"]
+        n = self.fe.joint_nodes(step[0])
         return int(n[side] if step[1] else n[1 - side])
 
     def _paths(self, ks):
         """The straight runs of the finite elements ks: [[(the bar, along its direction)]]."""
         fe, at = self.fe, {}
         for k in ks:
-            for n in fe.beams[k]["n"]:
+            for n in fe.joint_nodes(k):
                 at.setdefault(int(n), []).append(k)
 
         def nxt(k, n):
@@ -273,15 +273,15 @@ class Study:
         left, out = dict.fromkeys(ks), []
         while left:
             k = next(iter(left))
-            n = int(fe.beams[k]["n"][0])
+            n = int(fe.joint_nodes(k)[0])
             seen = {k}
             while (o := nxt(k, n)) is not None and o not in seen:                # back to the start
                 seen.add(o)
-                a, b = map(int, fe.beams[o]["n"])
+                a, b = map(int, fe.joint_nodes(o))
                 k, n = o, b if a == n else a
             path = []
             while k is not None and k in left:
-                a, b = map(int, fe.beams[k]["n"])
+                a, b = map(int, fe.joint_nodes(k))
                 left.pop(k)
                 path.append((k, a == n))
                 n = b if a == n else a
@@ -615,7 +615,7 @@ class Study:
         steps = [(k, f == fwd) for j, fwd in line for k, f in (self.mem[j]["bars"] if fwd else self.mem[j]["bars"][::-1])]
         for i in range(len(steps) + 1):
             k, f = steps[min(i, len(steps) - 1)]
-            n = int(fe.beams[k]["n"][(0 if f else 1) if i < len(steps) else (1 if f else 0)])
+            n = int(fe.joint_nodes(k)[(0 if f else 1) if i < len(steps) else (1 if f else 0)])
             fx, sp = fe.fix.get(n), fe.spring.get(n)
             hard = fx is not None and bool(fx[2]) or sp is not None and sp[2] > 0
             soft = False

@@ -221,18 +221,27 @@ RIGID, HINGE = -1.0, 0.0                                # a value of a direction
 
 
 def hinge(e, at):
-    """The connection of an end of a bar ("1", "2"): 6 values, or of an edge of a plate ("e3"): a value; None – rigid."""
-    return (e.get("rel") or {}).get(at)
+    """The connection of a bar at its node (the keys – see hinge_places): 6 values, or of an edge of a plate ("e3"): a value; None – rigid."""
+    v = (e.get("rel") or {}).get(at)
+    return v["k"] if isinstance(v, dict) else v
 
 
-def set_hinge(m, i, at, v):
-    """The connection of an end of a bar / an edge of a plate: v None – rigid."""
+def hinge_type(e, at):
+    """(the name of the kind of the hinge, does the bar go on through the node – free only against what it meets there)."""
+    v = (e.get("rel") or {}).get(at)
+    return (v.get("name"), bool(v.get("thru"))) if isinstance(v, dict) else (None, False)
+
+
+def set_hinge(m, i, at, v, name=None, thru=False):
+    """The connection of a bar at its node / of an edge of a plate: v None – rigid; name – its kind, thru – the bar goes on through the
+    node, the connection is between it and the rest."""
     e = m["els"][i]
     rel = dict(e.get("rel") or {})
     if v is None or (isinstance(v, (list, tuple)) and all(float(x) < 0 for x in v)):
         rel.pop(at, None)
     else:
-        rel[at] = [float(x) for x in v] if isinstance(v, (list, tuple)) else float(v)
+        v = [float(x) for x in v] if isinstance(v, (list, tuple)) else float(v)
+        rel[at] = dict(k=v, **({"name": name} if name else {}), **({"thru": True} if thru else {})) if name or thru else v
     if rel:
         e["rel"] = rel
     else:
@@ -240,13 +249,119 @@ def set_hinge(m, i, at, v):
 
 
 def hinge_places(m, i):
-    """Where the element i can have hinges: [(its place, the point / the ends of the edge)]."""
+    """Where the element i can have hinges: [(its place, the point / the ends of the edge)]: "1", "2" – the ends of a bar, "v3" – its
+    bend, "x7" ("x7.2" …) – where the element 7 crosses it (only those having a hinge; all – crossings), "e3" – an edge of a plate."""
     e = m["els"][i]
-    if e.get("role") == "pręty" and e["g"] == "line" and not e.get("c"):
-        return [("1", [e["p"][0]]), ("2", [e["p"][-1]])]
+    if e.get("role") == "pręty" and e["g"] == "line":
+        P, c = e["p"], bool(e.get("c"))
+        out = [] if c else [("1", [P[0]]), ("2", [P[-1]])]
+        out += [(f"v{n}", [q]) for n, q in enumerate(P, 1) if c or 1 < n < len(P)]
+        cut = {}
+        for at in e.get("rel") or {}:
+            if at[0] == "x":
+                j = at[1:].partition(".")[0]
+                if j not in cut:
+                    cut[j] = dict(crossings(m, i, [j]))
+                if at in cut[j]:
+                    out.append((at, [cut[j][at]]))
+        return out
     if e.get("role") == "płyty" and e["g"] == "face":
         return [(f"e{n}", q) for n, (q, _) in enumerate(edges(e), 1)]
     return []
+
+
+def boxes(m):
+    """(the numbers of the bars and plates, their boxes n×6) – for crossings of many bars."""
+    I = [i for i, e in m["els"].items() if e.get("role") == "pręty" and e["g"] == "line" or e.get("role") == "płyty" and e["g"] == "face"]
+    B = np.array([np.concatenate([np.min(P, axis=0), np.max(P, axis=0)]) for P in (np.asarray(points(m["els"][i]), float) for i in I)])
+    return I, B.reshape(-1, 6)
+
+
+def crossings(m, i, with_=None, box=None):
+    """The nodes of the bar i between its ends and bends, where other bars and plates meet it: [("x7", the point)] – in the order along the
+    bar for every element. with_ – only these elements; box – boxes(m)."""
+    e, tol = m["els"][i], _tol(m)
+    P = np.asarray([*e["p"], e["p"][0]] if e.get("c") else e["p"], float)
+    if with_ is None:
+        I, B = box if box is not None else boxes(m)
+        ok = np.all(B[:, :3] <= P.max(axis=0) + tol, axis=1) & np.all(B[:, 3:] >= P.min(axis=0) - tol, axis=1)
+        with_ = [I[k] for k in np.nonzero(ok)[0]]
+    mine, out, seen = np.asarray(e["p"], float), [], []
+    for j in with_:
+        x = m["els"].get(j)
+        if j == i or x is None or x.get("role") not in ("pręty", "płyty"):
+            continue
+        got = []                                         # (the distance along the bar, the point)
+        s0 = 0.0
+        for a, b in zip(P[:-1], P[1:]):
+            d, L = b - a, float(np.linalg.norm(b - a))
+            if L < tol:
+                continue
+            u = d / L
+            if x["g"] == "line":
+                Q = np.asarray([*x["p"], x["p"][0]] if x.get("c") else x["p"], float)
+                t = (Q - a) @ u                          # (its points lying on the bar)
+                near = np.linalg.norm(Q - a - t[:, None] * u, axis=1) <= tol
+                got += [(s0 + float(t[k]), a + t[k] * u) for k in np.nonzero(near & (t > 0) & (t < L))[0]]
+                for c, f in zip(Q[:-1], Q[1:]):
+                    n = np.cross(u, f - c)
+                    nn = float(n @ n)
+                    if nn < 1e-12 * max(float((f - c) @ (f - c)), 1e-12) or abs((c - a) @ n) > tol * math.sqrt(nn):
+                        continue
+                    t, w = float(np.cross(c - a, f - c) @ n) / nn, float(np.cross(c - a, u) @ n) / nn
+                    if 0 < t < L and 0 <= w <= 1:
+                        got.append((s0 + t, a + t * u))
+            elif x["g"] == "face":
+                c, n = K._plane(x["p"][0])[:2]
+                h = float(u @ n)
+                if abs(h) * L > tol:
+                    t = float((c - a) @ n) / h
+                    if 0 < t < L and _in_face(a + t * u, x["p"], n, tol):
+                        got.append((s0 + t, a + t * u))
+            s0 += L
+        n = 0
+        for _, q in sorted(got, key=lambda y: y[0]):
+            if np.min(np.linalg.norm(mine - q, axis=1)) <= tol or any(k == j and np.linalg.norm(q - z) <= tol for k, z in seen):
+                continue
+            n += 1
+            seen.append((j, q))
+            out.append((f"x{j}" + (f".{n}" if n > 1 else ""), q.tolist()))
+    return out
+
+
+def _in_face(q, loops, n, tol):
+    """Does the point q of its plane (the normal n) lie in a surface, its edges included."""
+    k = int(np.argmax(np.abs(n)))
+    ax, inside = [c for c in range(3) if c != k], False
+    for lp in loops:
+        A = np.asarray(lp, float)
+        D = np.roll(A, -1, axis=0) - A
+        t = np.clip(((q - A) * D).sum(axis=1) / np.maximum((D * D).sum(axis=1), 1e-30), 0, 1)
+        if np.min(np.linalg.norm(A + t[:, None] * D - q, axis=1)) <= tol:
+            return True
+        x, y = A[:, ax[0]], A[:, ax[1]]
+        x1, y1 = np.roll(x, -1), np.roll(y, -1)
+        up = (y > q[ax[1]]) != (y1 > q[ax[1]])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            inside ^= bool((up & (q[ax[0]] < (x1 - x) * (q[ax[1]] - y) / (y1 - y) + x)).sum() % 2)
+    return inside
+
+
+def _hinges_to(e, to):
+    """The elements crossing a bar at its hinges renamed: to(number) → a number (None – the hinge goes with it)."""
+    if any(k[0] == "x" for k in e.get("rel") or {}):
+        out = {}
+        for k, v in e["rel"].items():
+            if k[0] == "x":
+                j, dot, n = k[1:].partition(".")
+                j = to(j)
+                if j is None:
+                    continue
+                k = f"x{j}{dot}{n}"
+            out[k] = v
+        e["rel"] = out
+        if not out:
+            e.pop("rel")
 
 
 def contact_places(m, i):
@@ -619,7 +734,10 @@ def add(m, e):
 
 
 def _spot(pts):
-    return tuple(sorted(tuple(round(float(c), 5) + 0.0 for c in q) for q in pts))
+    if len(pts) == 1:
+        x, y, z = pts[0]
+        return ((round(float(x), 5) + 0.0, round(float(y), 5) + 0.0, round(float(z), 5) + 0.0),)
+    return tuple(sorted(tuple([round(float(c), 5) + 0.0 for c in q]) for q in pts))
 
 
 def places(m):
@@ -1127,10 +1245,10 @@ def _same(m, e):
     s = _sig(e)
     if s is None:
         return None
-    first = _spot([points(e)[0]])
+    a, b, c = (float(v) for v in points(e)[0])
     for i, x in m["els"].items():
         if x["g"] == e["g"] and (x.get("role") or "") == (e.get("role") or "") and \
-                any(_spot([q]) == first for q in points(x)) and _sig(x) == s:
+                any(abs(q[0] - a) < 2e-5 and abs(q[1] - b) < 2e-5 and abs(q[2] - c) < 2e-5 for q in points(x)) and _sig(x) == s:
             return i
     return None
 
@@ -1185,9 +1303,7 @@ def new(m, g, p, role="", props_=None, closed=False):
     check(m, e)
     if _same(m, e) is not None:
         return None
-    i = add(m, e)
-    normalize(m)
-    return i
+    return add(m, e)                                     # (the last in the order: no assignment changes its name – no normalize)
 
 
 def _sub_at(m, els):
@@ -1204,6 +1320,10 @@ def transform(m, els, T):
     with an element that stays – stays there."""
     els = [i for i in els if i in m["els"]]
     mine = set(els)
+    for x in list(m["loads"]) + parts(m, on=mine):
+        q = ref_geo(m, x["on"]) if x.get("perp") is not None and parse_ref(x["on"])[0] in mine else None
+        if q is not None and q[0] == "face":
+            turn_perp(x, q[1][0][0], T)
     rest = _sub_at(m, [i for i in m["els"] if i not in mine])
     to = {}
     for r in _used(m):
@@ -1251,7 +1371,7 @@ def copy(m, els, Ts):
         if w is not None:
             marks.append((r, w))
     marked, loads = {k: dict(m[k]) for k in _marks(m)}, list(m["loads"])
-    out, todo, own_parts = [], [], []
+    out, todo, own_parts, turn = [], [], [], {}
     for T in Ts:
         num = {}
         for i in els:
@@ -1270,11 +1390,14 @@ def copy(m, els, Ts):
                     lst.append(num[i])
         out += num.values()
         _stage_refs(m, lambda i: [i, num[i]] if i in num else [i])     # (a copy – in the stages of its original)
-        for i in num:                                    # (the copy of a cladding – on the copies of its chosen bars)
+        for i in num:                                    # (the copy of a cladding – on the copies of its chosen bars; hinges at crossings, too)
             _clad_bars(m["els"][num[i]], lambda b: [num[b]] if b in num else [])
+            _hinges_to(m["els"][num[i]], lambda b: num.get(b, b))
         todo += [(r, num[i] + s) for r, (i, s) in marks if i in num]
+        turn.update({num[i] + s: T for r, (i, s) in marks if i in num})
         for x in parts(m, on=num):
             own_parts.append(dict(json.loads(json.dumps(x)), on=num[x["on"]]))
+            turn_perp(own_parts[-1], points(m["els"][x["on"]])[0], T)
             move_part(own_parts[-1], T)
     _new_parts(m, own_parts)
     pl = places(m)
@@ -1284,7 +1407,7 @@ def copy(m, els, Ts):
     have = {(name(x["on"]), x["case"]) for x in loads}
     seen = set()
     for r, n in todo:
-        n = name(n)
+        T, n = turn[n], name(n)
         for k, was in marked.items():
             if r in was:
                 m[k].setdefault(n, json.loads(json.dumps(was[r])))
@@ -1294,6 +1417,9 @@ def copy(m, els, Ts):
             if x["on"] == r and (n, x["case"]) not in have and (n, k) not in seen:
                 seen.add((n, k))
                 m["loads"].append(dict(x, on=n, v=list(x["v"])))
+                q = ref_geo(m, r) if x.get("perp") is not None else None
+                if q is not None and q[0] == "face":
+                    turn_perp(m["loads"][-1], q[1][0][0], T)
     normalize(m)
     return out
 
@@ -1342,6 +1468,9 @@ def replace(m, i, pieces):
     subs = [(r, ref_geo(m, r)) for r in _used(m) if parse_ref(r)[0] == i]
     marked, loads = {k: m[k] for k in _marks(m)}, m["loads"]
     base = {k: v for k, v in e.items() if k not in ("p", "key", "no", "own", "src", "c", "rel")}
+    spots = [(at, q[0]) for at, q in hinge_places(m, i) if at in (e.get("rel") or {})]
+    others = {id(x): [(k, q[0]) for k, q in hinge_places(m, j) if k[0] == "x" and k[1:].partition(".")[0] == i]
+              for j, x in m["els"].items() if any(k[0] == "x" for k in x.get("rel") or {})}
     old, rel, mine = dict(e), e.pop("rel", None) or {}, parts(m, on=(i,))
     _own(e)
     e.update(p=pieces[0], c=False)
@@ -1360,10 +1489,29 @@ def replace(m, i, pieces):
     for k, was in marked.items():
         m[k] = {r: v for r, v in was.items() if parse_ref(r)[0] != i}
     m["loads"] = [x for x in loads if parse_ref(x["on"])[0] != i]
-    if not old.get("c"):                                 # the hinges stay at the ends of the whole
-        for n, at, q in ((out[0], "1", old["p"][0]), (out[-1], "2", old["p"][-1])):
-            if at in rel and math.dist(m["els"][n]["p"][0 if at == "1" else -1], q) <= tol:
-                m["els"][n]["rel"] = dict(m["els"][n].get("rel") or {}, **{at: rel[at]})
+    for at, q in spots:                                  # the hinges stay in their places
+        for n in out:
+            x = m["els"][n]
+            spot = [(k, z[0]) for k, z in hinge_places(m, n)] + (crossings(m, n, [at[1:].partition(".")[0]]) if at[0] == "x" else [])
+            k = next((k for k, z in spot if math.dist(z, q) <= tol), None)
+            if k is None or at in ("1", "2") and k != at:
+                continue
+            x["rel"] = dict(x.get("rel") or {}, **{k: json.loads(json.dumps(rel[at]))})
+            if at in ("1", "2") or k not in ("1", "2") or not hinge_type(x, k)[1]:
+                break                                    # (a bar cut in its own hinge: released on one side, a bar going on – both parts)
+    for x in m["els"].values():                          # the hinges of others where this bar crosses them
+        if any(k[1:].partition(".")[0] == i for k in x.get("rel") or {} if k[0] == "x"):
+            was = others[id(x)]
+            keep = {k: v for k, v in x["rel"].items() if k not in {k for k, _ in was}}
+            me = next(j for j, y in m["els"].items() if y is x)
+            now = crossings(m, me, out)
+            for k, q in was:
+                k2 = next((k2 for k2, z in now if math.dist(z, q) <= tol), None)
+                if k2 is not None:
+                    keep[k2] = x["rel"][k]
+            x["rel"] = keep
+            if not keep:
+                x.pop("rel")
     if mine:
         L, spans = length(old["p"], old.get("c")), []
         for n in out:
@@ -1784,8 +1932,8 @@ def compile_model(m):
         if e.get("rel"):
             at = dict(hinge_places(m, i))
             fc = faces(e) if role == "bryły" else []
-            L[i]["rel"] = {k: dict(v, on=None if k == "all" else fc[int(k[1:]) - 1]) for k, v in e["rel"].items()} if role == "bryły" else ({k: dict(at=at[k][0], k=v) for k, v in e["rel"].items() if k in at} if role == "pręty" else
-                           [dict(p=at[k], k=v) for k, v in e["rel"].items() if k in at])
+            L[i]["rel"] = {k: dict(v, on=None if k == "all" else fc[int(k[1:]) - 1]) for k, v in e["rel"].items()} if role == "bryły" else ({k: dict(at=at[k][0], k=hinge(e, k), thru=hinge_type(e, k)[1]) for k in e["rel"] if k in at} if role == "pręty" else
+                           [dict(p=at[k], k=hinge(e, k)) for k in e["rel"] if k in at])
         g, p = e["g"], e["p"]
         if g == "line":
             if len(p) == 2:
@@ -1868,6 +2016,7 @@ def compile_model(m):
             y.update(p=P, g=part_grad(x, P), dir=[0.0, 0.0, 1.0] if x.get("plan") else K._plane(e["p"][0])[1].tolist())
             if y["g"] is None:
                 y["w"] = None
+                y.pop("perp2", None)
         elif x["kind"] == "map":
             y.update({k: x[k] for k in ("o", "du", "dv", "n", "dir", "q", "a") if x.get(k) is not None})
             if e["g"] == "line" and e["role"] == "pręty":
@@ -2173,6 +2322,90 @@ def keep_links(old, new):
         new["f"] = f
 
 
+# A load perpendicular to its surface (the wind): x["perp"] [kN/m²], + presses on it, − pulls off it (x["perp2"] – at the other end); the
+# values v, w in the global axes follow from it (renormal – after every change of the model)
+def press_dir(m, ref):
+    """The direction of pressing on a surface (a unit vector; None – no surface): downwards on a roof or a slab, towards the inside of a
+    solid, on a wall – towards the middle of the model."""
+    from kayenn_loadmap import newell
+    P = K.np
+    q = ref_geo(m, ref)
+    if q is None or q[0] != "face":
+        return None
+    lp = P.asarray(q[1][0], float)
+    n = newell(lp)
+    e = m["els"][parse_ref(ref)[0]]
+    if e["g"] != "face" and "/" in ref:
+        s = float((P.mean(P.asarray(points(e), float), axis=0) - lp.mean(axis=0)) @ n)
+    elif abs(n[2]) > 0.05:
+        s = -n[2]
+    else:
+        Q = P.array([p for x in m["els"].values() for p in ([x["p"]] if x["g"] == "point" else points(x))], float)
+        s = float(((Q.min(axis=0) + Q.max(axis=0)) / 2 - lp.mean(axis=0)) @ n)
+        if abs(s) < 1e-3:                                # (a wall in the middle: along + of the axis)
+            s = n[int(P.argmax(P.abs(n)))]
+    return n if s >= 0 else -n
+
+
+def set_perp(m, x, p, p2=None):
+    """The load x made perpendicular to its surface: p [kN/m²] (p2 – at the other end)."""
+    d = press_dir(m, x["on"])
+    if d is None:
+        raise K.FemError("prostopadle do powierzchni działa tylko obciążenie płyty, okładziny albo ściany bryły")
+    x.pop("plan", None)
+    x.pop("f", None)                                     # (a value of the project linked to a component)
+    x["perp"], x["v"] = float(p), [round(float(c), 9) + 0.0 for c in p * d] + [0.0] * 3
+    if p2 is None:
+        x.pop("perp2", None)
+        x.pop("w", None)
+    else:
+        x["perp2"], x["w"] = float(p2), [round(float(c), 9) + 0.0 for c in p2 * d]
+
+
+def perp(m, ref, case):
+    """The value of a load perpendicular to its surface (None – it is given in the axes)."""
+    return next((x["perp"] for x in m["loads"] if x["on"] == ref and x["case"] == case and x.get("perp") is not None), None)
+
+
+def put_perp(m, ref, case, p):
+    """A load of a place perpendicular to its surface."""
+    set_load(m, ref, case, [0, 0, -1.0])
+    set_perp(m, next(x for x in m["loads"] if x["on"] == ref and x["case"] == case), p)
+
+
+def renormal(m):
+    """The perpendicular loads after a change of the geometry: along the present normal, on the side they were on."""
+    P = K.np
+    from kayenn_loadmap import newell
+    for x in list(m["loads"]) + list(m.get("parts") or ()):
+        if x.get("perp") is None:
+            continue
+        q = ref_geo(m, x["on"])
+        if q is None or q[0] != "face":
+            continue
+        p, v = (x["perp"], x["v"][:3]) if x["perp"] else (x.get("perp2") or 0.0, x.get("w") or [0, 0, 0])
+        n = newell(q[1][0])
+        d = n if float(P.asarray(v, float) @ n) * p >= 0 else -n
+        for a, b in (("v", x["perp"]), ("w", x.get("perp2"))):
+            if b is not None and x.get(a) is not None:
+                new = [round(float(c), 9) + 0.0 for c in b * d]
+                if max(abs(s - t) for s, t in zip(new, x[a])) > 1e-9:
+                    x[a] = new + list(x[a][3:])
+
+
+def turn_perp(x, c, T):
+    """A perpendicular load of a surface with the point c moved by T – the side it presses on goes with the surface."""
+    if x.get("perp") is not None:
+        P = K.np
+        for a in ("v", "w"):
+            if x.get(a):
+                f = P.asarray(x[a][:3], float)
+                l = float(P.linalg.norm(f))
+                if l > 1e-12:
+                    p, q = _apply(T, [list(c), (P.asarray(c, float) + f / l).tolist()])
+                    x[a] = (l * P.subtract(q, p)).tolist() + list(x[a][3:])
+
+
 def links(m):
     """[(load, "v2", the link)] – every value taken from the project."""
     return [(x, k, q) for x in list(m["loads"]) + list(m.get("parts") or ()) for k, q in (x.get("f") or {}).items()]
@@ -2395,7 +2628,8 @@ def zone_loads(m, zones, els, tol):
                     continue
             d = np.array([0, 0, -1.0]) if z["plan"] else -(n if float(n @ z["n"]) >= 0 else -n)
             out.append(dict(on=i, kind="area", p=P, v=(d * z["v"]).tolist(), w=None if z["w"] is None else (d * z["w"]).tolist(),
-                            g=z["g"], plan=z["plan"] or None, name=z["name"]))
+                            g=z["g"], plan=z["plan"] or None, name=z["name"],
+                            press=None if z["plan"] else 1 if (z["v"] or (z["w"] or 0.0)) >= 0 else -1))      # (the outside is known here)
     bars = [i for i in els if m["els"][i].get("role") == "pręty"]
     if bars:
         out += _zone_bars(m, Z, bars, tol)

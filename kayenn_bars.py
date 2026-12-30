@@ -165,7 +165,7 @@ class Study(B.Study):
         fe = self.fe
         at = {}
         for k, b in enumerate(fe.beams):
-            for n in b["n"]:
+            for n in fe.joint_nodes(k):
                 at.setdefault(int(n), []).append(k)
         self.bars_at, self.chain = at, {}
 
@@ -176,14 +176,14 @@ class Study(B.Study):
         for k0 in range(len(fe.beams)):
             if k0 in self.chain:
                 continue
-            k, n, seen = k0, int(fe.beams[k0]["n"][0]), {k0}
+            k, n, seen = k0, int(fe.joint_nodes(k0)[0]), {k0}
             while (o := nxt(k, n)) is not None and o not in seen:
                 seen.add(o)
-                a, b = map(int, fe.beams[o]["n"])
+                a, b = map(int, fe.joint_nodes(o))
                 k, n = o, b if a == n else a
             c = dict(steps=[], s=[0.0], n=[n])
             while k is not None and k not in self.chain:
-                a, b = map(int, fe.beams[k]["n"])
+                a, b = map(int, fe.joint_nodes(k))
                 self.chain[k] = (c, c["s"][-1], a == n)
                 c["steps"].append((k, a == n))
                 n = b if a == n else a

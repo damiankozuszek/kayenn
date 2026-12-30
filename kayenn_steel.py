@@ -649,7 +649,7 @@ class Study(Bars):
 
         def hinge(b, n):                                 # does the finite element b end with a hinge at the node n
             v = fe.rel.get(b)
-            e = 0 if int(fe.beams[b]["n"][0]) == n else 6
+            e = 0 if int(fe.joint_nodes(b)[0]) == n else 6
             return v is not None and (v[e + 4] == 0 or v[e + 5] == 0)
         x, length = q["cs"], q["chain"]["s"][-1]
         reach = 1.5 * d["hw"] + d["p"]["ss"] / 2000
@@ -660,7 +660,7 @@ class Study(Bars):
             b = int(self.bar[k])
             if k + 1 < k1 and self.bar[k + 1] != b:      # between two finite elements
                 o = int(self.bar[k + 1])
-                n = next(iter(set(map(int, fe.beams[b]["n"])) & set(map(int, fe.beams[o]["n"]))))
+                n = next(iter(set(map(int, fe.joint_nodes(b))) & set(map(int, fe.joint_nodes(o)))))
                 (V0, m0), (V1, m1) = at(k), at(k + 1)
                 if hinge(b, n) or hinge(o, n):
                     out += [(i, True, np.abs(V0), m0), (i + 1, True, np.abs(V1), m1)]

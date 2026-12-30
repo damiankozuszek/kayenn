@@ -1,4 +1,4 @@
-# KAYENN 0.5.0 – clearer results: new map colours, sections, more views of one model
+# KAYENN 0.5.1 – support reactions, loads shown as maps and diagrams, hinges
 
 KAYENN is a program for structural engineers for determining building loads and calculating structures, released under
 the open source **MIT** licence.
@@ -7,7 +7,42 @@ the open source **MIT** licence.
 > **Coming from 0.3.0 or 0.3.1?** Run the simulations of **wind and snow** (Wind CFD, Snow CFD) in existing projects again: the pressures
 > of the simulated wind could come out too high or too low before 0.4.0. The wind to the tables of PN-EN 1991-1-4 was not affected.
 
-## What's new in 0.5.0
+## What's new in 0.5.1
+
+**Reactions of the supports**
+
+- A new group of results, **Support reactions**: a line support has a diagram, an area support a map (also as a surface), a point support
+  arrows; the resultant of every support is written on the view, in the table and in the report.
+- **Reactions at nodes** – an arrow with its value at every supported node instead.
+- At a common edge of two area supports the program divides the reaction of the node between them; this division is an assumption of the
+  program, the sum at the node is exact.
+
+**Loads on the view**
+
+- Loads of surfaces are drawn as **a map of colours** and loads of lines as **diagrams**, each with a legend of the load case shown.
+  Loads that overlap are added up.
+- Loads can be given **perpendicular to the surface** (plus presses, minus pulls off), also on sloped plates – handy for the wind.
+
+**Hinges**
+
+- Hinges have their own tool and panel, with a list of named kinds: ready ones, springs, and your own.
+- **Beam resting on a beam** – crossing beams that pass forces to each other, but no moments. The connection is linear: it also holds
+  against uplift.
+
+**Also new**
+
+- The simulated wind (Wind CFD) is calculated from **eight directions** by default, for a stronger wind acting obliquely; the step can be
+  chosen. The calculation takes longer than from four.
+- Bars are coloured by their section, with a legend.
+
+**Corrected**
+
+- Surfaces and diagrams lying in one plane no longer flicker or mix while the model is turned; the edge of a covered diagram is drawn
+  dashed.
+- Drawing with snapping to points is much faster in large models.
+- Bars with a value near zero are visible again on the white background.
+
+## New in 0.5.0
 
 **Results of the calculations**
 
@@ -88,7 +123,7 @@ adds exactly the clicked case.
 > concrete bars, fire of steel and of concrete bars, and the vibrations of floors are **not** checked.
 
 > [!IMPORTANT]
-> Projects with calculations saved in 0.5.0 may not open correctly in older versions of the program.
+> Projects with calculations saved in 0.5.1 may not open correctly in older versions of the program.
 
 > [!NOTE]
 > **Updating:** from 0.2.3 use **About → Check for updates → Install**; from older versions download the package
@@ -120,9 +155,9 @@ clause of the code), crashes, unclear behaviour and awkward English wording are 
 
 | System | File |
 |---|---|
-| Windows 10 / 11 | `KAYENN-0.5.0-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
-| macOS 12+ | `KAYENN-0.5.0-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
-| Linux | `kayenn_0.5.0_amd64.deb` or `KAYENN-0.5.0-linux-x86_64.tar.gz` |
+| Windows 10 / 11 | `KAYENN-0.5.1-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
+| macOS 12+ | `KAYENN-0.5.1-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
+| Linux | `kayenn_0.5.1_amd64.deb` or `KAYENN-0.5.1-linux-x86_64.tar.gz` |
 
 The program is not digitally signed yet – on the first start the system may warn about an unknown publisher
 (Windows: “More info” → “Run anyway”; macOS: right click → “Open”).
