@@ -151,13 +151,13 @@
     }
   },
   "projekt": {
-    "nazwa": "Zapora ziemna z rdzeniem",
+    "nazwa": "Earth dam – seepage of water",
     "next": 1,
     "globals": null,
     "przypadki": [],
     "uklad": [
       {
-        "grupa": "Obliczenia 1",
+        "grupa": "Calculation 1",
         "id": 1,
         "otwarta": true,
         "auto": false,
@@ -195,11 +195,11 @@
               "role": "płyty",
               "layer": "",
               "src": "",
-              "mat": "piasek średni",
+              "mat": "medium sand",
               "t": 1.0,
               "rodzina": "Grunty",
               "grunt": {
-                "nazwa": "piasek średni",
+                "nazwa": "medium sand",
                 "sym": "Ps",
                 "met": "E",
                 "E": 80.0,
@@ -242,11 +242,11 @@
               "role": "płyty",
               "layer": "",
               "src": "",
-              "mat": "rdzeń z gliny",
+              "mat": "clay core",
               "t": 1.0,
               "rodzina": "Grunty",
               "grunt": {
-                "nazwa": "rdzeń z gliny",
+                "nazwa": "clay core",
                 "sym": "G",
                 "met": "E",
                 "E": 30.0,
@@ -289,11 +289,11 @@
               "role": "płyty",
               "layer": "",
               "src": "",
-              "mat": "piasek średni 2",
+              "mat": "medium sand 2",
               "t": 1.0,
               "rodzina": "Grunty",
               "grunt": {
-                "nazwa": "piasek średni 2",
+                "nazwa": "medium sand 2",
                 "sym": "Ps",
                 "met": "E",
                 "E": 80.0,
@@ -356,11 +356,11 @@
               "role": "płyty",
               "layer": "",
               "src": "",
-              "mat": "podłoże z gliny piaszczystej",
+              "mat": "sandy clay subsoil",
               "t": 1.0,
               "rodzina": "Grunty",
               "grunt": {
-                "nazwa": "podłoże z gliny piaszczystej",
+                "nazwa": "sandy clay subsoil",
                 "sym": "Gp",
                 "met": "E",
                 "E": 50.0,
@@ -387,7 +387,7 @@
           },
           "cases": [
             {
-              "name": "Ciężar własny",
+              "name": "Self weight",
               "gravity": 1.0,
               "kind": "G"
             }
@@ -398,7 +398,7 @@
           "units": "",
           "suptypes": [
             {
-              "name": "Przegubowa",
+              "name": "Pinned",
               "fix": [
                 1,
                 1,
@@ -417,7 +417,7 @@
               ]
             },
             {
-              "name": "Utwierdzenie",
+              "name": "Fixed",
               "fix": [
                 1,
                 1,
@@ -436,7 +436,7 @@
               ]
             },
             {
-              "name": "Przesuwna",
+              "name": "Sliding",
               "fix": [
                 0,
                 0,

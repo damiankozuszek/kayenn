@@ -151,13 +151,13 @@
     }
   },
   "projekt": {
-    "nazwa": "Strop żelbetowy",
+    "nazwa": "Concrete slab",
     "next": 1,
     "globals": null,
     "przypadki": [],
     "uklad": [
       {
-        "grupa": "Obliczenia 1",
+        "grupa": "Calculation 1",
         "id": 1,
         "otwarta": true,
         "auto": false,
@@ -768,7 +768,7 @@
           "loads": [
             {
               "on": "1",
-              "case": "Warstwy podłogi",
+              "case": "Floor layers",
               "v": [
                 0.0,
                 0.0,
@@ -780,7 +780,7 @@
             },
             {
               "on": "1",
-              "case": "Użytkowe",
+              "case": "Imposed",
               "v": [
                 0.0,
                 0.0,
@@ -801,17 +801,17 @@
           },
           "cases": [
             {
-              "name": "Ciężar własny",
+              "name": "Self weight",
               "gravity": 1.0,
               "kind": "G"
             },
             {
-              "name": "Warstwy podłogi",
+              "name": "Floor layers",
               "gravity": 0.0,
               "kind": "G"
             },
             {
-              "name": "Użytkowe",
+              "name": "Imposed",
               "gravity": 0.0,
               "kind": "A"
             }
@@ -820,8 +820,8 @@
             {
               "name": "SGN 1",
               "f": {
-                "Ciężar własny": 1.35,
-                "Warstwy podłogi": 1.35
+                "Self weight": 1.35,
+                "Floor layers": 1.35
               },
               "ls": "str",
               "eq": "6.10a",
@@ -830,8 +830,8 @@
             {
               "name": "SGN 2",
               "f": {
-                "Ciężar własny": 1.0,
-                "Warstwy podłogi": 1.0
+                "Self weight": 1.0,
+                "Floor layers": 1.0
               },
               "ls": "str",
               "eq": "6.10b",
@@ -840,9 +840,9 @@
             {
               "name": "SGN 3",
               "f": {
-                "Ciężar własny": 1.35,
-                "Warstwy podłogi": 1.35,
-                "Użytkowe": 1.05
+                "Self weight": 1.35,
+                "Floor layers": 1.35,
+                "Imposed": 1.05
               },
               "ls": "str",
               "eq": "6.10a",
@@ -851,9 +851,9 @@
             {
               "name": "SGN 4",
               "f": {
-                "Ciężar własny": 1.15,
-                "Warstwy podłogi": 1.15,
-                "Użytkowe": 1.5
+                "Self weight": 1.15,
+                "Floor layers": 1.15,
+                "Imposed": 1.5
               },
               "ls": "str",
               "eq": "6.10b",
@@ -862,9 +862,9 @@
             {
               "name": "SGN 5",
               "f": {
-                "Ciężar własny": 1.0,
-                "Warstwy podłogi": 1.0,
-                "Użytkowe": 1.5
+                "Self weight": 1.0,
+                "Floor layers": 1.0,
+                "Imposed": 1.5
               },
               "ls": "str",
               "eq": "6.10b",
@@ -873,8 +873,8 @@
             {
               "name": "SGU char. 1",
               "f": {
-                "Ciężar własny": 1.0,
-                "Warstwy podłogi": 1.0
+                "Self weight": 1.0,
+                "Floor layers": 1.0
               },
               "ls": "char",
               "eq": "6.14b",
@@ -883,9 +883,9 @@
             {
               "name": "SGU char. 2",
               "f": {
-                "Ciężar własny": 1.0,
-                "Warstwy podłogi": 1.0,
-                "Użytkowe": 1.0
+                "Self weight": 1.0,
+                "Floor layers": 1.0,
+                "Imposed": 1.0
               },
               "ls": "char",
               "eq": "6.14b",
@@ -894,8 +894,8 @@
             {
               "name": "SGU częsta 1",
               "f": {
-                "Ciężar własny": 1.0,
-                "Warstwy podłogi": 1.0
+                "Self weight": 1.0,
+                "Floor layers": 1.0
               },
               "ls": "freq",
               "eq": "6.15b",
@@ -904,9 +904,9 @@
             {
               "name": "SGU częsta 2",
               "f": {
-                "Ciężar własny": 1.0,
-                "Warstwy podłogi": 1.0,
-                "Użytkowe": 0.5
+                "Self weight": 1.0,
+                "Floor layers": 1.0,
+                "Imposed": 0.5
               },
               "ls": "freq",
               "eq": "6.15b",
@@ -915,8 +915,8 @@
             {
               "name": "SGU quasi 1",
               "f": {
-                "Ciężar własny": 1.0,
-                "Warstwy podłogi": 1.0
+                "Self weight": 1.0,
+                "Floor layers": 1.0
               },
               "ls": "quasi",
               "eq": "6.16b",
@@ -925,9 +925,9 @@
             {
               "name": "SGU quasi 2",
               "f": {
-                "Ciężar własny": 1.0,
-                "Warstwy podłogi": 1.0,
-                "Użytkowe": 0.3
+                "Self weight": 1.0,
+                "Floor layers": 1.0,
+                "Imposed": 0.3
               },
               "ls": "quasi",
               "eq": "6.16b",
@@ -939,7 +939,7 @@
           "units": "",
           "suptypes": [
             {
-              "name": "Przegubowa",
+              "name": "Pinned",
               "fix": [
                 1,
                 1,
@@ -958,7 +958,7 @@
               ]
             },
             {
-              "name": "Utwierdzenie",
+              "name": "Fixed",
               "fix": [
                 1,
                 1,
@@ -977,7 +977,7 @@
               ]
             },
             {
-              "name": "Przesuwna",
+              "name": "Sliding",
               "fix": [
                 0,
                 0,

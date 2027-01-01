@@ -151,13 +151,13 @@
     }
   },
   "projekt": {
-    "nazwa": "Kopuła prętowa – przeskok",
+    "nazwa": "Bar dome – snap-through",
     "next": 1,
     "globals": null,
     "przypadki": [],
     "uklad": [
       {
-        "grupa": "Obliczenia 1",
+        "grupa": "Calculation 1",
         "id": 1,
         "otwarta": true,
         "auto": false,
@@ -5547,7 +5547,7 @@
           "loads": [
             {
               "on": "1/v1",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5559,7 +5559,7 @@
             },
             {
               "on": "1/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5571,7 +5571,7 @@
             },
             {
               "on": "2/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5583,7 +5583,7 @@
             },
             {
               "on": "3/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5595,7 +5595,7 @@
             },
             {
               "on": "4/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5607,7 +5607,7 @@
             },
             {
               "on": "5/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5619,7 +5619,7 @@
             },
             {
               "on": "6/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5631,7 +5631,7 @@
             },
             {
               "on": "7/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5643,7 +5643,7 @@
             },
             {
               "on": "8/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5655,7 +5655,7 @@
             },
             {
               "on": "9/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5667,7 +5667,7 @@
             },
             {
               "on": "10/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5679,7 +5679,7 @@
             },
             {
               "on": "11/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5691,7 +5691,7 @@
             },
             {
               "on": "12/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5703,7 +5703,7 @@
             },
             {
               "on": "14/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5715,7 +5715,7 @@
             },
             {
               "on": "15/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5727,7 +5727,7 @@
             },
             {
               "on": "18/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5739,7 +5739,7 @@
             },
             {
               "on": "21/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5751,7 +5751,7 @@
             },
             {
               "on": "24/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5763,7 +5763,7 @@
             },
             {
               "on": "27/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5775,7 +5775,7 @@
             },
             {
               "on": "30/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5787,7 +5787,7 @@
             },
             {
               "on": "33/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5799,7 +5799,7 @@
             },
             {
               "on": "36/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5811,7 +5811,7 @@
             },
             {
               "on": "39/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5823,7 +5823,7 @@
             },
             {
               "on": "42/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5835,7 +5835,7 @@
             },
             {
               "on": "45/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5847,7 +5847,7 @@
             },
             {
               "on": "50/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5859,7 +5859,7 @@
             },
             {
               "on": "53/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5871,7 +5871,7 @@
             },
             {
               "on": "56/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5883,7 +5883,7 @@
             },
             {
               "on": "59/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5895,7 +5895,7 @@
             },
             {
               "on": "62/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5907,7 +5907,7 @@
             },
             {
               "on": "65/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5919,7 +5919,7 @@
             },
             {
               "on": "68/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5931,7 +5931,7 @@
             },
             {
               "on": "71/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5943,7 +5943,7 @@
             },
             {
               "on": "74/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5955,7 +5955,7 @@
             },
             {
               "on": "77/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5967,7 +5967,7 @@
             },
             {
               "on": "80/v2",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -5979,7 +5979,7 @@
             },
             {
               "on": "169",
-              "case": "Śnieg i urządzenie",
+              "case": "Snow and equipment",
               "v": [
                 0.0,
                 0.0,
@@ -6000,7 +6000,7 @@
           },
           "cases": [
             {
-              "name": "Śnieg i urządzenie",
+              "name": "Snow and equipment",
               "gravity": 1.0,
               "kind": "A"
             }
@@ -6011,7 +6011,7 @@
           "units": "",
           "suptypes": [
             {
-              "name": "Przegubowa",
+              "name": "Pinned",
               "fix": [
                 1,
                 1,
@@ -6030,7 +6030,7 @@
               ]
             },
             {
-              "name": "Utwierdzenie",
+              "name": "Fixed",
               "fix": [
                 1,
                 1,
@@ -6049,7 +6049,7 @@
               ]
             },
             {
-              "name": "Przesuwna",
+              "name": "Sliding",
               "fix": [
                 0,
                 0,

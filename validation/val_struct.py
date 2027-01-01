@@ -307,6 +307,15 @@ c.cmp("swobodna b): cf (Aref = 0,5·h·l)", cf, res["cf"]); c.cmp("swobodna b): 
 OUT.append(c.report())
 
 
+# B13 – a vertical element that does not stand on the ground (boundary l < ze): zs = (ze − l) + 0,6·l, h = l (by analogy with Fig. 6.1 b, c)
+c = Check("B13 Element pionowy na dachu (l < ze)")
+for l, ze in ((3.0, 33.0), (6.0, 46.0), (10.0, 60.0), (10.0, 10.0)):
+    cs = cscd_hand("III", ze - l + 0.6 * l, l, 0.3, 5.0, 0.05)
+    res, _ = struct("rect", dict(l=l, ze=ze, b=0.3, d=0.3, r=0.0, n1=5.0), dict(end=0))
+    c.cmp(f"cₛcd, l = {l:g} m, ze = {ze:g} m", cs["value"], res["cscd"])
+    c.cmp(f"Fw, l = {l:g} m, ze = {ze:g} m [kN]", cs["value"] * 2.1 * qp("III", ze) * l * 0.3, res["F"])
+OUT.append(c.report())
+
 # ======================================================================= T – the site, cscd, friction
 def s_hand(kind, H, Lu, Ld, x, z):
     """A.3 with Ap1: (A.4)–(A.13)."""

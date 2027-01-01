@@ -151,153 +151,132 @@
     }
   },
   "projekt": {
-    "nazwa": "Skarpa nad drogą",
+    "nazwa": "Deep beam – cracking of concrete",
     "next": 1,
     "globals": null,
     "przypadki": [],
     "uklad": [
       {
-        "grupa": "Obliczenia 1",
+        "grupa": "Calculations 1",
         "id": 1,
         "otwarta": true,
         "auto": false,
         "elementy": [],
         "obliczenia": {
           "ver": 2,
-          "next": 9,
+          "next": 7,
           "els": {
             "1": {
               "g": "face",
               "p": [
                 [
                   [
-                    -15.0,
+                    0.0,
                     0.0,
                     0.0
-                  ],
-                  [
-                    35.0,
-                    0.0,
-                    0.0
-                  ],
-                  [
-                    35.0,
-                    0.0,
-                    3.0
                   ],
                   [
                     4.0,
                     0.0,
-                    3.0
+                    0.0
+                  ],
+                  [
+                    4.0,
+                    0.0,
+                    1.6
                   ],
                   [
                     0.0,
                     0.0,
-                    1.0
-                  ],
-                  [
-                    -15.0,
-                    0.0,
-                    1.0
+                    1.6
                   ]
                 ]
               ],
               "role": "płyty",
               "layer": "",
               "src": "",
-              "mat": "glina zwarta",
-              "t": 1.0,
-              "rodzina": "Grunty",
-              "grunt": {
-                "nazwa": "glina zwarta",
-                "sym": "Gp",
-                "met": "E",
-                "E": 60.0,
-                "v": 0.3,
-                "gamma": 20.0,
-                "gsat": 21.0,
-                "phi": 22.0,
-                "c": 18.0
+              "mat": "C25/30",
+              "t": 0.2,
+              "rodzina": "Beton",
+              "pekanie": {
+                "on": true
               }
             },
             "2": {
-              "g": "face",
+              "g": "line",
               "p": [
                 [
-                  [
-                    4.0,
-                    0.0,
-                    3.0
-                  ],
-                  [
-                    35.0,
-                    0.0,
-                    3.0
-                  ],
-                  [
-                    35.0,
-                    0.0,
-                    11.0
-                  ],
-                  [
-                    16.0,
-                    0.0,
-                    11.0
-                  ]
+                  0.05,
+                  0.0,
+                  0.06
+                ],
+                [
+                  3.95,
+                  0.0,
+                  0.06
                 ]
               ],
-              "role": "płyty",
+              "role": "pręty",
               "layer": "",
               "src": "",
-              "mat": "piasek gliniasty",
-              "t": 1.0,
-              "rodzina": "Grunty",
-              "grunt": {
-                "nazwa": "piasek gliniasty",
-                "sym": "Pg",
-                "met": "E",
-                "E": 40.0,
-                "v": 0.3,
-                "gamma": 20.0,
-                "gsat": 21.0,
-                "phi": 24.0,
-                "c": 7.0
-              }
+              "c": false,
+              "mat": "B500",
+              "sec": {
+                "typ": "koło",
+                "d": 0.028
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "przegubowy",
+              "rodzina": "Stal zbrojeniowa"
             },
             "3": {
               "g": "line",
               "p": [
                 [
-                  -15.0,
+                  0.05,
                   0.0,
-                  1.0
+                  0.14
                 ],
                 [
+                  3.95,
                   0.0,
-                  0.0,
-                  1.0
+                  0.14
                 ]
               ],
-              "role": "woda",
+              "role": "pręty",
               "layer": "",
               "src": "",
-              "c": false
+              "c": false,
+              "mat": "B500",
+              "sec": {
+                "typ": "koło",
+                "d": 0.028
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "przegubowy",
+              "rodzina": "Stal zbrojeniowa"
             },
             "4": {
               "g": "line",
               "p": [
                 [
+                  0.05,
                   0.0,
-                  0.0,
-                  1.0
+                  0.0
                 ],
                 [
-                  35.0,
+                  0.35,
                   0.0,
-                  6.0
+                  0.0
                 ]
               ],
-              "role": "woda",
+              "role": "",
               "layer": "",
               "src": "",
               "c": false
@@ -306,14 +285,14 @@
               "g": "line",
               "p": [
                 [
-                  18.0,
+                  3.65,
                   0.0,
-                  11.0
+                  0.0
                 ],
                 [
-                  24.0,
+                  3.95,
                   0.0,
-                  11.0
+                  0.0
                 ]
               ],
               "role": "",
@@ -325,87 +304,68 @@
               "g": "line",
               "p": [
                 [
-                  6.25,
+                  1.7,
                   0.0,
-                  4.5
+                  1.6
                 ],
                 [
-                  18.990865512,
+                  2.3,
                   0.0,
-                  1.9172987
+                  1.6
                 ]
               ],
-              "role": "zbrojenie gruntu",
+              "role": "",
               "layer": "",
               "src": "",
-              "c": false,
-              "tie": {
-                "kind": "nail",
-                "R": 100.0,
-                "q": 35.0,
-                "head": 60.0
-              }
-            },
-            "7": {
-              "g": "line",
-              "p": [
-                [
-                  9.25,
-                  0.0,
-                  6.5
-                ],
-                [
-                  21.990865512,
-                  0.0,
-                  3.9172987
-                ]
-              ],
-              "role": "zbrojenie gruntu",
-              "layer": "",
-              "src": "",
-              "c": false,
-              "tie": {
-                "kind": "nail",
-                "R": 100.0,
-                "q": 35.0,
-                "head": 60.0
-              }
-            },
-            "8": {
-              "g": "line",
-              "p": [
-                [
-                  12.25,
-                  0.0,
-                  8.5
-                ],
-                [
-                  24.990865512,
-                  0.0,
-                  5.9172987
-                ]
-              ],
-              "role": "zbrojenie gruntu",
-              "layer": "",
-              "src": "",
-              "c": false,
-              "tie": {
-                "kind": "nail",
-                "R": 100.0,
-                "q": 35.0,
-                "head": 60.0
-              }
+              "c": false
             }
           },
-          "sup": {},
+          "sup": {
+            "4": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "5": {
+              "fix": [
+                0,
+                1,
+                1,
+                1,
+                0,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
           "loads": [
             {
-              "on": "5",
-              "case": "Pojazdy",
+              "on": "6",
+              "case": "Load",
               "v": [
                 0.0,
                 0.0,
-                -20.0,
+                -1000.0,
                 0.0,
                 0.0,
                 0.0
@@ -415,19 +375,14 @@
           "ref": {},
           "groups": [],
           "mesh": {
-            "size": 1.0,
-            "quads": false,
+            "size": 0.1,
+            "quads": true,
             "tol": 0.001,
             "order2": true
           },
           "cases": [
             {
-              "name": "Ciężar własny",
-              "gravity": 1.0,
-              "kind": "G"
-            },
-            {
-              "name": "Pojazdy",
+              "name": "Load",
               "gravity": 0.0,
               "kind": "A"
             }
@@ -494,8 +449,7 @@
                 0.0
               ]
             }
-          ],
-          "analysis": "slope"
+          ]
         }
       }
     ]

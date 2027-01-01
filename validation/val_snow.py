@@ -137,4 +137,33 @@ c.cmp("lₛ = min(5h; b1(niższy); 15 m) [m]", ls, w["spans"][0][1] - w["spans"]
 c.cmp("μ3 = min(2h/sₖ; 2b/lₛ; 8)", m3, w["mumax"]); c.cmp("s = μ3·sₖ (bez Ce, Ct) [kN/m²]", m3 * 0.9, w["smax"])
 OUT.append(c.report())
 
+# S9 – the overhang of every roof shape, zone 1, A = 500 m (sk = 2.1), 6.3 with NB1.12 (boundary: each edge an eaves)
+c = Check("S9 Nawis dla każdego kształtu dachu")
+sk = sk_NB1("1", 500)
+EDGE = {"all": "krawędzie dachu", "y0": "okap y = 0", "yB": "okap y = B", "free": "wolne krawędzie dachu niższego", "up": "okap dachu wyższego"}
+for what, kind, p, want in (
+        ("płaski", "flat", dict(L=30, B=20, H=6), {"all": 0.8}), ("jednopołaciowy 40°", "mono", dict(L=24, B=10, H=5, alpha=40), None),
+        ("dwupołaciowy 20°/35°", "duo", dict(L=30, B=14, H=6, alpha=20, alpha2=35), {"y0": mu1_52(20), "yB": mu1_52(35)}),
+        ("wielopołaciowy 50°/20°", "multi", dict(L=48, B=36, H=7, n=3, alpha=50, alpha2=20), {"y0": mu1_52(50), "yB": mu1_52(20)}),
+        ("walcowy", "vault", dict(L=40, B=20, H=6, f=4), {"y0": 0.8, "yB": 0.8}),
+        ("przy wyższej budowli", "abut", dict(L=30, B=15, H=4, dh=4, b1=10, aup=30), {"free": 0.8, "up": mu1_52(30)}),
+        ("ze ścianką", "obst", dict(L=30, B=24, H=8, hob=1.2, otype=K.OBST_TYPES[1], yob=12.0), {"all": 0.8})):
+    per = {o["edge"]: o["se"] for o in prog(kind, p, "1", 500)["overhang"]["per"]}
+    for k, mu in (want or {next(iter(per)): mu1_52(40)}).items():
+        c.cmp(f"{what}, {EDGE[k]}: se [kN/m]", overhang(mu * sk)[0], per.get(k, 0.0))
+r = prog("obst", dict(L=30, B=24, H=8, hob=1.0, otype=K.OBST_TYPES[0], yob=0.0), "1", 500)
+c.cmp("attyka 1,0 m > d = s/γ = 0,56 m → brak nawisu (6.2)", 0.0, 0.0 if r["overhang"] is None else 1.0)
+OUT.append(c.report())
+
+# S10 – multispan with unequal slopes, one of them over 30° (boundary of Table 5.2): α1 = 50°, α2 = 20°, zone 2
+c = Check("S10 Dach wielopołaciowy, różne kąty połaci")
+r = prog("multi", dict(L=48, B=36, H=7, n=3, alpha=50, alpha2=20), "2", 200)
+m1, m2, mv = mu1_52(50), mu1_52(20), 1.6                                  # ᾱ = 35° → μ2 = 1,6
+a, b = rows(r, "i")["rows"], rows(r, "ii")["rows"]
+c.cmp("(i) połać 50°: μ1(α1)", m1, a[0][1]); c.cmp("(i) połać 20°: μ1(α2)", m2, a[1][1])
+c.cmp("(ii) połać skrajna lewa: μ1(α1)", m1, b[0][1]); c.cmp("(ii) przy kalenicy 1: μ1(α1) (Rys. 5.4)", m1, b[1][1])
+c.cmp("(ii) w koszu: μ2(ᾱ = 35°)", mv, b[1][2]); c.cmp("(ii) przy kalenicy 2: μ1(α2) (Rys. 5.4)", m2, b[2][2])
+c.cmp("(ii) połać skrajna prawa: μ1(α2)", m2, b[-1][1]); c.cmp("s max (ii) [kN/m²]", mv * 0.9, rows(r, "ii")["smax"])
+OUT.append(c.report())
+
 json.dump(OUT, open("snow_out.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

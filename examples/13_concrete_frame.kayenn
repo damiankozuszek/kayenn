@@ -1,0 +1,2325 @@
+{
+  "program": "KAYENN",
+  "wersja": 1,
+  "pola": {
+    "A": "210",
+    "s_L": "12",
+    "s_B": "10",
+    "s_H": "5",
+    "s_alpha": "25",
+    "s_alpha2": "25",
+    "s_n": "3",
+    "s_f": "3",
+    "s_dh": "3",
+    "s_b1": "10",
+    "s_aup": "30",
+    "s_hob": "1.0",
+    "s_yob": "5",
+    "s_xw": "6",
+    "s_xd": "5",
+    "s_xh": "5",
+    "s_xa": "20",
+    "s_cb": "2",
+    "s_cw": "3",
+    "s_ch": "2.5",
+    "s_pah": "0.6",
+    "s_gah": "0.6",
+    "s_gvh": "0.2",
+    "s_gd": "1.0",
+    "s_poh": "0.8",
+    "s_pol": "6",
+    "s_poy": "2",
+    "s_fh": "0.8",
+    "s_fw": "2",
+    "s_fd": "2",
+    "w_L": "12",
+    "w_B": "10",
+    "w_H": "5",
+    "w_hp": "0",
+    "w_r": "0.5",
+    "w_am": "45",
+    "w_alpha": "25",
+    "w_alpha2": "25",
+    "w_a90": "45",
+    "w_n": "3",
+    "w_f": "3",
+    "w_D": "12",
+    "U": "2.0",
+    "ti": "20",
+    "nret": "50",
+    "cseason": "1.0",
+    "Aload": "10",
+    "mu": "0.5",
+    "ndom": "3",
+    "phi": "0",
+    "oH": "20",
+    "oLu": "200",
+    "oLd": "200",
+    "ox": "0",
+    "w_x16": "500",
+    "w_hh": "60",
+    "w_dl": "30",
+    "w_xa4": "20",
+    "w_have": "15",
+    "w_xa5": "20",
+    "t_l": "10",
+    "t_h": "2",
+    "t_phi": "1",
+    "t_lc": "0",
+    "t_x": "10",
+    "t_phis": "1",
+    "t_b": "1",
+    "t_zg": "3",
+    "t_ze": "10",
+    "t_d": "1",
+    "t_r": "0",
+    "t_a": "5",
+    "t_A": "5",
+    "t_bi": "0.1",
+    "t_mf": "0.3",
+    "t_n1": "2"
+  },
+  "opcje": {
+    "snow_type": "Dwupołaciowy",
+    "wind_type": "Dwuspadowy",
+    "snow_zone": "1",
+    "snow_ce": "Normalny",
+    "ct_mode": "Cₜ = 1,0 (przypadek ogólny)",
+    "guard": false,
+    "s_diff": false,
+    "s_obst": "Attyka na obwodzie dachu",
+    "s_exc": false,
+    "sx_fobst": true,
+    "sx_canopy": false,
+    "sx_annex": true,
+    "sx_epar": true,
+    "sx_gpar": false,
+    "sx_pobst": false,
+    "sx_gap": false,
+    "w_mtype": "Nawy dwuspadowe",
+    "wind_zone": "1",
+    "terrain": "II",
+    "theta": "0°",
+    "variant": "F,G,H: ssanie  |  I,J: ssanie",
+    "cpi_mode": "+0,2 i −0,3 (niekorzystniejsza)",
+    "cdir_sec": "dowolny kierunek (c_dir = 1,0)",
+    "dom_zone": "D – ściana nawietrzna",
+    "w_edge": "Ostre krawędzie lub attyka",
+    "w_oro": "brak (c₀ = 1)",
+    "w_cfr": "chropowata – beton surowy, papa (cfr = 0,02)",
+    "w_struct": "budynek żelbetowy (δs = 0,10)",
+    "w_skin": "jednopowłokowa (bez podziału)",
+    "w_na16": false,
+    "w_cat2": "I",
+    "w_a4": false,
+    "w_a5": false,
+    "st_type": "Ściana wolno stojąca, ogrodzenie",
+    "st_shelter": false,
+    "st_sides": "8 – ośmiokąt",
+    "st_psurf": "inna",
+    "st_rough": "stal galwanizowana (k = 0,2 mm)",
+    "st_row": false,
+    "st_near": false,
+    "st_lat": "płaska z kątowników (Rys. 7.33)",
+    "st_flag": "napięta (transparent)",
+    "st_orient": "pionowy (słup, maszt, komin)",
+    "st_end": "ψλ = 1 (efekt swobodnego końca pominięty – bezpiecznie)",
+    "st_cscd": "wg 6.3.1 – Załącznik B, procedura 1",
+    "st_delta": "stalowe wieże kratowe – spawane",
+    "st_var": "rozkład ciśnienia cpe na obwodzie (7.9.1)",
+    "w_object": "Dwuspadowy"
+  },
+  "lokalizacja": null,
+  "strefy_recznie": false,
+  "uzytkowe": {
+    "grupa": "6.3.1",
+    "kategoria": "A1",
+    "uzytkowanie": null,
+    "qk": "2",
+    "Qk": "2",
+    "scianki": 0,
+    "redukcja": 0,
+    "A": "20",
+    "n": "3",
+    "opony": 0,
+    "bariera": {
+      "klasa": 0,
+      "polozenie": 0,
+      "m": "3000",
+      "dc": "100",
+      "db": "0"
+    }
+  },
+  "projekt": {
+    "nazwa": "Concrete frame – reinforcement of beams and columns",
+    "next": 1,
+    "globals": null,
+    "przypadki": [],
+    "uklad": [
+      {
+        "grupa": "Calculations 1",
+        "id": 1,
+        "otwarta": true,
+        "auto": false,
+        "elementy": [],
+        "obliczenia": {
+          "ver": 2,
+          "next": 15,
+          "els": {
+            "1": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  3.6
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C30/37",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.35,
+                "h": 0.35
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "2": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  0.0,
+                  3.6
+                ],
+                [
+                  0.0,
+                  0.0,
+                  7.2
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C30/37",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.35,
+                "h": 0.35
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "3": {
+              "g": "line",
+              "p": [
+                [
+                  6.5,
+                  0.0,
+                  0.0
+                ],
+                [
+                  6.5,
+                  0.0,
+                  3.6
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C30/37",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.35,
+                "h": 0.35
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "4": {
+              "g": "line",
+              "p": [
+                [
+                  6.5,
+                  0.0,
+                  3.6
+                ],
+                [
+                  6.5,
+                  0.0,
+                  7.2
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C30/37",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.35,
+                "h": 0.35
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "5": {
+              "g": "line",
+              "p": [
+                [
+                  12.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  12.0,
+                  0.0,
+                  3.6
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C30/37",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.35,
+                "h": 0.35
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "6": {
+              "g": "line",
+              "p": [
+                [
+                  12.0,
+                  0.0,
+                  3.6
+                ],
+                [
+                  12.0,
+                  0.0,
+                  7.2
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C30/37",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.35,
+                "h": 0.35
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "7": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  0.0,
+                  3.6
+                ],
+                [
+                  12.0,
+                  0.0,
+                  3.6
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C30/37",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.3,
+                "h": 0.55
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "8": {
+              "g": "point",
+              "p": [
+                0.0,
+                0.0,
+                3.6
+              ],
+              "role": "",
+              "layer": "",
+              "src": ""
+            },
+            "9": {
+              "g": "point",
+              "p": [
+                6.5,
+                0.0,
+                3.6
+              ],
+              "role": "",
+              "layer": "",
+              "src": ""
+            },
+            "10": {
+              "g": "point",
+              "p": [
+                12.0,
+                0.0,
+                3.6
+              ],
+              "role": "",
+              "layer": "",
+              "src": ""
+            },
+            "11": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  0.0,
+                  7.2
+                ],
+                [
+                  12.0,
+                  0.0,
+                  7.2
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C30/37",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.3,
+                "h": 0.55
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Beton"
+            },
+            "12": {
+              "g": "point",
+              "p": [
+                0.0,
+                0.0,
+                7.2
+              ],
+              "role": "",
+              "layer": "",
+              "src": ""
+            },
+            "13": {
+              "g": "point",
+              "p": [
+                6.5,
+                0.0,
+                7.2
+              ],
+              "role": "",
+              "layer": "",
+              "src": ""
+            },
+            "14": {
+              "g": "point",
+              "p": [
+                12.0,
+                0.0,
+                7.2
+              ],
+              "role": "",
+              "layer": "",
+              "src": ""
+            }
+          },
+          "sup": {
+            "1/v1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "3/v1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "5/v1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "8": {
+              "fix": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "9": {
+              "fix": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "10": {
+              "fix": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "12": {
+              "fix": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "13": {
+              "fix": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "14": {
+              "fix": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "loads": [
+            {
+              "on": "7",
+              "case": "Floors",
+              "v": [
+                0.0,
+                0.0,
+                -24.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "11",
+              "case": "Floors",
+              "v": [
+                0.0,
+                0.0,
+                -24.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "7",
+              "case": "Imposed",
+              "v": [
+                0.0,
+                0.0,
+                -18.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "11",
+              "case": "Snow",
+              "v": [
+                0.0,
+                0.0,
+                -4.5,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "1",
+              "case": "Wind",
+              "v": [
+                3.6,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "2",
+              "case": "Wind",
+              "v": [
+                3.6,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "ref": {},
+          "groups": [],
+          "mesh": {
+            "size": 0.3,
+            "quads": true,
+            "tol": 0.001,
+            "order2": true
+          },
+          "cases": [
+            {
+              "name": "Self weight",
+              "gravity": 1.0,
+              "kind": "G"
+            },
+            {
+              "name": "Floors",
+              "gravity": 0.0,
+              "kind": "G"
+            },
+            {
+              "name": "Imposed",
+              "gravity": 0.0,
+              "kind": "B"
+            },
+            {
+              "name": "Snow",
+              "gravity": 0.0,
+              "kind": "S"
+            },
+            {
+              "name": "Wind",
+              "gravity": 0.0,
+              "kind": "W"
+            }
+          ],
+          "combos": [
+            {
+              "name": "SGN 1",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 2",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 3",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 4",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 5",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 6",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 7",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 8",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 9",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 10",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 11",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 12",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 13",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Snow": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 14",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Snow": 0.75,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 15",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Snow": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 16",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Snow": 0.75,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 17",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 18",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 19",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 20",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 21",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 22",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 23",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 24",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 25",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 26",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 27",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 28",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 29",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Snow": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 30",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Snow": 0.75,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 31",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 32",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Snow": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 33",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Snow": 0.75,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 34",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 35",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 36",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 37",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 38",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 39",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 40",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 41",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 42",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 43",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 44",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 45",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 46",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 47",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 48",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 49",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Snow": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 50",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Snow": 0.75,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 51",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 52",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Snow": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 53",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Snow": 0.75,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGN 54",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 55",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 56",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 57",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 58",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 59",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 60",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 61",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 62",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 63",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 64",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 65",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 66",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 67",
+              "f": {
+                "Self weight": 1.35,
+                "Floors": 1.35,
+                "Imposed": 1.05,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 68",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.5,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 69",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Snow": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 70",
+              "f": {
+                "Self weight": 1.15,
+                "Floors": 1.15,
+                "Imposed": 1.05,
+                "Snow": 0.75,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 71",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.5,
+                "Snow": 0.75,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 72",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Snow": 1.5,
+                "Wind": 0.9
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGN 73",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.05,
+                "Snow": 0.75,
+                "Wind": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU char. 1",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 2",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Wind": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 3",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Snow": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 4",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 5",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Snow": 1.0,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 6",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Snow": 0.5,
+                "Wind": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 7",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 8",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Wind": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 9",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0,
+                "Snow": 0.5
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 10",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Snow": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 11",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0,
+                "Snow": 0.5,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 12",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Snow": 1.0,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 13",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Snow": 0.5,
+                "Wind": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 14",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU char. 15",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU char. 16",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Wind": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU char. 17",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0,
+                "Snow": 0.5
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU char. 18",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Snow": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU char. 19",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0,
+                "Snow": 0.5,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU char. 20",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Snow": 1.0,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU char. 21",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Snow": 0.5,
+                "Wind": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU char. 22",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU char. 23",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU char. 24",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Wind": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU char. 25",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0,
+                "Snow": 0.5
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU char. 26",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Snow": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU char. 27",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 1.0,
+                "Snow": 0.5,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU char. 28",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Snow": 1.0,
+                "Wind": 0.6
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU char. 29",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.7,
+                "Snow": 0.5,
+                "Wind": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU częsta 1",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true
+            },
+            {
+              "name": "SGU częsta 2",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Wind": 0.2
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true
+            },
+            {
+              "name": "SGU częsta 3",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Snow": 0.2
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true
+            },
+            {
+              "name": "SGU częsta 4",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.5
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true
+            },
+            {
+              "name": "SGU częsta 5",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.3,
+                "Wind": 0.2
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true
+            },
+            {
+              "name": "SGU częsta 6",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.3,
+                "Snow": 0.2
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true
+            },
+            {
+              "name": "SGU częsta 7",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.5
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU częsta 8",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.3,
+                "Wind": 0.2
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU częsta 9",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.3,
+                "Snow": 0.2
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU częsta 10",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.5
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU częsta 11",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.3,
+                "Wind": 0.2
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU częsta 12",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.3,
+                "Snow": 0.2
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true,
+              "pat": "0au1"
+            },
+            {
+              "name": "SGU quasi 1",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0
+              },
+              "ls": "quasi",
+              "eq": "6.16b",
+              "auto": true
+            },
+            {
+              "name": "SGU quasi 2",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.3
+              },
+              "ls": "quasi",
+              "eq": "6.16b",
+              "auto": true
+            },
+            {
+              "name": "SGU quasi 3",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.3
+              },
+              "ls": "quasi",
+              "eq": "6.16b",
+              "auto": true,
+              "pat": "0au0"
+            },
+            {
+              "name": "SGU quasi 4",
+              "f": {
+                "Self weight": 1.0,
+                "Floors": 1.0,
+                "Imposed": 0.3
+              },
+              "ls": "quasi",
+              "eq": "6.16b",
+              "auto": true,
+              "pat": "0au1"
+            }
+          ],
+          "auto_soil": false,
+          "file": "",
+          "units": "",
+          "suptypes": [
+            {
+              "name": "Przegubowa",
+              "fix": [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Utwierdzenie",
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Przesuwna",
+              "fix": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "pattern": {
+            "on": true
+          },
+          "rcb": {
+            "els": {
+              "1": {},
+              "2": {},
+              "3": {},
+              "4": {},
+              "5": {},
+              "6": {},
+              "7": {},
+              "11": {}
+            },
+            "bars": [],
+            "stirrups": []
+          },
+          "combo_auto": {
+            "on": true,
+            "rule": "ab",
+            "sets": [
+              "str",
+              "char",
+              "freq",
+              "quasi"
+            ],
+            "skip": []
+          }
+        }
+      }
+    ]
+  }
+}

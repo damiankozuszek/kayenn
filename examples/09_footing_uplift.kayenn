@@ -151,13 +151,13 @@
     }
   },
   "projekt": {
-    "nazwa": "Fundament odrywany od gruntu",
+    "nazwa": "Footing – uplift from the ground",
     "next": 1,
     "globals": null,
     "przypadki": [],
     "uklad": [
       {
-        "grupa": "Obliczenia 1",
+        "grupa": "Calculation 1",
         "id": 1,
         "otwarta": true,
         "auto": false,
@@ -317,10 +317,10 @@
               "role": "bryły",
               "layer": "",
               "src": "",
-              "mat": "piasek średni",
+              "mat": "medium sand",
               "rodzina": "Grunty",
               "grunt": {
-                "nazwa": "piasek średni",
+                "nazwa": "medium sand",
                 "sym": "Ps",
                 "met": "E",
                 "E": 80.0,
@@ -743,7 +743,7 @@
           "loads": [
             {
               "on": "3/f2",
-              "case": "Słup",
+              "case": "Column",
               "v": [
                 460.0,
                 0.0,
@@ -764,7 +764,7 @@
           },
           "cases": [
             {
-              "name": "Słup",
+              "name": "Column",
               "gravity": 1.0,
               "kind": "A"
             }
@@ -775,7 +775,7 @@
           "units": "",
           "suptypes": [
             {
-              "name": "Przegubowa",
+              "name": "Pinned",
               "fix": [
                 1,
                 1,
@@ -794,7 +794,7 @@
               ]
             },
             {
-              "name": "Utwierdzenie",
+              "name": "Fixed",
               "fix": [
                 1,
                 1,
@@ -813,7 +813,7 @@
               ]
             },
             {
-              "name": "Przesuwna",
+              "name": "Sliding",
               "fix": [
                 0,
                 0,

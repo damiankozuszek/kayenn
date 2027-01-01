@@ -2,6 +2,7 @@
 import importlib.machinery, importlib.util, math, os, sys
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))      # the modules beside the program
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kayenn.pyw")
 
 

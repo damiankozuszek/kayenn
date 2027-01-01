@@ -21,6 +21,7 @@ Copyright (c) 2026 Damian Kozuszek. MIT licence – see LICENSE; third-party com
 """
 
 import copy
+import glob
 import hashlib
 import html
 import itertools
@@ -1075,6 +1076,10 @@ def calc_snow(sg, sp):
                           (q[2], q[3], 0, m3, "ćwiartka 3"), (q[3], q[4], m3, 0, "ćwiartka 4")]),
                   ("iii", [(q[0], q[1], 0, m3, "ćwiartka 1"), (q[1], q[2], m3, 0, "ćwiartka 2"),
                            (q[2], q[3], 0, .5 * m3, "ćwiartka 3"), (q[3], q[4], .5 * m3, 0, "ćwiartka 4")])]
+        if ls >= B - 1e-6:                       # β ≤ 60° up to the eaves; steeper eaves carry no snow
+            eaves = [("y0", 0.8), ("yB", 0.8)]
+        elif p["A"] > 300 or sp["zone"] == "4":
+            notes.append("Nawisu śnieżnego (6.3) nie przyjęto: przy okapie dach jest stromszy niż 60° (μ₃ = 0).")
         notes.append(("Rys. 5.6: (ii) i (iii) – zaspy nierównomierne (wiatr z jednej lub z drugiej strony); "
                       "dla β > 60° μ₃ = 0.", "ii,iii"))
     elif sg.kind == "abut":
@@ -1093,6 +1098,7 @@ def calc_snow(sg, sp):
             cii = [(0, b2, m2, m2 + (0.8 - m2) * b2 / ls, "zaspa (ucięta, b₂ < lₛ)")]
         cases += [("i", [(0, b2, 0.8, 0.8, "dach niższy")]), ("ii", cii)]
         mu_up = mu1(au, g)
+        eaves = [("free", 0.8), ("up", mu_up)]
         gp_ = sg.gap
         extra = segs_to_patches(sg.upper, [(-b1 - gp_, -b1 / 2 - gp_, mu_up, mu_up, "dach wyższy"),
                                            (-b1 / 2 - gp_, -gp_, mu_up, mu_up, "dach wyższy")])
@@ -1127,6 +1133,12 @@ def calc_snow(sg, sp):
             cases.append(("ii", segs))
         else:
             cases.append(("ii", "parapet"))
+        eaves = [("all", 0.8)]
+        if p["otype"] != OBST_TYPES[1] and 0.8 * base / 3.0 <= h:
+            eaves = []                           # the parapet is higher than the snow – nothing hangs over the edge
+            if p["A"] > 300 or sp["zone"] == "4":
+                notes.append("Nawisu śnieżnego (6.3) nie przyjęto: attyka jest wyższa niż warstwa śniegu na dachu "
+                             f"(d = s/γ = {f2(0.8 * base / 3.0, 2)} m, γ = 3 kN/m³).")
         notes.append("6.2: (i) – dach bez zasp, (ii) – zaspy przy przeszkodzie; γ = 2 kN/m³.")
 
     if sg.exc:
@@ -1156,7 +1168,7 @@ def calc_snow(sg, sp):
         r["smax"] = r["mumax"] * r["base"]
     smax = max(r["smax"] for r in res if not r["acc"])
 
-    # snow overhang 6.3 – per NA.12 above 300 m a.s.l. and in zone 4
+    # snow overhang 6.3 – per NB1.12 above 300 m a.s.l. and in zone 4
     overhang = None
     if (sg.p["A"] > 300 or sp["zone"] == "4") and eaves:
         per = []
@@ -2205,7 +2217,7 @@ def wind_frame(g, theta):
 
 def wind_thetas(g):
     k = g.roof_eff
-    if k in ("vault", "dome", "can1", "can2"):
+    if k in ("dome", "can1", "can2"):
         return [0]
     if k == "mono" or (k == "duo" and not g.sym):
         return [0, 90, 180]
@@ -2230,7 +2242,7 @@ def wind_variants(g, theta):
                 ("F,G,H: parcie  |  I,J: parcie", ("p", "p"))]
     if k == "trough" and theta == 0:
         return [("I, J: ssanie (−)", ("n", "n")), ("I, J: parcie (+)", ("n", "p"))]
-    if k == "vault":
+    if k == "vault" and theta == 0:
         A, _, _ = vault_cpe(g.p["f"] / g.B, g.H / g.B)
         if len(A) > 1:
             return [("pole A: wartość ujemna", ("n", "n")), ("pole A: wartość dodatnia", ("p", "p"))]
@@ -2387,6 +2399,12 @@ def calc_wind(g, wp, theta, var):
         hip_zones(g, fr, e, d, b, theta, sw, add, ztop)
     elif kind == "multi":
         multi_zones(g, R, e, b, d, h, theta, sw, sl, info)
+    elif kind == "vault" and theta == 90:
+        # the wind along the generatrix: the walls to 7.2.2 (7.2.8(2)); Fig. 7.11 gives no values for the roof –
+        # an own assumption: a duopitch roof with the pitch of the chord from the eaves to the crown (Table 7.4b)
+        chord = max(5.0, math.degrees(math.atan(g.p["f"] / (g.B / 2))))
+        info["vault90"] = chord
+        duo90_zones(R, e, d, T_DUO_90, 0.0, b, fixed=chord)
     elif kind == "vault":
         fd, hdv = g.p["f"] / g.B, g.H / g.B
         A_, B_, C_ = vault_cpe(fd, hdv)
@@ -3395,12 +3413,14 @@ def calc_struct(kind, p, o, site):
                    f"wartość szczytowa ciśnienia prędkości (kategoria terenu {site['cat']})",
                    f"{P4}, 4.5(1), wzór (4.8); Załącznik krajowy, NA.8, Tabl. NA.3"))
 
-    def cscd_of(shape, h_, b_, zs):
-        """cscd for the shape of Fig. 6.1 (a – vertical, b – horizontal, c – point-like)."""
+    def cscd_of(shape, h_, b_, zs, top=None):
+        """cscd for the shape of Fig. 6.1 (a – vertical, b – horizontal, c – point-like); top – the height of a chimney
+        above the ground (6.2(1)d)."""
         if o.get("cscd", 0) == 1:
-            if not (kind == "cyl" and o.get("orient", 0) == 0 and h_ < 60.0 and h_ < 6.5 * b_):
+            ht = h_ if top is None else top
+            if not (kind == "cyl" and o.get("orient", 0) == 0 and ht < 60.0 and ht < 6.5 * b_):
                 return None, "cₛcd = 1 wg 6.2(1)d tylko dla pionowego walca (komina) o h < 60 m i h < 6,5·b."
-            it.append(("v", "cₛcd = 1,0", f"komin kołowy: h = {f2(h_)} m < 60 m i h < 6,5·b = {f2(6.5 * b_)} m",
+            it.append(("v", "cₛcd = 1,0", f"komin kołowy: h = {f2(ht)} m < 60 m i h < 6,5·b = {f2(6.5 * b_)} m",
                        f"{P4}, 6.2(1)d"))
             return 1.0, ""
         n1 = p["n1"]
@@ -3629,7 +3649,15 @@ def calc_struct(kind, p, o, site):
                        f"{P4}, " + {"rect": "7.6(2), wzór (7.10)", "sharp": "7.7(2), wzór (7.12)", "poly": "7.8(3), wzór (7.14)",
                                     "cyl": "7.9.2(4), wzór (7.20)", "lattice": "7.11(3), wzór (7.27)"}[kind]))
             if vert:
-                cs, err = cscd_of(" a)", ze, b_, 0.6 * ze)
+                # Fig. 6.1a – the structure stands on the ground (h = ze); an element standing higher (a mast on a roof)
+                # has its own length as the size h and zs at 0.6 of it above its foot, as h₁ in Fig. 6.1b, c
+                h_el = min(l_, ze)
+                h1 = ze - h_el
+                if h1 > 0.01 * ze:
+                    it.append(("n", f"Element nie stoi na terenie (l = {f2(l_)} m < ze = {f2(ze)} m): do cₛcd przyjęto h = l, "
+                                    f"zs = (ze − l) + 0,6·l = {f2(h1 + 0.6 * h_el)} m – przez analogię do Rys. 6.1b, c "
+                                    "(założenie twórcy programu). n₁ – częstotliwość elementu razem z podporą."))
+                cs, err = cscd_of(" a)", h_el, b_, h1 + 0.6 * h_el, top=ze)
             else:
                 cs, err = cscd_of(" b)", b_, l_, ze - b_ / 2.0)
             if cs is None:
@@ -3983,8 +4011,9 @@ WARTOŚCI CHARAKTERYSTYCZNE
   50% obciążenia przyległej połaci wyższego dachu (dwuspadowego, b₁/2) rozłożone trójkątnie na lₛ.
 • Zaspy przy przeszkodach (6.2): μ₁ = 0,8, μ₂ = γh/sₖ (0,8…2,0), lₛ = 2h (5…15 m); attyka – zaspy
   wzdłuż wszystkich krawędzi (w narożach decyduje bliższa krawędź); ścianka – po obu stronach.
-• Nawis śnieżny (6.3) dla A > 300 m i strefy 4 (NA.12) – dachy płaskie, jedno-, dwu- i wielopołaciowe,
-  osobno dla każdego okapu.
+• Nawis śnieżny (6.3) dla A > 300 m i strefy 4 (NB1.12) – wszystkie kształty dachu, osobno dla
+  każdego okapu (dach przy wyższej budowli: wolne krawędzie dachu niższego i okapy wyższego); pominięty przy attyce
+  wyższej niż warstwa śniegu (6.2) i przy okapie dachu walcowego stromszym niż 60°.
 • Zaspy wyjątkowe (Załącznik B) – opcja „Wyjątkowe” w polu Budynek; elementy dodatkowe (przybudówka,
   zadaszenie, przeszkoda, attyka przy okapie) włączane osobnymi przełącznikami; sytuacja wyjątkowa (NA: NB1.3, NB1.5,
   NB1.6 – przypadek B2), s = μ·sₖ (5.3) bez Cₑ i Cₜ; zaspa jest jedynym śniegiem na dachu (B1(2)), przypadki
@@ -4049,7 +4078,8 @@ WIATR – PN-EN 1991-1-4:2008 z poprawkami AC:2009, Ap1:2010, Ap2:2010, Ap3:2011
   swobodnego końca (7.13, Tabl. 7.16, Rys. 7.36). Wartości z wykresów (Rys. 7.23, 7.30, 7.33–7.36) odczytano
   z rysunków normy (punkty opisane na rysunkach, interpolacja liniowa). cₛcd wg 6.3.1 i Załącznika B
   (procedura 1, NA.10) z n₁ i δs (Tabl. F.2) podanymi przez użytkownika, δa pominięto (bezpiecznie);
-  cₛcd = 1 tylko dla komina kołowego wg 6.2(1)d. Siła Fw = cₛcd·cf·qp(ze)·Aref (5.3).
+  element pionowy niestojący na terenie (l < ze, np. maszt na dachu) – h = l, zs = (ze − l) + 0,6·l (przez analogię
+  do Rys. 6.1b, c; założenie twórcy programu); cₛcd = 1 tylko dla komina kołowego wg 6.2(1)d. Siła Fw = cₛcd·cf·qp(ze)·Aref (5.3).
 • Teren (budynki i konstrukcje): teren niższej kategorii od strony nawietrznej bliżej niż 30·h – ta
   kategoria (NA.16 zamiast procedur A.2); budynek ponad dwa razy wyższy w sąsiedztwie – qp na wysokości zn
   (A.4, wzór (A.14)); wysokość przemieszczenia h_dis w terenie kategorii IV (A.5, wzór (A.15)).
@@ -4071,7 +4101,9 @@ WIATR – PN-EN 1991-1-4:2008 z poprawkami AC:2009, Ap1:2010, Ap2:2010, Ap3:2011
   Konfiguracja c) z Rys. 7.10 (jednospadowe na końcach, kosze pomiędzy): nawa 1 – cpe dachu jednospadowego
   (Tabl. 7.3a), nawa 2 – cpe kosza (Tabl. 7.4a, α < 0; połacie H i I), kolejne – 0,6·cpe (Uwaga 2).
 • Łukowe (Rys. 7.11 z AC) i kopuły (Rys. 7.12): cpe,10 z węzłów wykresów (odcinki proste); ze = h + f;
-  łuk – pola A, B, C = d/4, d/2, d/4, tylko wiatr prostopadły do tworzącej; kopuła – cpe liniowo
+  łuk – pola A, B, C = d/4, d/2, d/4 (wiatr prostopadły do tworzącej, θ = 0°); wiatr wzdłuż tworzącej
+  (θ = 90°): ściany wg 7.2.2 (7.2.8(2)), dach – norma nie podaje wartości, przyjęto jak dla dachu dwuspadowego
+  o kącie cięciwy od okapu do klucza, nie mniejszym niż 5° (Tabl. 7.4b; założenie twórcy programu); kopuła – cpe liniowo
   A → B → C wzdłuż łuku. Ściany kopuły – walec (7.9.1): cpe = ψλα·cp0, cp0(α) z Rys. 7.27 / Tabl. 7.12 wg Re
   (ν = 15·10⁻⁶ m²/s, v = √(2qp/ρ), ze = h ścian), między punktami charakterystycznymi krzywa kosinusowa
   (0…αmin) i liniowo (αmin…αA); ψλα = 1 (po stronie bezpiecznej).
@@ -4143,8 +4175,9 @@ SNOW – PN-EN 1991-1-3:2005 with corrigenda AC:2009, Ap1:2010
   50% of the load on the adjacent slope of the upper roof (duopitch, b₁/2) distributed triangularly over lₛ.
 • Drifting at projections and obstructions (6.2): μ₁ = 0.8, μ₂ = γh/sₖ (0.8…2.0), lₛ = 2h (5…15 m); parapet – drifts
   along all edges (at the corners the nearer edge governs); wall – on both sides.
-• Snow overhang (6.3) for A > 300 m and zone 4 (NA.12) – flat, monopitch, duopitch and multispan roofs,
-  separately for each eaves.
+• Snow overhang (6.3) for A > 300 m and zone 4 (NB1.12) – all roof shapes, separately for each
+  eaves (a roof abutting a taller construction work: the free edges of the lower roof and the eaves of the taller one);
+  left out at a parapet higher than the snow (6.2) and at the eaves of a cylindrical roof steeper than 60°.
 • Exceptional drifts (Annex B) – the „Wyjątkowe” option in the Building field; additional elements (annex,
   canopy, obstruction, parapet at the eaves) switched on by separate toggles; accidental situation (NA: NB1.3, NB1.5,
   NB1.6 – case B2), s = μ·sₖ (5.3) without Cₑ and Cₜ; the drift is the only snow on the roof (B1(2)), the exceptional
@@ -4208,8 +4241,9 @@ WIND – PN-EN 1991-1-4:2008 with corrigenda AC:2009, Ap1:2010, Ap2:2010, Ap3:20
   pressure distribution, cf, cylinders in a row), spheres (7.10), lattice structures (7.11), flags (7.12),
   end-effect (7.13, Table 7.16, Figure 7.36). Values given as graphs (Figures 7.23, 7.30, 7.33–7.36) were read
   from the drawings of the code (points marked on the drawings, linear interpolation). cₛcd to 6.3.1 and Annex B
-  (procedure 1, NA.10) with n₁ and δs (Table F.2) given by the user, δa omitted (on the safe side); cₛcd = 1
-  only for a circular chimney to 6.2(1)d. Force Fw = cₛcd·cf·qp(ze)·Aref (5.3).
+  (procedure 1, NA.10) with n₁ and δs (Table F.2) given by the user, δa omitted (on the safe side); a vertical element
+  that does not stand on the ground (l < ze, e.g. a mast on a roof) – h = l, zs = (ze − l) + 0.6·l (by analogy with
+  Figure 6.1b, c; an assumption of the author); cₛcd = 1 only for a circular chimney to 6.2(1)d. Force Fw = cₛcd·cf·qp(ze)·Aref (5.3).
 • Terrain (buildings and structures): terrain of a lower category upwind closer than 30·h – that category
   (NA.16 instead of the procedures of A.2); a building more than twice as high nearby – qp at the height zn
   (A.4, expression (A.14)); displacement height h_dis in terrain category IV (A.5, expression (A.15)).
@@ -4231,7 +4265,9 @@ WIND – PN-EN 1991-1-4:2008 with corrigenda AC:2009, Ap1:2010, Ap2:2010, Ap3:20
   Configuration c) of Figure 7.10 (monopitch at the ends, troughs in between): span 1 – cpe of a monopitch roof
   (Table 7.3a), span 2 – cpe of the trough (Table 7.4a, α < 0; faces H and I), further spans – 0.6·cpe (Note 2).
 • Vaulted roofs (Figure 7.11 with AC) and domes (Figure 7.12): cpe,10 from the nodes of the graphs (straight segments); ze = h + f;
-  vault – zones A, B, C = d/4, d/2, d/4, wind perpendicular to the generatrix only; dome – cpe linear
+  vault – zones A, B, C = d/4, d/2, d/4 (wind perpendicular to the generatrix, θ = 0°); wind along the
+  generatrix (θ = 90°): walls to 7.2.2 (7.2.8(2)), roof – the code gives no values, taken as a duopitch roof with the
+  pitch of the chord from the eaves to the crown, at least 5° (Table 7.4b; an assumption of the author); dome – cpe linear
   A → B → C along the arc. Dome walls – cylinder (7.9.1): cpe = ψλα·cp0, cp0(α) from Figure 7.27 / Table 7.12 by Re
   (ν = 15·10⁻⁶ m²/s, v = √(2qp/ρ), ze = h of the walls), between the characteristic points a cosine curve
   (0…αmin) and linear (αmin…αA); ψλα = 1 (on the safe side).
@@ -4317,7 +4353,7 @@ try:
     from PySide6.QtCore import Qt, QTimer, QLineF, QPoint, QPointF, QRect, QRectF, QObject, Signal, QEvent, QSize, QUrl
     from PySide6.QtGui import (QBrush, QColor, QFont, QFontMetrics, QFontMetricsF, QIcon, QKeySequence, QPainter,
                                QPalette, QPainterPath, QPen, QPixmap, QPolygonF, QRegion, QTransform)
-    from PySide6.QtWidgets import (QAbstractItemView, QApplication, QAbstractButton, QCheckBox, QComboBox, QCompleter, QDialog, QFrame,
+    from PySide6.QtWidgets import (QAbstractItemView, QApplication, QAbstractButton, QCheckBox, QSlider, QComboBox, QCompleter, QDialog, QFrame,
                                    QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QProgressBar,
                                    QMessageBox, QMenu, QPushButton, QRadioButton, QScrollArea, QSizePolicy, QStackedWidget, QTabWidget, QTextBrowser,
                                    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget, QFileDialog, QDialogButtonBox, QStyle, QStyledItemDelegate,
@@ -14765,6 +14801,7 @@ def fem_put_diagrams(sc, T, E, of, rank, s=None, c=None):
     """Diagrams put into the scene, those of one rank together: T – 6 points of every piece, E – its lines (of – the pieces they belong to)."""
     T, E, of = np.asarray(T, float).reshape(-1, 6, 3), np.asarray(E, float).reshape(-1, 2, 3), np.asarray(of, int)
     under, rank = rank >= FEM_OVER, rank % FEM_OVER
+    sc["diagrams"] = True                                # (the slider of their height on the bar)
     for k in np.unique(rank):
         on = rank == k
         kw = dict(s=np.asarray(s, float).reshape(-1, 6)[on].reshape(-1), alpha=None) if s is not None else dict(c=np.asarray(c).reshape(len(T), 2, -1)[on].reshape(2 * on.sum(), -1))
@@ -16100,6 +16137,17 @@ _FEM_GRIP = {}
 def fem_soft_breaks(path):
     """A path as HTML that may wrap after every separator (a long one does not widen the palette)."""
     return re.sub(r"([\\/_.\- ])", "\\1\u200b", html.escape(path))
+
+
+class FemHomeSlider(QSlider):
+    """A horizontal slider whose middle is the automatic value – a double click brings it back."""
+
+    def __init__(self):
+        super().__init__(Qt.Orientation.Horizontal)
+
+    def mouseDoubleClickEvent(self, e):
+        self.setValue(0)
+        e.accept()
 
 
 class FemStayMenu(QMenu):
@@ -20670,7 +20718,7 @@ class FemFlow:
         ln = np.linalg.norm(d, axis=1)
         d = d / ln[:, None]
         (Ha, along), (Hb, _) = C.off(R[:, 0], d), C.off(R[:, 1], d)
-        H = 0.09 * size / sca.top
+        H = 0.09 * self.diag_h * size / sca.top
         # the pieces: ordinates every step, cut where the colour changes
         n = np.clip(np.ceil(ln / (size / (14 if len(L) < 60 else 9)) - 1e-6), 1, 60).astype(int)
         own, t0, t1, first, last = [], [], [], [], []
@@ -24002,7 +24050,7 @@ class FemRcBar:
             return []
         own = s.user["A"] * 1e6 if k == "as" else s.stir["az"][:, None] * 1e6 if k == "asw" else np.zeros((len(s.el), 2))
         top = max(float(np.abs(good).max()), float(own[shown].max(initial=0.0)) / 2.5) or 1.0     # (much more laid than needed – both stay in sight)
-        scale = 0.07 * size / (top if k != "why" else 1.0)
+        scale = 0.07 * self.diag_h * size / (top if k != "why" else 1.0)
         Z = np.array([q["z"] for q in s.mem])[s.el]
         T, S, C, E, W, marks = [], [], [], [], ([], []), []
         fault = s.short > 0 if k == "as" else np.repeat((s.sshort | s.stir["far"])[:, None], 2, axis=1)
@@ -24896,7 +24944,7 @@ class FemBars:
             return []
         h = np.abs(np.nan_to_num(v))
         Z = np.array([q["z"] for q in s.mem])[s.el]
-        Q = s.P + ((-1.0 if what in ("f", "fr") else 1.0) * 0.07 * size / (h.max() or 1.0) * h)[:, None] * Z
+        Q = s.P + ((-1.0 if what in ("f", "fr") else 1.0) * 0.07 * self.diag_h * size / (h.max() or 1.0) * h)[:, None] * Z
         a = np.nonzero((s.el[1:] == s.el[:-1]) & (np.linalg.norm(np.diff(s.P, axis=0), axis=1) > 1e-9) & np.isfinite(v[1:]) & np.isfinite(v[:-1]))[0]
         a = a[(h[a] > 0) | (h[a + 1] > 0)]
         if not len(a):
@@ -26434,7 +26482,7 @@ class FemReact:
         for x, A, B, ua, ub, D, end, a, b in lin:
             if not len(ua):
                 continue
-            k = 0.12 * size / top if top > 1e-9 else 0.0
+            k = 0.12 * self.diag_h * size / top if top > 1e-9 else 0.0
             A1, B1, n = A + (k * ua)[:, None] * D, B + (k * ub)[:, None] * D, sum(map(len, T))
             T.append(np.stack([A, B, B1, A, B1, A1], axis=1))
             S.append(np.stack([ua, ub, ub, ua, ub, ua], axis=1))
@@ -27361,7 +27409,7 @@ class FemViews:
         w.twin_link, w.twin_cam = self.twin_link, self.twin_cam
         w._take(self)
         w.master = m
-        for k in ("filter", "quant", "result_name", "deform", "deform_auto", "deform_f", "relief", "relief_h", "show_mesh", "stage", "rckind", "ref_deg"):
+        for k in ("filter", "quant", "result_name", "deform", "deform_auto", "deform_f", "relief", "relief_h", "diag_h", "show_mesh", "stage", "rckind", "ref_deg"):
             setattr(w, k, getattr(self, k))
         for k in ("vis", "disp", "cscale", "rcv", "rcbv", "bar_v", "addons", "addons_off"):
             setattr(w, k, copy.deepcopy(getattr(self, k)))
@@ -27487,6 +27535,7 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
         self.react_nodes = False                         # the reactions: arrows at every node (else per support)
         self.relief, self.relief_h = False, 1.0        # the values of the plates as a surface over / under them; its height × the automatic one
         self._rel_off = None
+        self.diag_h = 1.0                              # the height of the diagrams of bars and lines × the automatic one
         self.deform_auto = True                        # the scale chosen from the results (else deform_f)
         self.deform_f = 1.0
         self.animating = False
@@ -27695,6 +27744,24 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
             b.clicked.connect(lambda on, fn=fn: (fn(on), self._show_sync()))
             h.addWidget(b)
             self.tool_btns[k] = b
+        # the height of the diagrams – while the view has any
+        self.diag_box = QWidget()
+        hb = QHBoxLayout(self.diag_box)
+        hb.setContentsMargins(0, 0, 4, 0)
+        hb.setSpacing(5)
+        hb.addWidget(fem_sep())
+        self.lab_diag = QLabel("Wykresy")
+        hb.addWidget(self.lab_diag)
+        self.sl_diag = FemHomeSlider()
+        self.sl_diag.setRange(-FEM_SCALE_DEC, FEM_SCALE_DEC)
+        self.sl_diag.setFixedWidth(100)
+        self.sl_diag.setAccessibleName("Wysokość wykresów")
+        self.sl_diag.setToolTip("Wysokość wykresów: w lewo – niższe, w prawo – wyższe; dwukrotne kliknięcie – automatyczna")
+        self.sl_diag.valueChanged.connect(lambda v: self.set_diag(float(f"{10.0 ** (v / FEM_SCALE_DEC):.3g}"), echo=not self.sl_diag.isSliderDown()))
+        self.sl_diag.sliderReleased.connect(lambda: self.set_diag(self.diag_h))
+        hb.addWidget(self.sl_diag)
+        self.diag_box.hide()
+        h.addWidget(self.diag_box)
         # the groups
         self.p_groups = FemGroups(self)
         self.p_stages = FemStages(self)
@@ -27807,8 +27874,15 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
         for k, _, _ in FEM_VIS_BTNS:
             self.tool_btns["vis_" + k].setVisible(k in there)
         self._show_sync()
-        self.p_show.layout().activate()
-        self.p_show.adjustSize()
+        self.diag_box.setVisible(self._diag_there())
+        for wide in (True, False):                       # (a narrow window: a short slider without the word)
+            self.lab_diag.setVisible(wide)
+            self.sl_diag.setFixedWidth(100 if wide else 56)
+            self.diag_box.layout().activate()
+            self.p_show.layout().activate()
+            self.p_show.adjustSize()
+            if self.p_show.width() <= W - right - 3 * g - 160 or self.diag_box.isHidden():
+                break
         left = 0
         show = self.mode in ("model", "loads") and bool(self.spec["els"])
         self.p_groups.setVisible(show)
@@ -31510,6 +31584,12 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
         item(self.scale_menu, "Powiększ ×2", "CALCDEFORM", lambda checked=False: self.scale_by(2.0))
         item(self.scale_menu, "Zmniejsz ×½", "CALCDEFORM", lambda checked=False: self.scale_by(0.5))
         item(self.scale_menu, "Własna…", "CALCDEFORM", lambda checked=False: self.scale_dialog())
+        dm = vm.addMenu("Wysokość wykresów")
+        self.act_diag = item(dm, "Automatyczna", "CALCDIAGRAMS", lambda checked=False: self.set_diag(1.0), checkable=True)
+        dm.addSeparator()
+        item(dm, "Powiększ ×2", "CALCDIAGRAMS", lambda checked=False: self.diag_by(2.0))
+        item(dm, "Zmniejsz ×½", "CALCDIAGRAMS", lambda checked=False: self.diag_by(0.5))
+        dm.aboutToShow.connect(lambda: self.act_diag.setChecked(self.diag_h == 1))
         self.act_anim = item(vm, "Animacja deformacji", "CALCANIMATE", lambda on: self.set_animate(on),
                              checkable=True)
         self.act_rn = item(vm, "Reakcje w węzłach", "CALCREACTIONS", lambda on: self.set_react_nodes(on), checkable=True)
@@ -31641,6 +31721,10 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
         return self.vis["kinds"].get("loads", True) if k == "loads" else self.disp.get(k, False)
 
     def _show_sync(self):
+        self.sl_diag.blockSignals(True)
+        if not self.sl_diag.isSliderDown():
+            self.sl_diag.setValue(int(round(FEM_SCALE_DEC * math.log10(self.diag_h))))
+        self.sl_diag.blockSignals(False)
         for k in FEM_SHOW:
             for b in (self.tool_btns.get("show_" + k), getattr(self, "show_acts", {}).get(k)):
                 if b is not None:
@@ -32376,6 +32460,7 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
     def clear_marks(self, echo=True):
         """Usuń odczyty i pomiary."""
         self.probes, self.measures, self._m_first, self.mark_sel, self._reads = [], [], None, set(), dict(p=[], b=[])
+        self._bar_reads = {k: [] for k in FEM_BARS}
         if echo:
             self.echo("CALCPROBE CLEAR")
         self.canvas.update()
@@ -34678,6 +34763,24 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
         """Has the shown quantity values on surfaces: those of the plates, the reactions of the supports of faces?"""
         return FEM_QUANT[self.quant][2] == "shell" or self.fe is not None and self.react_maps()
 
+    def _diag_there(self):
+        """Has the view diagrams of bars or lines (their height can be changed)?"""
+        return bool((self.canvas.scene or {}).get("diagrams"))
+
+    def set_diag(self, h, echo=True):
+        """The height of the diagrams of bars and lines (forces, reactions, loads, the design of bars) as a multiple of the automatic one."""
+        if not 0.1 <= h <= 10:
+            raise fem_core().FemError("wysokość wykresów – od 0,1 do 10")
+        old, self.diag_h = self.diag_h, float(h)
+        if echo:
+            self.echo("CALCDIAGRAMS " + ("AUTO" if h == 1 else fem_num(self.diag_h)))
+        self._show_sync()
+        if old != self.diag_h:
+            self.redraw()
+
+    def diag_by(self, k):
+        self.set_diag(float(f"{clamp(self.diag_h * k, 0.1, 10):.3g}"))
+
     def set_relief(self, on, h=None, echo=True):
         """The values of the plates as a surface: the plate is the zero level, moments on the side of the tension like in bars – those over the supports
         (negative) over it, those of the spans under it – and the other quantities – positive values over it; h – the height
@@ -35204,7 +35307,7 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
         self.canvas.set_scene(sc)
         if old is not None and sc is not None:
             self.canvas.keep_view(old)
-        if self._bar_was is not None and self._bar_was != self._bar_kinds():
+        if self._bar_was is not None and (self._bar_was != self._bar_kinds() or self.diag_box.isHidden() == self._diag_there()):
             self.place_panels()                          # (the first solid, support … – its button on the bar)
         self._redraw_s = time.perf_counter() - t0
         self._share()
@@ -36159,7 +36262,8 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
                 vals_all.append(np.asarray(S, float))
             self._beam_diag = (vals, 0.0)
             return
-        k = 0.12 * size / vm if not self._flat0 else 0.0
+        full = 0.12 * self.diag_h * size / vm
+        k = full if not self._flat0 else 0.0
         T, S, E, F, of = [], [], [], [], []              # (F – at the full height, also in the first frame of the animation)
         shown = self.fe_beams_shown()
         for bi, b in enumerate(fe.beams):
@@ -36181,7 +36285,7 @@ class FemWindow(FemViews, FemCut, FemCad, FemParts, FemFlow, FemClad, FemRc, Fem
                 E += [top[m], top[m + 1]]
                 of.append(len(T) // 6 - 1)
                 if self._flat0:
-                    f0, f1 = (ax * sgn * v * 0.12 * size / vm for v in (vs[m], vs[m + 1]))
+                    f0, f1 = (ax * sgn * v * full for v in (vs[m], vs[m + 1]))
                     F += [pts[m], pts[m + 1], pts[m + 1] + f1, pts[m], pts[m + 1] + f1, pts[m] + f0]
             E += [pts[0], top[0], pts[-1], top[-1]]
             of += [len(T) // 6 - n + 1, len(T) // 6 - 1]
@@ -43409,6 +43513,18 @@ def _c_calcdeform(app, a):
     return w._deform_cmd().split(" ", 1)[1]
 
 
+@command("CALCDIAGRAMS", "AUTO|wysokość", "Wysokość wykresów na widoku – sił w prętach, reakcji i obciążeń liniowych, wymiarowania prętów – względem "
+         "automatycznej (od 0,1 do 10; AUTO – 1). Bez argumentu – obecna wartość.", group="Obliczenia")
+def _c_calcdiagrams(app, a):
+    w = _fem_win(app)
+    if a:
+        h = 1.0 if cmd_name(a[0]) == "AUTO" else parse_num(a[0])
+        if h is None or len(a) > 1:
+            raise CmdError("CALCDIAGRAMS AUTO|wysokość.")
+        _fem_try(lambda: w.set_diag(h, echo=False))
+    return "AUTO" if w.diag_h == 1 else fem_num(w.diag_h)
+
+
 @command("CALCRELIEF", "[ON|OFF] [AUTO|wysokość]", "Wielkości płyt na widoku wyników jako powierzchnia, jak wykres w pręcie: płyta jest poziomem zero, momenty "
          "podporowe nad nią, przęsłowe pod nią, inne wielkości – dodatnie nad nią (bez argumentu – przełącza). Liczba – wysokość względem automatycznej.", group="Obliczenia")
 def _c_calcrelief(app, a):
@@ -44058,6 +44174,55 @@ def _c_open(app, a):
     if app.open_path(path):
         return f"Otwarto projekt: {app.project_path} ({len(app.project['cases'])} przyp.)"
     raise CmdError("Nie udało się otworzyć projektu.")
+
+
+# the example projects of the package (the folder examples): the file without its number → its name in the menu
+EXAMPLES = {
+    "concrete_slab": "Strop żelbetowy",
+    "wind_on_building_cfd": "Wiatr na budynku (CFD)",
+    "steel_bracket_limit_load": "Wspornik stalowy – nośność graniczna",
+    "nailed_slope": "Skarpa z gwoździami gruntowymi",
+    "earth_dam_seepage": "Zapora ziemna – filtracja wody",
+    "balcony_thermal_bridge": "Balkon – mostek cieplny",
+    "bridge_construction_stages": "Most podwieszony – etapy budowy",
+    "dome_snap_through": "Kopuła prętowa – przeskok",
+    "footing_uplift": "Fundament – odrywanie od gruntu",
+    "footbridge_vibrations": "Kładka – drgania własne",
+    "steel_hall": "Hala stalowa – obciążenia normowe, wymiarowanie",
+    "timber_roof": "Dach drewniany – belki na belkach, pożar",
+    "concrete_frame": "Rama żelbetowa – zbrojenie belek i słupów",
+    "flat_slab": "Strop płaski – zbrojenie i przebicie",
+    "plate_girder_buckling": "Blachownica – wyboczenie",
+    "deep_beam_cracking": "Tarcza żelbetowa – zarysowanie betonu",
+    "pile_in_soil": "Pal w glinie – tarcie na pobocznicy",
+    "cable_net": "Siatka cięgnowa – duże przemieszczenia",
+    "water_tank": "Zbiornik na wodę – parcie i temperatura",
+    "snow_drifts_cfd": "Zaspy przy wyższym budynku (CFD)",
+    "loads_of_a_house": "Zestawienie obciążeń domu",
+}
+
+
+def example_files():
+    """[(number, name in the menu, path)] of the example projects."""
+    out = []
+    for p in sorted(glob.glob(os.path.join(BASE_DIR, "examples", "*" + PROJECT_EXT))):
+        nr, _, key = os.path.basename(p)[:-len(PROJECT_EXT)].partition("_")
+        if nr.isdigit():
+            out.append((int(nr), EXAMPLES.get(key, key), p))
+    return out
+
+
+@command("EXAMPLES", "[nr]", "Otwiera projekt przykładowy (Plik → Przykłady); bez argumentu – lista przykładów.", group="Plik i projekt")
+def _c_examples(app, a):
+    files = example_files()
+    if not files:
+        raise CmdError("Nie znaleziono folderu z przykładami.")
+    if not a:
+        return [f"{n}. {tr(t)}" for n, t, _ in files]
+    hit = [p for n, _, p in files if str(n) == a[0].lstrip("0")]
+    if not hit:
+        raise CmdError("Nie ma takiego przykładu.")
+    return "Otwarto przykład." if app.open_example(hit[0]) else "Anulowano."
 
 
 @command("SAVE", "", "Zapisuje projekt (bez nazwy pliku – okno „Zapisz jako”).", keys=("Ctrl+S",),
@@ -45792,7 +45957,7 @@ class App:
         entries = [("Zakończ", "EXIT", self.on_close)]
         if project:
             entries = [("Nowy projekt", "NEW", self.file_new),
-                       ("Otwórz plik projektu…", "OPEN", self.file_open), None,
+                       ("Otwórz plik projektu…", "OPEN", self.file_open), "examples", None,
                        ("Zapisz", "SAVE", self.file_save), ("Zapisz jako…", "SAVEAS", self.file_save_as),
                        None, ("Informacje o projekcie…", "PROJECTINFO", self.project_info),
                        ("Otwórz w edytorze tekstu", "EDITOR", self.open_in_editor),
@@ -45802,11 +45967,25 @@ class App:
             if entry is None:
                 mf.addSeparator()
                 continue
+            if entry == "examples":
+                self.examples_menu(mf)
+                continue
             text, cmd, fn = entry                      # cmd – the console command of the item (shortcuts file)
             act = mf.addAction(text)
             SHORTCUTS.bind(act, cmd, scope="app" if project else None)       # main window: in every window
             act.triggered.connect(lambda checked=False, fn=fn: fn())
         return mf
+
+    def examples_menu(self, mf):
+        """Plik → Przykłady: the example projects of the package."""
+        files = example_files()
+        if not files:
+            return
+        sub = mf.addMenu("Przykłady")
+        for n, name, path in files:
+            act = sub.addAction(name)
+            SHORTCUTS.bind(act, "EXAMPLES", echo=False, scope="app")
+            act.triggered.connect(lambda checked=False, n=n, path=path: (self.echo(f"EXAMPLES {n}"), self.open_example(path)))
 
     def view_menu(self, mb):
         """Widok menu: Konsola (the command line with its history; the check mark follows the window)."""
@@ -46329,6 +46508,19 @@ class App:
                                               f"Projekt KAYENN (*{PROJECT_EXT});;Wszystkie pliki (*)")
         if path:
             self.open_path(path)
+
+    def open_example(self, path):
+        """An example opens as a project without a file – Zapisz asks where to keep it; the examples stay as they are. Its calculation
+        opens at once."""
+        if not self.end_editor() or not self._ask_save() or not self.open_path(path):
+            return False
+        self.project_path = None
+        self.update_title()
+        self._proj_reset()
+        calc = [n for n, *_ in ptree_walk(self.project["tree"]) if "fem" in n]
+        if len(calc) == 1:
+            self.fem_open(calc[0])
+        return True
 
     def open_path(self, path):
         """Loads a project file (menu or double-click on a project file). True – loaded."""
@@ -48225,7 +48417,8 @@ class App:
         it.append(("r", f"{P3}, " + (SNOW_ACC_REF if acc else SNOW_SHAPE_REF.get(g.kind, ""))))
         o = s["overhang"]
         if o and not acc:
-            names = {"all": "krawędzie dachu", "y0": "okap y = 0", "yB": "okap y = B"}
+            names = {"all": "krawędzie dachu", "y0": "okap y = 0", "yB": "okap y = B",
+                     "free": "wolne krawędzie dachu niższego", "up": "okapy dachu wyższego"}
             for x in o["per"]:
                 it.append(("v", f"sₑ = {f2(x['se'], 3)} kN/m",
                            f"nawis śnieżny, {names[x['edge']]} (d = {f2(x['d'], 3)} m, k = {f2(x['k'], 3)})",
@@ -48369,7 +48562,12 @@ class App:
         if g.kind == "dome":
             notes.append("Kopuła: cpe liniowo A → B → C wzdłuż łuku (Rys. 7.12); ściany walcowe – 7.9.1 (pola α).")
         if g.kind == "vault":
-            notes.append("Łuk: wartości z Rys. 7.11; tylko wiatr ⟂ do tworzącej.")
+            if "vault90" in inf:
+                notes.append("Łuk, wiatr wzdłuż tworzącej (θ = 90°): ściany wg 7.2.2 (7.2.8(2)). Dla dachu norma nie podaje "
+                             f"wartości – przyjęto jak dla dachu dwuspadowego o kącie cięciwy α = {f2(inf['vault90'], 1)}° "
+                             "(Tabl. 7.4b) – założenie twórcy programu.")
+            else:
+                notes.append("Łuk, wiatr ⟂ do tworzącej (θ = 0°): wartości z Rys. 7.11.")
         if g.kind == "hip":
             notes.append("Czterospadowy: o wszystkich połaciach decyduje kąt połaci nawietrznej (Uwaga 3).")
         if g.kind == "can2":
@@ -50043,10 +50241,19 @@ class App:
         a0, a1 = Prism.seg_angle(segs[0]), Prism.seg_angle(segs[-1])
         per = {o["edge"]: o for o in ov["per"]}
         edges = []
-        if "all" in per:
-            o = per["all"]
-            edges = [((0, 0, H), (L, 0, H), (0, -1, 0), (0, 0, 1), o), ((L, B, H), (0, B, H), (0, 1, 0), (0, 0, 1), o),
+        if "all" in per or "free" in per:        # „free” – without the edge at the taller building (y = 0)
+            o = per.get("all") or per["free"]
+            if g.kind == "obst" and g.p["otype"] != OBST_TYPES[1]:
+                H += g.p["hob"]                  # a parapet lower than the snow – the top of it
+            edges = [((L, B, H), (0, B, H), (0, 1, 0), (0, 0, 1), o),
                      ((0, B, H), (0, 0, H), (-1, 0, 0), (0, 0, 1), o), ((L, 0, H), (L, B, H), (1, 0, 0), (0, 0, 1), o)]
+            if "all" in per:
+                edges.insert(0, ((0, 0, H), (L, 0, H), (0, -1, 0), (0, 0, 1), o))
+        if "up" in per:
+            au = math.radians(g.p["aup"])
+            sa, ca, Hu = math.sin(au), math.cos(au), g.H + g.p["dh"]
+            for y, n_ in ((-g.p["b1"] - g.gap, -1), (-g.gap, 1)):
+                edges.append(((0, y, Hu), (L, y, Hu), (0, n_, 0), (0, n_ * sa, ca), per["up"]))
         if "y0" in per:
             sa, ca = math.sin(math.radians(a0)), math.cos(math.radians(a0))
             edges.append(((0, 0, H), (L, 0, H), (0, -1, 0), (0, -sa, ca), per["y0"]))
@@ -50076,6 +50283,7 @@ class App:
                 bx = cv.bbox(tid)
                 rid = cv.create_rectangle(bx[0] - 3, bx[1] - 1, bx[2] + 3, bx[3] + 1, fill="#ffffff", outline=OVH_COL)
                 cv.tag_raise(tid, rid)
+                self._placed.append((bx[0] - 3, bx[1] - 1, bx[2] + 3, bx[3] + 1))      # the load labels keep clear of it
 
     def _dchain(self, cv, P, path, lpt, segs, lab_off, col, via=None, lab_t=0.5):
         """Dimension chain: path(u) – base point, lpt(u) – point on the dimension line; the extension line
@@ -50891,7 +51099,8 @@ def _autotest(app, qapp):
         info["tls"] = bool(QSslSocket.supportsSsl())
     except Exception as e:
         info["tls"] = repr(e)
-    ok = ok and info["map"] is True and info["tls"] is True
+    info["examples"] = len(example_files())                                # Plik → Przykłady
+    ok = ok and info["map"] is True and info["tls"] is True and info["examples"] == len(EXAMPLES)
     try:                                             # the 3D engine (VTK on the graphics card, else the basic one;
         info["renderer"] = VtkScene.status()          # CI machines without a GPU – the basic one, not an error)
     except Exception as e:

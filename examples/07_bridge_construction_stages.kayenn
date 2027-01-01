@@ -151,13 +151,13 @@
     }
   },
   "projekt": {
-    "nazwa": "Most podwieszony – etapy budowy",
+    "nazwa": "Cable-stayed bridge – construction stages",
     "next": 1,
     "globals": null,
     "przypadki": [],
     "uklad": [
       {
-        "grupa": "Obliczenia 1",
+        "grupa": "Calculation 1",
         "id": 1,
         "otwarta": true,
         "auto": false,
@@ -908,7 +908,7 @@
           "loads": [
             {
               "on": "3",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -920,7 +920,7 @@
             },
             {
               "on": "4",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -932,7 +932,7 @@
             },
             {
               "on": "7",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -944,7 +944,7 @@
             },
             {
               "on": "8",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -956,7 +956,7 @@
             },
             {
               "on": "11",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -968,7 +968,7 @@
             },
             {
               "on": "12",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -980,7 +980,7 @@
             },
             {
               "on": "15",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -992,7 +992,7 @@
             },
             {
               "on": "16",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -1004,7 +1004,7 @@
             },
             {
               "on": "19",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -1016,7 +1016,7 @@
             },
             {
               "on": "20",
-              "case": "Pomost i pojazdy",
+              "case": "Deck and vehicles",
               "v": [
                 0.0,
                 0.0,
@@ -1037,12 +1037,12 @@
           },
           "cases": [
             {
-              "name": "Ciężar własny",
+              "name": "Self weight",
               "gravity": 1.0,
               "kind": "G"
             },
             {
-              "name": "Pomost i pojazdy",
+              "name": "Deck and vehicles",
               "gravity": 0.0,
               "kind": "A"
             }
@@ -1053,7 +1053,7 @@
           "units": "",
           "suptypes": [
             {
-              "name": "Przegubowa",
+              "name": "Pinned",
               "fix": [
                 1,
                 1,
@@ -1072,7 +1072,7 @@
               ]
             },
             {
-              "name": "Utwierdzenie",
+              "name": "Fixed",
               "fix": [
                 1,
                 1,
@@ -1091,7 +1091,7 @@
               ]
             },
             {
-              "name": "Przesuwna",
+              "name": "Sliding",
               "fix": [
                 0,
                 0,
@@ -1114,7 +1114,7 @@
             {
               "name": "Pylon",
               "cases": {
-                "Ciężar własny": 1.0
+                "Self weight": 1.0
               }
             },
             {
@@ -1203,16 +1203,16 @@
               }
             },
             {
-              "name": "Podparcie końców",
+              "name": "Supports at the ends",
               "sup_add": [
                 "19/v2",
                 "20/v2"
               ]
             },
             {
-              "name": "Pomost i pojazdy na moście",
+              "name": "Deck and vehicles on the bridge",
               "cases": {
-                "Pomost i pojazdy": 1.0
+                "Deck and vehicles": 1.0
               }
             }
           ],

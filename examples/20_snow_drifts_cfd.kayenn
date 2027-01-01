@@ -1,0 +1,986 @@
+{
+  "program": "KAYENN",
+  "wersja": 1,
+  "pola": {
+    "A": "210",
+    "s_L": "12",
+    "s_B": "10",
+    "s_H": "5",
+    "s_alpha": "25",
+    "s_alpha2": "25",
+    "s_n": "3",
+    "s_f": "3",
+    "s_dh": "3",
+    "s_b1": "10",
+    "s_aup": "30",
+    "s_hob": "1.0",
+    "s_yob": "5",
+    "s_xw": "6",
+    "s_xd": "5",
+    "s_xh": "5",
+    "s_xa": "20",
+    "s_cb": "2",
+    "s_cw": "3",
+    "s_ch": "2.5",
+    "s_pah": "0.6",
+    "s_gah": "0.6",
+    "s_gvh": "0.2",
+    "s_gd": "1.0",
+    "s_poh": "0.8",
+    "s_pol": "6",
+    "s_poy": "2",
+    "s_fh": "0.8",
+    "s_fw": "2",
+    "s_fd": "2",
+    "w_L": "12",
+    "w_B": "10",
+    "w_H": "5",
+    "w_hp": "0",
+    "w_r": "0.5",
+    "w_am": "45",
+    "w_alpha": "25",
+    "w_alpha2": "25",
+    "w_a90": "45",
+    "w_n": "3",
+    "w_f": "3",
+    "w_D": "12",
+    "U": "2.0",
+    "ti": "20",
+    "nret": "50",
+    "cseason": "1.0",
+    "Aload": "10",
+    "mu": "0.5",
+    "ndom": "3",
+    "phi": "0",
+    "oH": "20",
+    "oLu": "200",
+    "oLd": "200",
+    "ox": "0",
+    "w_x16": "500",
+    "w_hh": "60",
+    "w_dl": "30",
+    "w_xa4": "20",
+    "w_have": "15",
+    "w_xa5": "20",
+    "t_l": "10",
+    "t_h": "2",
+    "t_phi": "1",
+    "t_lc": "0",
+    "t_x": "10",
+    "t_phis": "1",
+    "t_b": "1",
+    "t_zg": "3",
+    "t_ze": "10",
+    "t_d": "1",
+    "t_r": "0",
+    "t_a": "5",
+    "t_A": "5",
+    "t_bi": "0.1",
+    "t_mf": "0.3",
+    "t_n1": "2"
+  },
+  "opcje": {
+    "snow_type": "Dwupołaciowy",
+    "wind_type": "Dwuspadowy",
+    "snow_zone": "1",
+    "snow_ce": "Normalny",
+    "ct_mode": "Cₜ = 1,0 (przypadek ogólny)",
+    "guard": false,
+    "s_diff": false,
+    "s_obst": "Attyka na obwodzie dachu",
+    "s_exc": false,
+    "sx_fobst": true,
+    "sx_canopy": false,
+    "sx_annex": true,
+    "sx_epar": true,
+    "sx_gpar": false,
+    "sx_pobst": false,
+    "sx_gap": false,
+    "w_mtype": "Nawy dwuspadowe",
+    "wind_zone": "1",
+    "terrain": "II",
+    "theta": "0°",
+    "variant": "F,G,H: ssanie  |  I,J: ssanie",
+    "cpi_mode": "+0,2 i −0,3 (niekorzystniejsza)",
+    "cdir_sec": "dowolny kierunek (c_dir = 1,0)",
+    "dom_zone": "D – ściana nawietrzna",
+    "w_edge": "Ostre krawędzie lub attyka",
+    "w_oro": "brak (c₀ = 1)",
+    "w_cfr": "chropowata – beton surowy, papa (cfr = 0,02)",
+    "w_struct": "budynek żelbetowy (δs = 0,10)",
+    "w_skin": "jednopowłokowa (bez podziału)",
+    "w_na16": false,
+    "w_cat2": "I",
+    "w_a4": false,
+    "w_a5": false,
+    "st_type": "Ściana wolno stojąca, ogrodzenie",
+    "st_shelter": false,
+    "st_sides": "8 – ośmiokąt",
+    "st_psurf": "inna",
+    "st_rough": "stal galwanizowana (k = 0,2 mm)",
+    "st_row": false,
+    "st_near": false,
+    "st_lat": "płaska z kątowników (Rys. 7.33)",
+    "st_flag": "napięta (transparent)",
+    "st_orient": "pionowy (słup, maszt, komin)",
+    "st_end": "ψλ = 1 (efekt swobodnego końca pominięty – bezpiecznie)",
+    "st_cscd": "wg 6.3.1 – Załącznik B, procedura 1",
+    "st_delta": "stalowe wieże kratowe – spawane",
+    "st_var": "rozkład ciśnienia cpe na obwodzie (7.9.1)",
+    "w_object": "Dwuspadowy"
+  },
+  "lokalizacja": null,
+  "strefy_recznie": false,
+  "uzytkowe": {
+    "grupa": "6.3.1",
+    "kategoria": "A1",
+    "uzytkowanie": null,
+    "qk": "2",
+    "Qk": "2",
+    "scianki": 0,
+    "redukcja": 0,
+    "A": "20",
+    "n": "3",
+    "opony": 0,
+    "bariera": {
+      "klasa": 0,
+      "polozenie": 0,
+      "m": "3000",
+      "dc": "100",
+      "db": "0"
+    }
+  },
+  "projekt": {
+    "nazwa": "Snow drifts at a taller building (CFD)",
+    "next": 1,
+    "globals": null,
+    "przypadki": [],
+    "uklad": [
+      {
+        "grupa": "Calculations 1",
+        "id": 1,
+        "otwarta": true,
+        "auto": false,
+        "elementy": [],
+        "obliczenia": {
+          "ver": 2,
+          "next": 10,
+          "els": {
+            "1": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    0.0,
+                    0.0,
+                    4.0
+                  ],
+                  [
+                    12.0,
+                    0.0,
+                    4.0
+                  ],
+                  [
+                    12.0,
+                    20.0,
+                    4.0
+                  ],
+                  [
+                    0.0,
+                    20.0,
+                    4.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.22,
+              "rodzina": "Beton"
+            },
+            "2": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    0.0,
+                    4.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    4.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.22,
+              "rodzina": "Beton"
+            },
+            "3": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    0.0,
+                    20.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    20.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    20.0,
+                    4.0
+                  ],
+                  [
+                    0.0,
+                    20.0,
+                    4.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.22,
+              "rodzina": "Beton"
+            },
+            "4": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    12.0,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    22.0,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    22.0,
+                    20.0,
+                    8.0
+                  ],
+                  [
+                    12.0,
+                    20.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.22,
+              "rodzina": "Beton"
+            },
+            "5": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    12.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    22.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    22.0,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    12.0,
+                    0.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.22,
+              "rodzina": "Beton"
+            },
+            "6": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    12.0,
+                    20.0,
+                    0.0
+                  ],
+                  [
+                    22.0,
+                    20.0,
+                    0.0
+                  ],
+                  [
+                    22.0,
+                    20.0,
+                    8.0
+                  ],
+                  [
+                    12.0,
+                    20.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.22,
+              "rodzina": "Beton"
+            },
+            "7": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    20.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    20.0,
+                    4.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    4.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.22,
+              "rodzina": "Beton"
+            },
+            "8": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    12.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    20.0,
+                    0.0
+                  ],
+                  [
+                    12.0,
+                    20.0,
+                    8.0
+                  ],
+                  [
+                    12.0,
+                    0.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.22,
+              "rodzina": "Beton"
+            },
+            "9": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    22.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    22.0,
+                    20.0,
+                    0.0
+                  ],
+                  [
+                    22.0,
+                    20.0,
+                    8.0
+                  ],
+                  [
+                    22.0,
+                    0.0,
+                    8.0
+                  ]
+                ]
+              ],
+              "role": "płyty",
+              "layer": "",
+              "src": "",
+              "mat": "C30/37",
+              "t": 0.22,
+              "rodzina": "Beton"
+            }
+          },
+          "sup": {
+            "2/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "3/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "5/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "6/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "7/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "8/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "9/e1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "loads": [],
+          "ref": {},
+          "groups": [],
+          "mesh": {
+            "size": 0.8,
+            "quads": true,
+            "tol": 0.001,
+            "order2": true
+          },
+          "cases": [
+            {
+              "name": "Self weight",
+              "gravity": 1.0,
+              "kind": "G"
+            },
+            {
+              "name": "Snow CFD undrifted",
+              "gravity": 0.0,
+              "kind": "S"
+            },
+            {
+              "name": "Snow CFD drifted 180°",
+              "gravity": 0.0,
+              "kind": "S"
+            }
+          ],
+          "combos": [],
+          "auto_soil": false,
+          "file": "",
+          "units": "",
+          "suptypes": [
+            {
+              "name": "Przegubowa",
+              "fix": [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Utwierdzenie",
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Przesuwna",
+              "fix": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "parts": [
+            {
+              "on": "1",
+              "kind": "map",
+              "o": [
+                0.0,
+                0.0,
+                4.0
+              ],
+              "du": [
+                0.0,
+                0.2,
+                0.0
+              ],
+              "dv": [
+                0.2,
+                0.0,
+                0.0
+              ],
+              "n": [
+                100,
+                60
+              ],
+              "dir": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "q": [
+                2.25e-05,
+                "eNrtwjENAAAAAiCL290YPgzSAAAAAAAAAAAAAADA3QB0GHJW"
+              ],
+              "nr": 1,
+              "case": "Snow CFD undrifted",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "4",
+              "kind": "map",
+              "o": [
+                12.0,
+                0.0,
+                8.0
+              ],
+              "du": [
+                0.0,
+                0.2,
+                0.0
+              ],
+              "dv": [
+                0.2,
+                0.0,
+                0.0
+              ],
+              "n": [
+                100,
+                50
+              ],
+              "dir": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "q": [
+                2.25e-05,
+                "eNrtwgEJAAAAAqCO970dgWgaAAAAAAAAAAAAuDfI4onw"
+              ],
+              "nr": 2,
+              "case": "Snow CFD undrifted",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 1
+            },
+            {
+              "on": "1",
+              "kind": "map",
+              "o": [
+                0.0,
+                0.0,
+                4.0
+              ],
+              "du": [
+                0.0,
+                0.2,
+                0.0
+              ],
+              "dv": [
+                0.2,
+                0.0,
+                0.0
+              ],
+              "n": [
+                100,
+                60
+              ],
+              "dir": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "q": [
+                7.97362e-05,
+                "eNrVdwWYVFe2NdJa7u5Xqu4991ZVV3e1u7u7u9NCI42EIAkhBA0Q3N0hECQ4wYMT3C24NN7of5q8jP0z8+ZNmPd979tftdSVs9fZa629z3twDnwHTGAoWUdkmbyNv2J8rA/KQu8gJ5EDyFZkC7IO2Y6cQTqhUeh36Cu0EHuI5eLrcRcjakSM7/Dd+Oe4BV+HJWE30Vz0ITIG8UReGLYahhnMhq16qd5Rp9SmayaqNeqlKkyVoGxVVMtfSGdKMHGE8Cd+JQ/hXmIj7BmsItYUli+7P+c2dwJ/nHCIhCvvr1yrlmho9Q8KL9k1cZvQWXCT58CbzQ3lreNniqxSL0WB2qq/gGhxZ9NO01twCowCCtCDTCIiTJTxNkZgi9ACNAYNRX1Rd9SMGlE3iKEeXY4+R6OwhRgKMz+Is4wao9h4E5+H5+Nd8EGYCJuFOqOTECuy3zDQEGVwMSzXB+uX6JZoD2v4mnz1NVWd6qLyvUKukMnnSzMlj0QC4SQ+xfvA2czuwh7OymRNZoWzh3AucofwuwkbJZdlgUqrulwdr9okj5C2ixyFnnwpL4Gr4N7iVvBx0T2JRBEGcVxEFLiL6WfTS3AAtIJ2MoB0Iu4bD+IzsHfoAnQoOgqdgk5HJ6Nj0ZGwDsvQIygTi8PGYZexEHwovhm/DuMgPhwPwG9gn2O30G7obcQbWWPwNmzUl+k1+jO6Pjq5bpp2m6aLJkO9SuWpWqfUKi2KSHmgbL/kSzEiyhc85c3g1nDc2aNZRhaHVcbisuM4c7g2vlL4UlwnG6PwUelUJxWBssPifsIJ/B+56zhcjoTTmbuGN1E4R3JOrlHz9acQOa4yXTI9BOtBGlhHXiBaTD5GV/wGWoza0Ei0CR2DzkbnoNPQqehCdAd6C0WwQmwqdg4z4Cl4I94Xr8J98GvYYIyDjUbPIcHITMMJvYd+ku6FdrTWT3tHM0oTqrmg9lXPUQlV3ZXPFI2KA/I9spPSbZIUMUe0QfCON51bxYli+7BWM2uZPZmnmINYW9hc7kxeb4G7uI+0u/ysYrgClw+SMERb+Ee4D9md2ANZa+A9Y7lbBBxJs/xXFUN/FrHgPqauxGUwEQhADOlODDLy8K3ocMQDcUOGIOcRDmSVHxqIBqMZ6AB0BfoMpbBqbBJ2ALuCXcN+xuZhydgJNBPdiPAQ3FCvH6sbrz2hcdREq3erqlUflAuU/ZR25S+KesU7ea38lixX9p10mGSUuFB0WzAfKuMnzhh2K2s68wSjPyOP8TXjDmM88xTLm7OP25fvKHKU7JLulXWTvZRkiToLJnEHsxcxDzFyGSsZL5hdOPP4GrGzfI/KoJeh/fHPTDHEMdAXXCJvEzNN0/B2iKLIoDAEG/YaPJHPkLnISmQN1PptRIXmQSSPUBzm3oS1YMVQRZfQFnQ/okeKDd/oq3S9tAM06epa1VjlGoVOsVgeKX8qOyRbL/tKFii7JM2R/iLxlLSI00UJQrNgOa+JS3P2svYzXzKyGRdcV7oudb3tmsdQMnuyfmX35Gr44cLLIlpyXpImeSb6SuDB+xmimOK62qXYpbNrD8Yp1hneVdFD2TXVAP0A9DJ+1bSQ2AfKwSpyBuFmeouZ0TWGL/RJ+rF6q2Gh4aGBifARMYIjRRBRG5IJOXYcOpYT9hI9ivZCXdG+kEt79L/oTmpboAb8VW2K53KGXCn7TOoknSMpkMRL4iQhEoZkq9hHvFokFiUL7QJ/vpm3j7OEPY6Vz5zI4DDWuPZ17e462vW56xTGt0ySvZETx/uZ3084TpQibhQvE0ULn/GWc7JYNIPtonG+47TbeaRrOusQ75HIVx6pdjB0xjKMQcQ7YjtIB2PIauKasR82Eelq2K+bobupG6q/rZcatAY2DKWh1bDTAJApyC0ERWNRD5SNnkTikIWGdv0j3S7tXE0/9SFlT0We/LX0kaRNLBL3EBGipcIRwp7CycKVwlZhsHCrIEYwj/+Y15lHc7M4NDuEVc38msFi7HZd7brTtc21hEExA1jj2IO4PP4SwV3hRZG7mC+OECmFI/l2roR9hbHPZYnTEcd9ju+dvFxzWb78eeL7cq5mnmEp9qtxNVFIbgXxYAiZTCwxWjBPZJQ+XOesC9L9qHul66q/qVuhm65bpXPRV+kv6QsM3xvuGjoj1wxzDKGGofqNuv3aBo1a/ZOym2K2LFbqKBkm+ka4VHCFX8x34W/nzeIt5Z3lveHd463jZfDucWu4VzgmzmTosnbWcOYzRgsjghEDtfGcMZxZxTrEjuO+41mFZ0V+Eq4Ulw6QZIj7C0/wu/BmsCcwh7lOdJ7qeNGB63jCqdW1K5stmCS5rxBoJyJleB+TjtxAbvuII45YYFRjUiRD/1A7TjtPe1fbpj2gHazVaj9oOmnTtTu1Ft1WnUjvpw/R8/WbdBodofXRsNS1SgdFDxlHSomvCycLgvi5vCncl5wxnFQOzpFzvDmVnMWcDZw5nFwOj7OOXcx+wprLSmSdZ37O9GdizHzmJmYEK4gdwPkSatsuVIvLpAK5t+JrxSK5g+y+WC5s4x3lhLOCGQUuk52uOuQ4nHBwdHZiXGFrhfOkTiqprj+qNjKJAWRXsBvkgfFkGfGT0R0TIan6PdpQrV5Lap9rFmpsmoXqanW0ep5arCnRPNCkaVO0HtrXmm81y9SDVZ8plYow2WlJsfiBUCB4xTvKXcu5zy5g32LNYX3BqmbVs0ayDrLs7Bp2CzuWLWNfYi1j9WJlscJYCIuCvzexYtl6jojbi7ed3yRcK14n/V7+SNmgLtIgGqvqoPyWJEQ4gveWTTC1rlXOpx0rHQwO9xyanVcxVnKAaJeMo3bQx2KnjN8QR8lQcBQ0wO4xkXA0fYX1gbw6AWtwUPO1htDMVD9T2VVHlfOV+5USVb3qsKqT+r3qoCpONVe5Q1EKG/MayXVRb6FYcJCXy63lzGCfZJWzRHC39zK3M3cwjzO7sgpZ7aw89kj2YHYh24stZ/PZFLuMvY+dxOnCFfHk/CjBFGGTuKt0v0ymlKqdtKS+wnDUoDZ01yao1slMojO83exmRpTLBKdAR5uDn0Oko83lB+YNbrr4utxDgxm8IascSSX03HNgCDhPHiDSTbew08gjvUwXCnEUa66r/dR9VcOVjsotijWKMwqZMk9ZpIxVdlFmKIbLZ8us0hvi/qKfBd35oTxfrpEzEPJ+CquRlc8qgLXoxRoGd/8Zq4aNc5ZxnnIY3NuczZwVnN0cJncEt4IXzY8R7BEqxDmS89Lz8j5Kf3W51qbvgpxEj2N3sVfoG/1wzVbFFvEjfi5nNEPnkuUkcIx2+MJhq+NelyrWWp6X5KCCr71sOIO/NuWTSWAGuAkmAQcgJVeaCvEctMHwJZwluNrRGidNjLqbqhKiSFDwFRyFURGsQBRt8rHyQ7JH0nbYzyJETwW9+Fm8btwFnCfsKewqdia7kT2RfYrdBeo5mTOR48Cdzf2Sh/MH8Zfyx/DL+Q38qXyGYI+gDSIIlnyQVss3K5JUoZqz2kZ9N8QZG4HfM44y9TB1NxagUr2H+pp0vXA9t4g5zmW4k7tjb6gOu1OLK8buwZdLZysva5chpcYqYinZCn4ET8Aa4AGySQXxEmdgRsRHH6ZboDVpp8GZ4rXqtJKn7K34ID8m3yCfJq+Si+QLZEelTyWdJbNF/YUZAhHfkzeCy+Ku4szgLOc84IRz53MNvEG8CzzAP8pvFaQL60SIeI14pniSeKx4mfiuuFWSKZ0iuyFPUDLUnpp5WlS/3xCHbsOCjF+amokscjxZS7YS1/DjiJ+uk3KqhBJkst+7dnde47jJQek4zonPuMtOFNyUDlB9rytHHU0niTZyFvgFvAF7QS6YRvYnvjQuxK4izgaefqiOoxunva5ha86onigjlbMUkQoXxU55D7lYPkm2S/pcwpIcEu0T7hKs5jvyv+IF8tQ8d1533kNeFb+dv1wQJLwi7CXqJx4oWSZ9I9so1ytiFKmKAEWyYqnCopSrvlL/rHHVzdE/NijQSGwzvsO43bSD6Ea+JWvBVyAFTCeXmnD8huGleoScJd7Ffce86zITVqTB8bXTZMa3HJ5wtcxHXaZ/j3Y3ESQCq3ETdKHOgP7gOHma6GxKwuegpw339T30PP1inVKXqsU0PtCZNiqDlPcUoxSkYo88SN4sWyY9J1kl3iy6ILwhiBRc4M/mj+Wv43cVzBC4Ce8JT4iWipdIZkiN8j6Km8pItQq6xlLNMs0UzVqNg3aEtky3WX/b8AapwxrwSmOsKZx4RnxDykEPsAFcA7fBDpAM2giGKRw7p5utcpENEpRxjjMkLu8d3zr2dw5lRnG3CRvkv6pdDV9ip0xVUB2HQBtwpe6AmUACvMhpJo3xC+wM4gCnjXyDxrBF31X/QqvWlmq+Ur9TzVQhqvXKJOUuRSdFjHyIrEw6UDJLvErkKposjBISwkjhGKG/6I7oklgprZddlzcpR6gdtSN0L/SnDRlIMRKFpCBZyGjEFd2EXsM24YuN35viicdEX/IlGQ9PckdhLl0paGfUa7AVtJGLiDnGE8iv2vFKgeQAfwU7njHMWeQc53Kf6cqbKLIotmh2GGx4CLGMbAFXwVvAoZ6DzbAXfkd6E1eMPfAnqDd6BdmFrEe6w3OdwFCo/1a3Rxum/VkTrrmiLlPfUalVTcoZiqFQKRukKyRPxQXi56I1oh9F7aLZkElLpcPk6Upvtb92hT4ROY7K8X24wBhitBkNRk9jo3GH0dPUbhpNyMlVJBdkgNFgD7gO2uF+8ikxJaUkVEdGX4OfyCyiEndF2jUj5Z3F13gke43rCpcxrjdYT3mtYp6yr7YV2YbPheqYAB4CB/h0J+ok9N9r5A5ijCna2IYlYkxMgJkxCbYH1aHfIL9ANF/rJfrhOr3uO61Om6SZpd6lmq9cr1giHyybL70vKZK8FbeJ3SWdpahsvvyl0qLJ1c0xSLG5+HnjaVMOMYZYRcwjJsLPXuI1EUCuJh1BHKzBVuj6j2EVWP+FQfYxxBSTOgUqQBMZbCrHzujnqfxl94VvuQzWtwxn5nv2SX6WhK+q0VnRFKMrqQHrwGvAoERUB7MWACvwJ4MJYHqHV+N+eC2+AJ75puMe+HbMgvVDXyBfIJ2QwYaX+p76ebor2q7aY/CUsUBZpMiXfyk7JE2XxksXS9fJKIVKdUoTpZ+OHMOeGM3EG2I++ZCUAgPQAjlQAgKEgSro9JshguegM8WgeDADyZ8wdIQUfvMWqsQOFhHNxgp0m7ZU6Sh1Ea7knGbtZdVxaeFwqbO6Ui/GHEwFZDY4CKvBhe/gUe/AMTAYHCKdSS8i2nTGuMeogC6+zvSTabwpwnTRmGF8jLfid7FW7DlajvZE1hr2Qk/L0Oo0M1T9lJMVZ+A5aYTcT7FPOUN9RXvEEI6FGa+Y4shXZB34Ab77ItTvVXAFxg1wFzwFnSgXuPLf5v+XSHjUK/jkRbKUcDV2Rpy0FxWrJQbBBW4ht4X/UOQmn6fZZwjHj5iOkePgG9nwXR3oXagH8HRrBzPILmQM8cL0GnLhR8KRJEgN+ZBYSyQRr0xTTGrTCsjxqfhs7Cx6AZkMlaPQjdRUqYeqzirnKZ1UXdSPNE76COQZ9txYQQwkU8AKmPl74Ax5wobc6Qg2ZD+fEv4Fi/5+SOC996GDDSD3mT7HHurfqa/LreIFgv38euEuSZvCptOiAcaBhBF67msggPfLPlakM3UJfAMwsJZ0J98TXLKC3Ex2AiZAQyd7Q24jPycDycvEAKILMcQ02fgTfgYbiSYjAsMY3SDt9xoPOEV21vroGg3FaD0+yHSZOETWwN7UDnnbkXPHvv9lyP6FEFHO1EHgDyeNCcYR6HOdgzpK9rW4VLRdfEh2WHVSX4v5mjSw35wFjn/aFTGs8ge47ixQBFncFQihgw+Hff4QOAX9cAdYCEaBOuAFXpLzSRvZk9hkOmuciX+GZaMOCGpYrh+t1xuckUY0Fb9ujCDGk5GwEnc/YvjXcv773BJClawHfFBFMI0vkGLdduV92TBpqyxa6aBdjFzFSWI1uQDOI5w/rdLBLTbVDi6DLWAyGAOmg+3gEngGdehEOUCEL8B9cAHsgjjrAQomk45kBOFpCjVG4GZsLJqCfo4mYYF4lfGc6TaxhewFDkANM/9b7vz3SDiQ72PBQHKnyQNXIgs1t5TFiveKL9TndFLspHE/0XHqeA9Z9dcewaa6UM9gh78G7oBXsFqcj5wQwZ98+Lcr9Oc2cAbudA54CHk3jjhmkppijW34FdzfyDKdMc2ClcDBBKjoTrC+4j+E4XcHdoLThhdwJJ1N/bER+jOaZPV89XbtMqjxmaZIMgS6niPM8K/RiykBzJcBo8PP/9JNpB/7kxBedYJI94GRkLc/kD7kesKbQAkv4luCJleQaljJg9CNmH+IT3+dk4B6DxaBG/B8NM5YhN7SN+oadSxDHVpqzCEWkd0/slf8d57ryFfyT/ywQ0mdqFtQM5+DQPCB3EXuJK+SIlAD5kB/fQlc4A5IPgmGPzvwPdgT1pAJxC58KxqPuCI4+hTLNF0lHpPfQf5y/s314CANOfYGamkPWAYmwlgMUd2E3uT8V135U0UHt46DbNBCjje140sxGvsVczc6EeGkESyHcxXv316xQ0s82HM69P8Y8ugVnJnZEN2nx/DbanzYE9cCEtwmVpkmGp/hSUY/01RiOpkGdsKVBX9o1Q7+ieA7+PAj/A8h+MueeBeeXE+RTwkBUW0aZtIQJvI+2R+chDwWfYK1//Wu9sdCSHWlTkNu/Ui6knVELXGIGEGaYHe4/tHdZf9nomOWfwm7sS/YSNpJHVlA3iFLwEbIau4ndZX/fHRM5ZfBVBACfiX3kffgxDAZ9rJ3QPC/wodPWRE+nDeOwewzQDBIhXPSbvAIqkP8fwxHh0c6wQl4P1TFKIhmO3T6D/9rrJL/TfxR13oHbsPZdR+sy23YOVifbG74Z9krYCgpFaX+r1DB/5Twu38XT8fpwol6DR7AmfUJnOCYlOA/VI3f81fCrHUUQpkoinKj7B/DnbJSNPwGgVfU8I7/OZqOWYtFOcKpqDP8yYa1kHzyavw5fz2FUiTlQYVQ0VQ+1Z0aSI2ixlHfUiOo/lQrVU4lU0EQFUEZKM2fqiP/H0wRLFgH1j89E/+x/A1wr60wx2SqghpKLaaOU28oP7qFnk7vpE/Sx+jN9Hd0dzqM7kIfoeZAfOlUIKwPBqujgYz7nXP/HFfHlCqEIfqkLvUbAg1kSsf+R8Ldb6XmUr9QbLqQXk53NheYD5vdLMMshywXLRcsay39LMByxpxjfkGPozH6LDWLqqNSqGDKC3LPDBlIUPifWKf4B1j++TT+71VBBdc0Up5UFFVEfU6toR5RbvRY+gPdYHaxDLcorCutOW7P3Zpsh23XbDdsy2z5totulW4zrK7WXMtY8xt6GM2nj1MLqJFUX6qJqqEKqAwqjgqAqEyQnap/iOXT6bhDBSa4jzFULTUTMkhK19B36UbzffNSS7VV4ca1HbXNds/3SLKrPBd4srwCvdy9nnoO9Hxsz7TneAx0/9IW6VZk/cqy1kybD9MT6Eo6mfamlXRX+ga1HuKqgm+2wNqo/7BX/30XUlHajzroYFEpNQEi0NNzadK831xvSbPq3T64KdwFHmy71dPmRXq7+Ah8z/oO9hP64/4W/9N+NX7nfQ2+XXyeeB31TLHzPK7aJrodsvpYD1t6WyIsKstt8ypzrfk1ZJ2ZPkz1oxIoG6y48pMg6UCg/MigDhe1UN4QQQ41CLLoHdVMP6bHmAdYMq0RbnZbo/tQj/H2G546b9Kn2beX3zD/hoABgTlBnYNHBC8MXhNcEnwzKCtoRmBVQJK/0K/Sp5P3LE+VXemR7X7IlmET2864feXm5nbQKrJmW6aYr9AmeiPVDa6HwdXln0DFKAWgBqKpPKoZeucS6iwlovvQr+gJ5lGWEuvnbr/YHrmb7FGeh73EPm6+P/h1DeAEVgW1Bi8OqQ8dEVYXzo8YHXEkYmdES8Tt8PLwTWHlodEhTsHhgQf90/xW+YzxXu3F8frMM8DzgX2YnWOf6jHBvactxs1g3WQ+Tuvo0bAq1L/Nr99UbIA+5AV9tBG6/z7qLeVJD6Z30SrzRHOexWRF3IbY9rjr7dc9g7z3+gj9Jvo/DAgL+iH4fIghbHz4ZxGjIwdETY/OieHErordHrsjtim2S2x5zNboXlG9I5URLWGXQ+qClwb2DJjqf88vz++W77e+Et9lPq4+lyAqgb3IPdztqGWcOZXeABlMwf38x6r/RzNPB5N08Nlg6CBfUUcpHd2DvkmnQRVkWrZasqwcN50txH2sh4/nEq8gH3e/qf4gcGiQJKRb6K4wj4jSyIVRSIxrLCeuazyWcDthUqIlKSYpKqk9cXji1YSghDdxr2PnxzyMqo18Eu4Z9jiEG1IafDioLMgpaGigJrA+wOq/0pfho/Ma6DHVttq60jwGelo67DQdSP7RjqvhVc3/970a+rg33IWp1G0qkb5PDzVTlmeWldYyN5ttm220e1+Pw3ab1zzvCb5i/50Bm4NAyLJQh/D1Ec5RYdEHYxhxPvEzEhYlzk6alrw55ZtUkPZD2t20i2nj0iRpvVN3poxPHphkT6yMfxzbELM7alTk5IjH4cnhb8Kmh+nCloe+DdkZ7B9UGZDv1+wt9JznftTqZFlB/0BlwQ6j+Zs9/027HazpmH08/+qKCurZlyqh5lOAPkCPMmdbvrYOcJtsO+e+22OxfYZnX68a7y982n2z/J0C3wRNCAkI84nYHtk9ekNMUdz38Y6Jg2H2T1KS0gLTGzJyMmuzNNmvsr/OWZAzJScs51J2QPbIrOTMgIzHaWGpG5ODk5oTMuML4lbGqmKnxwTGtEd3ix4blRt5L1wQdjT4VgDtZ/Oe6/HWbaVlK30R9kw7dMs/s6sDgx6iS4K6nUAtgxPEn9FpYE8Ng1PFA+obeqR5jaXNSkMEanuT5wMvR5+uvny/135P/ZmBI4K6hCwPXRoeG/kk6l5MU1x7fEDih6SQlPGp3PTUjG8yz2fdz+6S+2vuk7y1+S0FXQsthfLCIwV5BbvzBfkncvfmNGbvzbRk7E9zSj2VfDXJkjQ/EU38JWFaQpcEKr5L3OSYiVH1EbWh04Nq/Ju9A+yELclymL4LdWr5iOT3HUfhjldQeyiU/ozeQK+if+eTBt6XQk2m/GmO2WL5xTrGFuZxxH7TK8vnZ99K/wkBMwK/D5oTPDtkaSgVvjYiMaos5kPsovgJicrksSmXUhel38mQZK3KdslV5+XmTyqYV9hQNLA4veRhyeDSjaUzS3NKz5aklYwvzilKKHybH5W3ISc4e0xmVka39A1peNqG1OZUe+rYlOPJU5I0ibb4rrFtkfzwp8Hr/J97N9pnuxVbLtIP4ORjhUh+4xNGhVIDqLvUDnqY2cuy2DLR8nuN3KgG6iQ1hD5nLrTabT94nPQ8773D97X/6ECX4B9Croc+DuNHvIy4F9k5em6MJG5+/IrEzOQPKS/ThmS8zMzL5uRm503LJwoLi0YWPyj5UPq+rFMFu/KXyn5V6mqvalB9r6q86nqlsPJV+dmyoaV7i2OKLhTw86/nuuRG5SzMjsl+mjUwyzErPZOZMSxtdcqIpML4YTG5kddDngZc9wm2K2w/WkTmK1Q91IH2o4IT4CwXSJvNpywhbnU2sbuTe4eyEeiwVVQ7dYyWWCLcmtwP2A97e/tVBZQEzQyJCdsdXhM5N2pV9PGYpbFL43bE5yaeSqpIaUiTZGzL3JDtlzs1j1ewp5BRnFhyqVRSbq8YUbm8ak71xJpltePq8PoV9VfrD9TPrO9aP7xuc+38mj7VblXFFS/L+pduKP6iaG3hrYKYgnf5S/I98hflMfMO5nhmF2eGp2tSohNlcRMjx4TGB2p9Ku1RtiuWM3Qb1QK7PA1nuhVUNT3WDKzTbUs8vDyFXm2eHYoPgpP0Reo5XWqJcav10Hvd8DEFbAxqD7kfFhF5J6oyxjEuPD4loSUxISk+uTTleWrvdKdMbvb6nOK8nIKThaHFq0tKylaUX6zoW7Wq+kyNoS60PqKbqSG60b1pe1Ngc//msmbP5ulN6qbcRnuDoNuRuk61o6uZVVkV2vL4siGl10umlUSVnCgOKl5Y1K3wcL5r3sXsbRl3Ujcm2eOwqH2hOQFuPrX2Qlul5SpEUk5lQ2VX06vNY63XbHrPKd61vhV+Pn5+0J+HU8+pLfRIyx63bA+Ld7pfSeDykKDwBZHTo5/GtsbrE79POpH8KOVt6v20k+kumUOgjhflTsr3LLxcdK2kpUxX0ViJVzfV7K411g/utqrhfaO0GekubNH3eNVjZk+ql1ev+F7tPb/seamHsQej5UHzlKZHDd27tdWxa51rVNUJVYcrCypdKsdV0BXR5Zyy6pKpRfUF6bl9s7zT7yfNiouMWh5SHpDiM9i+0y3bcgLOXpspM73SvNGa5Z7jqfJ1DLgYeCpoaVA1NYV6T22iX5tXuo3wOO6F+rcE9Qt1iFwS/TD2aTxIOpacmeqYHpARnVmRFZAdnJOWeyOvsKBT0Zvi8aXp5WGVJ6rCaqbXJtZ/1+1qQ1nT3OZj3d16+PcM6WXrHdMq7rO5T2zfhr61fWV95/Vx7ZPUSvRm99rVg9kyqpndlNhg6uZfP7juQe2wWvfa4zXpNUurs6qOVLDKz5csKVybtyzbki5JXhfnEvldSNcAiU+2R4Kb3NKPTqdl5nir0b3V81efmEBmSOew9rBlYZugz9bRxebHFtS91PO6z8DAWyHqiDHRlrieCc1J21OK026kD8vclXU4+2nO0dxdeZfyuxc+LPqsZGyZV8XVyuPVmbU/15HdLjWYmmqaX3W39CjoubnXgd57Wzf1OdN3Vr/w/sf7d/rsaf/5/S39J/a71Pf7PlNbM3uP6SnuMa77zaa1jbsbJA29uym7/VSfVX+6zl53u6aw+tvKynJrSUGhT960zDGp3omzo13DJwTF+tk899icrA5w8jpoHu52wKPF28t/b/D6sCMRkXDa+X/wTY8i"
+              ],
+              "nr": 3,
+              "case": "Snow CFD drifted 180°",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            },
+            {
+              "on": "4",
+              "kind": "map",
+              "o": [
+                12.0,
+                0.0,
+                8.0
+              ],
+              "du": [
+                0.0,
+                0.2,
+                0.0
+              ],
+              "dv": [
+                0.2,
+                0.0,
+                0.0
+              ],
+              "n": [
+                100,
+                50
+              ],
+              "dir": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "q": [
+                2.81268e-05,
+                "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"
+              ],
+              "nr": 4,
+              "case": "Snow CFD drifted 180°",
+              "v": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "src": 2
+            }
+          ],
+          "codes": [
+            {
+              "id": 1,
+              "case": null,
+              "name": "Snow CFD undrifted",
+              "kind": "śnieg",
+              "sub": null,
+              "cpi": null,
+              "rot": 0,
+              "at": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pairs": null,
+              "tol": 0.0,
+              "els": null,
+              "to": "Snow CFD undrifted",
+              "sig": "059ba5eb4422|d75171398898",
+              "sum": [
+                [
+                  0.0,
+                  0.0,
+                  -316.8
+                ],
+                [
+                  0.0,
+                  0.0,
+                  -316.8
+                ]
+              ],
+              "bars": [],
+              "qmax": 0.0,
+              "cfd": {
+                "run": 1,
+                "key": "0",
+                "v10": 0.0,
+                "calm": [],
+                "p": {
+                  "kind": "śnieg",
+                  "closed": true,
+                  "ground": null,
+                  "els": [],
+                  "axis": 0.0,
+                  "dirs": [
+                    180
+                  ],
+                  "quality": "normal",
+                  "A": 200.0,
+                  "cat": "II",
+                  "zone": "2",
+                  "guard": false,
+                  "sk": 0.9
+                },
+                "h": 8.0,
+                "qp": 0.654,
+                "lo": 0.0,
+                "hi": 0.72,
+                "inside": null,
+                "skin": null
+              }
+            },
+            {
+              "id": 2,
+              "case": null,
+              "name": "Snow CFD drifted 180°",
+              "kind": "śnieg",
+              "sub": null,
+              "cpi": null,
+              "rot": 0,
+              "at": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pairs": null,
+              "tol": 0.0,
+              "els": null,
+              "to": "Snow CFD drifted 180°",
+              "sig": "059ba5eb4422|d75171398898",
+              "sum": [
+                [
+                  0.0,
+                  0.0,
+                  -389.476
+                ],
+                [
+                  0.0,
+                  0.0,
+                  -389.477
+                ]
+              ],
+              "bars": [],
+              "qmax": 0.0,
+              "cfd": {
+                "run": 1,
+                "key": "180/1",
+                "v10": 10.0,
+                "calm": [],
+                "p": {
+                  "kind": "śnieg",
+                  "closed": true,
+                  "ground": null,
+                  "els": [],
+                  "axis": 0.0,
+                  "dirs": [
+                    180
+                  ],
+                  "quality": "normal",
+                  "A": 200.0,
+                  "cat": "II",
+                  "zone": "2",
+                  "guard": false,
+                  "sk": 0.9
+                },
+                "h": 8.0,
+                "qp": 0.654,
+                "lo": 0.0,
+                "hi": 2.563,
+                "inside": null,
+                "skin": null
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

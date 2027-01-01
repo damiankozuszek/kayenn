@@ -324,4 +324,15 @@ for var, vals in (("max", dict(A=0.9, B=1.9, C=1.4, D=0.4, cf=0.4)), ("min", dic
     c.cmp(f"{var}: cf", vals["cf"], r["info"]["cf"])
 OUT.append(c.report())
 
+# W13 – vaulted roof, the wind along the generatrix θ = 90° (boundary of 7.2.8): b = 20 m, d = 40 m, h = 6 + 5 m
+c = Check("W13 Dach łukowy, wiatr wzdłuż tworzącej")
+g, r = run("vault", dict(L=40.0, B=20.0, H=6.0, f=5.0, A=200), {}, 90, ("n", "n"))
+q = qb("1", 200); qp = lambda z: ce("III", z) * q
+W = walls71(11.0 / 40.0)
+zone_checks(c, r, "wall", {k: (W[k][0], 11.0, None) for k in "ABCDE"}, qp, "ściana ")
+t = (math.degrees(math.atan(5.0 / 10.0)) - 15) / 15                       # the chord 26,57°; Table 7.4b: 15° and 30°
+zone_checks(c, r, "roof", {k: (v0 + t * (v1 - v0), 11.0, None) for k, v0, v1 in
+                           (("F", -1.3, -1.1), ("G", -1.3, -1.4), ("H", -0.6, -0.8), ("I", -0.5, -0.5))}, qp, "dach ")
+OUT.append(c.report())
+
 json.dump(OUT, open("wind_out.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

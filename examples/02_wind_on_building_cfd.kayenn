@@ -151,13 +151,13 @@
     }
   },
   "projekt": {
-    "nazwa": "Wiatr na budynku",
+    "nazwa": "Wind on a building (CFD)",
     "next": 1,
     "globals": null,
     "przypadki": [],
     "uklad": [
       {
-        "grupa": "Obliczenia 1",
+        "grupa": "Calculation 1",
         "id": 1,
         "otwarta": true,
         "auto": false,
@@ -654,17 +654,17 @@
           },
           "cases": [
             {
-              "name": "Ciężar własny",
+              "name": "Self weight",
               "gravity": 1.0,
               "kind": "G"
             },
             {
-              "name": "Wiatr CFD 0° cpi +0,2",
+              "name": "Wind CFD 0° cpi +0.2",
               "gravity": 0.0,
               "kind": "W"
             },
             {
-              "name": "Wiatr CFD 0° cpi −0,3",
+              "name": "Wind CFD 0° cpi −0.3",
               "gravity": 0.0,
               "kind": "W"
             }
@@ -675,7 +675,7 @@
           "units": "",
           "suptypes": [
             {
-              "name": "Przegubowa",
+              "name": "Pinned",
               "fix": [
                 1,
                 1,
@@ -694,7 +694,7 @@
               ]
             },
             {
-              "name": "Utwierdzenie",
+              "name": "Fixed",
               "fix": [
                 1,
                 1,
@@ -713,7 +713,7 @@
               ]
             },
             {
-              "name": "Przesuwna",
+              "name": "Sliding",
               "fix": [
                 0,
                 0,
@@ -770,7 +770,7 @@
               ],
               "out": -1.0,
               "nr": 1,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -818,7 +818,7 @@
               ],
               "out": 1.0,
               "nr": 2,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -866,7 +866,7 @@
               ],
               "out": 1.0,
               "nr": 3,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -914,7 +914,7 @@
               ],
               "out": 1.0,
               "nr": 4,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -962,7 +962,7 @@
               ],
               "out": 1.0,
               "nr": 5,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -1010,7 +1010,7 @@
               ],
               "out": 1.0,
               "nr": 6,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -1054,7 +1054,7 @@
               ],
               "out": -1.0,
               "nr": 7,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -1102,7 +1102,7 @@
               ],
               "out": 1.0,
               "nr": 8,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -1146,7 +1146,7 @@
               ],
               "out": -1.0,
               "nr": 9,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -1194,7 +1194,7 @@
               ],
               "out": 1.0,
               "nr": 10,
-              "case": "Wiatr CFD 0° cpi +0,2",
+              "case": "Wind CFD 0° cpi +0.2",
               "v": [
                 0.0,
                 0.0,
@@ -1242,7 +1242,7 @@
               ],
               "out": -1.0,
               "nr": 11,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1290,7 +1290,7 @@
               ],
               "out": 1.0,
               "nr": 12,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1338,7 +1338,7 @@
               ],
               "out": 1.0,
               "nr": 13,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1386,7 +1386,7 @@
               ],
               "out": 1.0,
               "nr": 14,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1434,7 +1434,7 @@
               ],
               "out": 1.0,
               "nr": 15,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1482,7 +1482,7 @@
               ],
               "out": 1.0,
               "nr": 16,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1526,7 +1526,7 @@
               ],
               "out": -1.0,
               "nr": 17,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1574,7 +1574,7 @@
               ],
               "out": 1.0,
               "nr": 18,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1618,7 +1618,7 @@
               ],
               "out": -1.0,
               "nr": 19,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1666,7 +1666,7 @@
               ],
               "out": 1.0,
               "nr": 20,
-              "case": "Wiatr CFD 0° cpi −0,3",
+              "case": "Wind CFD 0° cpi −0.3",
               "v": [
                 0.0,
                 0.0,
@@ -1682,7 +1682,7 @@
             {
               "id": 1,
               "case": null,
-              "name": "Wiatr CFD 0° cpi +0,2",
+              "name": "Wind CFD 0° cpi +0.2",
               "kind": "wiatr",
               "sub": null,
               "cpi": null,
@@ -1695,7 +1695,7 @@
               "pairs": null,
               "tol": 0.0,
               "els": null,
-              "to": "Wiatr CFD 0° cpi +0,2",
+              "to": "Wind CFD 0° cpi +0.2",
               "sig": "233738bcb782|d75171398898",
               "sum": [
                 [
@@ -1740,7 +1740,7 @@
             {
               "id": 2,
               "case": null,
-              "name": "Wiatr CFD 0° cpi −0,3",
+              "name": "Wind CFD 0° cpi −0.3",
               "kind": "wiatr",
               "sub": null,
               "cpi": null,
@@ -1753,7 +1753,7 @@
               "pairs": null,
               "tol": 0.0,
               "els": null,
-              "to": "Wiatr CFD 0° cpi −0,3",
+              "to": "Wind CFD 0° cpi −0.3",
               "sig": "233738bcb782|d75171398898",
               "sum": [
                 [

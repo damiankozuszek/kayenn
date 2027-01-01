@@ -1,0 +1,48 @@
+{
+ "pl": {
+  "title": "KAYENN – walidacja modułu obliczeniowego (MES) i wymiarowania",
+  "by": "1.01.2027 · Damian Kożuszek",
+  "intro": "## Cel i metoda\n\nDokument sprawdza moduł Obliczenia programu KAYENN {v}: statykę, stateczność, drgania, analizy nieliniowe, zbocza, przepływ wody i ciepła, wymiarowanie betonu, stali i drewna oraz symulację wiatru i śniegu. Każdy przykład policzono dwa razy: ręcznie i programem.\n\n1. **Strona ręczna idzie inną drogą niż program.** Zamiast metody elementów skończonych: równanie trzech momentów, metoda przemieszczeń i sił, szeregi Naviera i Fouriera, całkowanie równania różniczkowego, metoda Ritza, metoda kinematyczna nośności granicznej, spirala logarytmiczna dla zbocza, przekształcenie konforemne dla filtracji, a przy wymiarowaniu wzory norm zapisane od początku. Skrypty w tym folderze nie korzystają po tej stronie z żadnej funkcji programu.\n2. **Strona programu** to te same funkcje, których używa okno Obliczenia: model, siatka, rozwiązanie i moduły wymiarowania.\n3. **Tolerancję przyjęto przed porównaniem**, osobno dla każdej wielkości: ok. 0,1–1 % tam, gdzie obie strony rozwiązują to samo zadanie, 2–5 % tam, gdzie wynik zależy od siatki albo strona ręczna jest oszacowaniem, 25 % dla porównania symulacji opływu z normą. Gdy różnica wychodziła większa, szukano przyczyny, a nie zwiększano tolerancji.\n4. Jednostki: m, kN, kPa, jeśli nie podano inaczej. Wartości normowe wg norm PN-EN z polskimi załącznikami krajowymi.\n\n**Błędy znalezione podczas walidacji i poprawione w programie:**\n\n- Szerokość rysy płyty: naprężenie w stali liczono na średnim poziomie obu warstw prętów, a nie tej, która przecina rysę. Rysa wychodziła o ok. 7 % za mała (przykład K1).\n- Słup z przekroju bisymetrycznego: smukłość wyboczenia skrętnego mieszano z wyboczeniem giętnym względem osi mocniejszej i sprawdzano je krzywą osi słabszej. Wykorzystanie wychodziło do ok. 8 % za duże, czyli po stronie bezpiecznej (przykład M2).",
+  "summary": "Podsumowanie",
+  "count": "Przykładów: {N}, porównań: {n}, poza tolerancją: {bad}. W tabeli podano porównanie najbliższe swojej tolerancji.",
+  "head": "| Nr | Przykład | Porównań | Największa różnica (tolerancja) | Wynik |",
+  "ok": "zgodne",
+  "bad": "NIEZGODNE",
+  "data": "Dane",
+  "hand": "Obliczenia ręczne",
+  "note": "Uwaga",
+  "cols": "| Wielkość | Ręcznie | KAYENN | Różnica (tolerancja) | Wynik |",
+  "limits": "Zakres i ograniczenia",
+  "limit_list": [
+   "- Przykłady są proste, bo tylko takie da się policzyć ręcznie. Sprawdzają metody programu, a nie poprawność modelu, który zbuduje użytkownik.",
+   "- Wynik MES zależy od siatki. W przykładach z plastycznością i zboczach podano w uwagach, jak zbiega przy jej zagęszczaniu.",
+   "- Nośność graniczna i stateczność zbocza z MES zbiegają do wyniku dokładnego od góry, czyli od strony niebezpiecznej. Siatkę trzeba zagęszczać do chwili, gdy wynik przestaje się zmieniać.",
+   "- Wiatr i śnieg CFD porównano z normą tylko co do rzędu wielkości i sił wypadkowych. Norma uogólnia wiele kształtów, a symulacja liczy jeden. Poza tolerancją są 3 porównania symulacji wiatru (F1, F3, F4): wynik jest średnią z krótkiego czasu i ma rozrzut statystyczny kilku procent oporu, do ok. 13 % w sprawdzonych przypadkach.",
+   "- Nie sprawdzono osobnymi przykładami: redystrybucji i uśredniania momentów w płytach, ścian z efektami II rzędu, zbrojenia gruntu w zboczu i sprawdzenia według PN-EN 1997-1. Pokrywają je testy programu z obliczeniami ręcznymi.",
+   "- Obciążenia normowe sprawdza osobny dokument: [walidacja_pl.md](walidacja_pl.md)."
+  ]
+ },
+ "en": {
+  "title": "KAYENN – validation of the calculation module (FEM) and of the design",
+  "by": "1 January 2027 · Damian Kożuszek",
+  "intro": "## Aim and method\n\nThis document checks the Calculations module of KAYENN {v}: statics, stability, vibrations, nonlinear analyses, slopes, the flow of water and heat, the design of concrete, steel and timber, and the simulation of wind and snow. Every example was calculated twice: by hand and by the program.\n\n1. **The hand side goes another way than the program.** Instead of finite elements: the theorem of three moments, the slope-deflection and the force method, Navier and Fourier series, integration of the differential equation, the Ritz method, the kinematic theorem of limit analysis, a logarithmic spiral for a slope, conformal mapping for seepage, and for the design the formulas of the codes written out from scratch. On this side the scripts of this folder use no function of the program.\n2. **The program side** is the same functions the Calculations window uses: the model, the mesh, the solution and the design modules.\n3. **The tolerance was set before the comparison**, for every quantity separately: about 0.1–1 % where both sides solve the same problem, 2–5 % where the result depends on the mesh or the hand side is an estimate, 25 % for the comparison of the flow simulation with the code. When a difference was larger, its cause was looked for; the tolerance was not raised.\n4. Units: m, kN, kPa unless stated otherwise. Code values follow the PN-EN standards with the Polish national annexes.\n\n**Errors found during the validation and corrected in the program:**\n\n- Crack width of slabs: the stress of the steel was taken at the mean level of both layers of bars instead of the layer crossing the crack. The crack came out about 7 % too small (example K1).\n- Columns of doubly symmetric sections: the slenderness of torsional buckling was mixed with flexural buckling about the stronger axis and checked with the curve of the weaker axis. The use came out up to about 8 % too large, i.e. on the safe side (example M2).",
+  "summary": "Summary",
+  "count": "Examples: {N}, comparisons: {n}, beyond the tolerance: {bad}. The table gives the comparison nearest to its tolerance.",
+  "head": "| No. | Example | Comparisons | Largest difference (tolerance) | Result |",
+  "ok": "agrees",
+  "bad": "DISAGREES",
+  "data": "Data",
+  "hand": "Hand calculation",
+  "note": "Note",
+  "cols": "| Quantity | By hand | KAYENN | Difference (tolerance) | Result |",
+  "limits": "Scope and limits",
+  "limit_list": [
+   "- The examples are simple because only such ones can be calculated by hand. They check the methods of the program, not whether a model built by the user is right.",
+   "- A finite element result depends on the mesh. The notes of the examples with yielding and of the slopes say how the result converges with a finer mesh.",
+   "- Limit loads and the stability of slopes from finite elements converge to the exact result from above, i.e. from the unsafe side. The mesh has to be refined until the result stops changing.",
+   "- The CFD wind and snow were compared with the code only for the order of magnitude and the resultants. The code generalises many shapes; the simulation calculates one. Three comparisons of the simulated wind are beyond the tolerance (F1, F3, F4): the result is an average over a short time and has a statistical scatter of several per cent of the drag, up to about 13 % in the cases checked.",
+   "- Not checked by separate examples: redistribution and averaging of moments in slabs, walls with second-order effects, soil reinforcement in a slope and the check to PN-EN 1997-1. The tests of the program cover them with hand calculations.",
+   "- The code loads are checked by a separate document (in Polish): [walidacja_pl.md](walidacja_pl.md)."
+  ]
+ }
+}

@@ -12,6 +12,7 @@ VERSION = re.search(r'^APP_VERSION = "([^"]+)"', open(os.path.join(ROOT, "kayenn
 datas = [(os.path.join(ROOT, "kayenn_materials_pl.txt"), "."),
          (os.path.join(ROOT, "kayenn_lang_en.json"), "."),
          (os.path.join(ROOT, "fonts"), "fonts"),
+         (os.path.join(ROOT, "examples"), "examples"),
          (os.path.join(ROOT, "LICENSE"), "."),
          (os.path.join(ROOT, "THIRD_PARTY_NOTICES.md"), ".")]
 for f in os.listdir(os.path.join(ROOT, "branding")):

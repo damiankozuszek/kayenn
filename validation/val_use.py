@@ -130,4 +130,5 @@ c.cmp("pojazdy > 2500 kg: m = 3000 kg, δb = 50 mm, F (B(4)) [kN]", 0.5 * 3000 *
 OUT.append(c.report())
 
 json.dump(OUT, open("use_out.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+sys.stdout.flush()
 os._exit(0)

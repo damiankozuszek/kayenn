@@ -1,0 +1,1440 @@
+{
+  "program": "KAYENN",
+  "wersja": 1,
+  "pola": {
+    "A": "210",
+    "s_L": "12",
+    "s_B": "10",
+    "s_H": "5",
+    "s_alpha": "25",
+    "s_alpha2": "25",
+    "s_n": "3",
+    "s_f": "3",
+    "s_dh": "3",
+    "s_b1": "10",
+    "s_aup": "30",
+    "s_hob": "1.0",
+    "s_yob": "5",
+    "s_xw": "6",
+    "s_xd": "5",
+    "s_xh": "5",
+    "s_xa": "20",
+    "s_cb": "2",
+    "s_cw": "3",
+    "s_ch": "2.5",
+    "s_pah": "0.6",
+    "s_gah": "0.6",
+    "s_gvh": "0.2",
+    "s_gd": "1.0",
+    "s_poh": "0.8",
+    "s_pol": "6",
+    "s_poy": "2",
+    "s_fh": "0.8",
+    "s_fw": "2",
+    "s_fd": "2",
+    "w_L": "12",
+    "w_B": "10",
+    "w_H": "5",
+    "w_hp": "0",
+    "w_r": "0.5",
+    "w_am": "45",
+    "w_alpha": "25",
+    "w_alpha2": "25",
+    "w_a90": "45",
+    "w_n": "3",
+    "w_f": "3",
+    "w_D": "12",
+    "U": "2.0",
+    "ti": "20",
+    "nret": "50",
+    "cseason": "1.0",
+    "Aload": "10",
+    "mu": "0.5",
+    "ndom": "3",
+    "phi": "0",
+    "oH": "20",
+    "oLu": "200",
+    "oLd": "200",
+    "ox": "0",
+    "w_x16": "500",
+    "w_hh": "60",
+    "w_dl": "30",
+    "w_xa4": "20",
+    "w_have": "15",
+    "w_xa5": "20",
+    "t_l": "10",
+    "t_h": "2",
+    "t_phi": "1",
+    "t_lc": "0",
+    "t_x": "10",
+    "t_phis": "1",
+    "t_b": "1",
+    "t_zg": "3",
+    "t_ze": "10",
+    "t_d": "1",
+    "t_r": "0",
+    "t_a": "5",
+    "t_A": "5",
+    "t_bi": "0.1",
+    "t_mf": "0.3",
+    "t_n1": "2"
+  },
+  "opcje": {
+    "snow_type": "Dwupołaciowy",
+    "wind_type": "Dwuspadowy",
+    "snow_zone": "1",
+    "snow_ce": "Normalny",
+    "ct_mode": "Cₜ = 1,0 (przypadek ogólny)",
+    "guard": false,
+    "s_diff": false,
+    "s_obst": "Attyka na obwodzie dachu",
+    "s_exc": false,
+    "sx_fobst": true,
+    "sx_canopy": false,
+    "sx_annex": true,
+    "sx_epar": true,
+    "sx_gpar": false,
+    "sx_pobst": false,
+    "sx_gap": false,
+    "w_mtype": "Nawy dwuspadowe",
+    "wind_zone": "1",
+    "terrain": "II",
+    "theta": "0°",
+    "variant": "F,G,H: ssanie  |  I,J: ssanie",
+    "cpi_mode": "+0,2 i −0,3 (niekorzystniejsza)",
+    "cdir_sec": "dowolny kierunek (c_dir = 1,0)",
+    "dom_zone": "D – ściana nawietrzna",
+    "w_edge": "Ostre krawędzie lub attyka",
+    "w_oro": "brak (c₀ = 1)",
+    "w_cfr": "chropowata – beton surowy, papa (cfr = 0,02)",
+    "w_struct": "budynek żelbetowy (δs = 0,10)",
+    "w_skin": "jednopowłokowa (bez podziału)",
+    "w_na16": false,
+    "w_cat2": "I",
+    "w_a4": false,
+    "w_a5": false,
+    "st_type": "Ściana wolno stojąca, ogrodzenie",
+    "st_shelter": false,
+    "st_sides": "8 – ośmiokąt",
+    "st_psurf": "inna",
+    "st_rough": "stal galwanizowana (k = 0,2 mm)",
+    "st_row": false,
+    "st_near": false,
+    "st_lat": "płaska z kątowników (Rys. 7.33)",
+    "st_flag": "napięta (transparent)",
+    "st_orient": "pionowy (słup, maszt, komin)",
+    "st_end": "ψλ = 1 (efekt swobodnego końca pominięty – bezpiecznie)",
+    "st_cscd": "wg 6.3.1 – Załącznik B, procedura 1",
+    "st_delta": "stalowe wieże kratowe – spawane",
+    "st_var": "rozkład ciśnienia cpe na obwodzie (7.9.1)",
+    "w_object": "Dwuspadowy"
+  },
+  "lokalizacja": null,
+  "strefy_recznie": false,
+  "uzytkowe": {
+    "grupa": "6.3.1",
+    "kategoria": "A1",
+    "uzytkowanie": null,
+    "qk": "2",
+    "Qk": "2",
+    "scianki": 0,
+    "redukcja": 0,
+    "A": "20",
+    "n": "3",
+    "opony": 0,
+    "bariera": {
+      "klasa": 0,
+      "polozenie": 0,
+      "m": "3000",
+      "dc": "100",
+      "db": "0"
+    }
+  },
+  "projekt": {
+    "nazwa": "Timber roof – beams on beams, fire",
+    "next": 1,
+    "globals": null,
+    "przypadki": [],
+    "uklad": [
+      {
+        "grupa": "Calculations 1",
+        "id": 1,
+        "otwarta": true,
+        "auto": false,
+        "elementy": [],
+        "obliczenia": {
+          "ver": 2,
+          "next": 16,
+          "els": {
+            "1": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  9.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "GL28h",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.18,
+                "h": 0.72
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno"
+            },
+            "2": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  5.0,
+                  0.0
+                ],
+                [
+                  9.0,
+                  5.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "GL28h",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.18,
+                "h": 0.72
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno"
+            },
+            "3": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  10.0,
+                  0.0
+                ],
+                [
+                  9.0,
+                  10.0,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "GL28h",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.18,
+                "h": 0.72
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno"
+            },
+            "4": {
+              "g": "line",
+              "p": [
+                [
+                  0.0,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  0.0,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "5": {
+              "g": "line",
+              "p": [
+                [
+                  0.9,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  0.9,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "6": {
+              "g": "line",
+              "p": [
+                [
+                  1.8,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  1.8,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "7": {
+              "g": "line",
+              "p": [
+                [
+                  2.7,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  2.7,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "8": {
+              "g": "line",
+              "p": [
+                [
+                  3.6,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  3.6,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "9": {
+              "g": "line",
+              "p": [
+                [
+                  4.5,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  4.5,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "10": {
+              "g": "line",
+              "p": [
+                [
+                  5.4,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  5.4,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "11": {
+              "g": "line",
+              "p": [
+                [
+                  6.3,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  6.3,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "12": {
+              "g": "line",
+              "p": [
+                [
+                  7.2,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  7.2,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "13": {
+              "g": "line",
+              "p": [
+                [
+                  8.1,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  8.1,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "14": {
+              "g": "line",
+              "p": [
+                [
+                  9.0,
+                  -0.8,
+                  0.0
+                ],
+                [
+                  9.0,
+                  10.8,
+                  0.0
+                ]
+              ],
+              "role": "pręty",
+              "layer": "",
+              "src": "",
+              "c": false,
+              "mat": "C24",
+              "sec": {
+                "typ": "prostokąt",
+                "b": 0.1,
+                "h": 0.24
+              },
+              "angle": 0.0,
+              "ey": 0.0,
+              "ez": 0.0,
+              "zebro": false,
+              "praca": "pręt",
+              "rodzina": "Drewno",
+              "rel": {
+                "x1": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x2": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                },
+                "x3": {
+                  "k": [
+                    -1.0,
+                    -1.0,
+                    -1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "name": "Beam resting on a beam",
+                  "thru": true
+                }
+              }
+            },
+            "15": {
+              "g": "face",
+              "p": [
+                [
+                  [
+                    0.0,
+                    -0.8,
+                    0.0
+                  ],
+                  [
+                    9.0,
+                    -0.8,
+                    0.0
+                  ],
+                  [
+                    9.0,
+                    10.8,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    10.8,
+                    0.0
+                  ]
+                ]
+              ],
+              "role": "okładziny",
+              "layer": "",
+              "src": "",
+              "way": 1,
+              "span": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "bars": [
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13",
+                "14"
+              ]
+            }
+          },
+          "sup": {
+            "1/v1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "1/v2": {
+              "fix": [
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "2/v1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "2/v2": {
+              "fix": [
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "3/v1": {
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "3/v2": {
+              "fix": [
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "k": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "loads": [
+            {
+              "on": "15",
+              "case": "Roof layers",
+              "v": [
+                0.0,
+                0.0,
+                -0.6,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "on": "15",
+              "case": "Snow",
+              "v": [
+                0.0,
+                0.0,
+                -0.96,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "ref": {},
+          "groups": [],
+          "mesh": {
+            "size": 0.45,
+            "quads": true,
+            "tol": 0.001,
+            "order2": true
+          },
+          "cases": [
+            {
+              "name": "Self weight",
+              "gravity": 1.0,
+              "kind": "G"
+            },
+            {
+              "name": "Roof layers",
+              "gravity": 0.0,
+              "kind": "G"
+            },
+            {
+              "name": "Snow",
+              "gravity": 0.0,
+              "kind": "S"
+            }
+          ],
+          "combos": [
+            {
+              "name": "SGN 1",
+              "f": {
+                "Self weight": 1.35,
+                "Roof layers": 1.35
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 2",
+              "f": {
+                "Self weight": 1.0,
+                "Roof layers": 1.0
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 3",
+              "f": {
+                "Self weight": 1.35,
+                "Roof layers": 1.35,
+                "Snow": 0.75
+              },
+              "ls": "str",
+              "eq": "6.10a",
+              "auto": true
+            },
+            {
+              "name": "SGN 4",
+              "f": {
+                "Self weight": 1.15,
+                "Roof layers": 1.15,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGN 5",
+              "f": {
+                "Self weight": 1.0,
+                "Roof layers": 1.0,
+                "Snow": 1.5
+              },
+              "ls": "str",
+              "eq": "6.10b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 1",
+              "f": {
+                "Self weight": 1.0,
+                "Roof layers": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU char. 2",
+              "f": {
+                "Self weight": 1.0,
+                "Roof layers": 1.0,
+                "Snow": 1.0
+              },
+              "ls": "char",
+              "eq": "6.14b",
+              "auto": true
+            },
+            {
+              "name": "SGU częsta 1",
+              "f": {
+                "Self weight": 1.0,
+                "Roof layers": 1.0
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true
+            },
+            {
+              "name": "SGU częsta 2",
+              "f": {
+                "Self weight": 1.0,
+                "Roof layers": 1.0,
+                "Snow": 0.2
+              },
+              "ls": "freq",
+              "eq": "6.15b",
+              "auto": true
+            },
+            {
+              "name": "SGU quasi 1",
+              "f": {
+                "Self weight": 1.0,
+                "Roof layers": 1.0
+              },
+              "ls": "quasi",
+              "eq": "6.16b",
+              "auto": true
+            }
+          ],
+          "auto_soil": false,
+          "file": "",
+          "units": "",
+          "suptypes": [
+            {
+              "name": "Przegubowa",
+              "fix": [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Utwierdzenie",
+              "fix": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "name": "Przesuwna",
+              "fix": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "k": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "timber": {
+            "els": {
+              "1": {
+                "fire": 30
+              },
+              "2": {
+                "fire": 30
+              },
+              "3": {
+                "fire": 30
+              },
+              "4": {},
+              "5": {},
+              "6": {},
+              "7": {},
+              "8": {},
+              "9": {},
+              "10": {},
+              "11": {},
+              "12": {},
+              "13": {},
+              "14": {}
+            }
+          },
+          "combo_auto": {
+            "on": true,
+            "rule": "ab",
+            "sets": [
+              "str",
+              "char",
+              "freq",
+              "quasi"
+            ],
+            "skip": []
+          }
+        }
+      }
+    ]
+  }
+}

@@ -72,7 +72,7 @@ oraz wspólny wydruk.
 
 - Mapy, deformacje i animacje na modelu 3D, przekroje przez płyty i bryły z wynikami w płaszczyźnie cięcia, wykresy wzdłuż prętów, odczyt w punkcie.
 - Kilka okien jednych obliczeń, każde z własną wielkością, kombinacją i widokiem.
-- Dziesięć projektów przykładowych jest w [`przyklady/`](przyklady/) – otwórz jeden z nich i naciśnij *Oblicz*.
+- **21 projektów przykładowych** jest w programie – *Plik → Przykłady* (także w folderze [`examples/`](examples/)); otwórz jeden z nich i naciśnij *Oblicz*.
 
 ## Obciążenia
 
@@ -82,7 +82,8 @@ oraz wspólny wydruk.
 - **Obciążenia własne** – z bazy materiałów z ponad dwoma tysiącami kształtowników stalowych albo z formuł
   z jednostkami, zapisanych jak w matematyce.
 - **Walidacja z normami** – 635 porównań z obliczeniami ręcznymi, wszystkie zgodne:
-  [dokument walidacyjny](validation/walidacja_pl.md).
+  [dokument walidacyjny](validation/walidacja_pl.md). Moduły obliczeniowe porównano z obliczeniami ręcznymi innymi metodami:
+  [walidacja modułu MES](validation/walidacja_mes_pl.md).
 
 To zawsze **wartości charakterystyczne**; współczynniki γ i ψ pojawiają się dopiero w kombinacjach modelu konstrukcji.
 

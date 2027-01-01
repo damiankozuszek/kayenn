@@ -73,7 +73,7 @@ loads, and a printout of all of them.
 
 - Maps, deformed shapes and animations on the 3D model, sections through plates and solids with the results in their plane, diagrams along bars, readings at a point.
 - Several windows of one calculation, each with its own quantity, combination and view.
-- Ten example projects are in [`przyklady/`](przyklady/) – open one and press *Calculate*.
+- **21 example projects** come with the program – *File → Examples* (also in the folder [`examples/`](examples/)); open one and press *Calculate*.
 
 ## Loads
 
@@ -83,7 +83,8 @@ loads, and a printout of all of them.
 - **Own loads** – from a material database with over two thousand steel sections, or from formulas with units, written as
   mathematics.
 - **Validated against the codes** – 635 comparisons with hand calculations, all in agreement:
-  [validation document (Polish)](validation/walidacja_pl.md).
+  [validation document (Polish)](validation/walidacja_pl.md). The calculation modules are compared with hand calculations by other methods:
+  [validation of the FEM module](validation/validation_fem_en.md).
 
 These are always **characteristic values**; the factors γ and ψ appear only in the combinations of the structural model.
 

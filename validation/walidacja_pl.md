@@ -1,10 +1,10 @@
 # KAYENN – walidacja obliczeń obciążeń śniegiem, wiatrem i obciążeń użytkowych z normami
 
-18.11.2026 · Damian Kożuszek
+1.01.2027 · Damian Kożuszek
 
 ## Cel, zakres i metoda
 
-Dokument sprawdza, czy KAYENN 0.2.6 liczy zgodnie z normami obciążenie śniegiem, obciążenie wiatrem (budynki, budowle inne niż budynki, parametry terenu, współczynnik konstrukcyjny, tarcie) i obciążenia użytkowe. Dla każdego rodzaju obiektu przyjęto przykładowy zestaw danych, obliczono go ręcznie ściśle według normy i porównano z wynikiem programu.
+Dokument sprawdza, czy KAYENN 0.5.2 liczy zgodnie z normami obciążenie śniegiem, obciążenie wiatrem (budynki, budowle inne niż budynki, parametry terenu, współczynnik konstrukcyjny, tarcie) i obciążenia użytkowe. Dla każdego rodzaju obiektu przyjęto przykładowy zestaw danych, obliczono go ręcznie ściśle według normy i porównano z wynikiem programu.
 
 **Normy odniesienia:**
 
@@ -26,7 +26,7 @@ Program nie oblicza, więc nie sprawdzano: cₛcd wg Załącznika C (NA.10 zalec
 
 ## Podsumowanie wyników
 
-Wszystkie 635 porównań w 42 przykładach są zgodne (największa różnica 0,03 %, kryterium 0,5 %). Śnieg: 51 porównań. Wiatr – budynki: 317. Wiatr – budowle inne niż budynki: 99. Wiatr – teren, cₛcd, tarcie: 35. Obciążenia użytkowe: 133.
+Wszystkie 681 porównań w 46 przykładach są zgodne (największa różnica 0,03 %, kryterium 0,5 %). Śnieg: 71 porównań. Wiatr – budynki: 335. Wiatr – budowle inne niż budynki: 107. Wiatr – teren, cₛcd, tarcie: 35. Obciążenia użytkowe: 133.
 
 | Przykład | Rodzaj | Porównań | Niezgodnych | Wynik |
 | --- | --- | --- | --- | --- |
@@ -38,6 +38,8 @@ Wszystkie 635 porównań w 42 przykładach są zgodne (największa różnica 0,0
 | S6 | Śnieg – przy wyższej budowli | 5 | 0 | zgodny |
 | S7 | Śnieg – z przeszkodą / attyką | 7 | 0 | zgodny |
 | S8 | Śnieg – zaspa wyjątkowa B3 | 3 | 0 | zgodny |
+| S9 | Śnieg – nawis dla każdego kształtu dachu (A = 500 m) | 12 | 0 | zgodny |
+| S10 | Śnieg – wielopołaciowy, α₁ ≠ α₂, jedna połać > 30° | 8 | 0 | zgodny |
 | W1 | Wiatr – dach płaski z attyką, c\_pi z Rys. 7.13 | 33 | 0 | zgodny |
 | W2 | Wiatr – jednospadowy, θ = 0° i 90°, A = 4 m² | 44 | 0 | zgodny |
 | W3 | Wiatr – dwuspadowy, strefa 3, ściana dominująca | 58 | 0 | zgodny |
@@ -50,6 +52,7 @@ Wszystkie 635 porównań w 42 przykładach są zgodne (największa różnica 0,0
 | W10 | Wiatr – kopuła | 4 | 0 | zgodny |
 | W11 | Wiatr – wiata jednospadowa (z AC) | 20 | 0 | zgodny |
 | W12 | Wiatr – wiata dwuspadowa | 18 | 0 | zgodny |
+| W13 | Wiatr – łukowy, θ = 90° | 18 | 0 | zgodny |
 | B1 | Wiatr – ściana wolno stojąca | 17 | 0 | zgodny |
 | B2 | Wiatr – ściana z narożnikiem, osłonięta | 13 | 0 | zgodny |
 | B3 | Wiatr – tablica wolno stojąca | 7 | 0 | zgodny |
@@ -62,14 +65,15 @@ Wszystkie 635 porównań w 42 przykładach są zgodne (największa różnica 0,0
 | B10 | Wiatr – kula | 10 | 0 | zgodny |
 | B11 | Wiatr – konstrukcje kratowe | 7 | 0 | zgodny |
 | B12 | Wiatr – flagi | 7 | 0 | zgodny |
+| B13 | Wiatr – element pionowy niestojący na terenie (l < zₑ) | 8 | 0 | zgodny |
 | T1 | Wiatr – orografia (A.3) | 15 | 0 | zgodny |
 | T2 | Wiatr – NA.16, A.4, A.5 | 8 | 0 | zgodny |
 | T3 | Wiatr – cₛcd budynku (Zał. B) | 6 | 0 | zgodny |
 | T4 | Wiatr – siły tarcia (7.5) | 6 | 0 | zgodny |
 | U1 | Użytkowe – wartości tablicowe | 114 | 0 | zgodny |
-| U2 | Użytkowe – B, αA i ścianki działowe | 4 | 1 | zgodny |
+| U2 | Użytkowe – B, αA i ścianki działowe | 4 | 0 | zgodny |
 | U3 | Użytkowe – C1, αA i αn | 4 | 0 | zgodny |
-| U4 | Użytkowe – E1, zakres redukcji | 2 | 1 | zgodny |
+| U4 | Użytkowe – E1, zakres redukcji | 2 | 0 | zgodny |
 | U5 | Użytkowe – podnośnik FL 3 | 5 | 0 | zgodny |
 | U6 | Użytkowe – bariery (Zał. B) | 4 | 0 | zgodny |
 
@@ -77,7 +81,7 @@ Przegląd kodu potwierdził zgodność z normami wszystkich tablic i wykresów w
 
 ## Śnieg – przykłady dla każdego rodzaju dachu
 
-Wszystkie 8 przykładów (51 porównań) zgodne – różnice 0,000 %. Każdy z 7 kształtów dachu z formularza programu ma jeden przykład, a dodatkowo sprawdzono zaspę wyjątkową B3. Przykłady obejmują wszystkie 5 stref Tabl. NB.1, 3 typy terenu Cₑ, Cₜ ze wzoru NB.1, okres powrotu (Zał. D), nawis (6.3) i ograniczenia μ₂, μ₃, μw, lₛ.
+Wszystkie 10 przykładów (71 porównań) zgodne – różnice 0,000 %. Każdy z 7 kształtów dachu z formularza programu ma jeden przykład, a dodatkowo sprawdzono zaspę wyjątkową B3 oraz przypadki graniczne: nawis dla każdego kształtu dachu i dach wielopołaciowy o różnych kątach połaci. Przykłady obejmują wszystkie 5 stref Tabl. NB.1, 3 typy terenu Cₑ, Cₜ ze wzoru NB.1, okres powrotu (Zał. D), nawis (6.3) i ograniczenia μ₂, μ₃, μw, lₛ.
 
 ### S1 Dach płaski
 
@@ -202,9 +206,47 @@ Wszystkie 8 przykładów (51 porównań) zgodne – różnice 0,000 %. Każdy z 
 | μ3 = min(2h/sₖ; 2b/lₛ; 8) | 2 | 2 | zgodne |
 | s = μ3·sₖ (bez Ce, Ct) \[kN/m²\] | 1,8 | 1,8 | zgodne |
 
+### S9 Nawis dla każdego kształtu dachu
+
+**Dane:** strefa 1, A = 500 m n.p.m., teren normalny; siedem kształtów dachu z formularza, każda krawędź, na której śnieg może zwisać.
+
+**Obliczenia ręczne:** sₖ = 0,007·500 − 1,4 = 2,10 kN/m² · A > 300 m → nawis (6.3, NB1.12) · d = s/γ, k = min(3/d; d·γ), sₑ = k·s²/γ, γ = 3 kN/m³, gdzie s = μ·sₖ dla połaci przy danej krawędzi: μ₁ wg Tabl. 5.2, dach walcowy – 0,8 (przypadek (i)) · np. μ = 0,8: s = 1,68 kN/m², d = 0,56 m, k = 1,68, sₑ = 1,5805 kN/m · attyka 1,0 m wyższa niż warstwa śniegu 0,56 m → śnieg nie zwisa.
+
+| Wielkość | Ręcznie | KAYENN | Wynik |
+| --- | --- | --- | --- |
+| płaski, krawędzie dachu: se \[kN/m\] | 1,5805 | 1,5805 | zgodne |
+| jednopołaciowy 40°, okap y = 0: se \[kN/m\] | 0,4683 | 0,4683 | zgodne |
+| dwupołaciowy 20°/35°, okap y = 0: se \[kN/m\] | 1,5805 | 1,5805 | zgodne |
+| dwupołaciowy 20°/35°, okap y = B: se \[kN/m\] | 0,9147 | 0,9147 | zgodne |
+| wielopołaciowy 50°/20°, okap y = 0: se \[kN/m\] | 0,0585 | 0,0585 | zgodne |
+| wielopołaciowy 50°/20°, okap y = B: se \[kN/m\] | 1,5805 | 1,5805 | zgodne |
+| walcowy, okap y = 0: se \[kN/m\] | 1,5805 | 1,5805 | zgodne |
+| walcowy, okap y = B: se \[kN/m\] | 1,5805 | 1,5805 | zgodne |
+| przy wyższej budowli, wolne krawędzie dachu niższego: se \[kN/m\] | 1,5805 | 1,5805 | zgodne |
+| przy wyższej budowli, okap dachu wyższego: se \[kN/m\] | 1,5805 | 1,5805 | zgodne |
+| ze ścianką, krawędzie dachu: se \[kN/m\] | 1,5805 | 1,5805 | zgodne |
+| attyka 1,0 m > d = s/γ = 0,56 m → brak nawisu (6.2) | 0 | 0 | zgodne |
+
+### S10 Dach wielopołaciowy, różne kąty połaci
+
+**Dane:** L × B = 48 × 36 m, 3 nawy, α₁ = 50°, α₂ = 20°; strefa 2, A = 200 m.
+
+**Obliczenia ręczne:** μ₁(50°) = 0,8·(60 − 50)/30 = 0,2667 · μ₁(20°) = 0,8 · ᾱ = (50 + 20)/2 = 35° > 30° → μ₂ = 1,6 (Tabl. 5.2) · Rys. 5.4, przypadek (ii): od μ₁(α₁) przy pierwszej kalenicy liniowo do μ₂(ᾱ) w koszu i dalej do μ₁(α₂) przy drugiej kalenicy · s = 1,6·0,9 = 1,44 kN/m².
+
+| Wielkość | Ręcznie | KAYENN | Wynik |
+| --- | --- | --- | --- |
+| (i) połać 50°: μ1(α1) | 0,2667 | 0,2667 | zgodne |
+| (i) połać 20°: μ1(α2) | 0,8 | 0,8 | zgodne |
+| (ii) połać skrajna lewa: μ1(α1) | 0,2667 | 0,2667 | zgodne |
+| (ii) przy kalenicy 1: μ1(α1) (Rys. 5.4) | 0,2667 | 0,2667 | zgodne |
+| (ii) w koszu: μ2(ᾱ = 35°) | 1,6 | 1,6 | zgodne |
+| (ii) przy kalenicy 2: μ1(α2) (Rys. 5.4) | 0,8 | 0,8 | zgodne |
+| (ii) połać skrajna prawa: μ1(α2) | 0,8 | 0,8 | zgodne |
+| s max (ii) \[kN/m²\] | 1,44 | 1,44 | zgodne |
+
 ## Wiatr – przykłady dla każdego rodzaju budynku
 
-Wszystkie 12 przykładów (317 porównań) zgodne co do czwartego miejsca po przecinku. Każdy z 10 rodzajów budynku z listy programu ma przykład; dach wielospadowy ma wszystkie 3 układy z Rys. 7.10. Sprawdzono też wymiary stref (pola w rzucie i ścian) oraz c\_pi dwiema metodami 7.2.9 (Rys. 7.13 i ściana dominująca).
+Wszystkie 13 przykładów (335 porównań) zgodne co do czwartego miejsca po przecinku. Każdy z 10 rodzajów budynku z listy programu ma przykład; dach wielospadowy ma wszystkie 3 układy z Rys. 7.10. Sprawdzono też wymiary stref (pola w rzucie i ścian) oraz c\_pi dwiema metodami 7.2.9 (Rys. 7.13 i ściana dominująca).
 
 ### W1 Dach płaski z attyką
 
@@ -482,9 +524,36 @@ Wszystkie 12 przykładów (317 porównań) zgodne co do czwartego miejsca po prz
 | min: C | −1,4 | −1,4 | −0,6689 | −0,6689 | – | zgodne |
 | min: D | −1,8 | −1,8 | −0,86 | −0,86 | – | zgodne |
 
+### W13 Dach łukowy, wiatr wzdłuż tworzącej
+
+**Dane:** L × B × H = 40 × 20 × 6 m, strzałka f = 5 m; strefa 1, A = 200 m, teren III; θ = 90°.
+
+**Obliczenia ręczne:** b = 20 m, d = 40 m, zₑ = h = 6 + 5 = 11 m · ściany wg 7.2.2 (7.2.8(2)): h/d = 0,275 → D = 0,7033, E = −0,3067 · Rys. 7.11 podaje wartości dla dachu tylko przy wietrze prostopadłym do tworzącej. Dla θ = 90° program przyjmuje dach dwuspadowy o kącie cięciwy od okapu do klucza, α = arctg(5/10) = 26,57°, i Tabl. 7.4b (interpolacja między 15° a 30°). Jest to założenie twórcy programu, a nie przepis normy; program podaje je w raporcie.
+
+| Wielkość | Ręcznie | KAYENN | Wynik |
+| --- | --- | --- | --- |
+| ściana A: cpe | −1,2 | −1,2 | zgodne |
+| ściana A: we = qp(ze)·cpe \[kN/m²\] | −0,7012 | −0,7012 | zgodne |
+| ściana B: cpe | −0,8 | −0,8 | zgodne |
+| ściana B: we = qp(ze)·cpe \[kN/m²\] | −0,4674 | −0,4674 | zgodne |
+| ściana C: cpe | −0,5 | −0,5 | zgodne |
+| ściana C: we = qp(ze)·cpe \[kN/m²\] | −0,2922 | −0,2922 | zgodne |
+| ściana D: cpe | 0,7033 | 0,7033 | zgodne |
+| ściana D: we = qp(ze)·cpe \[kN/m²\] | 0,411 | 0,411 | zgodne |
+| ściana E: cpe | −0,3067 | −0,3067 | zgodne |
+| ściana E: we = qp(ze)·cpe \[kN/m²\] | −0,1792 | −0,1792 | zgodne |
+| dach F: cpe | −1,1458 | −1,1458 | zgodne |
+| dach F: we = qp(ze)·cpe \[kN/m²\] | −0,6695 | −0,6695 | zgodne |
+| dach G: cpe | −1,3771 | −1,3771 | zgodne |
+| dach G: we = qp(ze)·cpe \[kN/m²\] | −0,8046 | −0,8046 | zgodne |
+| dach H: cpe | −0,7542 | −0,7542 | zgodne |
+| dach H: we = qp(ze)·cpe \[kN/m²\] | −0,4407 | −0,4407 | zgodne |
+| dach I: cpe | −0,5 | −0,5 | zgodne |
+| dach I: we = qp(ze)·cpe \[kN/m²\] | −0,2922 | −0,2922 | zgodne |
+
 ## Wiatr – budowle inne niż budynki
 
-Wszystkie 12 przykładów (99 porównań) zgodne; największa różnica 0,03 % (odczyt ψλ z Rys. 7.36 w B11). Każdy rodzaj budowli z listy programu ma przykład. Jeśli nie podano inaczej: strefa 1, A = 200 m n.p.m., teren III, c\_dir = c\_season = 1,0, q\_b = 0,30 kN/m², ρ = 1,25 kg/m³, ν = 15·10⁻⁶ m²/s. cₛcd liczone ręcznie wg 6.3.1 i Załącznika B (procedura 1): wzory (B.1)–(B.8), (B.5) wg Ap3, (6.1), I\_v = (c\_e/c\_r² − 1)/7 z Tabl. NA.3, z\_s i wymiary h, b wg Rys. 6.1.
+Wszystkie 13 przykładów (107 porównań) zgodne; największa różnica 0,03 % (odczyt ψλ z Rys. 7.36 w B11). Każdy rodzaj budowli z listy programu ma przykład. Jeśli nie podano inaczej: strefa 1, A = 200 m n.p.m., teren III, c\_dir = c\_season = 1,0, q\_b = 0,30 kN/m², ρ = 1,25 kg/m³, ν = 15·10⁻⁶ m²/s. cₛcd liczone ręcznie wg 6.3.1 i Załącznika B (procedura 1): wzory (B.1)–(B.8), (B.5) wg Ap3, (6.1), I\_v = (c\_e/c\_r² − 1)/7 z Tabl. NA.3, z\_s i wymiary h, b wg Rys. 6.1.
 
 ### B1 Ściana wolno stojąca bez narożnika
 
@@ -668,6 +737,23 @@ Wszystkie 12 przykładów (99 porównań) zgodne; największa różnica 0,03 % (
 | swobodna a): F\_w \[kN\] | 0,1219 | 0,1219 | zgodne |
 | swobodna b): c\_f / A\_ref \[m²\] | 0,188 / 1 | 0,188 / 1 | zgodne |
 
+### B13 Element pionowy niestojący na terenie
+
+**Dane:** pręt kwadratowy 0,3 × 0,3 m na dachu: l = 3, 6 i 10 m, wierzchołek na wysokości zₑ = 33, 46 i 60 m; dla porównania słup stojący na terenie l = zₑ = 10 m; strefa 1, teren III, n₁ = 5 Hz, δₛ = 0,05.
+
+**Obliczenia ręczne:** Rys. 6.1 a dotyczy konstrukcji stojącej na terenie. Dla elementu osadzonego wyżej przyjęto h = l oraz zₛ = (zₑ − l) + 0,6·l, przez analogię do h₁ na Rys. 6.1 b i c (założenie twórcy programu) · cₛcd wg (6.1) i Załącznika B · F\_w = cₛcd·2,1·q\_p(zₑ)·l·b. Dla l = zₑ wzór daje zₛ = 0,6·h, czyli dokładnie Rys. 6.1 a.
+
+| Wielkość | Ręcznie | KAYENN | Wynik |
+| --- | --- | --- | --- |
+| cₛcd, l = 3 m, ze = 33 m | 1,1828 | 1,1828 | zgodne |
+| Fw, l = 3 m, ze = 33 m \[kN\] | 1,738 | 1,738 | zgodne |
+| cₛcd, l = 6 m, ze = 46 m | 1,1033 | 1,1033 | zgodne |
+| Fw, l = 6 m, ze = 46 m \[kN\] | 3,5349 | 3,5349 | zgodne |
+| cₛcd, l = 10 m, ze = 60 m | 1,0588 | 1,0588 | zgodne |
+| Fw, l = 10 m, ze = 60 m \[kN\] | 6,0585 | 6,0585 | zgodne |
+| cₛcd, l = 10 m, ze = 10 m | 1,0241 | 1,0241 | zgodne |
+| Fw, l = 10 m, ze = 10 m \[kN\] | 3,6774 | 3,6774 | zgodne |
+
 ## Wiatr – teren, współczynnik konstrukcyjny, tarcie
 
 Wszystkie 4 przykłady (35 porównań) zgodne – różnice 0,000 %. Strefa 1, A = 200 m n.p.m. (q\_b = 0,30 kN/m², v\_b = 22 m/s), teren III, jeśli nie podano inaczej.
@@ -842,4 +928,6 @@ Wszystkie sprawdzone przypadki są zgodne z normami. Poniżej zebrano odczyty pr
 - Tabl. 7.11, ośmiokąt: między granicznymi liczbami Reynoldsa (2,4·10⁵ – 3·10⁵ oraz 2·10⁵ – 7·10⁵) program interpoluje liniowo; norma podaje tylko wartości graniczne.
 - Załącznik B(3) podaje dla bariery sztywnej F = 150 kN; wzór B(2) daje 151,9 kN. Program stosuje wzór (wartość o 1,25 % większa).
 - Orografia: program stosuje wzory A.3 w całym zakresie ich ważności (A.3(5)), także poza granicami z A.3(3), w których uwzględnienie orografii nie jest obowiązkowe (bezpiecznie).
+- Założenia własne programu, tam gdzie norma nie podaje wartości: dach łukowy przy θ = 90° (W13) i cₛcd elementu pionowego niestojącego na terenie (B13). Porównanie sprawdza, że program liczy tak, jak opisuje to założenie, nie że założenie wynika z normy.
+- Przykłady S9, S10, W13 i B13 oraz związane z nimi poprawki programu powstały dzięki zgłoszeniom użytkownika (GitHub Issues, grudzień 2026).
 - Sprawdzone przykłady to próbka, nie dowód dla wszystkich danych. Pozostałe kąty, wymiary i kategorie pokrywają testy programu (test\_snow\_norm, test\_wind\_norm, test\_extra\_norm, test\_use\_norm) oraz przegląd tablic z punktu 1 metody.

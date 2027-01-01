@@ -151,13 +151,13 @@
     }
   },
   "projekt": {
-    "nazwa": "Balkon – mostek cieplny",
+    "nazwa": "Balcony – thermal bridge",
     "next": 1,
     "globals": null,
     "przypadki": [],
     "uklad": [
       {
-        "grupa": "Obliczenia 1",
+        "grupa": "Calculation 1",
         "id": 1,
         "otwarta": true,
         "auto": false,
@@ -1286,7 +1286,7 @@
           },
           "cases": [
             {
-              "name": "Ciężar własny",
+              "name": "Self weight",
               "gravity": 1.0,
               "kind": "G"
             }
@@ -1297,7 +1297,7 @@
           "units": "",
           "suptypes": [
             {
-              "name": "Przegubowa",
+              "name": "Pinned",
               "fix": [
                 1,
                 1,
@@ -1316,7 +1316,7 @@
               ]
             },
             {
-              "name": "Utwierdzenie",
+              "name": "Fixed",
               "fix": [
                 1,
                 1,
@@ -1335,7 +1335,7 @@
               ]
             },
             {
-              "name": "Przesuwna",
+              "name": "Sliding",
               "fix": [
                 0,
                 0,

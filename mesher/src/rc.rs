@@ -273,12 +273,14 @@ pub fn crack_width(e: &Sec, asx: &[f64; 4], sp: &[f64; 4], x: &V6, face: usize) 
     let am = 0.5 * (e.a[k] + e.a[k + 1]);
     let at = |z: f64| (x[0] - z * x[3], x[1] - z * x[4], x[2] - z * x[5]);
     let (ex, ey, g) = at(sg * (h / 2.0 - am));
-    let r = ((ex - ey) * (ex - ey) / 4.0 + g * g / 4.0).sqrt();
-    let e1 = (ex + ey) / 2.0 + r;
     let th = 0.5 * g.atan2(ex - ey);
     let (c, s) = (th.cos(), th.sin());
-    if e1 <= 0.0 { return (0.0, [c, s]); }
     let along = |z: f64| { let (a, b, g) = at(z); a * c * c + b * s * s + g * c * s };
+    // the level of the steel that crosses the crack: the layers weighted by their stiffness across it (not the mean of both layers)
+    let (wx, wy) = (asx[k] * c.powi(4), asx[k + 1] * s.powi(4));
+    let am = if wx + wy > 0.0 { (e.a[k] * wx + e.a[k + 1] * wy) / (wx + wy) } else { am };
+    let e1 = along(sg * (h / 2.0 - am));
+    if e1 <= 0.0 { return (0.0, [c, s]); }
     let (eb, eo) = (along(sg * h / 2.0), along(-sg * h / 2.0));
     let (xc, k2) = if eo < 0.0 { (h * -eo / (eb - eo), 0.5) } else { (0.0, (eb + eo) / (2.0 * eb.max(eo))) };
     let mut hc = (2.5 * am).min(h / 2.0);

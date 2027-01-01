@@ -493,7 +493,7 @@ class Study(Bars):
 
     # --- stability
     def euler(self, d, Ly, Lz, Lt):
-        """The critical forces (y, z, the least one with twisting – inf: a section that does not twist); Ly, Lz – numbers or arrays."""
+        """The critical forces (y, z, the least one of torsional / torsional-flexural buckling – inf: a section that does not twist); Ly, Lz – numbers or arrays."""
         pi2 = math.pi ** 2 * d["E"]
         Ny, Nz = pi2 * d["Iy"] / Ly ** 2, pi2 * d["Iz"] / Lz ** 2
         if d["kind"] in ("RO", "RP", "PO", "R") or not d["p"]["tors"]:
@@ -504,7 +504,9 @@ class Study(Bars):
         s = math.sqrt(i2)
         M = np.array([[1, 0, z0 / s], [0, 1, -y0 / s], [z0 / s, -y0 / s, 1.0]])
         Ny, Nz = np.broadcast_arrays(np.asarray(Ny, float), np.asarray(Nz, float))
-        v = np.stack([Nz, Ny, np.full(Ny.shape, Nt)], axis=-1) ** -0.5       # det(D − N·M) = 0 → the least N
+        # (bending that the twisting is not joined with – the shear centre on that axis – is flexural buckling with its own curve, 6.3.1.4)
+        free = np.full(Ny.shape, math.inf)
+        v = np.stack([Nz if abs(z0) > 1e-4 * s else free, Ny if abs(y0) > 1e-4 * s else free, np.full(Ny.shape, Nt)], axis=-1) ** -0.5       # det(D − N·M) = 0 → the least N
         return Ny, Nz, 1 / np.linalg.eigvalsh(v[..., None] * M * v[..., None, :])[..., -1]
 
     def buckle(self, d, q, tri, rows):
