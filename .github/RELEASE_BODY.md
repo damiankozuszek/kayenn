@@ -1,4 +1,4 @@
-# KAYENN 0.5.1 – support reactions, loads shown as maps and diagrams, hinges
+# KAYENN 0.5.2 – corrected wind and snow loads, validation of the calculations, examples
 
 KAYENN is a program for structural engineers for determining building loads and calculating structures, released under
 the open source **MIT** licence.
@@ -7,7 +7,32 @@ the open source **MIT** licence.
 > **Coming from 0.3.0 or 0.3.1?** Run the simulations of **wind and snow** (Wind CFD, Snow CFD) in existing projects again: the pressures
 > of the simulated wind could come out too high or too low before 0.4.0. The wind to the tables of PN-EN 1991-1-4 was not affected.
 
-## What's new in 0.5.1
+## What's new in 0.5.2
+
+**Corrected – please check existing projects**
+
+- **Wind, vault roof:** the wind along the vault (θ = 90°) can now be chosen; before, only θ = 0° was calculated. The walls follow
+  7.2.2. The code gives no values for the roof in this direction, so the program uses those of a duopitch roof – an assumption of the
+  program, marked in the report ([issue 7](https://github.com/damiankozuszek/kayenn/issues/7)).
+- **Wind, vertical elements above the ground** (a mast or a post on a roof): cₛcd is calculated from the height of the element itself,
+  not from the ground. The reference height is an assumption of the program, marked in the report
+  ([issue 8](https://github.com/damiankozuszek/kayenn/issues/8)).
+- **Snow overhanging the edge of a roof** (6.3) is calculated for every roof shape – before, it was left out for cylindrical roofs,
+  roofs next to a taller building and roofs with an obstruction ([issue 9](https://github.com/damiankozuszek/kayenn/issues/9)).
+- **Crack width of concrete plates** came out about 7 % too small in the example checked, which is on the unsafe side.
+- **Steel columns** of doubly symmetric sections: the utilisation came out up to about 8 % too high, which is on the safe side.
+
+Many thanks to the author of the three issues for the thorough reports.
+
+**New**
+
+- **21 example projects** in the program – **File → Examples**.
+- **Validation of the calculations:** 48 examples calculated by hand and by the program, in the folder
+  [`validation/`](https://github.com/damiankozuszek/kayenn/tree/main/validation). Three of the 148 comparisons, all of the simulated wind,
+  are beyond the tolerance; the document describes them.
+- The **height of the diagrams** can be set with a slider below the view.
+
+## New in 0.5.1
 
 **Reactions of the supports**
 
@@ -111,7 +136,7 @@ drifts behind edges, ridges and parapets are reworked; a new, finest level of ac
   ultimate resistance.
 - **Add-ons** (off by default, menu **Add-ons** of the calculation window): reinforcement, cracks and deflection of concrete
   plates to PN-EN 1992-1-1, slope stability with the check to PN-EN 1997-1.
-- Ten **example projects** – in the folder [`przyklady/`](https://github.com/damiankozuszek/kayenn/tree/main/przyklady) of the repository.
+- Ten **example projects** (now 21, in the folder [`examples/`](https://github.com/damiankozuszek/kayenn/tree/main/examples)).
 
 **Other changes:** a frame on the case card shows the part of the 3D view that goes to the printout; **Recently added**
 adds exactly the clicked case.
@@ -123,7 +148,7 @@ adds exactly the clicked case.
 > concrete bars, fire of steel and of concrete bars, and the vibrations of floors are **not** checked.
 
 > [!IMPORTANT]
-> Projects with calculations saved in 0.5.1 may not open correctly in older versions of the program.
+> Projects with calculations saved in 0.5.2 may not open correctly in older versions of the program.
 
 > [!NOTE]
 > **Updating:** from 0.2.3 use **About → Check for updates → Install**; from older versions download the package
@@ -155,9 +180,9 @@ clause of the code), crashes, unclear behaviour and awkward English wording are 
 
 | System | File |
 |---|---|
-| Windows 10 / 11 | `KAYENN-0.5.1-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
-| macOS 12+ | `KAYENN-0.5.1-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
-| Linux | `kayenn_0.5.1_amd64.deb` or `KAYENN-0.5.1-linux-x86_64.tar.gz` |
+| Windows 10 / 11 | `KAYENN-0.5.2-windows-x64-setup.exe` (installer) or `…-windows-x64.zip` (portable) |
+| macOS 12+ | `KAYENN-0.5.2-macos-arm64.dmg` (Apple Silicon) or `…-macos-x64.dmg` (Intel) |
+| Linux | `kayenn_0.5.2_amd64.deb` or `KAYENN-0.5.2-linux-x86_64.tar.gz` |
 
 The program is not digitally signed yet – on the first start the system may warn about an unknown publisher
 (Windows: “More info” → “Run anyway”; macOS: right click → “Open”).
