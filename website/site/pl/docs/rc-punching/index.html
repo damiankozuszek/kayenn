@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Przebicie, ścinanie i trzpienie – KAYENN Dokumentacja</title>
+<meta name="description" content="Program sam znajduje miejsca przebicia, sprawdza je i proponuje trzpienie tam, gdzie sam beton nie wystarcza.">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="canonical" href="https://kayenn.org/pl/docs/rc-punching/">
+<link rel="alternate" hreflang="en" href="https://kayenn.org/docs/rc-punching/">
+<link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/rc-punching/">
+</head>
+<body>
+<a class="skip" href="#content">Przejdź do treści</a>
+<header class="top">
+  <button class="burger" aria-label="Spis treści" aria-expanded="false" aria-controls="side"><i></i><i></i><i></i></button>
+  <a class="logo" href="/pl/" aria-label="KAYENN – Strona główna"><img src="/img/kayenn_wordmark.svg" width="124" height="21" alt="KAYENN"></a>
+  <a class="here" href="/pl/docs/">Dokumentacja</a>
+  <span class="grow"></span>
+  <a class="lang" href="/docs/rc-punching/" hreflang="en" lang="en" data-lang="en">English</a>
+</header>
+<div class="cols">
+  <aside id="side">
+    <form class="ask" role="search" action="/pl/docs/">
+      <input name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Szukaj albo zadaj pytanie" aria-label="Szukaj albo zadaj pytanie">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <nav class="tree" aria-label="Spis treści"><ul><li><details data-k="getting-started"><summary>Na początek</summary><ul><li><a href="/pl/docs/">Dokumentacja KAYENN</a></li><li><a href="/pl/docs/install/">Instalacja i aktualizacje</a></li><li><a href="/pl/docs/first-steps/">Pierwsze obliczenia</a></li><li><a href="/pl/docs/examples/">Przykłady</a></li></ul></details></li><li><details data-k="the-project"><summary>Projekt</summary><ul><li><a href="/pl/docs/main-window/">Główne okno</a></li><li><a href="/pl/docs/cases/">Przypadki, grupy i widoki</a></li><li><a href="/pl/docs/location/">Lokalizacja i strefy obciążeń</a></li><li><a href="/pl/docs/report/">Raport i wydruk</a></li><li><a href="/pl/docs/view3d/">Widok 3D</a></li><li><a href="/pl/docs/console/">Konsola i polecenia</a></li><li><a href="/pl/docs/options/">Opcje i skróty klawiaturowe</a></li></ul></details></li><li><details data-k="loads"><summary>Obciążenia</summary><ul><li><a href="/pl/docs/code-loads/">Obciążenia normowe</a></li><li><a href="/pl/docs/snow/">Obciążenie śniegiem według normy</a></li><li><a href="/pl/docs/wind/">Obciążenie wiatrem budynków</a></li><li><a href="/pl/docs/wind-structures/">Wiatr na ogrodzeniach, tablicach, kominach i kratownicach</a></li><li><a href="/pl/docs/imposed/">Obciążenia użytkowe</a></li><li><a href="/pl/docs/own-loads/">Obciążenia własne</a></li><li><a href="/pl/docs/materials/">Baza materiałów</a></li><li><a href="/pl/docs/formulas/">Formuły w obciążeniach własnych</a></li></ul></details></li><li><details data-k="calculations"><summary>Obliczenia</summary><ul><li><details data-k="the-model"><summary>Model</summary><ul><li><a href="/pl/docs/calc-window/">Okno obliczeń</a></li><li><a href="/pl/docs/drawing/">Rysowanie modelu</a></li><li><a href="/pl/docs/import/">Import z AutoCADa</a></li><li><a href="/pl/docs/elements/">Pręty, płyty i bryły</a></li><li><a href="/pl/docs/sections/">Materiały i przekroje</a></li><li><a href="/pl/docs/supports/">Podpory</a></li><li><a href="/pl/docs/hinges/">Przeguby</a></li><li><a href="/pl/docs/claddings/">Okładziny</a></li><li><a href="/pl/docs/mesh/">Siatka elementów skończonych</a></li></ul></details></li><li><details data-k="loads-on-the-model"><summary>Obciążenia modelu</summary><ul><li><a href="/pl/docs/loads/">Obciążenia modelu</a></li><li><a href="/pl/docs/loads-project/">Śnieg i wiatr z projektu na modelu</a></li><li><a href="/pl/docs/loads-cfd/">Wiatr i śnieg z symulacji (CFD)</a></li><li><a href="/pl/docs/combinations/">Kombinacje obciążeń</a></li><li><a href="/pl/docs/pattern-loads/">Obciążenia użytkowe strefami</a></li></ul></details></li><li><details data-k="analyses"><summary>Analizy</summary><ul><li><a href="/pl/docs/analyses/">Rodzaje analizy</a></li><li><a href="/pl/docs/nonlinear/">Obliczenia nieliniowe</a></li><li><a href="/pl/docs/stages/">Etapy budowy</a></li><li><a href="/pl/docs/heat-water/">Przepływ ciepła i woda w gruncie</a></li><li><a href="/pl/docs/slope/">Stateczność zboczy</a></li></ul></details></li><li><details data-k="results"><summary>Wyniki</summary><ul><li><a href="/pl/docs/results/">Wyniki</a></li><li><a href="/pl/docs/result-views/">Przekroje, powierzchnie i kilka okien</a></li><li><a href="/pl/docs/reactions/">Reakcje</a></li></ul></details></li></ul></details></li><li><details data-k="design" open><summary>Wymiarowanie</summary><ul><li><a href="/pl/docs/rc-plates/">Płyty i ściany żelbetowe</a></li><li><a href="/pl/docs/rc-punching/" aria-current="page">Przebicie, ścinanie i trzpienie</a></li><li><a href="/pl/docs/rc-bars/">Belki i słupy żelbetowe</a></li><li><a href="/pl/docs/steel/">Pręty stalowe</a></li><li><a href="/pl/docs/timber/">Pręty drewniane</a></li></ul></details></li><li><details data-k="how-it-is-calculated"><summary>Skąd się biorą wyniki</summary><ul><li><details data-k="code-loads"><summary>Obciążenia normowe</summary><ul><li><a href="/pl/docs/algo-snow/">Jak liczone jest obciążenie śniegiem</a></li><li><a href="/pl/docs/algo-wind/">Jak liczone jest obciążenie wiatrem</a></li><li><a href="/pl/docs/algo-imposed/">Jak wyznaczane są obciążenia użytkowe</a></li></ul></details></li><li><details data-k="the-finite-elements"><summary>Elementy skończone</summary><ul><li><a href="/pl/docs/algo-overview/">Od modelu do wyniku</a></li><li><a href="/pl/docs/algo-mesh/">Generator siatki</a></li><li><a href="/pl/docs/algo-elements/">Elementy skończone</a></li><li><a href="/pl/docs/algo-forces/">Siły, wykresy i reakcje</a></li><li><a href="/pl/docs/algo-combinations/">Kombinacje i obwiednie</a></li></ul></details></li><li><details data-k="the-nonlinear-analyses"><summary>Analizy nieliniowe</summary><ul><li><a href="/pl/docs/algo-nonlinear/">Obliczenia nieliniowe – metoda</a></li><li><a href="/pl/docs/algo-cracking/">Zarysowanie betonu – metoda</a></li><li><a href="/pl/docs/algo-contact-bond/">Kontakt i poślizg – metoda</a></li><li><a href="/pl/docs/algo-large/">Duże przemieszczenia – metoda</a></li><li><a href="/pl/docs/algo-stages/">Etapy budowy – metoda</a></li></ul></details></li><li><details data-k="stability-vibrations-fields"><summary>Stateczność, drgania, pola</summary><ul><li><a href="/pl/docs/algo-buckling/">Wyboczenie i drgania – metoda</a></li><li><a href="/pl/docs/algo-fields/">Ciepło i woda – metoda</a></li><li><a href="/pl/docs/algo-slope/">Zbocza – metoda</a></li></ul></details></li><li><details data-k="the-air-flow"><summary>Opływ powietrza</summary><ul><li><a href="/pl/docs/algo-cfd-wind/">Wiatr z symulacji – metoda</a></li><li><a href="/pl/docs/algo-cfd-snow/">Śnieg z symulacji – metoda</a></li></ul></details></li><li><details data-k="design"><summary>Wymiarowanie</summary><ul><li><a href="/pl/docs/algo-rc/">Płyty i ściany – metoda</a></li><li><a href="/pl/docs/algo-rc-punching/">Przebicie i ścinanie – metoda</a></li><li><a href="/pl/docs/algo-rc-bars/">Belki i słupy – metoda</a></li><li><a href="/pl/docs/algo-steel/">Stal – metoda</a></li><li><a href="/pl/docs/algo-timber/">Drewno – metoda</a></li></ul></details></li><li><a href="/pl/docs/validation/">Sprawdzenie programu</a></li><li><a href="/pl/docs/limits/">Czego program nie obejmuje</a></li></ul></details></li><li><details data-k="reference"><summary>Informacje pomocnicze</summary><ul><li><a href="/pl/docs/commands/">Polecenia</a></li><li><a href="/pl/docs/shortcuts/">Skróty klawiaturowe</a></li><li><a href="/pl/docs/parameters/">Parametry wymiarowania</a></li><li><a href="/pl/docs/quantities/">Wielkości w wynikach</a></li><li><a href="/pl/docs/files/">Pliki i foldery</a></li><li><a href="/pl/docs/faq/">Pytania i odpowiedzi</a></li></ul></details></li></ul></nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <section id="answer" aria-live="polite" hidden></section>
+    <article>
+      <div class="crumbs"><span>Wymiarowanie</span></div>
+      <h1>Przebicie, ścinanie i trzpienie</h1>
+      <p class="lead">Program sam znajduje miejsca przebicia, sprawdza je i proponuje trzpienie tam, gdzie sam beton nie wystarcza.</p>
+      <figure><a href="/docs/img/rc-punch_pl.webp"><img src="/docs/img/rc-punch_pl.webp" width="1440" height="860" loading="lazy" alt="Przebicie przy słupach stropu płaskiego"></a><figcaption>Przebicie przy słupach stropu płaskiego</figcaption></figure>
+<h2 id="check">Sprawdzenie przebicia<a class="anchor" href="#check" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Przebicie liczy się razem ze zbrojeniem płyty; pokaże je <b class="ui">Zbrojenie → Przebicie</b>. Miejsca program znajduje w modelu: słupy, podpory punktowe, końce i naroża ścian oraz siły skupione. Każde dostaje wykorzystanie, obwody i to, co decyduje.</p>
+<p>Podpora punktowa i siła punktowa potrzebują od Ciebie pola nacisku – kliknij miejsce i je wpisz. Głowicę nad słupem modeluje się jako grubszy fragment płyty.</p>
+<h2 id="studs">Trzpienie i strzemiona<a class="anchor" href="#studs" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Gdzie beton nie wystarcza, program sam układa trzpienie, o ile pozwalają na to norma i grubość płyty. Możesz zmienić średnicę, liczbę na obwodzie, liczbę obwodów i rozstaw albo wybrać strzemiona. To, co zmienisz, zostaje, a to, co usuniesz, nie wraca; <b class="ui">Zbrojenie → Dobierz zbrojenie na przebicie i ścinanie</b> proponuje wszystko od nowa.</p>
+<p>Gdy nie wystarczą nawet najgęstsze trzpienie, komunikat podaje grubość płyty, która by wystarczyła.</p>
+<h2 id="shear">Ścinanie poza przebiciem<a class="anchor" href="#shear" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><b class="ui">Zbrojenie → Ścinanie poza przebiciem</b> pokazuje wykorzystanie nośności płyty bez strzemion i potrzebne strzemiona. Zbrojenie na ścinanie jest możliwe w płytach o grubości co najmniej 200 mm.</p>
+<h2 id="fail">Gdy przebicie jest przekroczone<a class="anchor" href="#fail" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Próbuj w tej kolejności: dodaj pręty górne nad słupem (zwiększają vRd,c), ułóż trzpienie, zrób głowicę albo grubszą płytę, powiększ słup, użyj lepszego betonu. Metodę opisuje strona <a href="/pl/docs/algo-rc-punching/">Przebicie i ścinanie – metoda</a>.</p>
+      <nav class="go"><a class="prev" rel="prev" href="/pl/docs/rc-plates/"><small>Poprzednia</small>Płyty i ściany żelbetowe</a><a class="next" rel="next" href="/pl/docs/rc-bars/"><small>Następna</small>Belki i słupy żelbetowe</a></nav>
+      <p class="ver">Dla KAYENN 0.5.2</p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#check">Sprawdzenie przebicia</a></li><li><a href="#studs">Trzpienie i strzemiona</a></li><li><a href="#shear">Ścinanie poza przebiciem</a></li><li><a href="#fail">Gdy przebicie jest przekroczone</a></li></ul></nav>
+</div>
+<script>window.KLANG="pl";window.KVER="17774000"</script>
+<script src="/docs/docs.js?v=17774000" defer></script>
+</body>
+</html>

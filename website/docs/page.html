@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="[[L]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>[[TITLE]] – KAYENN [[W_DOCS]]</title>
+<meta name="description" content="[[SUM]]">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="/docs/docs.css?v=[[V]]">
+<link rel="canonical" href="https://kayenn.org[[BASE]][[PATH]]">
+<link rel="alternate" hreflang="en" href="https://kayenn.org/docs/[[PATH]]">
+<link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/[[PATH]]">
+</head>
+<body>
+<a class="skip" href="#content">[[W_SKIP]]</a>
+<header class="top">
+  <button class="burger" aria-label="[[W_MENU]]" aria-expanded="false" aria-controls="side"><i></i><i></i><i></i></button>
+  <a class="logo" href="[[HOMEURL]]" aria-label="KAYENN – [[W_HOME]]"><img src="/img/kayenn_wordmark.svg" width="124" height="21" alt="KAYENN"></a>
+  <a class="here" href="[[BASE]]">[[W_DOCS]]</a>
+  <span class="grow"></span>
+  <a class="lang" href="[[OTHER]]" hreflang="[[W_LC]]" lang="[[W_LC]]" data-lang="[[W_LC]]">[[W_LANG]]</a>
+</header>
+<div class="cols">
+  <aside id="side">
+    <form class="ask" role="search" action="[[BASE]]">
+      <input name="q" type="search" autocomplete="off" spellcheck="false" placeholder="[[W_SEARCH]]" aria-label="[[W_SEARCH]]">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <nav class="tree" aria-label="[[W_MENU]]">[[TREE]]</nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <section id="answer" aria-live="polite" hidden></section>
+    <article>
+      <div class="crumbs">[[CRUMBS]]</div>
+      <h1>[[TITLE]]</h1>
+      <p class="lead">[[SUMH]]</p>
+      [[BODY]]
+      <nav class="go">[[GO]]</nav>
+      <p class="ver">[[W_VERSION]] [[VERSION]]</p>
+    </article>
+  </main>
+  [[TOC]]
+</div>
+<script>window.KLANG="[[L]]";window.KVER="[[V]]"</script>
+<script src="/docs/docs.js?v=[[V]]" defer></script>
+</body>
+</html>

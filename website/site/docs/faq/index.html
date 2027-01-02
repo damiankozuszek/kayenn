@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Questions and answers – KAYENN Documentation</title>
+<meta name="description" content="Short answers to what users ask most often.">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="canonical" href="https://kayenn.org/docs/faq/">
+<link rel="alternate" hreflang="en" href="https://kayenn.org/docs/faq/">
+<link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/faq/">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="top">
+  <button class="burger" aria-label="Contents" aria-expanded="false" aria-controls="side"><i></i><i></i><i></i></button>
+  <a class="logo" href="/" aria-label="KAYENN – Home"><img src="/img/kayenn_wordmark.svg" width="124" height="21" alt="KAYENN"></a>
+  <a class="here" href="/docs/">Documentation</a>
+  <span class="grow"></span>
+  <a class="lang" href="/pl/docs/faq/" hreflang="pl" lang="pl" data-lang="pl">Polski</a>
+</header>
+<div class="cols">
+  <aside id="side">
+    <form class="ask" role="search" action="/docs/">
+      <input name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search or ask a question" aria-label="Search or ask a question">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <nav class="tree" aria-label="Contents"><ul><li><details data-k="getting-started"><summary>Getting started</summary><ul><li><a href="/docs/">KAYENN documentation</a></li><li><a href="/docs/install/">Installation and updates</a></li><li><a href="/docs/first-steps/">The first calculation</a></li><li><a href="/docs/examples/">Examples</a></li></ul></details></li><li><details data-k="the-project"><summary>The project</summary><ul><li><a href="/docs/main-window/">The main window</a></li><li><a href="/docs/cases/">Cases, groups and viewports</a></li><li><a href="/docs/location/">Location and load zones</a></li><li><a href="/docs/report/">Report and printout</a></li><li><a href="/docs/view3d/">The 3D view</a></li><li><a href="/docs/console/">The console and commands</a></li><li><a href="/docs/options/">Options and keyboard shortcuts</a></li></ul></details></li><li><details data-k="loads"><summary>Loads</summary><ul><li><a href="/docs/code-loads/">Code loads</a></li><li><a href="/docs/snow/">Snow load to the code</a></li><li><a href="/docs/wind/">Wind load on buildings</a></li><li><a href="/docs/wind-structures/">Wind on walls, signboards, chimneys and lattices</a></li><li><a href="/docs/imposed/">Imposed loads</a></li><li><a href="/docs/own-loads/">Own loads</a></li><li><a href="/docs/materials/">The database of materials</a></li><li><a href="/docs/formulas/">Formulas in own loads</a></li></ul></details></li><li><details data-k="calculations"><summary>Calculations</summary><ul><li><details data-k="the-model"><summary>The model</summary><ul><li><a href="/docs/calc-window/">The calculation window</a></li><li><a href="/docs/drawing/">Drawing the model</a></li><li><a href="/docs/import/">Import from AutoCAD</a></li><li><a href="/docs/elements/">Bars, plates and solids</a></li><li><a href="/docs/sections/">Materials and sections</a></li><li><a href="/docs/supports/">Supports</a></li><li><a href="/docs/hinges/">Hinges</a></li><li><a href="/docs/claddings/">Claddings</a></li><li><a href="/docs/mesh/">The mesh of finite elements</a></li></ul></details></li><li><details data-k="loads-on-the-model"><summary>Loads on the model</summary><ul><li><a href="/docs/loads/">Loads on the model</a></li><li><a href="/docs/loads-project/">Snow and wind from the project on the model</a></li><li><a href="/docs/loads-cfd/">Wind and snow from a simulation (CFD)</a></li><li><a href="/docs/combinations/">Combinations of loads</a></li><li><a href="/docs/pattern-loads/">Imposed loads in zones</a></li></ul></details></li><li><details data-k="analyses"><summary>Analyses</summary><ul><li><a href="/docs/analyses/">Kinds of analysis</a></li><li><a href="/docs/nonlinear/">Nonlinear calculations</a></li><li><a href="/docs/stages/">Stages of construction</a></li><li><a href="/docs/heat-water/">Heat flow and water in the ground</a></li><li><a href="/docs/slope/">Stability of slopes</a></li></ul></details></li><li><details data-k="results"><summary>Results</summary><ul><li><a href="/docs/results/">Results</a></li><li><a href="/docs/result-views/">Sections, surfaces and several windows</a></li><li><a href="/docs/reactions/">Reactions</a></li></ul></details></li></ul></details></li><li><details data-k="design"><summary>Design</summary><ul><li><a href="/docs/rc-plates/">Concrete slabs and walls</a></li><li><a href="/docs/rc-punching/">Punching, shear and studs</a></li><li><a href="/docs/rc-bars/">Concrete beams and columns</a></li><li><a href="/docs/steel/">Steel bars</a></li><li><a href="/docs/timber/">Timber bars</a></li></ul></details></li><li><details data-k="how-it-is-calculated"><summary>How it is calculated</summary><ul><li><details data-k="code-loads"><summary>Code loads</summary><ul><li><a href="/docs/algo-snow/">How the snow load is calculated</a></li><li><a href="/docs/algo-wind/">How the wind load is calculated</a></li><li><a href="/docs/algo-imposed/">How the imposed load is found</a></li></ul></details></li><li><details data-k="the-finite-elements"><summary>The finite elements</summary><ul><li><a href="/docs/algo-overview/">From the model to the result</a></li><li><a href="/docs/algo-mesh/">The mesher</a></li><li><a href="/docs/algo-elements/">The finite elements</a></li><li><a href="/docs/algo-forces/">Forces, diagrams and reactions</a></li><li><a href="/docs/algo-combinations/">Combinations and envelopes</a></li></ul></details></li><li><details data-k="the-nonlinear-analyses"><summary>The nonlinear analyses</summary><ul><li><a href="/docs/algo-nonlinear/">Nonlinear calculations – the method</a></li><li><a href="/docs/algo-cracking/">Cracking of concrete – the method</a></li><li><a href="/docs/algo-contact-bond/">Contact and slip – the method</a></li><li><a href="/docs/algo-large/">Large displacements – the method</a></li><li><a href="/docs/algo-stages/">Stages of construction – the method</a></li></ul></details></li><li><details data-k="stability-vibrations-fields"><summary>Stability, vibrations, fields</summary><ul><li><a href="/docs/algo-buckling/">Buckling and vibrations – the method</a></li><li><a href="/docs/algo-fields/">Heat and water – the method</a></li><li><a href="/docs/algo-slope/">Slopes – the method</a></li></ul></details></li><li><details data-k="the-air-flow"><summary>The air flow</summary><ul><li><a href="/docs/algo-cfd-wind/">Computed wind – the method</a></li><li><a href="/docs/algo-cfd-snow/">Computed snow – the method</a></li></ul></details></li><li><details data-k="design"><summary>Design</summary><ul><li><a href="/docs/algo-rc/">Slabs and walls – the method</a></li><li><a href="/docs/algo-rc-punching/">Punching and shear – the method</a></li><li><a href="/docs/algo-rc-bars/">Beams and columns – the method</a></li><li><a href="/docs/algo-steel/">Steel – the method</a></li><li><a href="/docs/algo-timber/">Timber – the method</a></li></ul></details></li><li><a href="/docs/validation/">Validation</a></li><li><a href="/docs/limits/">What the program does not cover</a></li></ul></details></li><li><details data-k="reference" open><summary>Reference</summary><ul><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shortcuts/">Keyboard shortcuts</a></li><li><a href="/docs/parameters/">Design parameters</a></li><li><a href="/docs/quantities/">Quantities of the results</a></li><li><a href="/docs/files/">Files and folders</a></li><li><a href="/docs/faq/" aria-current="page">Questions and answers</a></li></ul></details></li></ul></nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <section id="answer" aria-live="polite" hidden></section>
+    <article>
+      <div class="crumbs"><span>Reference</span></div>
+      <h1>Questions and answers</h1>
+      <p class="lead">Short answers to what users ask most often.</p>
+      <h2 id="char">Are the loads characteristic or design values?<a class="anchor" href="#char" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Characteristic, always: without partial factors and without ψ, in every snow, wind, imposed and own load. The factors come only with the <a href="/docs/combinations/">combinations</a> in the calculation window.</p>
+<h2 id="peak">Why is the moment over the column so large?<a class="anchor" href="#peak" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A support at a point gives an infinite moment in theory, so a finer mesh gives a larger value. Use the reinforcement, which takes the value at the face of the column averaged over a strip, and not the peak of the map.</p>
+<h2 id="sum">Why does my sum of reactions differ from my hand calculation?<a class="anchor" href="#sum" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Check whether the self weight is switched on, whether the combination has partial factors, and whether the loads are per area of the slope or of the plan. Show one load case instead of a combination.</p>
+<h2 id="apart">Why do two elements not work together?<a class="anchor" href="#apart" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>They must touch. Show the mesh: joined elements share nodes. A bar next to a plate, but not in it, is not joined. Parts with contact and bars with a hinge are separate on purpose.</p>
+<h2 id="missing">Why can I not choose a quantity in the list?<a class="anchor" href="#missing" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The list shows only what the result contains. Plastic strain needs a material that yields, the crack width needs cracking, and maps of reinforcement are in the mode <b class="ui">Reinforcement</b>.</p>
+<h2 id="stale">The reinforcement did not change after my correction<a class="anchor" href="#stale" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Click <b class="ui">Recalculate reinforcement</b>. The design of slabs is repeated only on request, so that it does not slow down the work.</p>
+<h2 id="slow">The calculation takes very long<a class="anchor" href="#slow" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Solids and nonlinear options cost the most. Use a coarser mesh away from the important place, calculate the chosen combination only, and switch on cracking and large displacements at the end.</p>
+<h2 id="privacy">Does the program send my data anywhere?<a class="anchor" href="#privacy" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>No. Calculations run on your computer. The program asks the internet only for the map, the search of an address or parcel, the altitude of the place, and information about a new version.</p>
+<h2 id="free">Is the program free?<a class="anchor" href="#free" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Yes, also for commercial work. It has no paid version, no account and no licence key; the source code is public under the MIT licence.</p>
+<h2 id="report">How do I report an error?<a class="anchor" href="#report" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Open <a href="https://github.com/damiankozuszek/kayenn/issues">Issues on GitHub</a> and describe what you did and what you expected. A project file helps most; remove confidential data from it first.</p>
+      <nav class="go"><a class="prev" rel="prev" href="/docs/files/"><small>Previous</small>Files and folders</a></nav>
+      <p class="ver">For KAYENN 0.5.2</p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#char">Are the loads characteristic or design values?</a></li><li><a href="#peak">Why is the moment over the column so large?</a></li><li><a href="#sum">Why does my sum of reactions differ from my hand calculation?</a></li><li><a href="#apart">Why do two elements not work together?</a></li><li><a href="#missing">Why can I not choose a quantity in the list?</a></li><li><a href="#stale">The reinforcement did not change after my correction</a></li><li><a href="#slow">The calculation takes very long</a></li><li><a href="#privacy">Does the program send my data anywhere?</a></li><li><a href="#free">Is the program free?</a></li><li><a href="#report">How do I report an error?</a></li></ul></nav>
+</div>
+<script>window.KLANG="en";window.KVER="17774000"</script>
+<script src="/docs/docs.js?v=17774000" defer></script>
+</body>
+</html>

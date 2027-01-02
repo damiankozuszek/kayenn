@@ -4432,7 +4432,12 @@ def _tr_fill(tmpl, groups):
 _TR_PEEL = re.compile(r"^([\s–—\-•·:;,(*⚠]*)(.*?)([\s.:;,)=]*)$", re.S)
 _TR_SEG = re.compile(r"(\s*;\s*|,\s+|:\s+|\s+[–—→·+=]\s+|\s*\(|\)\s*)")
 _TR_GLOSS = []                                # (regex, English) – words of code references, from "#glossary"
-_TR_DEC = re.compile(r"(?<=\d),(?=\d)")
+_TR_DEC = re.compile(r"\d+(?:,\d+)+(?!\d*\.\d)")
+
+
+def _tr_dec(s):
+    """The decimal comma -> the decimal point; lists without spaces (1,2,5-8 or 0:20,0.5:800) stay."""
+    return _TR_DEC.sub(lambda q: q[0].replace(",", ".") if q[0].count(",") == 1 else q[0], s)
 
 
 _TR_NUM = re.compile(r"^(?:([−+-]?\d[\d.,]*) (.+)|(.+?) (\d[\d.,]*))$", re.S)
@@ -4499,7 +4504,7 @@ def _tr_lookup(n, depth):
             if pre and n.startswith(pre):
                 mm = rx.match(n)
                 if mm and (sum(map(len, mm.groups())) < 0.3 * len(n) or len(rx.pattern) > 90):
-                    return _tr_fill(tmpl, [_TR_DEC.sub(".", _tr_core(g, depth + 1)) for g in mm.groups()])
+                    return _tr_fill(tmpl, [_tr_dec(_tr_core(g, depth + 1)) for g in mm.groups()])
         v = _tr_join(n, depth)
         if v is None:
             v = _tr_list(n, depth)
@@ -4509,7 +4514,7 @@ def _tr_lookup(n, depth):
                 continue
             mm = rx.match(n)
             if mm:
-                return _tr_fill(tmpl, [_TR_DEC.sub(".", _tr_core(g, depth + 1)) for g in mm.groups()])
+                return _tr_fill(tmpl, [_tr_dec(_tr_core(g, depth + 1)) for g in mm.groups()])
     return v
 
 
@@ -4570,7 +4575,7 @@ def tr(s):
     if v is None:
         if len(_TR_CACHE) > 50000:
             _TR_CACHE.clear()
-        v = _TR_CACHE[s] = _TR_DEC.sub(".", _tr_core(s)).replace("„", "“")   # English: decimal point, quotes
+        v = _TR_CACHE[s] = _tr_dec(_tr_core(s)).replace("„", "“")   # English: decimal point, quotes
     return v
 
 

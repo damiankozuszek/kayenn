@@ -1,0 +1,3194 @@
+{
+"version": "0.5.2",
+"commands": [
+{
+"name": "HELP",
+"usage": "[polecenie]",
+"doc": "Lista poleceń albo opis jednego polecenia.",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "CONSOLE",
+"usage": "[ON|OFF | LINES n | TIME s]",
+"doc": "Pokazuje / ukrywa okno konsoli (Widok → Konsola); LINES n – liczba wierszy historii w głównym oknie (domyślnie 10); TIME s – po ilu sekundach wpis znika (domyślnie 10, 0 – nie znika).",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "CLEAR",
+"usage": "",
+"doc": "Czyści historię w obu konsolach (oknie konsoli i w głównym oknie).",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "OPTIONS",
+"usage": "",
+"doc": "Okno Opcje (skróty klawiaturowe); przy otwartym oknie – zamyka je.",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "SHORTCUTS",
+"usage": "",
+"doc": "Otwiera plik skrótów klawiaturowych w edytorze tekstu.",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "SHORTCUTSRESET",
+"usage": "[YES]",
+"doc": "Przywraca domyślne skróty klawiaturowe (poprzedni plik – shortcuts.bak).",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "SHORTCUTSRELOAD",
+"usage": "",
+"doc": "Wczytuje plik skrótów ponownie (to dzieje się też po każdym zapisaniu pliku).",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "SHORTCUTSLIST",
+"usage": "",
+"doc": "Wypisuje obowiązujące skróty klawiaturowe i skróty konsoli.",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "CALC",
+"usage": "[NEW|n]",
+"doc": "Okno Obliczenia (menu Obliczenia): NEW (domyślnie) – nowe obliczenia, n – otwiera obliczenia z listy przypadków (numer albo nazwa wpisu).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCWIN",
+"usage": "[n]",
+"doc": "Wybiera okno obliczeń, na którym działają polecenia CALC… (bez argumentu – lista okien).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCCLOSE",
+"usage": "[n]",
+"doc": "Zamyka okno obliczeń (bieżące albo n).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCIMPORT",
+"usage": "plik [m|cm|mm]",
+"doc": "Wczytuje geometrię z rysunku AutoCADa (DXF albo DWG); kolejny rysunek dodaje się do modelu.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCMODE",
+"usage": "MODEL|LOADS|RESULTS|REINFORCEMENT [PLATES|BARS]",
+"doc": "Tryb okna obliczeń: Model, Obciążenia, Wyniki, Zbrojenie (płyt albo belek i słupów).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCREINF",
+"usage": "cel ON|OFF | cel SET pole wartość|AUTO | RUN | DEFLECTION | SHOW mapa [BOTTOM|TOP] [X|Y] [REQUIRED|ADOPTED|OWN] | SHOW DEFLECTION [kombinacja] | CHECKS [płyta [sprawdzenie]] | PARAMS SLABS|WALLS|ALL|OFF | MORE ON|OFF | READ x;y;z | READ REMOVE x;y;z | DRAW RECT|AREA|SPAN",
+"doc": "Zbrojenie płyt żelbetowych (PN-EN 1992-1-1): ON – płyty do wymiarowania; SET – parametry (COVERBOTTOM, COVERTOP, BARBOTTOM, BARTOP, CRACKBOTTOM, CRACKTOP, FYK, PUNCHSTIRRUP, AVERAGE, REDISTRIBUTION, BUCKLING, LAPSHARE, ANGLE, AGGREGATE, HUMIDITY, AGE, CREEP, SHRINKAGE, LIMIT, FIRELOAD, OUTER X|Y, CEMENT S|N|R, PUNCHBETA CALC|CODE, FULL, CRACKMIN, COMPRESSION, SECONDORDER, SHIFT, OWNONLY ON|OFF, EDGEHOOKS 90|180|NONE, FIRE 0|30|60|90|120|180|240, FIRESCHEME AUTO|ONE|TWO|LONG|CONT|FLAT, FIRESIDES ONE|BOTH); RUN – oblicza zbrojenie i rysy, DEFLECTION – ugięcie z zarysowaniem; CHECKS – sprawdzenia płyt (BENDING, CRACKS, DEFLECTION, SHEAR, PUNCHING, BUCKLING, FIRE, BARS – mapa i najgorsze miejsce); PARAMS, MORE – parametry w palecie; SHOW – mapa (AREA, SPACING, COUNT, REASON, MISSING, CRACKS, CRACKLINES, STEEL, CONCRETE, COMPRESSION, DEFLECTION, DEFLECTIONUSE, SLENDERNESS, PUNCHING, SHEAR, STIRRUPS, FIRE); READ – zbrojenie w punkcie; DRAW – rysowanie na widoku. Bez argumentów – wyniki.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCBARS",
+"usage": "cel BOTTOM|TOP X|Y|XY średnica rozstaw [RECT p1 p2 | AREA p1 p2 p3 …] | EDIT nr [BOTTOM|TOP] [X|Y] [DIA średnica] [SPACING rozstaw] [RECT p1 p2 | AREA p1 p2 p3 … | WHOLE] | OFF nr|ALL | SUGGEST cel BOTTOM|TOP X|Y|XY średnica",
+"doc": "Własne zbrojenie wymiarowanych płyt (mm; punkty x;y;z) – na całych płytach albo w obszarze; kolejne pręty dodają się do poprzednich i zastępują policzone. EDIT – zmienia ułożone zbrojenie (WHOLE – na całych płytach). SUGGEST – największy rozstaw, który wystarcza. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSTEEL",
+"usage": "cel ON|OFF | cel SET pole wartość|AUTO | RUN | PROPOSE cel | SHOW wykres | READ x;y;z | READ REMOVE x;y;z",
+"doc": "Wymiarowanie prętów stalowych (PN-EN 1993-1-1): ON – pręty do wymiarowania; SET – parametry (GAMMAM0, GAMMAM1, BUCKLINGY, BUCKLINGZ, LENGTHY, LENGTHZ, LENGTHLT, BEARING, LIMIT, KIND AUTO|BEAM|COLUMN, TUBES AUTO|HOT|COLD, RESTRAINT AUTO|TOP|BOTH, LOADAT TOP|MIDDLE|BOTTOM, LTB ON|OFF, TORSIONAL ON|OFF); RUN – oblicza; SHOW – wykres wzdłuż prętów (USE, SECTION, SHEAR, STABILITY, WEB, LENGTHY, LENGTHZ, CLASS, DEFLECTION, DEFLECTIONUSE); PROPOSE – dobiera przekrój; READ – odczyt w punkcie. Bez argumentów – wyniki.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCTIMBER",
+"usage": "cel ON|OFF | cel SET pole wartość|AUTO | RUN | PROPOSE cel | SHOW wykres | READ x;y;z | READ REMOVE x;y;z",
+"doc": "Wymiarowanie prętów drewnianych (PN-EN 1995-1-1): ON – pręty do wymiarowania; SET – parametry (GAMMAM, KCR, BUCKLINGY, BUCKLINGZ, LENGTHY, LENGTHZ, LENGTHLT, FIRELOAD, LIMIT, LIMITFINAL, KIND AUTO|BEAM|COLUMN, SERVICECLASS 1|2|3, SNOW MEDIUM|SHORT, WIND SHORT|INSTANT, RESTRAINT AUTO|TOP|BOTH, LOADAT TOP|MIDDLE|BOTTOM, FIRE 0|15|30|45|60|90|120, FIRESIDES AUTO|3|4, LTB ON|OFF, SIZEFACTOR ON|OFF); RUN – oblicza; SHOW – wykres wzdłuż prętów (USE, SECTION, SHEAR, STABILITY, FIRE, LENGTHY, LENGTHZ, DEFLECTION, DEFLECTIONUSE); PROPOSE – dobiera przekrój; READ – odczyt w punkcie. Bez argumentów – wyniki.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCBARREINF",
+"usage": "cel ON|OFF | cel SET pole wartość|AUTO | RUN | DEFLECTION | SHOW wykres [kombinacja] | READ x;y;z | READ REMOVE x;y;z",
+"doc": "Zbrojenie belek i słupów żelbetowych (PN-EN 1992-1-1): ON – pręty do wymiarowania; SET – parametry (COVER, BARBOTTOM, BARTOP, STIRRUP, LEGS, LEGSY, CRACK, COT, FYK, AGGREGATE, BUCKLINGY, BUCKLINGZ, HUMIDITY, AGE, CREEP, SHRINKAGE, LIMIT, KIND BEAM|COLUMN|AUTO, CEMENT S|N|R, LEGDISTANCE, TORSIONSPACING, COLUMNENDS, TORSION, CRACKMIN, SWAYY, SWAYZ ON|OFF); RUN – oblicza zbrojenie, strzemiona i rysy, DEFLECTION – ugięcie z zarysowaniem; SHOW – wykres wzdłuż prętów (AREA, ADOPTED, REASON, MISSING, STIRRUPS, SPACING, RESISTANCE, STRUTS, SLENDERNESS, CRACKS, STEEL, CONCRETE, DEFLECTION, DEFLECTIONUSE); READ – zbrojenie w punkcie. Bez argumentów – wyniki.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCREBAR",
+"usage": "cel BOTTOM|TOP liczba średnica [FROM a] [TO b] | cel PERIMETER liczba_b [liczba_h] średnica | PICK | EDIT nr [FROM a] [TO b|END] [COUNT n] [COUNTH n] [DIAMETER d] | SPLIT nr | PROPOSE cel | OFF nr|ALL",
+"doc": "Własne pręty podłużne wymiarowanych belek (dół, góra; zakres w m od początku elementu – kolejne pręty się sumują) i słupów (na obwodzie: liczba prętów wzdłuż b i h z narożnymi, przekrój kołowy – liczba wszystkich). PICK – odcinek belki wskazany na widoku; EDIT – zmienia ułożone, SPLIT – rozdziela na osobne pręty. PROPOSE – przyjmuje propozycję programu. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSTIRRUPS",
+"usage": "cel średnica rozstaw [ramiona_h [ramiona_b]] [FROM a] [TO b] | PICK | EDIT nr [FROM a] [TO b|END] [DIAMETER d] [SPACING s] [LEGS n] [LEGSY n] | SPLIT nr | cel PROPOSE [średnica] | OFF nr|ALL",
+"doc": "Własne strzemiona wymiarowanych belek i słupów (mm; zakres w m od początku elementu); nowe zastępują ułożone wcześniej w tym samym miejscu. PICK – odcinek belki wskazany na widoku; EDIT – zmienia ułożone, SPLIT – rozdziela na osobne pręty. PROPOSE – strzemiona dobrane przez program. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSPAN",
+"usage": "p1 p2 | OFF nr",
+"doc": "Własne przęsło płyty do sprawdzenia ugięcia – odcinek między podporami (punkty x;y;z). Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSTUDS",
+"usage": "AT miejsce [STUDS|STIRRUPS] średnica sztuk obwodów pierwszy rozstaw | [STUDS|STIRRUPS] X|Y średnica rozstaw rzędy RECT p1 p2|AREA p1 p2 p3 … | EDIT nr [STUDS|STIRRUPS] [X|Y] [DIA średnica] [COUNT sztuk] [ROWS obwodów] [FIRST odległość] [SPACING rozstaw] [ACROSS rozstaw rzędów] [RECT p1 p2|AREA p1 p2 p3 …] | OFF nr|ALL | PROPOSE [nr|ALL|x;y;z]",
+"doc": "Zbrojenie wymiarowanych płyt na przebicie i ścinanie – trzpienie (STUDS) albo strzemiona (STIRRUPS), wymiary w mm. AT – wokół miejsca przebicia (numer z CALCPUNCH albo punkt x;y;z), z obszarem – na ścinanie: X, Y – kierunek rzędów, rozstaw w rzędzie i rozstaw rzędów. Program układa je sam przy obliczaniu zbrojenia; zmienione zostają, jakie są, usunięte nie wracają. PROPOSE – dobiera je od nowa. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCPUNCH",
+"usage": "miejsce SIZE b [h]|AUTO | miejsce BETA wartość|AUTO | miejsce ON|OFF",
+"doc": "Przebicie płyt przy słupach, podporach punktowych, końcach i narożach ścian i pod siłami skupionymi (PN-EN 1992-1-1, 6.4): miejsce – numer z listy albo punkt x;y;z; SIZE – pole nacisku [mm] (sam wymiar b – okrągłe), BETA – własny współczynnik β, OFF – bez sprawdzania. Bez argumentów – wyniki.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCFILTER",
+"usage": "ELEMENTS|EDGES|POINTS|FACES",
+"doc": "Co zaznacza kliknięcie na widoku obliczeń: elementy, krawędzie, punkty, ściany brył.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSELECT",
+"usage": "cel | ADD cel | REMOVE cel | ALL | NONE | UNSET | SIMILAR PROPS|KIND|SIZE|PARALLEL|LAYER",
+"doc": "Zaznaczenie w oknie obliczeń (cel: numery (1,2,5-8, krawędź 12/e3, punkt 12/v1, ściana 12/f2), grupa, warstwa rysunku, SEL, ALL); UNSET – geometria bez funkcji; SIMILAR – podobne do zaznaczonych: własności, rodzaj, wymiar, kierunek, warstwa rysunku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCTYPE",
+"usage": "cel BAR|PLATE|SOLID|CLADDING|OPENING|WATER|TIE|NONE",
+"doc": "Funkcja elementów w obliczeniach: pręt, płyta, bryła, okładzina, otwór w płycie, zwierciadło wody, zbrojenie gruntu (linia) albo sama geometria (cel: numery (1,2,5-8, krawędź 12/e3, punkt 12/v1, ściana 12/f2), grupa, warstwa rysunku, SEL, ALL).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCDELETE",
+"usage": "cel",
+"doc": "Usuwa elementy z modelu obliczeń razem z ich podporami i obciążeniami (cel: numery (1,2,5-8, krawędź 12/e3, punkt 12/v1, ściana 12/f2), grupa, warstwa rysunku, SEL, ALL).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCGROUP",
+"usage": "ADD nazwa cel | INCLUDE nazwa cel | EXCLUDE nazwa cel | RENAME stara nowa | DEL nazwa",
+"doc": "Grupy elementów obliczeń (bez argumentu – lista); cel: numery (1,2,5-8, krawędź 12/e3, punkt 12/v1, ściana 12/f2), grupa, warstwa rysunku, SEL, ALL.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSUPPORT",
+"usage": "cel PINNED|FIXED|ROLLER|111000 [kx ky kz] | cel OFF | PICK [OFF]",
+"doc": "Podpora w podanych miejscach: przegubowa, utwierdzenie, przesuwna albo blokady ux uy uz φx φy φz (0 / 1) i sprężystości [kN/m, kN/m², kN/m³]; całe elementy – pręty na długości, płyty na powierzchni; OFF – usuwa; PICK – wskazywanie miejsc na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCDISPLAY",
+"usage": "PROFILE|AXES|ELEMENTNUMBERS|NODENUMBERS|LOADS|CLADDINGLOADS [ON|OFF]",
+"doc": "Szybka widoczność (pasek narzędzi, Widok → Pokaż): przekroje prętów z mimośrodem i grubość płyt, lokalne układy współrzędnych elementów, numery elementów, numery węzłów siatki, obciążenia, obciążenia okładzin na prętach; bez ON / OFF – przełącza.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSUPTYPE",
+"usage": "[nazwa [NEW [blokady] | USE | RENAME nowa | DEL | blokady [kx ky kz]]]",
+"doc": "Rodzaje podpór modelu (panel Podpora): bez argumentów – lista; NEW – nowa podpora (blokady ux uy uz φx φy φz jako 0 / 1); USE – podpora narzędzia Podpora; blokady [kx ky kz] – zmienia jej parametry we wszystkich podpartych miejscach; RENAME – nowa nazwa; DEL – usuwa ją z listy razem z jej podporami.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCREFINE",
+"usage": "cel rozmiar|2X|4X|8X [promień] | cel OFF | PICK [OFF] | DEGREE 2X|4X|8X",
+"doc": "Zagęszczenie siatki przy podanych miejscach: rozmiar elementu [m] albo stopień siatki bazowej (2X, 4X, 8X – elementy tyle razy mniejsze) do odległości równej promieniowi [m]; OFF – usuwa; PICK – wskazywanie miejsc na widoku; DEGREE – stopień narzędzia Zagęszczenie.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCADDLOAD",
+"usage": "cel [przypadek] Fx Fy Fz [Mx My Mz] | cel [przypadek] NORMAL p | cel [przypadek] OFF",
+"doc": "Obciążenie podanych miejsc w przypadku (bez nazwy – wybranym): powierzchnia [kN/m²], krawędź i pręt [kN/m], punkt [kN, kNm]; w osiach układu, Fz < 0 – w dół; jedna liczba – Fz; NORMAL – prostopadle do powierzchni: p > 0 dociska, p < 0 odrywa; OFF – usuwa.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCHINGE",
+"usage": "cel FIXED|HINGE|HINGEY|HINGEZ|RESTING | cel TYPE nazwa | cel SPRING kφy [kφz] | cel OWN ux uy uz φx φy φz | PICK [OFF]",
+"doc": "Przeguby w węzłach prętów i na krawędziach płyt: pręt (np. 3 – oba końce, 3/v1 – jego punkt, 3/x5 – miejsce, w którym krzyżuje się z elementem 5) – sztywne, przegub (wokół obu osi albo jednej), RESTING – belka oparta na drugiej (bez momentów i skręcania), TYPE – rodzaj z listy modelu, podatne [kNm/rad], własne (6 wartości: −1 sztywne, 0 swobodne, liczba – sprężyna); krawędź płyty (np. 5/e2) – FIXED, HINGE albo SPRING k [kNm/rad na metr]; PICK – wskazywanie na widoku. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCHINGETYPE",
+"usage": "[nazwa [NEW [ux uy uz φx φy φz] | USE | RENAME nowa | DEL | ux uy uz φx φy φz [THROUGH|CUT]]]",
+"doc": "Rodzaje przegubów modelu (panel Przegub): bez argumentów – lista; NEW – nowy przegub; USE – przegub narzędzia Przegub; 6 wartości (−1 sztywne, 0 swobodne, liczba – sprężyna) – zmienia go we wszystkich miejscach; THROUGH – pręt przechodzi przez węzeł bez przerwania, CUT – przegub przerywa pręt; RENAME – nowa nazwa; DEL – usuwa go z listy razem z jego przegubami.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCCONTACT",
+"usage": "cel OFF | cel [μ] [luz mm]",
+"doc": "Styk części: bryła (np. 3) albo jej płaska ściana (3/f1) dociska się do sąsiednich części i trze o nie zamiast być sklejona; μ – współczynnik tarcia (domyślnie 0,3), luz – szczelina do zamknięcia; OFF – sklejone. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCLOADS",
+"usage": "[k… | k VALUE x | EDIT k | DEL k…]",
+"doc": "Zestawienie obciążeń wybranego przypadku (Obciążenia bez zaznaczenia): bez argumentów – lista z numerami; k… – zaznacza te obciążenia i pokazuje je na modelu; k VALUE x – zmienia jego wartość (składowa z listy); EDIT k – otwiera panel obciążenia; DEL k… – usuwa obciążenia.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCPARTLOAD",
+"usage": "element [przypadek] BAR od do|END VALUE Fx Fy Fz [TO Fx Fy Fz] | … FORCE miejsce VALUE Fx Fy Fz [Mx My Mz] | … AREA punkty…|ALL VALUE Fx Fy Fz [TO Fx Fy Fz ALONG X|Y|Z] [PLAN] | … LINE p1 p2 VALUE … | … POINT p VALUE … | #nr … | #nr OFF",
+"doc": "Obciążenie części elementu: odcinka pręta (odległości od początku [m]), siła na pręcie, obszar płyty (punkty x;y;z), linia i punkt na płycie; TO – wartość na drugim końcu (obciążenie zmienne liniowo), PLAN – na m² rzutu poziomego; VALUE NORMAL p [TO p] – prostopadle do powierzchni: p > 0 dociska, p < 0 odrywa; #nr – zmiana albo usunięcie. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCFIELD",
+"usage": "cel [przypadek] Fx|Fy|Fz[END]|Mx|My|Mz przypadek_projektu wartość [TIMES mnożnik] | cel [przypadek] Fz OFF | VALUES przypadek_projektu | REFRESH",
+"doc": "Wartość obciążenia pobrana z przypadku projektu (pole): zmienia się razem z nim. Cel – element, krawędź, punkt albo #nr obciążenia części; FzEND – wartość na końcu obciążenia zmiennego. VALUES wypisuje wartości przypadku. Mnożnik domyślnie −1 dla Fz (w dół), 1 dla pozostałych; momenty – w punktach. Bez argumentów – lista pól.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCPROJECTLOAD",
+"usage": "przypadek [ON cel] [SNOW układ] [CPI wartość] [AT x;y;z] [ROTATE 0|90|180|270] [TOLERANCE m] [MATCH p1 q1 p2 q2 p3 q3 [p4 q4]] [TO \"przypadek obliczeń\"] [REPLACE nr] | REFRESH [nr…] | OFF nr",
+"doc": "Śnieg albo wiatr z listy projektu (numer albo nazwa) na modelu obliczeń: strefy trafiają na płyty leżące w płaszczyznach dachu i ścian oraz na zaznaczone (ON) pręty. AT – środek rzutu i poziom terenu (bez AT – dopasowanie do modelu), MATCH – dopasowanie punktami: narożnik budynku i punkt modelu, co najmniej trzy pary, REFRESH – na nowo po zmianie w projekcie. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCWINDCFD",
+"usage": "OPEN | RUN [ON cel] [DIRS 0 45 90 …] [AXIS kąt] [ZONE strefa] [ALTITUDE A] [TERRAIN 0|I|II|III|IV] [OPENINGS CLOSED|OPEN] [GROUND z] [QUALITY FAST|NORMAL|FINE|ULTRA] [REPLACE nr] | REFRESH nr | OFF nr",
+"doc": "Wiatr z symulacji opływu modelu obliczeń: przypadki obciążenia dla kierunków DIRS (0 – w stronę +X, 90 – w stronę +Y, obrócone o AXIS; bez DIRS – osiem, co 45), dla zamkniętego budynku z cpi = +0,2 i −0,3. Wiatr działa na okładziny, płyty, bryły i na odsłonięte pręty według ich profili. Liczy w tle i dodaje przypadki. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSNOWCFD",
+"usage": "OPEN | RUN [ON cel] [DIRS 0 45 90 …] [AXIS kąt] [GUARDS ON|OFF] [ZONE strefa] [ALTITUDE A] [TERRAIN 0|I|II|III|IV] [OPENINGS CLOSED|OPEN] [GROUND z] [QUALITY FAST|NORMAL|FINE|ULTRA] [REPLACE nr] | REFRESH nr | OFF nr",
+"doc": "Śnieg z symulacji opadu i zawiewania na modelu obliczeń: układ równomierny oraz zaspy dla kierunków wiatru DIRS – z prędkością, przy której są największe. GUARDS – barierki, śnieg się nie zsuwa. Wymaga okładzin, płyt albo brył. Liczy w tle i dodaje przypadki. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCDRAW",
+"usage": "BAR|COLUMN|PLATE|RECT|WALL|CLADDING|OPENING|LINE|WATER|TIE|POINT [profil] | HEIGHT h | COPIES n | DISTANCE d | KEEP ON|OFF | FORCE|LOADLINE|LOADRECT|LOADAREA | VALUE Fx Fy Fz | OFF",
+"doc": "Rysowanie na widoku obliczeń: pręt, słup, płyta (kontur, prostokąt), ściana, okładzina, otwór, linia, zwierciadło wody, zbrojenie gruntu, punkt; profil – np. \"IPE 300\". Podczas rysowania w wierszu poleceń można wpisać długość (4,5), przesunięcie (3;4 albo 0;0;3), współrzędne (#1;2;3), długość i kąt (5<30); własności rysowanych elementów – cel DRAFT, np. CALCMAT DRAFT Stal S355. HEIGHT – wysokość słupów i ścian, COPIES, DISTANCE, KEEP – ustawienia Kopiuj, Odsuń, Lustro. FORCE, LOADLINE, LOADRECT, LOADAREA – obciążenia części elementów o wartości VALUE.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCADD",
+"usage": "BAR|COLUMN|LINE|WATER|TIE|PLATE|CLADDING|OPENING|POINT punkty… | WALL wysokość punkty…",
+"doc": "Dodaje elementy do modelu obliczeń; punkty x;y;z [m] oddzielone spacjami, np. CALCADD BAR 0;0;3 6;0;3. Pręty, zwierciadło wody, zbrojenie gruntu i ściany – między kolejnymi punktami, płyta, okładzina i otwór – narożniki konturu.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCMOVE",
+"usage": "[cel dx dy dz [ONLY]]",
+"doc": "Przesuwa elementy o wektor [m]; punkty i krawędzie (np. 3/v2) – razem ze wszystkim, co się w nich kończy (ONLY – tylko wskazany element). Bez argumentów – przesuwanie na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCCOPY",
+"usage": "[cel dx dy dz [liczba kopii]]",
+"doc": "Kopiuje elementy z własnościami, podporami i obciążeniami; kilka kopii – w równych odstępach, np. CALCCOPY SEL 0 0 3 4. Bez argumentów – kopiowanie na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCROTATE",
+"usage": "[cel kąt [x;y;z] [X|Y|Z|nx;ny;nz] [COPY n]]",
+"doc": "Obraca elementy o kąt [°] wokół osi przez punkt (domyślnie: początek układu, oś Z); COPY n – zostawia oryginał i dodaje n kopii, każdą obróconą o kolejny kąt. Bez argumentów – obracanie na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCMIRROR",
+"usage": "[cel X|Y|Z położenie [COPY] | cel x;y;z nx;ny;nz [COPY]]",
+"doc": "Odbicie lustrzane względem płaszczyzny prostopadłej do osi w podanym położeniu [m] albo przez punkt z podaną normalną; COPY – oryginał zostaje. Bez argumentów – na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCOFFSET",
+"usage": "[cel odległość [x;y;z]]",
+"doc": "Pręty i linie równoległe w podanej odległości [m] na płaszczyźnie roboczej, po stronie podanego punktu (bez niego – na lewo od kierunku elementu). Bez argumentów – na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCEXTRUDE",
+"usage": "[cel wysokość | cel dx dy dz]",
+"doc": "Wyciąga punkty w słupy, a krawędzie i linie w ściany – pionowo na podaną wysokość [m] albo wzdłuż wektora, np. CALCEXTRUDE 5 -3 (ściany pod całym obrysem płyty 5). Bez argumentów – na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCTRIM",
+"usage": "[element x;y;z]",
+"doc": "Obcina część pręta albo linii wskazaną punktem – do najbliższych elementów, które ją przecinają, albo część okładziny wydzieloną liniami leżącymi na niej. Bez argumentów – klikanie na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCCLADDING",
+"usage": "cel TWOWAY | cel ONEWAY [kąt] | cel BARS pręty | cel AUTOBARS | cel CUT kontury | AUTO [ROOF] [ON pręty]",
+"doc": "Okładziny – powierzchnie, które tylko przekazują obciążenia na pręty: dwukierunkowe (na najbliższe pręty) albo jednokierunkowe (kąt [°] w płaszczyźnie okładziny od poziomu; bez niego – w poprzek prętów); BARS – tylko te pręty przejmują obciążenie, AUTOBARS – wybiera je program; CUT – wycina zamknięte kontury; AUTO – okładziny na dachu i ścianach (ROOF – tylko na dachu) szkieletu. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCEXTEND",
+"usage": "[element x;y;z]",
+"doc": "Wydłuża pręt albo linię – koniec bliższy podanemu punktowi – do najbliższego elementu na przedłużeniu. Bez argumentów – klikanie na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSPLIT",
+"usage": "[element x;y;z… | cel n | cel CROSS]",
+"doc": "Dzieli pręty i linie: w podanych punktach, na n równych części albo (CROSS) wszędzie, gdzie stykają się z innymi elementami. Bez argumentów – klikanie na widoku.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCPLANE",
+"usage": "XY|XZ|YZ [położenie] | ELEMENT n",
+"doc": "Płaszczyzna robocza rysowania: pozioma XY na poziomie Z, pionowe XZ, YZ w podanym położeniu [m] albo płaszczyzna płyty n.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCAXES",
+"usage": "X|Y|Z odstępy | X|Y|Z OFF",
+"doc": "Osie budynku (X – 1, 2, 3, Y – A, B, C) i kondygnacje (Z): odstępy [m], np. CALCAXES X 3x6 5,4; @1,5 na początku – położenie pierwszej osi.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSNAP",
+"usage": "POINTS ON|OFF | ALIGN ON|OFF | GRID ON|OFF | STEP m|AUTO",
+"doc": "Przyciąganie podczas rysowania: do punktów, linii i osi, w linii z punktami (ALIGN – także w przedłużeniu linii), do siatki; krok siatki [m].",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSET",
+"usage": "cel własność wartość",
+"doc": "Własność elementów (JSON): mat, t [m], sec.typ, sec.b, sec.h …, angle [°], ey, ez [m], zebro true|false (żebro pod płytą – mimośród ez ustawia program), praca, nosnosc.Nt …, pekanie.on, plast.on, plast.fy, plast.H [MPa], stan, mesh [m], pręt w bryle: bond.on, bond.tau [kPa], bond.mu, bond.s [mm], bond.k, bond.warunki dobre|inne, bond.base [kPa], ciepło: heat.lam [W/(mK)], heat.c [J/(kgK)], heat.alpha [1/K], filtracja: filt.k, filt.kv [m/s], zbrojenie gruntu: tie.kind geo|nail|anchor, tie.R, tie.k, tie.q, tie.a, tie.free, tie.head; cel: numery (1,2,5-8, krawędź 12/e3, punkt 12/v1, ściana 12/f2), grupa, warstwa rysunku, SEL, ALL.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCBOND",
+"usage": "cel MATERIALS|OWN",
+"doc": "Wytrzymałość na styku prętów z bryłami (pręty z poślizgiem): MATERIALS – z pary stykających się materiałów, OWN – własna, na początek z wartościami z materiałów (zmiana: CALCSET cel bond.tau kPa, CALCSET cel bond.mu wartość); cel: numery (1,2,5-8, krawędź 12/e3, punkt 12/v1, ściana 12/f2), grupa, warstwa rysunku, SEL, ALL.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCMAT",
+"usage": "cel rodzina [materiał]",
+"doc": "Materiał elementów z bazy materiałów (rodzina: Beton, Stal, Drewno, Mur, Grunty … albo Własny; bez nazwy materiału – lista). Parametry: CALCSET cel mat_custom {E, nu, gamma, ft} [kPa, kN/m³, MPa], grunt: CALCSET cel grunt.ID 0.4 (met, ID, IL, kons, M0, M, E, wilg, woda, gamma, v).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCMATTODB",
+"usage": "cel rodzina [nazwa]",
+"doc": "Zapisuje materiał własny elementu (albo grunt z własnymi parametrami) w bazie materiałów, w podanej rodzinie – także nowej.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCPROFILE",
+"usage": "cel profil [rodzina profili]",
+"doc": "Profil stalowy z bazy materiałów jako przekrój prętów, np. CALCPROFILE 1-4 \"IPE 200\"; cel: numery (1,2,5-8, krawędź 12/e3, punkt 12/v1, ściana 12/f2), grupa, warstwa rysunku, SEL, ALL.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCCASE",
+"usage": "ADD nazwa | DEL nazwa | RENAME stara nowa | GRAVITY nazwa ON|OFF | KIND nazwa rodzaj [ψ0 ψ1 ψ2] | GROUP nazwa grupa|OFF | OPEN|CLOSE nazwa | MOVE nazwa BEFORE|AFTER inny | MOVE nazwa START|END",
+"doc": "Przypadki obciążeń obliczeń; KIND – rodzaj oddziaływania do kombinacji: PERMANENT, A…H (użytkowe), SNOW, SNOWHIGH, WIND, TEMPERATURE, OTHER (z własnymi ψ), ACCIDENTAL, SNOWACC, NONE; GROUP – przypadki działające razem; OPEN – obciążenia przypadku w tabeli; MOVE – kolejność na liście; GRAVITY – ciężar własny konstrukcji (100 %, w dół) w tym przypadku; jest zawsze tylko w jednym, z poprzedniego znika.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCCOMBO",
+"usage": "GENERATE | RULE 6.10AB|6.10 | SETS STR|EQU|GEO|ACC|CHAR|FREQ|QUASI ON|OFF | CLEAR [część|OWN] | ADD nazwa | DEL nazwa | RENAME stara nowa | SET kombinacja przypadek współczynnik",
+"doc": "Kombinacje przypadków obciążeń. GENERATE – lista według PN-EN 1990 z rodzajów i grup przypadków (CALCCASE KIND, GROUP), potem sama zmienia się razem z nimi; RULE, SETS – jej ustawienia; CLEAR – usuwa listę automatyczną albo jej część; ADD, SET – własna kombinacja. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCPATTERN",
+"usage": "[ON|OFF | CASE przypadek ON|OFF | JOIN strefa strefa… | CUT x;y;z x;y;z | AUTO | SHOW ON|OFF | PICK]",
+"doc": "Obciążenia użytkowe strefami (PN-EN 1991-1-1, 6.2.1): program dzieli stropy i belki na przęsła i dodaje do kombinacji układy, które się wykluczają. CASE – czy dzielić przypadek; JOIN – łączy strefy; CUT – własna granica stref; AUTO – podział programu; SHOW – strefy na modelu; PICK – zaznaczanie stref na modelu. Bez argumentów – strefy i układy.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCMESH",
+"usage": "[GENERATE | size m | quads true|false | tol m | auto_soil true|false | crack_refine 0…3]",
+"doc": "Siatka elementów skończonych: generowanie i ustawienia (crack_refine – przebiegi zagęszczania siatki przy rysach).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCRUN",
+"usage": "[YES]",
+"doc": "Oblicza model (siatka, rozwiązanie wszystkich przypadków). Bez ciężaru własnego w żadnym przypadku pyta, czy kontynuować; YES – odpowiedź od razu.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSTOP",
+"usage": "",
+"doc": "Przerywa obliczenia (siatkowanie – od razu, rozwiązanie – w następnym kroku).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSHOW",
+"usage": "wynik wielkość",
+"doc": "Pokazuje wyniki: przypadek albo kombinacja oraz wielkość (model, uz, ux, uy, u, R, Rx, Ry, Rz, RMx, RMy, RMz, mx, my, mxy, nx, ny, nxy, qx, qy, svs, ps, psu, N, Vz, Vy, My, Mz, T, sb, pb, pbu, tb, bslip, bstate, cracks, crackw, sz, sx, sy, txz, tyz, txy, svm, pe, pu, mech, tp, tt, tgap, tslip, slip, temp, tempt, tempb, hq, pw, head, vw, grad).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCDEFORM",
+"usage": "ON|OFF [AUTO|skala]",
+"doc": "Deformacja na widoku wyników: AUTO – skala dobrana automatycznie, liczba – mnożnik przemieszczeń na rysunku (1 – skala rzeczywista).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCDIAGRAMS",
+"usage": "AUTO|wysokość",
+"doc": "Wysokość wykresów na widoku – sił w prętach, reakcji i obciążeń liniowych, wymiarowania prętów – względem automatycznej (od 0,1 do 10; AUTO – 1). Bez argumentu – obecna wartość.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCRELIEF",
+"usage": "[ON|OFF] [AUTO|wysokość]",
+"doc": "Wielkości płyt na widoku wyników jako powierzchnia, jak wykres w pręcie: płyta jest poziomem zero, momenty podporowe nad nią, przęsłowe pod nią, inne wielkości – dodatnie nad nią (bez argumentu – przełącza). Liczba – wysokość względem automatycznej, także wykresów w przekroju.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCREACTIONS",
+"usage": "[SUPPORTS|NODES]",
+"doc": "Reakcje podpór na widoku wyników: SUPPORTS – wykresy na liniach, mapy na powierzchniach, wypadkowe; NODES – strzałka z wartością w każdym podpartym węźle (bez argumentu – przełącza).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCANIMATE",
+"usage": "[ON|OFF]",
+"doc": "Animacja na widoku wyników: deformacja, przebieg temperatury w czasie, ruch wody w gruncie (bez argumentu – przełącza).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCPANEL",
+"usage": "[ON|OFF|AUTO|szerokość]",
+"doc": "Paleta własności okna obliczeń (bez argumentu – przełącza); ukryta – widok modelu na całe okno. Liczba – szerokość karty w pikselach, AUTO – domyślna.",
+"keys": [
+"Ctrl+B"
+],
+"group": "Obliczenia"
+},
+{
+"name": "CALCMESHVIEW",
+"usage": "[ON|OFF]",
+"doc": "Krawędzie elementów siatki na widoku obliczeń.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCLARGE",
+"usage": "[ON|OFF]",
+"doc": "Duże przemieszczenia: równowaga na odkształconym kształcie prętów, płyt i brył (efekty II rzędu, wyboczenie, przeskok, cięgna); OFF – małe przemieszczenia, cięgna z ugięciem tylko wtedy, gdy bez niego są mechanizmem; bez argumentu – przełącza.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCLIMIT",
+"usage": "[OFF|LOAD|STRENGTH]",
+"doc": "Nośność graniczna modelu z uplastycznieniem brył, płyt i prętów (CALCSET cel plast.on true) albo z dużymi przemieszczeniami: OFF – tylko pełne obciążenie, LOAD – obciążenie rośnie dalej aż do zniszczenia, STRENGTH – wytrzymałość maleje aż do zniszczenia (współczynnik stateczności FS). Bez argumentu – stan.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCADDON",
+"usage": "[REINFORCEMENT|STEEL|TIMBER|SLOPE [ON|OFF]]",
+"doc": "Dodatki okna obliczeń: REINFORCEMENT – Zbrojenie elementów żelbetowych, STEEL – Wymiarowanie prętów stalowych, TIMBER – Wymiarowanie prętów drewnianych, SLOPE – Stateczność zboczy. OFF – ukrywa tryb, menu, narzędzia i rodzaj analizy dodatku (dane zostają w obliczeniach); stan jest pamiętany dla kolejnych obliczeń. Bez ON|OFF – przełącza, bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCMASS",
+"usage": "[przypadek współczynnik]",
+"doc": "Masa do drgań własnych z pionowych obciążeń przypadku: współczynnik od zera w górę (0 – bez masy). Ciężar własny elementów jest zawsze masą. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSLOPE",
+"usage": "[ALL | przypadek | kombinacja | EC7 ON|OFF]",
+"doc": "Obciążenie, dla którego liczona jest stateczność zbocza (CALCANALYSIS SLOPE): ALL – wszystkie przypadki razem z wartościami charakterystycznymi, przypadek z ciężarem własnym albo kombinacja. EC7 – sprawdzenie warunku PN-EN 1997-1 z wartościami obliczeniowymi (podejście 3). Bez argumentów – stan, ostatni współczynnik FS i sprawdzenie metodą Bishopa.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCANALYSIS",
+"usage": "[STATIC|BUCKLING|MODAL|STAGES|HEAT|SEEP|SLOPE [liczba postaci]]",
+"doc": "Rodzaj analizy – co oblicza CALCRUN i pokazują wyniki: STATIC – statyka, BUCKLING – wyboczenie (mnożniki αcr każdego przypadku i kombinacji), MODAL – częstotliwości drgań własnych, STAGES – etapy budowy (CALCSTAGE), HEAT – przepływ ciepła (CALCHEAT), SEEP – filtracja wody w gruncie (CALCSEEP), SLOPE – stateczność zbocza (współczynnik FS przekroju gruntu); liczba postaci od 1 do 50 (na początku 3). Wyniki pozostałych analiz zostają. Bez argumentów – stan.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCHEAT",
+"usage": "[STEADY | TIME godziny | STEPS n | START °C | cel TEMP °C | cel EXCHANGE h °C [emisyjność] | cel FLUX W/m² | cel SOURCE W/m³ | cel OFF … [TOP|BOTTOM] | CASE przypadek [ON|godzina] | CASE OFF]",
+"doc": "Przepływ ciepła (CALCANALYSIS HEAT): ustalony albo w czasie, temperatura początkowa, warunki na ścianach, krawędziach, punktach i elementach. Wartość zmienna w czasie: godzina:wartość po przecinku, np. 0:20,0.5:800. TOP, BOTTOM – jedna strona płyty (od osi z, przeciwna). CASE – temperatury działają na konstrukcję w tym przypadku obciążeń. Bez argumentów – lista warunków.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSEEP",
+"usage": "[FREE ON|OFF | cel HEAD z | cel DRAIN | cel FLUX m/s | cel OFF | CASE przypadek | CASE OFF]",
+"doc": "Filtracja wody w gruncie (CALCANALYSIS SEEP): HEAD – stoi tu woda o zwierciadle na rzędnej z [m], DRAIN – woda może tędy wypływać, FLUX – dopływ do gruntu; FREE – program szuka swobodnego zwierciadła. CASE – ciśnienie wody działa na bryły gruntu w tym przypadku obciążeń. Bez argumentów – lista warunków.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCTEMP",
+"usage": "cel przypadek ΔT [różnica] | cel przypadek OFF",
+"doc": "Zmiana temperatury prętów, płyt i brył w przypadku obciążeń [°C] oraz różnica między stroną od osi lokalnej z a przeciwną (pręty, płyty).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSTAGE",
+"usage": "[ADD [nazwa] | DEL etap | RENAME etap nazwa | MOVE etap BEFORE etap|END | SHOW etap|ALL | etap ON|OFF|KEEP cel | etap LOAD przypadek mnożnik|OFF | etap PULL cel kN|OFF | etap ZERO ON|OFF]",
+"doc": "Etapy budowy (CALCANALYSIS STAGES); etap – numer albo nazwa. ON – elementy albo podpory pojawiają się w tym etapie, OFF – znikają, KEEP – bez zmiany; LOAD – mnożnik obciążenia działającego od tego etapu; PULL – naciąg prętów i cięgien; ZERO – przemieszczenia liczone od początku etapu; SHOW – etap pokazany na widoku, ALL – cały model. Bez argumentów – lista.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCVISIBLE",
+"usage": "BARS|PLATES|SOLIDS|CLADDINGS|SUPPORTS|LOADS|TRANSPARENT|ALL ON|OFF | ELEMENTS cel|ALL ON|OFF | ONLY cel | DIALOG",
+"doc": "Widoczność na widoku obliczeń: rodzaje (pręty, płyty, bryły, okładziny, podpory, obciążenia), przezroczyste bryły, elementy (cel: numery (1,2,5-8, krawędź 12/e3, punkt 12/v1, ściana 12/f2), grupa, warstwa rysunku, SEL, ALL), ONLY – tylko podane elementy; ALL ON – cały model (także bez przekroju); DIALOG – okno Widoczność.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCCLIP",
+"usage": "X|Y|Z [położenie] [FLIP] | PLANE px py pz nx ny nz | BOX x0 y0 z0 x1 y1 z1 | OFF | DIALOG [ON|OFF] | RESULTS ON|OFF | HIDE ON|OFF | HEIGHT k | VIEW | PICK [ON|OFF] | AT x;y;z",
+"doc": "Zakres widoku obliczeń (przekrój jak w Autodesk Viewer): płaszczyzna prostopadła do osi X, Y lub Z przez punkt o danej współrzędnej [m] (bez niej – środek modelu; FLIP – ukryta druga strona), dowolna płaszczyzna (punkt i normalna – ukryta strona normalnej), Box – część modelu wewnątrz prostopadłościanu; OFF – cały model; DIALOG – panel Zakres widoku (OFF – zamyka go). RESULTS – wyniki w płaszczyźnie przekroju: wykresy na płytach, mapa na bryłach; HIDE – ukrywanie odciętej części; HEIGHT – wysokość wykresów, wspólna z Widokiem powierzchni (1 – automatyczna); VIEW – widok prostopadły do płaszczyzny; PICK – płaszczyzna przez punkt kliknięty na modelu, AT – przez podany punkt.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCVIEW",
+"usage": "[NEW] | CLOSE [ALL] | TILE | LINK ON|OFF | TURN ON|OFF",
+"doc": "Okna widoku tych samych obliczeń (menu Widok): NEW – otwiera kolejne okno, mniejsze, nad oknem głównym. Model, wyniki, zbrojenie i cofanie są wspólne; tryb, wielkość, kombinacja i widoczność – osobne w każdym oknie, np. momenty obok potrzebnego zbrojenia. CLOSE – zamyka bieżące okno widoku, CLOSE ALL – wszystkie; TILE – układa okna obok siebie; LINK – wspólny przekrój, TURN – wspólny obrót i zbliżenie.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCPROBE",
+"usage": "ON|OFF | AT x;y;z [element] | NODE n | VALUES wielkość…|NONE | SHOW co ON|OFF | CLEAR | REMOVE n|x;y;z…",
+"doc": "Odczyt wartości (menu Narzędzia): ON – plakietka z wartościami pod kursorem, w dowolnym punkcie elementu i wykresu; kliknięcie zostawia ją na widoku. AT – plakietka w punkcie modelu [m] (element – jego numer, gdy w punkcie schodzi się kilka), NODE – w węźle siatki n. VALUES – dodatkowe wielkości na plakietkach (nazwy jak w CALCSHOW). SHOW – treść plakietek: ELEMENT, POSITION, RESULT, COMBO, NODES (tylko węzły siatki), w trybach wymiarowania: BARS, SHEAR, SLENDERNESS, FIRE, CRACKS, DEFLECTION, FORCES, USE, STIRRUPS, COMBO. REMOVE – usuwa plakietki tych węzłów i punktów; CLEAR – wszystkie odczyty i pomiary.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCMEASURE",
+"usage": "ON|OFF | n1 n2 | x1,y1,z1 x2,y2,z2 | REMOVE k…",
+"doc": "Pomiar odległości (menu Narzędzia): ON / OFF – dwa kliknięcia na widoku (w wynikach – węzły siatki, w zakładkach Model i Obciążenia – punkty modelu); n1 n2 – między węzłami siatki; x1,y1,z1 x2,y2,z2 – między punktami [m] (odległość, przy pomiarze skośnym także ΔX, ΔY, ΔZ); REMOVE k… – usuwa k-ty pomiar (plakietkę).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCSCALE",
+"usage": "FULL | od do",
+"doc": "Zakres skali kolorów mapy wyników (suwaki przy legendzie): FULL – pełny zakres (min … max), od do – wybrany zakres (- – min / max); wartości poza skalą są szare.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCCOLOURS",
+"usage": "SHADES|RAINBOW | ANIMATE ON|OFF",
+"doc": "Kolory map wyników we wszystkich oknach obliczeń: SHADES – od bieli (zero) do pełnego koloru, czerwony dla wartości dodatnich, niebieski dla ujemnych; RAINBOW – tęcza od niebieskiego (min) do czerwonego (max); ANIMATE – czy kolory i wartości zmieniają się razem z animacją.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCRELOAD",
+"usage": "",
+"doc": "Wczytuje ponownie rysunek obliczeń (ten sam plik po zmianach w AutoCADzie – elementy bez zmian zachowują własności).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCTOPROJECT",
+"usage": "",
+"doc": "Dodaje obliczenia do projektu (wpis „Obliczenia n”) albo zapisuje w nim zmiany.",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "CALCREPORT",
+"usage": "[nazwa]",
+"doc": "Dodaje bieżący widok wyników do raportu (pozycja we wpisie obliczeń).",
+"keys": [],
+"group": "Obliczenia"
+},
+{
+"name": "ABOUT",
+"usage": "",
+"doc": "Okno „O programie”.",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "UPDATES",
+"usage": "[AUTO ON|OFF | INSTALL]",
+"doc": "Sprawdza, czy jest nowa wersja; INSTALL – pobiera ją, zamyka program, instaluje i uruchamia ponownie; AUTO – sprawdzanie przy starcie.",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "LANGUAGE",
+"usage": "[EN|PL]",
+"doc": "Język interfejsu (menu Język); bez argumentu – bieżący język. Zmiana działa od razu we wszystkich oknach.",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "RENDERER",
+"usage": "[VTK|BASIC]",
+"doc": "Silnik rysowania modeli 3D: VTK (karta graficzna) albo prosty (bez karty graficznej); bez argumentu – bieżący.",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "ASSUMPTIONS",
+"usage": "",
+"doc": "Okno „Założenia do obliczeń”.",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "EXIT",
+"usage": "",
+"doc": "Kończy program (pyta o zapis zmian).",
+"keys": [],
+"group": "Konsola i opcje"
+},
+{
+"name": "NEW",
+"usage": "",
+"doc": "Nowy projekt.",
+"keys": [
+"Ctrl+N"
+],
+"group": "Plik i projekt"
+},
+{
+"name": "OPEN",
+"usage": "[plik.kayenn]",
+"doc": "Otwiera projekt (bez nazwy pliku – okno wyboru pliku).",
+"keys": [
+"Ctrl+O"
+],
+"group": "Plik i projekt"
+},
+{
+"name": "EXAMPLES",
+"usage": "[nr]",
+"doc": "Otwiera projekt przykładowy (Plik → Przykłady); bez argumentu – lista przykładów.",
+"keys": [],
+"group": "Plik i projekt"
+},
+{
+"name": "SAVE",
+"usage": "",
+"doc": "Zapisuje projekt (bez nazwy pliku – okno „Zapisz jako”).",
+"keys": [
+"Ctrl+S"
+],
+"group": "Plik i projekt"
+},
+{
+"name": "SAVEAS",
+"usage": "[plik.kayenn]",
+"doc": "Zapisuje projekt pod nową nazwą.",
+"keys": [
+"Ctrl+Shift+S"
+],
+"group": "Plik i projekt"
+},
+{
+"name": "PROJECTINFO",
+"usage": "",
+"doc": "Okno „Informacje o projekcie”.",
+"keys": [],
+"group": "Plik i projekt"
+},
+{
+"name": "PROJECTNAME",
+"usage": "[nazwa projektu]",
+"doc": "Wyświetla / ustawia nazwę projektu.",
+"keys": [],
+"group": "Plik i projekt"
+},
+{
+"name": "LOCATION",
+"usage": "[szerokość długość [wysokość_npm]] | MAP",
+"doc": "Wyświetla / ustawia lokalizację projektu (strefy i A z mapy); MAP – okno mapy (ponowne wywołanie je zamyka).",
+"keys": [],
+"group": "Plik i projekt"
+},
+{
+"name": "EDITOR",
+"usage": "",
+"doc": "Raport w domyślnym edytorze tekstu (.odt).",
+"keys": [
+"Ctrl+E"
+],
+"group": "Plik i projekt"
+},
+{
+"name": "PRINT",
+"usage": "[plik.pdf]",
+"doc": "Podgląd wydruku; z nazwą pliku – od razu do PDF.",
+"keys": [
+"Ctrl+P"
+],
+"group": "Plik i projekt"
+},
+{
+"name": "UNDO",
+"usage": "[PROJECT|FORM|LAB|CALC]",
+"doc": "Cofa ostatnią zmianę w projekcie (lub w formularzu / obciążeniach własnych / oknie obliczeń).",
+"keys": [
+"Ctrl+Z"
+],
+"group": "Plik i projekt"
+},
+{
+"name": "REDO",
+"usage": "[PROJECT|FORM|LAB|CALC]",
+"doc": "Ponawia cofniętą zmianę.",
+"keys": [
+"Ctrl+Y",
+"Ctrl+Shift+Z"
+],
+"group": "Plik i projekt"
+},
+{
+"name": "CASES",
+"usage": "",
+"doc": "Lista przypadków projektu z numerami (te numery przyjmują pozostałe polecenia).",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "SELECT",
+"usage": "[numer… | ALL | NONE]",
+"doc": "Zaznacza przypadki (jak kliknięcie z Ctrl); DELETE i GROUP bez argumentów działają na zaznaczonych.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "DELETE",
+"usage": "[numer…]",
+"doc": "Usuwa przypadki (bez argumentów – zaznaczone). UNDO przywraca.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "PRINTCASE",
+"usage": "numer… ON|OFF",
+"doc": "Przypadki lub grupy na wydruku (ON) albo robocze – bez wydruku i poza numeracją (OFF; numer z literą: 2.1A, grupa 2A i jej przypadki 2.1A). Jak pole „drukowany”.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "DUPLICATE",
+"usage": "numer",
+"doc": "Kopia przypadku tuż pod nim (nazwa „… - kopia”).",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "RENAME",
+"usage": "numer nazwa…",
+"doc": "Zmienia nazwę przypadku lub grupy.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "EDIT",
+"usage": "numer",
+"doc": "Otwiera przypadek do edycji (jak przycisk Edytuj); koniec – ENDEDIT.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "ENDEDIT",
+"usage": "",
+"doc": "Kończy edycję przypadku (zmiany trafiają do przypadku).",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "EXPAND",
+"usage": "[numer… | ALL]",
+"doc": "Rozwija przypadki / grupy (Rozwiń wszystko).",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "COLLAPSE",
+"usage": "[numer… | ALL]",
+"doc": "Zwija przypadki / grupy (Zwiń wszystko).",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "GROUP",
+"usage": "[numer…]",
+"doc": "Tworzy grupę z przypadków (bez argumentów – z zaznaczonych).",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "SUBGROUP",
+"usage": "numer_grupy",
+"doc": "Nowa podgrupa w grupie.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "UNGROUP",
+"usage": "numer_grupy",
+"doc": "Rozwiązuje grupę (przypadki zostają).",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "DELETEGROUP",
+"usage": "numer_grupy",
+"doc": "Usuwa grupę razem z przypadkami. UNDO przywraca.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "MOVE",
+"usage": "numer BEFORE|AFTER|INTO numer  |  numer START|END",
+"doc": "Przenosi przypadek lub grupę (zamiast przeciągania uchwytem ⠿): BEFORE / AFTER – obok pozycji, INTO – na koniec grupy.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "RECENT",
+"usage": "",
+"doc": "Lista ostatnio dodanych przypadków (wszystkie projekty i rodzaje obciążeń); RECENTADD dodaje wybrany do projektu.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "RECENTWINDOW",
+"usage": "",
+"doc": "Okno Ostatnio dodane: karty ostatnio dodanych przypadków (podgląd 3D, raport) z przyciskiem Dodaj; ponownie – zamyka okno.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "RECENTADD",
+"usage": "numer…",
+"doc": "Dodaje do projektu przypadki z listy ostatnio dodanych (numery jak w RECENT); lokalizacja i strefy – projektu.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "RESULTS",
+"usage": "[numer]",
+"doc": "Raport tekstowy: przypadku z projektu albo (bez numeru) bieżącego formularza.",
+"keys": [],
+"group": "Lista przypadków"
+},
+{
+"name": "CODES",
+"usage": "[OPEN|CLOSE]",
+"doc": "Okno Obciążenia normowe (menu Obciążenia).",
+"keys": [],
+"group": "Obciążenia normowe"
+},
+{
+"name": "TAB",
+"usage": "USE|SNOW|WIND",
+"doc": "Wybiera zakładkę formularza obciążeń normowych.",
+"keys": [],
+"group": "Obciążenia normowe"
+},
+{
+"name": "FIELD",
+"usage": "[pole [wartość…]]",
+"doc": "Bez argumentów wypisuje pola bieżącej zakładki; z nazwą pokazuje pole; z wartością ustawia je (np. FIELD snow_type Dwupołaciowy, FIELD s_L 12).",
+"keys": [],
+"group": "Obciążenia normowe"
+},
+{
+"name": "RESTORELOC",
+"usage": "",
+"doc": "Strefy i wysokość n.p.m. z lokalizacji wybranej na mapie (przycisk Przywróć).",
+"keys": [],
+"group": "Obciążenia normowe"
+},
+{
+"name": "ADD",
+"usage": "",
+"doc": "Dodaje bieżący formularz obciążeń normowych do projektu (przycisk Dodaj do projektu).",
+"keys": [],
+"group": "Obciążenia normowe"
+},
+{
+"name": "LAB",
+"usage": "[OPEN|CLOSE]",
+"doc": "Okno Obciążenia własne (menu Obciążenia).",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "LABLIST",
+"usage": "",
+"doc": "Pozycje obciążeń własnych z wynikami i sumą.",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "LABADD",
+"usage": "nazwa [wartość [jednostka [mnożnik]]]",
+"doc": "Dodaje obciążenie wpisane ręcznie; jednostka: kN, kN/m, kN/m², kN/m³, kNm, kNm/m (domyślnie kN/m²). Wartość – liczba (formuła – LABFORMULA). Nazwę ze spacjami weź w cudzysłów.",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "DBSEARCH",
+"usage": "fraza…",
+"doc": "Szuka w bazie materiałów (wszystkie słowa, bez polskich znaków); wyniki dodaje LABDB.",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "LABDB",
+"usage": "numer… | nazwa",
+"doc": "Dodaje do obciążeń własnych pozycje z ostatniego wyniku DBSEARCH albo pozycję o podanej nazwie.",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "LABFIELD",
+"usage": "numer NAME|VALUE|UNIT|MULTIPLIER|THICKNESS|WIDTH|LENGTH wartość",
+"doc": "Zmienia pole pozycji obciążeń własnych; VALUE – liczba (pozycja z formułą traci ją; formuła – LABFORMULA); wymiar (grubość, szerokość, długość) ustawia wartość i włącza go, wartość „-” wyłącza.",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "FORMULA",
+"usage": "[numer]",
+"doc": "Otwiera okno formuły pozycji obciążeń własnych (przycisk fx w polu Wartość); bez numeru – pozycja, w której polu jest kursor.",
+"keys": [
+"Ctrl+G"
+],
+"group": "Obciążenia własne"
+},
+{
+"name": "FORMULAHELP",
+"usage": "ON|OFF",
+"doc": "Pomoc – klawisze na arkuszu okna formuły (znak wodny) – pole Pomoc.",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "LABFORMULA",
+"usage": "numer obszar… | numer -",
+"doc": "Ustawia formułę pozycji obciążeń własnych – arkusz jak w oknie formuły; każdy argument to jeden obszar, np. \"a:=0,12'm\" \"a*25'kN/'m^3=\": ułamek a/b, potęga x^2, sqrt(x), root(x;n), abs(x), jednostka po ', przypisanie :=, wynik =, wynik w wybranej jednostce =[cm]; kąt bez jednostki lub 'rad – w radianach, 30'deg – w stopniach, 30'grad – w gradach; \"#tekst\" – komentarz; „@x:y ” na początku – położenie obszaru (bez niego – jeden pod drugim). Wartość pozycji – ostatnie „=”. „-” usuwa formułę (zostaje ostatnia wartość).",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "LABDUP",
+"usage": "numer",
+"doc": "Kopia pozycji obciążeń własnych tuż pod nią.",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "LABDEL",
+"usage": "numer…",
+"doc": "Usuwa pozycje obciążeń własnych.",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "LABTODB",
+"usage": "numer [kategoria] [źródło]",
+"doc": "Zapisuje pozycję wpisaną ręcznie w bazie materiałów (przycisk Dodaj do bazy; kategoria domyślnie dobrana z nazwy).",
+"keys": [],
+"group": "Obciążenia własne"
+},
+{
+"name": "ADDLAB",
+"usage": "",
+"doc": "Dodaje obciążenia własne do projektu (przycisk Dodaj do projektu).",
+"keys": [],
+"group": "Obciążenia własne"
+}
+],
+"quants": {
+"none": [
+[
+"Model (bez wyników)",
+"",
+"model"
+]
+],
+"disp": [
+[
+"Przemieszczenie uz",
+"mm",
+"uz"
+],
+[
+"Przemieszczenie ux",
+"mm",
+"ux"
+],
+[
+"Przemieszczenie uy",
+"mm",
+"uy"
+],
+[
+"Przemieszczenie wypadkowe |u|",
+"mm",
+"u"
+],
+[
+"Szerokość rys",
+"mm",
+"crackw"
+],
+[
+"Mechanizm zniszczenia",
+"%",
+"mech"
+]
+],
+"react": [
+[
+"Reakcje podpór – wszystkie składowe",
+"",
+"R"
+],
+[
+"Reakcje podpór – siła Rx",
+"kN",
+"Rx"
+],
+[
+"Reakcje podpór – siła Ry",
+"kN",
+"Ry"
+],
+[
+"Reakcje podpór – siła Rz",
+"kN",
+"Rz"
+],
+[
+"Reakcje podpór – moment MRx",
+"kNm",
+"RMx"
+],
+[
+"Reakcje podpór – moment MRy",
+"kNm",
+"RMy"
+],
+[
+"Reakcje podpór – moment MRz",
+"kNm",
+"RMz"
+]
+],
+"shell": [
+[
+"Płyty – moment mx",
+"kNm/m",
+"mx"
+],
+[
+"Płyty – moment my",
+"kNm/m",
+"my"
+],
+[
+"Płyty – moment mxy",
+"kNm/m",
+"mxy"
+],
+[
+"Płyty – siła nx",
+"kN/m",
+"nx"
+],
+[
+"Płyty – siła ny",
+"kN/m",
+"ny"
+],
+[
+"Płyty – siła nxy",
+"kN/m",
+"nxy"
+],
+[
+"Płyty – siła poprzeczna qx",
+"kN/m",
+"qx"
+],
+[
+"Płyty – siła poprzeczna qy",
+"kN/m",
+"qy"
+],
+[
+"Płyty – naprężenie zredukowane (Huber–Mises)",
+"kPa",
+"svs"
+],
+[
+"Płyty – odkształcenie plastyczne",
+"%",
+"ps"
+],
+[
+"Płyty – odkształcenie plastyczne przy zniszczeniu",
+"%",
+"psu"
+]
+],
+"beam": [
+[
+"Pręty – siła osiowa N",
+"kN",
+"N"
+],
+[
+"Pręty – siła poprzeczna Vz",
+"kN",
+"Vz"
+],
+[
+"Pręty – siła poprzeczna Vy",
+"kN",
+"Vy"
+],
+[
+"Pręty – moment zginający My",
+"kNm",
+"My"
+],
+[
+"Pręty – moment zginający Mz",
+"kNm",
+"Mz"
+],
+[
+"Pręty – moment skręcający T",
+"kNm",
+"T"
+],
+[
+"Pręty – naprężenie normalne σ",
+"MPa",
+"sb"
+],
+[
+"Pręty – odkształcenie plastyczne",
+"%",
+"pb"
+],
+[
+"Pręty – odkształcenie plastyczne przy zniszczeniu",
+"%",
+"pbu"
+],
+[
+"Pręty – naprężenie przyczepności",
+"kPa",
+"tb"
+],
+[
+"Pręty – poślizg względem bryły",
+"mm",
+"bslip"
+]
+],
+"bstate": [
+[
+"Pręty – stan (cięgna, nośność)",
+"",
+"bstate"
+]
+],
+"crack": [
+[
+"Rysy – przebieg i szerokość",
+"mm",
+"cracks"
+]
+],
+"solid": [
+[
+"Bryły – naprężenie σz",
+"kPa",
+"sz"
+],
+[
+"Bryły – naprężenie σx",
+"kPa",
+"sx"
+],
+[
+"Bryły – naprężenie σy",
+"kPa",
+"sy"
+],
+[
+"Bryły – naprężenie τxz",
+"kPa",
+"txz"
+],
+[
+"Bryły – naprężenie τyz",
+"kPa",
+"tyz"
+],
+[
+"Bryły – naprężenie τxy",
+"kPa",
+"txy"
+],
+[
+"Bryły – naprężenie zredukowane (Huber–Mises)",
+"kPa",
+"svm"
+],
+[
+"Bryły – odkształcenie plastyczne",
+"%",
+"pe"
+],
+[
+"Bryły – odkształcenie plastyczne przy zniszczeniu",
+"%",
+"pu"
+]
+],
+"touch": [
+[
+"Styk – nacisk",
+"kPa",
+"tp"
+],
+[
+"Styk – naprężenie tarcia",
+"kPa",
+"tt"
+],
+[
+"Styk – rozwarcie",
+"mm",
+"tgap"
+],
+[
+"Styk – przesunięcie",
+"mm",
+"tslip"
+]
+],
+"slip": [
+[
+"Strefa poślizgu",
+"%",
+"slip"
+]
+],
+"field": [
+[
+"Temperatura",
+"°C",
+"temp"
+],
+[
+"Temperatura powierzchni płyt od strony osi z",
+"°C",
+"tempt"
+],
+[
+"Temperatura powierzchni płyt od strony przeciwnej",
+"°C",
+"tempb"
+],
+[
+"Strumień ciepła",
+"W/m²",
+"hq"
+],
+[
+"Ciśnienie wody w porach",
+"kPa",
+"pw"
+],
+[
+"Wysokość hydrauliczna (poziom wody)",
+"m",
+"head"
+],
+[
+"Prędkość filtracji",
+"m/d",
+"vw"
+],
+[
+"Spadek hydrauliczny",
+"",
+"grad"
+]
+]
+},
+"basis": {
+"rc": [
+[
+"Wydanie normy",
+"PN-EN 1992-1-1:2008 z załącznikiem krajowym",
+"II generacja (PN-EN 1992-1-1:2024-05) nie ma jeszcze polskiego załącznika krajowego"
+],
+[
+"Współczynniki materiałowe",
+"γC = 1,4; γS = 1,15; wyjątkowe 1,2 i 1,0; αcc = 1,0",
+"PN-EN 1992-1-1, 2.4.2.4, 3.1.6, załącznik krajowy"
+],
+[
+"Zginanie z siłą podłużną",
+"prostokątny wykres naprężeń, mimośród nie mniejszy niż h/30 i 20 mm",
+"PN-EN 1992-1-1, 3.1.7(3), 6.1(4)"
+],
+[
+"Moment skręcający i siły tarczowe",
+"warstwy zewnętrzne przekroju, kierunek ściskania betonu 45°",
+"PN-EN 1992-1-1, Załącznik F; warstwy – Załącznik LL PN-EN 1992-2"
+],
+[
+"Ściskanie ukośne betonu",
+"nie więcej niż ν·fcd",
+"PN-EN 1992-1-1, Załącznik F, (6.6N)"
+],
+[
+"Zbrojenie minimalne i maksymalne",
+"0,26·fctm/fyk·d, nie mniej niż 0,0013·d; najwyżej 0,04·Ac; poprzeczne co najmniej 20 % głównego",
+"PN-EN 1992-1-1, 9.3.1.1, 9.2.1.1"
+],
+[
+"Największy rozstaw prętów",
+"główne 3h ≤ 400 mm, poprzeczne 3,5h ≤ 450 mm",
+"PN-EN 1992-1-1, 9.3.1.1(3)"
+],
+[
+"Ściany",
+"pionowe 0,002·Ac, poziome 25 % pionowych i 0,001·Ac – po połowie na stronę",
+"PN-EN 1992-1-1, 9.6"
+],
+[
+"Minimum ze względu na rysy",
+"As,min·σs = kc·k·fct,eff·Act",
+"PN-EN 1992-1-1, 7.3.2"
+],
+[
+"Znikome rozciąganie podłużne",
+"naprężenie od siły podłużnej do 0,05·fctm: kc jak przy zginaniu (7.2), nie jak przy czystym rozciąganiu",
+"założenie twórcy programu"
+],
+[
+"Szerokość rys",
+"wk = sr,max·(εsm − εcm), kombinacja quasi-stała",
+"PN-EN 1992-1-1, 7.3.4, Tabl. 7.1N z załącznikiem krajowym"
+],
+[
+"Rysy ukośne do prętów",
+"rozstaw rys (7.15), stopień zbrojenia z obu kierunków",
+"PN-EN 1992-1-1, 7.3.4(4); stopień zbrojenia – założenie twórcy programu"
+],
+[
+"Naprężenia",
+"stal ≤ 0,8·fyk, beton ≤ fck (charakterystyczna), 0,45·fck (quasi-stała)",
+"PN-EN 1992-1-1, 7.2, załącznik krajowy"
+],
+[
+"Miejsce rys",
+"powierzchnia pęka, gdy jej własne naprężenie rozciągające przekracza fctm; druga powierzchnia – tylko przy rysie na wskroś",
+"założenie twórcy programu"
+],
+[
+"Przekrój zarysowany",
+"beton nie przenosi rozciągania, rysy prostopadłe do największego odkształcenia, 40 warstw",
+"założenie twórcy programu"
+],
+[
+"Uśrednianie momentów nad podporami",
+"średnia na paśmie szerokości 0,75 m w poprzek prętów; samoczynnie: najmniejsza z 3h i L/10, co najmniej 2h",
+"Pacoste, Plos, Johansson, KTH 2012, (4.11), (4.23)"
+],
+[
+"Moment w obrysie słupa",
+"wartość z lica słupa",
+"PN-EN 1992-1-1, 5.3.2.2(3)"
+],
+[
+"Uśrednianie przy końcach i narożach ścian",
+"jak nad słupem o boku równym grubości ściany",
+"założenie twórcy programu"
+],
+[
+"Redystrybucja momentów",
+"tylko SGN, δ ≥ 0,7 dla stali klasy B i C, δ ≥ k₁ + k₂·xu/d",
+"PN-EN 1992-1-1, 5.5(4)"
+],
+[
+"Redystrybucja – rozkład sił",
+"ponowne rozwiązanie modelu z mniejszą sztywnością stref nad podporami – siły są w równowadze z obciążeniem",
+"założenie twórcy programu"
+],
+[
+"Redystrybucja – słupy, ściany, ścinanie i przebicie",
+"z sił sprężystych, bez redystrybucji",
+"PN-EN 1992-1-1, 5.5(6)"
+],
+[
+"Redystrybucja – rozpiętości",
+"nie sprawdzono, czy stosunek sąsiednich przęseł mieści się w 0,5 – 2",
+"PN-EN 1992-1-1, 5.5(4)"
+],
+[
+"Ściany – długość efektywna",
+"l₀ = β·l; podparcie górą i dołem β = 1, trzy i cztery krawędzie – z długości ściany, wspornik β = 2",
+"PN-EN 1992-1-1, 12.6.5.1, Tabl. 12.1"
+],
+[
+"Ściany – imperfekcja",
+"mimośród l₀/400",
+"PN-EN 1992-1-1, 5.2(9)"
+],
+[
+"Ściany – II rząd",
+"gdy λ > λlim = 20·A·B·C/√n (B = 1,1, C = 0,7): nominalna krzywizna, Kr = 1",
+"PN-EN 1992-1-1, 5.8.3.1, 5.8.8; Kr = 1 – założenie twórcy programu, po bezpiecznej stronie"
+],
+[
+"Ściany – rozkład mimośrodu",
+"sinusoida między stropami, w obie strony; we wsporniku i przy β > 1 stały na wysokości",
+"założenie twórcy programu"
+],
+[
+"Ściany – ściana poprzeczna",
+"podpiera, gdy ma co najmniej połowę grubości i przecina ścianę na całej wysokości bez otworów",
+"PN-EN 1992-1-1, 12.6.5.1; dokładność siatki – założenie twórcy programu"
+],
+[
+"Przebicie – końce i naroża ścian",
+"obwód 2d wokół końca ściany, wzdłuż ściany do 1,5d od końca",
+"założenie twórcy programu; wzorowane na 6.4.2 i DIN EN 1992-1-1/NA"
+],
+[
+"Przebicie – β ścian",
+"z najbardziej obciążonego wycinka obwodu albo stałe 1,35 (koniec) i 1,20 (naroże)",
+"DIN EN 1992-1-1/NA, 6.4.3; DAfStb Heft 600 – brak ustaleń w PN-EN"
+],
+[
+"Przebicie – siła przy ścianach i belkach",
+"ze ścinania samej płyty wzdłuż obwodu kontrolnego; resztę niosą ściana i belki",
+"założenie twórcy programu"
+],
+[
+"Przebicie – słup z belkami",
+"belka wyższa od płyty odcina z obwodu swoją szerokość",
+"założenie twórcy programu"
+],
+[
+"Przebicie – obciążenia skupione",
+"siły punktowe i obciążenia pól o obwodzie do 12d; siła bez odejmowania odporu wewnątrz obwodu",
+"założenie twórcy programu"
+],
+[
+"Przebicie – wspólny obwód",
+"obrys obejmujący słupy, których obwody się stykają: suma sił i mimośród ich wypadkowej; pary i grupy do 4 słupów",
+"założenie twórcy programu"
+],
+[
+"Przebicie – obwody",
+"lico słupa i 2d od niego, wzdłuż swobodnych krawędzi najkrótszy obwód; bez części za otworami bliższymi niż 6d",
+"PN-EN 1992-1-1, 6.4.2, 6.4.5(3)"
+],
+[
+"Przebicie – nośność",
+"vRd,c (6.47) z CRd,c = 0,18/γC i k₁ = 0,1; vRd,max = 0,4·ν·fcd; ze strzemionami do 1,5·vRd,c",
+"PN-EN 1992-1-1, 6.4.4, 6.4.5 ze zmianami AC:2010 i A1:2014"
+],
+[
+"Przebicie – mimośród",
+"β z momentów słupa (6.39)–(6.46) albo stałe 1,15 / 1,4 / 1,5",
+"PN-EN 1992-1-1, 6.4.3"
+],
+[
+"Przebicie – mimośród w dwóch kierunkach",
+"pierwiastek z sumy kwadratów udziałów obu kierunków",
+"założenie twórcy programu; wzorowane na (6.43)"
+],
+[
+"Przebicie – słup cofnięty od krawędzi",
+"gdy (6.44) i (6.46) dają więcej – wzór ogólny (6.39) względem środka obwodu, β nie mniejsze niż 1,4 / 1,5",
+"założenie twórcy programu"
+],
+[
+"Przebicie – siła",
+"różnica sił w słupach nad i pod płytą, bez odejmowania obciążenia i odporu gruntu wewnątrz obwodu",
+"założenie twórcy programu – po bezpiecznej stronie"
+],
+[
+"Przebicie – naprężenie σcp",
+"średnie na szerokości pola nacisku powiększonej o 3d z każdej strony, najwyżej 0,2·fcd",
+"założenie twórcy programu"
+],
+[
+"Przebicie – strzemiona",
+"(6.52), pierwszy obwód do 0,5d od słupa, rozstaw do 0,75d, ramiona co 1,5d, dalej co 2d, co najmniej dwa obwody",
+"PN-EN 1992-1-1, 6.4.5, 9.4.3"
+],
+[
+"Trzpienie",
+"liczone jak pionowe strzemiona, do 1,5·vRd,c; większej nośności z aprobaty technicznej wyrobu nie wykorzystano",
+"założenie twórcy programu – po bezpiecznej stronie; norma nie ma osobnych zasad dla trzpieni"
+],
+[
+"Trzpienie – układ",
+"odległości jak dla strzemion, pierwszy obwód od 0,3d do 0,5d; osie co najmniej co 3φ, bo główki nie mogą się stykać",
+"PN-EN 1992-1-1, 9.3.2, 9.4.3; 3φ – założenie twórcy programu"
+],
+[
+"Trzpienie – ścinanie dwukierunkowe",
+"gdzie kierunek siły się zmienia – siatka kwadratowa co najwyżej 0,75d",
+"założenie twórcy programu"
+],
+[
+"Ścinanie – nośność bez strzemion",
+"vRd,c (6.2) z CRd,c = 0,18/γC, k₁ = 0,15, vmin (6.3N)",
+"PN-EN 1992-1-1, 6.2.2"
+],
+[
+"Ścinanie – strzemiona",
+"z = 0,9d, cot θ od 1 do 2, co najmniej 0,08·√fck/fyk; rozstaw do 0,75d wzdłuż i 1,5d w poprzek siły; płyta od 200 mm",
+"PN-EN 1992-1-1, 6.2.3, 9.2.2, 9.3.2, załącznik krajowy"
+],
+[
+"Ścinanie – przy podporze",
+"od d od lica podpory; bliżej tylko krzyżulce betonowe, a strzemiona jak w odległości d",
+"PN-EN 1992-1-1, 6.2.1(8)"
+],
+[
+"Ścinanie – kierunek",
+"siła główna √(vx² + vy²), pręty rozciągane w tym kierunku: As·cos²",
+"założenie twórcy programu; norma nie rozstrzyga płyt dwukierunkowych"
+],
+[
+"Ścinanie – szczyty z siatki",
+"średnia na odcinku 4d w poprzek siły",
+"założenie twórcy programu"
+],
+[
+"Ścinanie – zakotwienie",
+"pręty własne liczone, gdy sięgają lbd + d poza przekrój; zbrojenie policzone i pręty przy krawędziach uznano za tak zakotwione",
+"PN-EN 1992-1-1, 6.2.2(1)"
+],
+[
+"Siła podłużna od ścinania",
+"zbrojenie potrzebne w SGN przesunięte o al = d wzdłuż prętów w obie strony; ze strzemionami al = 0,5·z·cot θ jest mniejsze",
+"PN-EN 1992-1-1, 6.2.2(5), 9.2.1.3(2)"
+],
+[
+"Siła podłużna od ścinania",
+"wyłączona w parametrach – linię momentów przesuwa projektant",
+"PN-EN 1992-1-1, 6.2.2(5), 9.2.1.3(2)"
+],
+[
+"Zakotwienie",
+"lbd = α₁·α₂·lb,rqd przy naprężeniu fyd, α₃ = α₄ = α₅ = 1; fctd = fctk,0,05/γC",
+"PN-EN 1992-1-1, 8.4.2–8.4.4"
+],
+[
+"Warunki przyczepności",
+"słabe – pręty ponad 250 mm od spodu betonu: górne płyt, poziome ścian",
+"PN-EN 1992-1-1, 8.4.2, Rys. 8.2"
+],
+[
+"Zakłady",
+"α₆ z udziału prętów łączonych w jednym przekroju; przy φ ≥ 20 mm potrzebne zbrojenie poprzeczne zakładu – nie dobrano go",
+"PN-EN 1992-1-1, 8.7.3, 8.7.4.1"
+],
+[
+"Końce prętów własnych",
+"siła narasta liniowo na długości lbd",
+"PN-EN 1992-1-1, 9.2.1.3(3)"
+],
+[
+"Końce prętów własnych – wyjątki",
+"na granicy z innymi prętami albo ze zbrojeniem policzonym – zakład",
+"założenie twórcy programu"
+],
+[
+"Krawędzie płyt i otworów",
+"haki 90°; haki 180° – siła narasta liniowo od krawędzi na długości lbd; pręty własne sprawdzone na siłę w SGN, zbrojenie policzone uznano za zakotwione",
+"PN-EN 1992-1-1, 8.4.4, 9.2.1.3(3)"
+],
+[
+"Krawędzie połączone",
+"pręty ścian przechodzą dalej (pręty startowe); górne pręty płyt z hakami 90° wchodzą w ścianę albo belkę",
+"założenie twórcy programu"
+],
+[
+"Pożar",
+"dane tabelaryczne: grubość i odległość osi prętów od ogrzewanej powierzchni; dolna warstwa płyt, pionowe pręty ścian",
+"PN-EN 1992-1-2, 5.4.2, 5.7.2–5.7.4"
+],
+[
+"Pożar – ogrzewanie",
+"płyty od spodu; przy redystrybucji większej niż 15 % jak płyty jednokierunkowe",
+"PN-EN 1992-1-2, 5.7.3(2), 5.7.4(1)"
+],
+[
+"Pożar – beton powyżej C50/60",
+"wymagania powiększone współczynnikiem k = 1,1 albo 1,3",
+"PN-EN 1992-1-2, 6.4.3"
+],
+[
+"Pożar – pręty górne",
+"od REI 90 zasięgu prętów górnych płyt ciągłych (5.11) i 20 % ciągłych prętów górnych płyt płaskich nie sprawdzono",
+"PN-EN 1992-1-2, 5.6.3(3), 5.7.4(2)"
+],
+[
+"Ugięcie",
+"krzywizna między stanem niezarysowanym i zarysowanym, β = 0,5; raz zarysowane miejsce pozostaje zarysowane",
+"PN-EN 1992-1-1, 7.4.3 (7.18), (7.19)"
+],
+[
+"Pełzanie i skurcz",
+"Ec,eff = Ecm/(1 + φ); krzywizna od skurczu",
+"PN-EN 1992-1-1, 7.4.3(5), (6), Załącznik B, 3.1.4"
+],
+[
+"Zarysowanie",
+"rozstrzyga kombinacja charakterystyczna, największe naprężenie główne większe od fctm",
+"założenie twórcy programu"
+],
+[
+"Rozpiętość",
+"najkrótszy odcinek między podporami przez dany punkt (podpory po obu stronach, kąt co najmniej 130°), inaczej wysięg wspornika",
+"założenie twórcy programu"
+],
+[
+"Żebra i słupy",
+"niezarysowane, z modułem Ec,eff",
+"założenie twórcy programu"
+],
+[
+"Rozpory w płaszczyźnie płyty",
+"bez korzystnego wpływu ściskania powstałego przy zarysowaniu",
+"założenie twórcy programu"
+],
+[
+"Nie sprawdzono",
+"doprowadzenia połowy prętów przęsłowych do podpór skrajnych i ich zakotwienia za licem podpory",
+"PN-EN 1992-1-1, 9.3.1.2"
+]
+],
+"rcb": [
+[
+"Wydanie normy",
+"PN-EN 1992-1-1:2008 z załącznikiem krajowym",
+"II generacja (PN-EN 1992-1-1:2024-05) nie ma jeszcze polskiego załącznika krajowego"
+],
+[
+"Współczynniki materiałowe",
+"γC = 1,4; γS = 1,15; wyjątkowe 1,2 i 1,0; αcc = 1,0",
+"PN-EN 1992-1-1, 2.4.2.4, 3.1.6, załącznik krajowy"
+],
+[
+"Nośność przekroju",
+"zginanie ukośne z siłą podłużną, paraboliczno-prostokątny wykres naprężeń betonu, stal bez wzmocnienia; mimośród nie mniejszy niż h/30 i 20 mm",
+"PN-EN 1992-1-1, 3.1.7(1), 3.2.7(2)b, 6.1"
+],
+[
+"Ścinanie",
+"VRd,c, a gdy nie wystarcza – kratownica o zmiennym kącie krzyżulców, cot θ od 1 do 2, z = 0,9·d",
+"PN-EN 1992-1-1, 6.2.2, 6.2.3, załącznik krajowy"
+],
+[
+"Siły przy podporze",
+"w osi podpory, bez redukcji w licu i w odległości d",
+"założenie twórcy programu – po stronie bezpiecznej"
+],
+[
+"Ścinanie w dwóch kierunkach i skręcanie",
+"wykorzystania krzyżulców sumują się; przekrój cienkościenny zastępczy",
+"PN-EN 1992-1-1, 6.3.2; suma obu kierunków ścinania – założenie twórcy programu"
+],
+[
+"Przekrój kołowy przy ścinaniu",
+"beton jak kwadrat o tym samym polu, strzemiona kołowe z mnożnikiem π/4",
+"założenie twórcy programu"
+],
+[
+"Strzemiona",
+"ρw ≥ 0,08·√fck/fyk, rozstaw najwyżej 0,75·d; w słupach 20φ, mniejszy bok, 400 mm, przy końcach 0,6 tego",
+"PN-EN 1992-1-1, 9.2.2, 9.2.3, 9.5.3"
+],
+[
+"Szerokość rys",
+"wk = sr,max·(εsm − εcm), kombinacja quasi-stała; minimum na zarysowanie",
+"PN-EN 1992-1-1, 7.3.4, 7.3.2, Tabl. 7.1N z załącznikiem krajowym"
+],
+[
+"Naprężenia",
+"stal ≤ 0,8·fyk, beton ≤ fck (charakterystyczna), 0,45·fck (quasi-stała)",
+"PN-EN 1992-1-1, 7.2, załącznik krajowy"
+],
+[
+"Belki – zbrojenie podłużne",
+"minimum 0,26·fctm/fyk·b·d i 0,0013·b·d, najwyżej 0,04·Ac; siła rozciągająca od ścinania 0,5·V·cot θ",
+"PN-EN 1992-1-1, 9.2.1.1, 6.2.3(7)"
+],
+[
+"Belki – pręty od skręcania",
+"po połowie na dół i górę",
+"założenie twórcy programu"
+],
+[
+"Pręty własne kończące się w przęśle",
+"siła rośnie liniowo na długości zakotwienia lbd",
+"PN-EN 1992-1-1, 8.4, 9.2.1.3(3)"
+],
+[
+"Propozycja programu",
+"co najmniej 2 pręty i ¼ największego zbrojenia przez całą długość",
+"PN-EN 1992-1-1, 9.2.1.4(1); podział na strefy – założenie twórcy programu"
+],
+[
+"Żebro pod płytą",
+"wymiarowane jako prostokąt na własne siły N i M z modelu; płyta współpracuje przez model, nie przez szerokość efektywną",
+"założenie twórcy programu"
+],
+[
+"Słupy – zbrojenie podłużne",
+"As ≥ 0,10·NEd/fyd i 0,002·Ac, najwyżej 0,04·Ac; jeden układ prętów na piętro",
+"PN-EN 1992-1-1, 9.5.2"
+],
+[
+"Efekty drugiego rzędu",
+"metoda nominalnej krzywizny, gdy λ > λlim (B = 1,1); układ przechyłowy (zaznaczony albo l₀ > l) – moment dodatkowy także na końcach",
+"PN-EN 1992-1-1, 5.8.3.1, 5.8.8, 5.8.9"
+],
+[
+"Imperfekcja",
+"e = l₀/400, w jednym kierunku naraz – bardziej niekorzystnym",
+"PN-EN 1992-1-1, 5.2(9), 5.8.9(2)"
+],
+[
+"Długość wyboczeniowa",
+"podana przez użytkownika jako część długości między stropami",
+"PN-EN 1992-1-1, 5.8.3.2"
+],
+[
+"Ugięcie",
+"krzywizna średnia (β = 0,5) całkowana między podporami; pełzanie i skurcz; raz zarysowane miejsce pozostaje zarysowane",
+"PN-EN 1992-1-1, 7.4.3 (7.18), (7.19), (7.20)"
+],
+[
+"Podpory belki",
+"słupy, ściany, podpory i belki poprzeczne znalezione przez program; ugięcie od cięciwy między nimi, na wsporniku – od przedłużenia sąsiedniego przęsła",
+"założenie twórcy programu"
+],
+[
+"Przerozdzielenie sił po zarysowaniu",
+"pominięte – siły z modelu sprężystego",
+"założenie twórcy programu"
+],
+[
+"Nie sprawdzono",
+"węzłów i docisku, zakładów prętów, ścinania w styku żebra z płytą, pożaru; kąta zagięcia prętów",
+"PN-EN 1992-1-1, 5.6.4, 6.2.4, 6.5, 8.3, 8.7"
+]
+],
+"steel": [
+[
+"Kombinacje – nośność",
+"wszystkie trwałe, przejściowe i wyjątkowe z listy kombinacji",
+"PN-EN 1990, 6.4.3"
+],
+[
+"Współczynniki częściowe",
+"γM0 = 1,000, γM1 = 1,000",
+"PN-EN 1993-1-1, 6.1, załącznik krajowy"
+],
+[
+"Granica plastyczności",
+"ścianki grubsze niż 40 mm – zmniejszona",
+"PN-EN 1993-1-1, Tablica 3.1"
+],
+[
+"Klasa przekroju",
+"z sił każdej kombinacji; środnik – przy siłach powiększonych proporcjonalnie do nośności",
+"PN-EN 1993-1-1, 5.5, Tablica 5.2"
+],
+[
+"Klasa 4",
+"szerokości współpracujące, osobno dla ściskania i dla zginania; przesunięcie środka ciężkości",
+"PN-EN 1993-1-1, 6.2.2.5, 6.2.9.3; PN-EN 1993-1-5, 4.4"
+],
+[
+"Nośność przekroju",
+"klasy 1 i 2 – plastyczna, klasa 3 – sprężysta; teowniki, kątowniki, zetowniki – zawsze sprężysta",
+"PN-EN 1993-1-1, 6.2.3–6.2.5, 6.2.9"
+],
+[
+"Ścinanie ze zginaniem",
+"powyżej połowy nośności na ścinanie nośność na zginanie zmniejszona",
+"PN-EN 1993-1-1, 6.2.8, 6.2.10"
+],
+[
+"Skręcanie",
+"tylko swobodne; bimomentu i normalnych naprężeń od skręcania nie liczono",
+"PN-EN 1993-1-1, 6.2.7(7), wzory (6.26)–(6.28)"
+],
+[
+"Smukły środnik",
+"bez żeber pośrednich, η = 1, bez udziału pasów",
+"PN-EN 1993-1-5, 5.2, 5.3"
+],
+[
+"Wyboczenie",
+"krzywe według Tablicy 6.2; Ncr z długości wyboczeniowych, także postać skrętna i giętno-skrętna",
+"PN-EN 1993-1-1, 6.3.1"
+],
+[
+"Długości wyboczeniowe",
+"z postaci wyboczenia całej konstrukcji, osobno dla każdej kombinacji: Ncr = αcr·N, Lcr = π·√(EI/Ncr); pręt należy do pierwszej postaci, w której jego siła wykonuje co najmniej 10 % pracy zginania; bez przesuwu końców – nie więcej niż odległość podparć",
+"PN-EN 1993-1-1, 5.2.2(8); granica 10 % – założenie twórcy programu"
+],
+[
+"Sztywność przy wyboczeniu",
+"sprężysta, z węzłami i podporami modelu; cięgna i pręty wyłączone w kombinacji – bez sztywności; siły pierwszego rzędu",
+"PN-EN 1993-1-1, 5.2.2(8)"
+],
+[
+"Zwichrzenie",
+"dwuteowniki – metoda dla kształtowników walcowanych i spawanych, λ̄LT,0 = 0,4, β = 0,75, ze współczynnikiem f; pozostałe – metoda ogólna, krzywa d",
+"PN-EN 1993-1-1, 6.3.2.2, 6.3.2.3, załącznik krajowy"
+],
+[
+"Moment krytyczny Mcr",
+"metodą energetyczną z rzeczywistego wykresu momentów, końce odcinka trzymane widełkowo, spaczenie swobodne; norma nie podaje wzoru",
+"założenie twórcy programu"
+],
+[
+"Zginanie ze ściskaniem",
+"metoda 2, Cm dla obciążenia równomiernego albo skupionego – niekorzystniejsze",
+"PN-EN 1993-1-1, 6.3.3, Załącznik B, załącznik krajowy"
+],
+[
+"Profile cienkościenne – zakres",
+"ceowniki, kątowniki i zetowniki gięte na zimno, także z odgięciami; granica plastyczności materiału wyjściowego, bez umocnienia od gięcia; stal S…, N, M grubości poniżej 3 mm – 0,9·fy; grubość t z profilu – bez powłoki cynkowej",
+"PN-EN 1993-1-3, 3.2, Tablice 3.1a, 5.1, (5.2a)"
+],
+[
+"Profile cienkościenne – wyboczenie lokalne",
+"szerokości współpracujące ścianek, umowne szerokości między środkami naroży",
+"PN-EN 1993-1-3, 5.1, 5.5.2; PN-EN 1993-1-5, 4.4"
+],
+[
+"Profile cienkościenne – wyboczenie dystorsyjne",
+"pas z odgięciem na sprężystym podłożu, zmniejszona grubość odgięcia, z iteracją; odgięcie krótsze niż 0,2·b – pominięte",
+"PN-EN 1993-1-3, 5.5.3.2, (5.10)–(5.17)"
+],
+[
+"Profile cienkościenne – nośność przekroju",
+"sprężysta z przekroju efektywnego; ściskanie z przesunięciem środka ciężkości; ścinanie bez żeber na podporach",
+"PN-EN 1993-1-3, 6.1.2–6.1.10"
+],
+[
+"Profile cienkościenne – stateczność",
+"krzywa b z odgięciami, c bez; wyboczenie skrętne i giętno-skrętne; zwichrzenie – krzywa b; (N/Nb,Rd)^0,8 + (M/Mb,Rd)^0,8 ≤ 1",
+"PN-EN 1993-1-3, 6.2, Tablica 6.3, (6.36)"
+],
+[
+"Profile cienkościenne – ugięcie",
+"zastępczy moment bezwładności zależny od naprężeń",
+"PN-EN 1993-1-3, 7.1(3)"
+],
+[
+"Profile cienkościenne – poszycie",
+"współpracy płatwi z poszyciem nie uwzględniono (rozdział 10) – po stronie bezpiecznej",
+"założenie twórcy programu"
+],
+[
+"Profile cienkościenne – siły skupione",
+"jeden środnik nieusztywniony, nieutrzymany przed obrotem; siła – skok siły poprzecznej; sił przeciwległych bliżej niż 1,5·hw nie uwzględniono",
+"PN-EN 1993-1-3, 6.1.7.2, 6.1.11"
+],
+[
+"Zginanie ze ściskaniem – przekroje niedwuteowe",
+"współczynniki kij jak dla klasy 3; Załącznik B dotyczy przekrojów bisymetrycznych",
+"założenie twórcy programu"
+],
+[
+"Ugięcie",
+"kombinacje charakterystyczne, z odkształceniem od ścinania; dopuszczalne – wartość projektanta",
+"PN-EN 1993-1-1, 7.2.1, załącznik krajowy"
+],
+[
+"Nie sprawdzono",
+"połączeń, otworów i przekroju netto (6.2.3(2)b), sił skupionych na środniku przekrojów walcowanych i spawanych (PN-EN 1993-1-5, 6), zmęczenia, drgań, pożaru (PN-EN 1993-1-2)",
+"PN-EN 1993-1-1"
+]
+],
+"timber": [
+[
+"Kombinacje – nośność",
+"wszystkie trwałe, przejściowe i wyjątkowe z listy kombinacji; każda także bez obciążeń krótkotrwałych, z mniejszym kmod",
+"PN-EN 1990, 6.4.3; PN-EN 1995-1-1, 3.1.3(2)"
+],
+[
+"Wytrzymałości",
+"drewno lite – klasy C i D; klejone warstwowo – klasy GL",
+"PN-EN 338:2016; PN-EN 14080:2013"
+],
+[
+"Czas trwania obciążeń",
+"stałe – stałe; magazyny (kategoria E) – długotrwałe; użytkowe – średniotrwałe; śnieg i wiatr – według parametrów; wyjątkowe – chwilowe",
+"PN-EN 1995-1-1, Tablica 2.2"
+],
+[
+"kmod, kdef",
+"według klasy użytkowania i najkrótszego obciążenia kombinacji",
+"PN-EN 1995-1-1, Tablice 3.1, 3.2"
+],
+[
+"Zginanie z siłą podłużną",
+"km = 0,7 przekrój prostokątny, 1 – kołowy (z wypadkowym momentem)",
+"PN-EN 1995-1-1, 6.1.6, 6.2.3, 6.2.4"
+],
+[
+"Ścinanie",
+"τ = 1,5·V/(kcr·A), przekrój kołowy 4/3; oba kierunki – suma geometryczna",
+"PN-EN 1995-1-1, 6.1.7; założenie twórcy programu"
+],
+[
+"Ścinanie ze skręcaniem",
+"τtor/(kshape·fv,d) + (τd/fv,d)² ≤ 1; norma nie podaje warunku łącznego",
+"PN-EN 1995-1-1, 6.1.8; założenie twórcy programu"
+],
+[
+"Wyboczenie",
+"kc,y, kc,z z E0,05",
+"PN-EN 1995-1-1, 6.3.2"
+],
+[
+"Długości wyboczeniowe",
+"z postaci wyboczenia całej konstrukcji, osobno dla każdej kombinacji: Ncr = αcr·N, Lcr = π·√(EI/Ncr); pręt należy do pierwszej postaci, w której jego siła wykonuje co najmniej 10 % pracy zginania; bez przesuwu końców – nie więcej niż odległość podparć",
+"PN-EN 1993-1-1, 5.2.2(8), jak dla stali; założenie twórcy programu"
+],
+[
+"Sztywność przy wyboczeniu",
+"sprężysta, z węzłami i podporami modelu; cięgna i pręty wyłączone w kombinacji – bez sztywności; siły pierwszego rzędu",
+"założenie twórcy programu"
+],
+[
+"Zwichrzenie",
+"kcrit z naprężenia krytycznego",
+"PN-EN 1995-1-1, 6.3.3 (6.30), (6.33)–(6.35)"
+],
+[
+"Naprężenie krytyczne",
+"metodą energetyczną z rzeczywistego wykresu momentów, z E0,05 i G0,05 – zamiast długości efektywnych z Tablicy 6.1",
+"PN-EN 1995-1-1, 6.3.3 (6.31); założenie twórcy programu"
+],
+[
+"G drewna litego",
+"Emean/16, G0,05 = E0,05/16; drewno klejone 650 i 540 MPa",
+"PN-EN 338; PN-EN 14080"
+],
+[
+"Ugięcie chwilowe",
+"kombinacje charakterystyczne, z odkształceniem od ścinania",
+"PN-EN 1995-1-1, 2.2.3, 7.2"
+],
+[
+"Ugięcie końcowe",
+"stałe·(1 + kdef), zmienne wiodące·(1 + ψ₂·kdef), pozostałe·(ψ₀ + ψ₂·kdef)",
+"PN-EN 1995-1-1, 2.2.3(5)"
+],
+[
+"Pożar",
+"zredukowany przekrój: def = βn·t + k₀·7 mm; kmod,fi = 1, γM,fi = 1, kfi = 1,25 (lite), 1,15 (klejone); długości wyboczeniowe jak w temperaturze normalnej",
+"PN-EN 1995-1-2, 2.3, 3.4.2, 4.2.2"
+],
+[
+"Pożar – siły",
+"ηfi razy siły kombinacji podstawowych",
+"PN-EN 1995-1-2, 2.4.2(2), (3)"
+],
+[
+"Nie sprawdzono",
+"połączeń, docisku w poprzek włókien na podporach (6.1.5), podcięć (6.5), belek o zmiennej wysokości i zakrzywionych (6.4), drgań stropów (7.3)",
+"PN-EN 1995-1-1"
+]
+],
+"wind": [
+[
+"Zastosowanie symulacji (CFD)",
+"zamiast współczynników z tablic normy",
+"PN-EN 1991-1-4, 1.5(1): metody numeryczne sprawdzone lub odpowiednio uzasadnione"
+],
+[
+"Bazowa prędkość wiatru",
+"strefa 1, A = 200 m",
+"PN-EN 1991-1-4, 4.2, Tabl. NA.1"
+],
+[
+"Współczynnik kierunkowy i sezonowy",
+"cdir = cseason = 1",
+"PN-EN 1991-1-4, 4.2(2), wartości zalecane"
+],
+[
+"Profil średniej prędkości wiatru",
+"vm(z) = cr(z)·c₀·vb, teren kategorii II",
+"PN-EN 1991-1-4, 4.3.1 (4.3), Tabl. NA.3"
+],
+[
+"Orografia",
+"c₀ = 1 (teren płaski)",
+"założenie twórcy programu; w terenie pagórkowatym PN-EN 1991-1-4, 4.3.3"
+],
+[
+"Turbulencja napływu",
+"Iv(z) wg kategorii terenu",
+"PN-EN 1991-1-4, 4.4 (4.7)"
+],
+[
+"Skala turbulencji",
+"L(z) dla wysokości modelu",
+"PN-EN 1991-1-4, Zał. B, (B.1)"
+],
+[
+"Widmo podmuchów",
+"turbulencja izotropowa von Kármána",
+"założenie twórcy programu"
+],
+[
+"Równania przepływu",
+"symulacja dużych wirów (LES), metoda siatkowa Boltzmanna D3Q27 z kumulantami",
+"Geier i in. 2015; połączenie siatek: Rohde i in. 2006"
+],
+[
+"Model małych wirów",
+"Smagorinsky, stała 0,08",
+"założenie twórcy programu"
+],
+[
+"Siatka i czas uśredniania",
+"około 13 komórek na wysokość modelu (dla kratownic – zależnie od szerokości), do 40·h/v",
+"założenie twórcy programu"
+],
+[
+"Obszar obliczeń",
+"od 3 h przed modelem do 6 h za nim, model na płaskim terenie bez sąsiednich budynków",
+"założenie twórcy programu"
+],
+[
+"Zagęszczenie siatki przy ścianach",
+"komórki dwa razy mniejsze w pasie wokół budynku, co najmniej 36 na największy wymiar modelu",
+"założenie twórcy programu"
+],
+[
+"Szorstkość ścian i dachu",
+"z₀ = 2 mm, logarytmiczny rozkład prędkości przy ścianie; brzegi: Bouzidi i in. 2001",
+"założenie twórcy programu"
+],
+[
+"Szczytowe ciśnienie prędkości",
+"qp(h) = 0,850 kN/m²",
+"PN-EN 1991-1-4, 4.5 (4.8), Tabl. NA.3"
+],
+[
+"Wartość szczytowa",
+"średnia i 3,5 odchylenia standardowego",
+"PN-EN 1991-1-4, 4.5 (4.8): 1 + 7·Iv = 1 + 2·3,5·Iv; dla ciśnienia na modelu – założenie twórcy programu"
+],
+[
+"Podmuchy większe od obszaru obliczeń",
+"dodane wg teorii quasi-ustalonej",
+"Asghari Mooneghi, Irwin, Gan Chowdhury 2016"
+],
+[
+"Ciśnienie wewnętrzne",
+"cpi = +0,2 i −0,3",
+"PN-EN 1991-1-4, 7.2.9(6), Uwaga 2"
+],
+[
+"Siły tarcia",
+"pominięte",
+"założenie twórcy programu; PN-EN 1991-1-4, 5.3(4) pozwala na to, gdy pole powierzchni równoległych do wiatru nie przekracza czterokrotności pola prostopadłych"
+],
+[
+"Pręty w symulacji",
+"zamiast wycinać przekrój z powietrza, program hamuje je siłą oporu pręta; osłanianie prętów przez inne wynika z opływu",
+"metoda sił wzdłuż linii (actuator line): Sørensen, Shen 2002; użycie jej do konstrukcji prętowych – założenie twórcy programu"
+],
+[
+"Szerokość pasma hamowanego powietrza",
+"±1,5 komórki, nie mniej niż ±0,75·cf·b, z poprawką na własne wyhamowanie pręta",
+"założenie twórcy programu"
+],
+[
+"Profile o ostrych krawędziach (8)",
+"cf,0 = 2",
+"PN-EN 1991-1-4, 7.7(1), Uwaga 1"
+],
+[
+"Przekroje prostokątne (4)",
+"cf,0 zależnie od d/b, bez zmniejszenia za zaokrąglone naroża; dla d/b < 0,2 zwiększone o 25 %",
+"PN-EN 1991-1-4, 7.6, Rys. 7.23, 7.6(3)"
+],
+[
+"Przekroje okrągłe (6)",
+"cf,0 zależnie od Re i k/b; k = 0,2 mm (stal), 1 mm (inne)",
+"PN-EN 1991-1-4, 7.9.2, Rys. 7.28, Tabl. 7.13; wybór k – założenie twórcy programu"
+],
+[
+"Wiatr ukośny do przekroju",
+"siły na oba boki przekroju osobno, z kwadratu prędkości prostopadłej do pręta",
+"założenie twórcy programu"
+],
+[
+"Smukłość prętów",
+"ψλ = 1 (bez zmniejszenia)",
+"PN-EN 1991-1-4, 7.13; po stronie bezpiecznej – założenie twórcy programu"
+],
+[
+"Podmuchy przy prętach",
+"nie słabsze niż w wietrze nieosłoniętym",
+"założenie twórcy programu"
+],
+[
+"Pręty osłonięte",
+"leżące w okładzinie lub płycie, wewnątrz bryły albo zamkniętego budynku – bez własnego obciążenia",
+"założenie twórcy programu"
+],
+[
+"Współczynnik konstrukcyjny",
+"cₛcd = 1",
+"założenie twórcy programu; PN-EN 1991-1-4, 6.2(1) pozwala na to m.in. dla budynków do 15 m – inne sprawdź wg 6.3"
+]
+],
+"snow": [
+[
+"Zastosowanie symulacji (CFD)",
+"zamiast współczynników kształtu z normy",
+"PN-EN 1991-1-3, 1.5: po uzgodnieniu z inwestorem i właściwymi władzami"
+],
+[
+"Obciążenie śniegiem gruntu",
+"strefa 2, A = 200 m, sk = 0,900 kN/m²",
+"PN-EN 1991-1-3, Tabl. NB.1"
+],
+[
+"Układ równomierny",
+"s = μ₁(α)·Ce·Ct·sk, Ce = Ct = 1",
+"PN-EN 1991-1-3, 5.2, 5.3, Tabl. 5.2; Ce = Ct = 1 – założenie twórcy programu"
+],
+[
+"Barierki przeciwśnieżne",
+"nie ma – śnieg zsuwa się wg μ₁(α)",
+"PN-EN 1991-1-3, 5.3.2; droga zsuwania – założenie twórcy programu"
+],
+[
+"Profil średniej prędkości wiatru",
+"vm(z) = cr(z)·c₀·vb, teren kategorii II",
+"PN-EN 1991-1-4, 4.3.1 (4.3), Tabl. NA.3"
+],
+[
+"Orografia",
+"c₀ = 1 (teren płaski)",
+"założenie twórcy programu; w terenie pagórkowatym PN-EN 1991-1-4, 4.3.3"
+],
+[
+"Turbulencja napływu",
+"Iv(z) wg kategorii terenu",
+"PN-EN 1991-1-4, 4.4 (4.7)"
+],
+[
+"Skala turbulencji",
+"L(z) dla wysokości modelu",
+"PN-EN 1991-1-4, Zał. B, (B.1)"
+],
+[
+"Widmo podmuchów",
+"turbulencja izotropowa von Kármána",
+"założenie twórcy programu"
+],
+[
+"Równania przepływu",
+"symulacja dużych wirów (LES), metoda siatkowa Boltzmanna D3Q27 z kumulantami",
+"Geier i in. 2015; połączenie siatek: Rohde i in. 2006"
+],
+[
+"Model małych wirów",
+"Smagorinsky, stała 0,08",
+"założenie twórcy programu"
+],
+[
+"Siatka i czas uśredniania",
+"około 13 komórek na wysokość modelu (dla kratownic – zależnie od szerokości), do 40·h/v",
+"założenie twórcy programu"
+],
+[
+"Obszar obliczeń",
+"od 3 h przed modelem do 6 h za nim, model na płaskim terenie bez sąsiednich budynków",
+"założenie twórcy programu"
+],
+[
+"Szorstkość ścian i dachu",
+"z₀ = 2 mm, logarytmiczny rozkład prędkości przy ścianie; brzegi: Bouzidi i in. 2001",
+"założenie twórcy programu"
+],
+[
+"Opad",
+"płatki opadają 0,5 m/s, natężenie 1 mm wody na godzinę",
+"założenie twórcy programu"
+],
+[
+"Zwiewanie śniegu przy powierzchni",
+"strumień śniegu zależny od prędkości tarcia",
+"Pomeroy, Gray 1990"
+],
+[
+"Podmuchy przy zwiewaniu",
+"strumień uśredniony po prędkościach podmuchów (rozkład normalny), osobno w każdą stronę",
+"założenie twórcy programu"
+],
+[
+"Oderwanie wiatru za krawędzią i kalenicą",
+"przy połaci przepływ wsteczny 0,25 prędkości nad nią; tarcie odbudowuje się na drodze równej 3 długościom oderwania",
+"założenie twórcy programu"
+],
+[
+"Śnieg przeniesiony przez krawędź lub kalenicę",
+"50 % zostaje w osłonie za nią, resztę wiatr zabiera",
+"O'Rourke; wartość – założenie twórcy programu"
+],
+[
+"Kształt zaspy",
+"śnieg wypełnia osłonę od ściany, attyki lub kosza, grubość maleje 1:4; osłona sięga 8 wysokości przeszkody; zaspa nie wyższa niż przeszkoda",
+"nachylenie jak w ASCE 7; reszta – założenie twórcy programu"
+],
+[
+"Droga dostosowania zwiewania do wiatru",
+"0,5 m – strumień śniegu wyrównany na tej drodze, nie mniej niż na jednej komórce siatki",
+"założenie twórcy programu"
+],
+[
+"Próg zwiewania",
+"prędkość tarcia 0,2 m/s (świeży śnieg), szorstkość śniegu 0,5 mm",
+"założenie twórcy programu"
+],
+[
+"Ciężar śniegu w zaspie",
+"2 kN/m³",
+"PN-EN 1991-1-3, 5.3.6"
+],
+[
+"Wiatr w czasie opadu",
+"prędkości 4–10 m/s (średnia, 10 m nad terenem)",
+"dolna granica – próg zwiewania około 4,5 m/s (O'Rourke i in. 2005); górna granica – założenie twórcy programu"
+],
+[
+"Wybór najgorszego wiatru",
+"najwięcej śniegu w zaspach; drugi przypadek, gdy przy innej prędkości zaspa jest wyższa o ponad 15 %; bez zasp – śnieg najbardziej nierówny",
+"założenie twórcy programu"
+]
+]
+},
+"params": {
+"rc": [
+[
+"Otulina – dół",
+"mm",
+"Otulina nominalna cnom zewnętrznej warstwy prętów po stronie przeciwnej do osi lokalnej z",
+"COVERBOTTOM"
+],
+[
+"Otulina – góra",
+"mm",
+"Otulina nominalna cnom zewnętrznej warstwy prętów po stronie osi lokalnej z",
+"COVERTOP"
+],
+[
+"Średnica prętów – dół",
+"mm",
+"Zbrojenie podstawowe dolne – ta średnica służy do doboru rozstawu i sprawdzenia rys",
+"BARBOTTOM"
+],
+[
+"Średnica prętów – góra",
+"mm",
+"Zbrojenie podstawowe górne – ta średnica służy do doboru rozstawu i sprawdzenia rys",
+"BARTOP"
+],
+[
+"Rysy wk,max – dół",
+"mm",
+"PN-EN 1992-1-1, Tablica 7.1N z załącznikiem krajowym: X0, XC1 – 0,4 mm; pozostałe klasy ekspozycji – 0,3 mm; szczelność – według PN-EN 1992-3",
+"CRACKBOTTOM"
+],
+[
+"Rysy wk,max – góra",
+"mm",
+"PN-EN 1992-1-1, Tablica 7.1N z załącznikiem krajowym: X0, XC1 – 0,4 mm; pozostałe klasy ekspozycji – 0,3 mm; szczelność – według PN-EN 1992-3",
+"CRACKTOP"
+],
+[
+"Stal fyk",
+"MPa",
+"Granica plastyczności zbrojenia, 400–600 MPa (B500 – 500)",
+"FYK"
+],
+[
+"Trzpienie i strzemiona – od",
+"mm",
+"Najmniejsza średnica trzpieni i strzemion na przebicie i ścinanie (6.4.5, 9.3.2, 9.4.3)",
+"PUNCHSTIRRUP"
+],
+[
+"Uśrednianie nad podporami",
+"m",
+"Szerokość pasma, na której uśrednia się momenty nad słupem, podporą punktową, końcem i narożem ściany; puste – najmniejsza z 3h i 1/10 rozpiętości, co najmniej 2h; 0 – bez uśredniania",
+"AVERAGE"
+],
+[
+"Redystrybucja momentów δ",
+"",
+"Moment nad podporą po redystrybucji do sprężystego (5.5): 1 – bez redystrybucji, najmniej 0,7 (stal klasy B albo C); tylko SGN, przęsła przejmują resztę",
+"REDISTRIBUTION"
+],
+[
+"Wyboczenie ścian l₀ / l",
+"",
+"l – wysokość ściany między stropami; puste – według Tablicy 12.1: 1 przy podparciu u góry i dołu, mniej przy ścianach poprzecznych, 2 – wspornik",
+"BUCKLING"
+],
+[
+"Zakłady w jednym przekroju",
+"%",
+"Część prętów łączonych na zakład w jednym przekroju (8.7.3) – od niej zależy długość zakładu",
+"LAPSHARE"
+],
+[
+"Kąt prętów x",
+"°",
+"Obrót kierunku prętów x od osi lokalnej x płyty; pręty y – prostopadłe",
+"ANGLE"
+],
+[
+"Kruszywo dg",
+"mm",
+"Największy wymiar kruszywa – najmniejszy odstęp prętów (8.2(2))",
+"AGGREGATE"
+],
+[
+"Wilgotność RH",
+"%",
+"Średnia wilgotność otoczenia: wnętrza – 50 %, na zewnątrz – 80 %",
+"HUMIDITY"
+],
+[
+"Wiek przy obciążeniu t₀",
+"dni",
+"Wiek betonu w chwili obciążenia (rozdeskowania)",
+"AGE"
+],
+[
+"Pełzanie φ(∞,t₀)",
+"",
+"Puste – obliczone według Załącznika B",
+"CREEP"
+],
+[
+"Skurcz εcs",
+"‰",
+"Puste – obliczony według 3.1.4(6) i Załącznika B",
+"SHRINKAGE"
+],
+[
+"Ugięcie dopuszczalne L /",
+"",
+"PN-EN 1992-1-1, 7.4.1(4): L/250 w kombinacji quasi-stałej; L/500, gdy ugięcie może uszkodzić elementy przylegające",
+"LIMIT"
+],
+[
+"Ściany – wykorzystanie μfi",
+"",
+"Część nośności ściany wykorzystana w pożarze (PN-EN 1992-1-2, 5.3.2(3)); 0,7 – bezpiecznie bez obliczeń",
+"FIRELOAD"
+]
+],
+"rcb": [
+[
+"Otulina strzemion",
+"mm",
+"Otulina nominalna cnom mierzona do strzemion",
+"COVER"
+],
+[
+"Średnica prętów – dół, słupy",
+"mm",
+"Pręty dolne belek, wszystkie pręty słupów i przekrojów kołowych",
+"BARBOTTOM"
+],
+[
+"Średnica prętów – góra",
+"mm",
+"Pręty górne belek",
+"BARTOP"
+],
+[
+"Średnica strzemion",
+"mm",
+"Strzemiona zamknięte; w słupach co najmniej 6 mm i ¼ średnicy prętów (9.5.3(1))",
+"STIRRUP"
+],
+[
+"Ramiona strzemion wzdłuż h",
+"szt.",
+"Najmniejsza liczba pionowych ramion strzemion – przenoszą siłę Vz; w szerokiej belce program sam bierze ich więcej (9.2.2(8))",
+"LEGS"
+],
+[
+"Ramiona strzemion wzdłuż b",
+"szt.",
+"Liczba poziomych ramion strzemion belki – przenoszą siłę Vy",
+"LEGSY"
+],
+[
+"Rysy wk,max",
+"mm",
+"PN-EN 1992-1-1, Tablica 7.1N z załącznikiem krajowym: X0, XC1 – 0,4 mm; pozostałe klasy ekspozycji – 0,3 mm",
+"CRACK"
+],
+[
+"Największy cot θ",
+"",
+"Nachylenie krzyżulców betonowych: od 1 do 2 (załącznik krajowy do 6.2.3(2)); program bierze największy, przy którym beton wytrzymuje – strzemion wychodzi najmniej",
+"COT"
+],
+[
+"Stal fyk",
+"MPa",
+"Granica plastyczności zbrojenia, 400–600 MPa (B500 – 500)",
+"FYK"
+],
+[
+"Kruszywo dg",
+"mm",
+"Największy wymiar kruszywa – najmniejszy odstęp prętów (8.2(2))",
+"AGGREGATE"
+],
+[
+"Wyboczenie w płaszczyźnie h: l₀ / l",
+"",
+"Długość efektywna słupa przy zginaniu momentem My (5.8.3.2): 1 – oba końce przegubowe, 0,7 – jeden utwierdzony, 0,5 – oba utwierdzone, 2 – wspornik; l – długość między stropami",
+"BUCKLINGY"
+],
+[
+"Wyboczenie w płaszczyźnie b: l₀ / l",
+"",
+"Długość efektywna słupa przy zginaniu momentem Mz (5.8.3.2)",
+"BUCKLINGZ"
+],
+[
+"Wilgotność RH",
+"%",
+"Średnia wilgotność otoczenia: wnętrza – 50 %, na zewnątrz – 80 %",
+"HUMIDITY"
+],
+[
+"Wiek przy obciążeniu t₀",
+"dni",
+"Wiek betonu w chwili obciążenia (rozdeskowania)",
+"AGE"
+],
+[
+"Pełzanie φ(∞,t₀)",
+"",
+"Puste – obliczone według Załącznika B",
+"CREEP"
+],
+[
+"Skurcz εcs",
+"‰",
+"Puste – obliczony według 3.1.4(6) i Załącznika B",
+"SHRINKAGE"
+],
+[
+"Ugięcie dopuszczalne L /",
+"",
+"PN-EN 1992-1-1, 7.4.1(4): L/250 w kombinacji quasi-stałej; L/500, gdy ugięcie może uszkodzić elementy przylegające",
+"LIMIT"
+],
+[
+"Ramiona co najwyżej 0,75·d (9.2.2(8))",
+"",
+"Odstęp pionowych ramion strzemion w poprzek belki, najwyżej 0,75·d i 600 mm. Wyłączone – liczba ramion taka, jaką podasz; ich pole na siły jest sprawdzane zawsze",
+"LEGDISTANCE"
+],
+[
+"Skręcanie: rozstaw ≤ u/8 (9.2.3(3))",
+"",
+"Rozstaw strzemion wzdłuż belki tam, gdzie działa skręcanie: najwyżej u/8 i mniejszy bok przekroju. Wyłączone – zostaje 0,75·d (9.2.2(6)); pole strzemion na skręcanie jest sprawdzane zawsze",
+"TORSIONSPACING"
+],
+[
+"Słup: gęściej przy końcach (9.5.3(4))",
+"",
+"Przy stropach, na długości większego boku słupa, rozstaw mnożony przez 0,6. Wyłączone – ten sam rozstaw na całej wysokości",
+"COLUMNENDS"
+],
+[
+"Zbrój na skręcanie",
+"",
+"Wyłącz, gdy skręcanie wynika tylko ze zgodności odkształceń i nie jest potrzebne do równowagi (6.3.1(2)) – zostają minimalne strzemiona",
+"TORSION"
+],
+[
+"Minimum ze względu na rysy (7.3.2)",
+"",
+"Zbrojenie przejmujące siłę rysującą – tam, gdzie beton jest rozciągany",
+"CRACKMIN"
+],
+[
+"Przechyły w płaszczyźnie h możliwe",
+"",
+"Układ bez usztywnienia: momenty drugiego rzędu działają także na końcach słupa. Przy l₀ / l większym od 1 – zawsze",
+"SWAYY"
+],
+[
+"Przechyły w płaszczyźnie b możliwe",
+"",
+"Układ bez usztywnienia: momenty drugiego rzędu działają także na końcach słupa. Przy l₀ / l większym od 1 – zawsze",
+"SWAYZ"
+]
+],
+"steel": [
+[
+"Współczynnik γM0",
+"",
+"Nośność przekrojów; załącznik krajowy: 1,0",
+"GAMMAM0"
+],
+[
+"Współczynnik γM1",
+"",
+"Stateczność; załącznik krajowy: 1,0",
+"GAMMAM1"
+],
+[
+"Wyboczenie względem osi y: Lcr / L",
+"",
+"Puste – z wyboczenia całej konstrukcji. Wpisana liczba – wielokrotność odległości miejsc podparcia: 1 – oba końce przegubowe, 0,7 – jeden utwierdzony, 2 – wspornik; powyżej 1 – układ o węzłach przesuwnych",
+"BUCKLINGY"
+],
+[
+"Wyboczenie względem osi z: Lcr / L",
+"",
+"Puste – z wyboczenia całej konstrukcji; oś z – wyboczenie w płaszczyźnie szerokości przekroju",
+"BUCKLINGZ"
+],
+[
+"Długość wyboczeniowa Lcr,y",
+"m",
+"Puste – z wyboczenia całej konstrukcji albo ze współczynnika powyżej",
+"LENGTHY"
+],
+[
+"Długość wyboczeniowa Lcr,z",
+"m",
+"Puste – z wyboczenia całej konstrukcji albo ze współczynnika powyżej",
+"LENGTHZ"
+],
+[
+"Rozstaw stężeń pasa ściskanego",
+"m",
+"Długość między miejscami trzymanymi przed zwichrzeniem; puste – z modelu",
+"LENGTHLT"
+],
+[
+"Długość docisku na podporach i pod siłami",
+"mm",
+"Profile cienkościenne: nośność środnika na siły skupione przekazywane przez pas (PN-EN 1993-1-3, 6.1.7). Puste – siły wchodzą przez łączniki w środniku, nie sprawdzaj",
+"BEARING"
+],
+[
+"Ugięcie dopuszczalne L /",
+"",
+"Kombinacja charakterystyczna; na przykład L/350 – dźwigary, L/250 – belki stropów, L/200 – płatwie. Wartość ustala projektant według załącznika krajowego i wymagań inwestora",
+"LIMIT"
+],
+[
+"Sprawdzaj zwichrzenie",
+"",
+"Wyłącz, gdy pręt nie może się zwichrzyć",
+"LTB"
+],
+[
+"Sprawdzaj wyboczenie skrętne i giętno-skrętne",
+"",
+"Kształtowniki otwarte: 6.3.1.4",
+"TORSIONAL"
+],
+[
+"Rury – wykonanie",
+"według profilu / na gorąco / na zimno",
+"Krzywa wyboczeniowa rur (Tablica 6.2): na gorąco – a, na zimno – c",
+"TUBES"
+],
+[
+"Stężenie boczne",
+"jak w modelu / pas górny trzymany na całej długości / oba pasy trzymane na całej długości",
+"Płyta albo poszycie połączone z pasem trzyma go na całej długości",
+"RESTRAINT"
+],
+[
+"Obciążenie poprzeczne działa na",
+"górny pas / środek przekroju / dolny pas",
+"Obciążenie przyłożone do górnego pasa zmniejsza moment krytyczny zwichrzenia",
+"LOADAT"
+]
+],
+"timber": [
+[
+"Współczynnik γM",
+"",
+"Puste – 1,3 drewno lite, 1,25 drewno klejone warstwowo; kombinacje wyjątkowe – 1,0",
+"GAMMAM"
+],
+[
+"Współczynnik pęknięć kcr",
+"",
+"Część szerokości przenosząca ścinanie (6.1.7(2))",
+"KCR"
+],
+[
+"Wyboczenie względem osi y: Lcr / L",
+"",
+"Puste – z wyboczenia całej konstrukcji. Wpisana liczba – wielokrotność odległości miejsc podparcia: 1 – oba końce przegubowe, 0,7 – jeden utwierdzony, 2 – wspornik; powyżej 1 – układ o węzłach przesuwnych",
+"BUCKLINGY"
+],
+[
+"Wyboczenie względem osi z: Lcr / L",
+"",
+"Puste – z wyboczenia całej konstrukcji; oś z – wyboczenie w płaszczyźnie szerokości przekroju",
+"BUCKLINGZ"
+],
+[
+"Długość wyboczeniowa Lcr,y",
+"m",
+"Puste – z wyboczenia całej konstrukcji albo ze współczynnika powyżej",
+"LENGTHY"
+],
+[
+"Długość wyboczeniowa Lcr,z",
+"m",
+"Puste – z wyboczenia całej konstrukcji albo ze współczynnika powyżej",
+"LENGTHZ"
+],
+[
+"Rozstaw stężeń pasa ściskanego",
+"m",
+"Długość między miejscami trzymanymi przed zwichrzeniem; puste – z modelu",
+"LENGTHLT"
+],
+[
+"Obciążenie w pożarze ηfi",
+"",
+"Część obciążeń obliczeniowych działająca w pożarze (PN-EN 1995-1-2, 2.4.2): 0,6, magazyny (kategoria E) – 0,7",
+"FIRELOAD"
+],
+[
+"Ugięcie chwilowe winst: L /",
+"",
+"Kombinacja charakterystyczna; Tablica 7.2: belki od L/300 do L/500",
+"LIMIT"
+],
+[
+"Ugięcie końcowe wfin: L /",
+"",
+"Z pełzaniem; Tablica 7.2: belki od L/150 do L/300",
+"LIMITFINAL"
+],
+[
+"Sprawdzaj zwichrzenie",
+"",
+"Wyłącz, gdy pręt nie może się zwichrzyć",
+"LTB"
+],
+[
+"Uwzględnij współczynnik wysokości kh",
+"",
+"Większa wytrzymałość przekrojów niższych niż 150 mm (drewno lite) i 600 mm (klejone) – (3.1), (3.2)",
+"SIZEFACTOR"
+],
+[
+"Klasa użytkowania",
+"1 – wnętrza ogrzewane / 2 – pod dachem, bez ogrzewania / 3 – na zewnątrz",
+"Wilgotność otoczenia (2.3.1.3) – od niej zależą kmod i kdef",
+"SERVICECLASS"
+],
+[
+"Śnieg – czas trwania",
+"średniotrwały / krótkotrwały",
+"Klasa trwania obciążenia śniegiem (Tablica 2.2)",
+"SNOW"
+],
+[
+"Wiatr – czas trwania",
+"krótkotrwały / chwilowy",
+"Klasa trwania obciążenia wiatrem (Tablica 2.2)",
+"WIND"
+],
+[
+"Stężenie boczne",
+"jak w modelu / pas górny trzymany na całej długości / oba pasy trzymane na całej długości",
+"Płyta albo poszycie połączone z pasem trzyma go na całej długości",
+"RESTRAINT"
+],
+[
+"Obciążenie poprzeczne działa na",
+"górny pas / środek przekroju / dolny pas",
+"Obciążenie przyłożone do górnego pasa zmniejsza moment krytyczny zwichrzenia",
+"LOADAT"
+],
+[
+"Odporność ogniowa",
+"nie sprawdzaj / R 15 / R 30 / R 45 / R 60 / R 90 / R 120",
+"Metoda zredukowanego przekroju, pręt nieosłonięty (PN-EN 1995-1-2, 4.2.2)",
+"FIRE"
+],
+[
+"Ogień działa z",
+"3 stron – belki, 4 stron – słupy / 3 stron / 4 stron",
+"Belka pod stropem jest osłonięta od góry",
+"FIRESIDES"
+]
+]
+},
+"maps": {
+"rc": [
+[
+"Pole zbrojenia",
+"mm²/m",
+"AREA"
+],
+[
+"Rozstaw prętów",
+"mm",
+"SPACING"
+],
+[
+"Liczba prętów na metr",
+"szt./m",
+"COUNT"
+],
+[
+"Co decyduje o zbrojeniu",
+"",
+"REASON"
+],
+[
+"Brakujące zbrojenie własne",
+"mm²/m",
+"MISSING"
+],
+[
+"Szerokość rys",
+"mm",
+"CRACKS"
+],
+[
+"Rysy – przebieg i szerokość",
+"mm",
+"CRACKLINES"
+],
+[
+"Naprężenie w zbrojeniu (komb. charakterystyczna)",
+"MPa",
+"STEEL"
+],
+[
+"Naprężenie ściskające w betonie (komb. charakterystyczna)",
+"MPa",
+"CONCRETE"
+],
+[
+"Wytężenie ściskanego betonu (SGN)",
+"%",
+"COMPRESSION"
+],
+[
+"Ugięcie z zarysowaniem",
+"mm",
+"DEFLECTION"
+],
+[
+"Wykorzystanie dopuszczalnego ugięcia",
+"%",
+"DEFLECTIONUSE"
+],
+[
+"Smukłość ścian – część granicznej λlim",
+"%",
+"SLENDERNESS"
+],
+[
+"Przebicie",
+"%",
+"PUNCHING"
+],
+[
+"Ścinanie – wykorzystanie nośności",
+"%",
+"SHEAR"
+],
+[
+"Zbrojenie na ścinanie potrzebne",
+"mm²/m²",
+"STIRRUPS"
+],
+[
+"Odporność ogniowa – wymagane do przyjętego",
+"%",
+"FIRE"
+]
+],
+"rcb": [
+[
+"Zbrojenie podłużne potrzebne",
+"mm²",
+"AREA"
+],
+[
+"Zbrojenie podłużne przyjęte",
+"mm²",
+"ADOPTED"
+],
+[
+"Co decyduje o zbrojeniu",
+"",
+"REASON"
+],
+[
+"Brakujące zbrojenie własne",
+"mm²",
+"MISSING"
+],
+[
+"Strzemiona potrzebne",
+"mm²/m",
+"STIRRUPS"
+],
+[
+"Rozstaw strzemion",
+"mm",
+"SPACING"
+],
+[
+"Wykorzystanie nośności (N, My, Mz)",
+"%",
+"RESISTANCE"
+],
+[
+"Wykorzystanie krzyżulców betonowych",
+"%",
+"STRUTS"
+],
+[
+"Smukłość słupów – część granicznej λlim",
+"%",
+"SLENDERNESS"
+],
+[
+"Szerokość rys",
+"mm",
+"CRACKS"
+],
+[
+"Naprężenie w zbrojeniu (komb. charakterystyczna)",
+"MPa",
+"STEEL"
+],
+[
+"Naprężenie ściskające w betonie (komb. charakterystyczna)",
+"MPa",
+"CONCRETE"
+],
+[
+"Ugięcie z zarysowaniem",
+"mm",
+"DEFLECTION"
+],
+[
+"Wykorzystanie dopuszczalnego ugięcia",
+"%",
+"DEFLECTIONUSE"
+]
+],
+"steel": [
+[
+"Wykorzystanie nośności",
+"%",
+"USE"
+],
+[
+"Nośność przekroju (N, M, V)",
+"%",
+"SECTION"
+],
+[
+"Ścinanie i skręcanie",
+"%",
+"SHEAR"
+],
+[
+"Stateczność – wyboczenie i zwichrzenie",
+"%",
+"STABILITY"
+],
+[
+"Siły skupione na środniku – profile cienkościenne",
+"%",
+"WEB"
+],
+[
+"Długość wyboczeniowa Lcr,y",
+"m",
+"LENGTHY"
+],
+[
+"Długość wyboczeniowa Lcr,z",
+"m",
+"LENGTHZ"
+],
+[
+"Klasa przekroju",
+"",
+"CLASS"
+],
+[
+"Ugięcie – kombinacja charakterystyczna",
+"mm",
+"DEFLECTION"
+],
+[
+"Wykorzystanie dopuszczalnego ugięcia",
+"%",
+"DEFLECTIONUSE"
+]
+],
+"timber": [
+[
+"Wykorzystanie nośności",
+"%",
+"USE"
+],
+[
+"Nośność przekroju (N, M)",
+"%",
+"SECTION"
+],
+[
+"Ścinanie i skręcanie",
+"%",
+"SHEAR"
+],
+[
+"Stateczność – wyboczenie i zwichrzenie",
+"%",
+"STABILITY"
+],
+[
+"Wykorzystanie nośności w pożarze",
+"%",
+"FIRE"
+],
+[
+"Długość wyboczeniowa Lcr,y",
+"m",
+"LENGTHY"
+],
+[
+"Długość wyboczeniowa Lcr,z",
+"m",
+"LENGTHZ"
+],
+[
+"Ugięcie – chwilowe albo końcowe",
+"mm",
+"DEFLECTION"
+],
+[
+"Wykorzystanie dopuszczalnego ugięcia",
+"%",
+"DEFLECTIONUSE"
+]
+]
+},
+"examples": [
+[
+"concrete_slab",
+"Strop żelbetowy"
+],
+[
+"wind_on_building_cfd",
+"Wiatr na budynku (CFD)"
+],
+[
+"steel_bracket_limit_load",
+"Wspornik stalowy – nośność graniczna"
+],
+[
+"nailed_slope",
+"Skarpa z gwoździami gruntowymi"
+],
+[
+"earth_dam_seepage",
+"Zapora ziemna – filtracja wody"
+],
+[
+"balcony_thermal_bridge",
+"Balkon – mostek cieplny"
+],
+[
+"bridge_construction_stages",
+"Most podwieszony – etapy budowy"
+],
+[
+"dome_snap_through",
+"Kopuła prętowa – przeskok"
+],
+[
+"footing_uplift",
+"Fundament – odrywanie od gruntu"
+],
+[
+"footbridge_vibrations",
+"Kładka – drgania własne"
+],
+[
+"steel_hall",
+"Hala stalowa – obciążenia normowe, wymiarowanie"
+],
+[
+"timber_roof",
+"Dach drewniany – belki na belkach, pożar"
+],
+[
+"concrete_frame",
+"Rama żelbetowa – zbrojenie belek i słupów"
+],
+[
+"flat_slab",
+"Strop płaski – zbrojenie i przebicie"
+],
+[
+"plate_girder_buckling",
+"Blachownica – wyboczenie"
+],
+[
+"deep_beam_cracking",
+"Tarcza żelbetowa – zarysowanie betonu"
+],
+[
+"pile_in_soil",
+"Pal w glinie – tarcie na pobocznicy"
+],
+[
+"cable_net",
+"Siatka cięgnowa – duże przemieszczenia"
+],
+[
+"water_tank",
+"Zbiornik na wodę – parcie i temperatura"
+],
+[
+"snow_drifts_cfd",
+"Zaspy przy wyższym budynku (CFD)"
+],
+[
+"loads_of_a_house",
+"Zestawienie obciążeń domu"
+]
+]
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Heat and water – the method – KAYENN Documentation</title>
+<meta name="description" content="One equation describes the flow of heat and of water; only the quantities differ.">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="canonical" href="https://kayenn.org/docs/algo-fields/">
+<link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-fields/">
+<link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-fields/">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="top">
+  <button class="burger" aria-label="Contents" aria-expanded="false" aria-controls="side"><i></i><i></i><i></i></button>
+  <a class="logo" href="/" aria-label="KAYENN – Home"><img src="/img/kayenn_wordmark.svg" width="124" height="21" alt="KAYENN"></a>
+  <a class="here" href="/docs/">Documentation</a>
+  <span class="grow"></span>
+  <a class="lang" href="/pl/docs/algo-fields/" hreflang="pl" lang="pl" data-lang="pl">Polski</a>
+</header>
+<div class="cols">
+  <aside id="side">
+    <form class="ask" role="search" action="/docs/">
+      <input name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search or ask a question" aria-label="Search or ask a question">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <nav class="tree" aria-label="Contents"><ul><li><details data-k="getting-started"><summary>Getting started</summary><ul><li><a href="/docs/">KAYENN documentation</a></li><li><a href="/docs/install/">Installation and updates</a></li><li><a href="/docs/first-steps/">The first calculation</a></li><li><a href="/docs/examples/">Examples</a></li></ul></details></li><li><details data-k="the-project"><summary>The project</summary><ul><li><a href="/docs/main-window/">The main window</a></li><li><a href="/docs/cases/">Cases, groups and viewports</a></li><li><a href="/docs/location/">Location and load zones</a></li><li><a href="/docs/report/">Report and printout</a></li><li><a href="/docs/view3d/">The 3D view</a></li><li><a href="/docs/console/">The console and commands</a></li><li><a href="/docs/options/">Options and keyboard shortcuts</a></li></ul></details></li><li><details data-k="loads"><summary>Loads</summary><ul><li><a href="/docs/code-loads/">Code loads</a></li><li><a href="/docs/snow/">Snow load to the code</a></li><li><a href="/docs/wind/">Wind load on buildings</a></li><li><a href="/docs/wind-structures/">Wind on walls, signboards, chimneys and lattices</a></li><li><a href="/docs/imposed/">Imposed loads</a></li><li><a href="/docs/own-loads/">Own loads</a></li><li><a href="/docs/materials/">The database of materials</a></li><li><a href="/docs/formulas/">Formulas in own loads</a></li></ul></details></li><li><details data-k="calculations"><summary>Calculations</summary><ul><li><details data-k="the-model"><summary>The model</summary><ul><li><a href="/docs/calc-window/">The calculation window</a></li><li><a href="/docs/drawing/">Drawing the model</a></li><li><a href="/docs/import/">Import from AutoCAD</a></li><li><a href="/docs/elements/">Bars, plates and solids</a></li><li><a href="/docs/sections/">Materials and sections</a></li><li><a href="/docs/supports/">Supports</a></li><li><a href="/docs/hinges/">Hinges</a></li><li><a href="/docs/claddings/">Claddings</a></li><li><a href="/docs/mesh/">The mesh of finite elements</a></li></ul></details></li><li><details data-k="loads-on-the-model"><summary>Loads on the model</summary><ul><li><a href="/docs/loads/">Loads on the model</a></li><li><a href="/docs/loads-project/">Snow and wind from the project on the model</a></li><li><a href="/docs/loads-cfd/">Wind and snow from a simulation (CFD)</a></li><li><a href="/docs/combinations/">Combinations of loads</a></li><li><a href="/docs/pattern-loads/">Imposed loads in zones</a></li></ul></details></li><li><details data-k="analyses"><summary>Analyses</summary><ul><li><a href="/docs/analyses/">Kinds of analysis</a></li><li><a href="/docs/nonlinear/">Nonlinear calculations</a></li><li><a href="/docs/stages/">Stages of construction</a></li><li><a href="/docs/heat-water/">Heat flow and water in the ground</a></li><li><a href="/docs/slope/">Stability of slopes</a></li></ul></details></li><li><details data-k="results"><summary>Results</summary><ul><li><a href="/docs/results/">Results</a></li><li><a href="/docs/result-views/">Sections, surfaces and several windows</a></li><li><a href="/docs/reactions/">Reactions</a></li></ul></details></li></ul></details></li><li><details data-k="design"><summary>Design</summary><ul><li><a href="/docs/rc-plates/">Concrete slabs and walls</a></li><li><a href="/docs/rc-punching/">Punching, shear and studs</a></li><li><a href="/docs/rc-bars/">Concrete beams and columns</a></li><li><a href="/docs/steel/">Steel bars</a></li><li><a href="/docs/timber/">Timber bars</a></li></ul></details></li><li><details data-k="how-it-is-calculated" open><summary>How it is calculated</summary><ul><li><details data-k="code-loads"><summary>Code loads</summary><ul><li><a href="/docs/algo-snow/">How the snow load is calculated</a></li><li><a href="/docs/algo-wind/">How the wind load is calculated</a></li><li><a href="/docs/algo-imposed/">How the imposed load is found</a></li></ul></details></li><li><details data-k="the-finite-elements"><summary>The finite elements</summary><ul><li><a href="/docs/algo-overview/">From the model to the result</a></li><li><a href="/docs/algo-mesh/">The mesher</a></li><li><a href="/docs/algo-elements/">The finite elements</a></li><li><a href="/docs/algo-forces/">Forces, diagrams and reactions</a></li><li><a href="/docs/algo-combinations/">Combinations and envelopes</a></li></ul></details></li><li><details data-k="the-nonlinear-analyses"><summary>The nonlinear analyses</summary><ul><li><a href="/docs/algo-nonlinear/">Nonlinear calculations – the method</a></li><li><a href="/docs/algo-cracking/">Cracking of concrete – the method</a></li><li><a href="/docs/algo-contact-bond/">Contact and slip – the method</a></li><li><a href="/docs/algo-large/">Large displacements – the method</a></li><li><a href="/docs/algo-stages/">Stages of construction – the method</a></li></ul></details></li><li><details data-k="stability-vibrations-fields" open><summary>Stability, vibrations, fields</summary><ul><li><a href="/docs/algo-buckling/">Buckling and vibrations – the method</a></li><li><a href="/docs/algo-fields/" aria-current="page">Heat and water – the method</a></li><li><a href="/docs/algo-slope/">Slopes – the method</a></li></ul></details></li><li><details data-k="the-air-flow"><summary>The air flow</summary><ul><li><a href="/docs/algo-cfd-wind/">Computed wind – the method</a></li><li><a href="/docs/algo-cfd-snow/">Computed snow – the method</a></li></ul></details></li><li><details data-k="design"><summary>Design</summary><ul><li><a href="/docs/algo-rc/">Slabs and walls – the method</a></li><li><a href="/docs/algo-rc-punching/">Punching and shear – the method</a></li><li><a href="/docs/algo-rc-bars/">Beams and columns – the method</a></li><li><a href="/docs/algo-steel/">Steel – the method</a></li><li><a href="/docs/algo-timber/">Timber – the method</a></li></ul></details></li><li><a href="/docs/validation/">Validation</a></li><li><a href="/docs/limits/">What the program does not cover</a></li></ul></details></li><li><details data-k="reference"><summary>Reference</summary><ul><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shortcuts/">Keyboard shortcuts</a></li><li><a href="/docs/parameters/">Design parameters</a></li><li><a href="/docs/quantities/">Quantities of the results</a></li><li><a href="/docs/files/">Files and folders</a></li><li><a href="/docs/faq/">Questions and answers</a></li></ul></details></li></ul></nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <section id="answer" aria-live="polite" hidden></section>
+    <article>
+      <div class="crumbs"><span>How it is calculated</span><span>Stability, vibrations, fields</span></div>
+      <h1>Heat and water – the method</h1>
+      <p class="lead">One equation describes the flow of heat and of water; only the quantities differ.</p>
+      <h2 id="heat">Heat<a class="anchor" href="#heat" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="eq"><math display="block"><mrow><mi>ρ</mi><mi>c</mi><mfrac><mrow><mo>∂</mo><mi>T</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>λ</mi><mo>∇</mo><mi>T</mi><mo stretchy="false">)</mo><mo>+</mo><mi>Q</mi></mrow></math></div>
+<p>On the surface heat is exchanged by <math><mrow><mi>q</mi><mo>=</mo><mi>h</mi><mo stretchy="false">(</mo><msub><mi>T</mi><mi>a</mi></msub><mo>−</mo><mi>T</mi><mo stretchy="false">)</mo></mrow></math>, and with an emissivity also by radiation, <math><mrow><mi>q</mi><mo>=</mo><mi>ε</mi><mi>σ</mi><mo stretchy="false">(</mo><msubsup><mi>T</mi><mi>a</mi><mn>4</mn></msubsup><mo>−</mo><msup><mi>T</mi><mn>4</mn></msup><mo stretchy="false">)</mo></mrow></math> in kelvins. λ and c come from PN-EN ISO 10456 or from you, and do not change with the temperature. Plates have a temperature on both faces, so a difference through the thickness is seen.</p>
+<p>In time the program uses an implicit method of the second order with two stages (SDIRK2), stable for any step.</p>
+<h2 id="seep">Water in the ground<a class="anchor" href="#seep" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Steady flow by Darcy's law:</p>
+<div class="eq"><math display="block"><mrow><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>k</mi><mo>∇</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1em"/><mi>h</mi><mo>=</mo><mi>z</mi><mo>+</mo><mfrac><mrow><mi>p</mi></mrow><mrow><msub><mi>γ</mi><mi>w</mi></msub></mrow></mfrac></mrow></math></div>
+<p>with γw = 10 kN/m³. Where the pressure is negative, the soil is above the water and its permeability is reduced to a thousandth. So the free surface appears by itself on a fixed mesh. A face where water may leave has p = 0 as long as water flows out, and is closed elsewhere. Flow in time and the capillary zone are not followed.</p>
+<h2 id="action">Action on the structure<a class="anchor" href="#action" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A temperature gives free strains <math><mrow><mi>α</mi><mi>Δ</mi><mi>T</mi></mrow></math>; the stresses come from what holds the structure. The pressure of water acts as a force in the soil, and the stresses shown are effective: <math><mrow><msup><mi>σ</mi><mo>′</mo></msup><mo>=</mo><mi>σ</mi><mo>+</mo><mi>p</mi></mrow></math>, with tension positive.</p>
+      <nav class="go"><a class="prev" rel="prev" href="/docs/algo-buckling/"><small>Previous</small>Buckling and vibrations – the method</a><a class="next" rel="next" href="/docs/algo-slope/"><small>Next</small>Slopes – the method</a></nav>
+      <p class="ver">For KAYENN 0.5.2</p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#heat">Heat</a></li><li><a href="#seep">Water in the ground</a></li><li><a href="#action">Action on the structure</a></li></ul></nav>
+</div>
+<script>window.KLANG="en";window.KVER="17774000"</script>
+<script src="/docs/docs.js?v=17774000" defer></script>
+</body>
+</html>

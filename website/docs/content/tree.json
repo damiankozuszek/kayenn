@@ -1,0 +1,20 @@
+[
+ {"en":"Getting started","pl":"Na początek","items":["start","install","first-steps","examples"]},
+ {"en":"The project","pl":"Projekt","items":["main-window","cases","location","report","view3d","console","options"]},
+ {"en":"Loads","pl":"Obciążenia","items":["code-loads","snow","wind","wind-structures","imposed","own-loads","materials","formulas"]},
+ {"en":"Calculations","pl":"Obliczenia","items":[
+  {"en":"The model","pl":"Model","items":["calc-window","drawing","import","elements","sections","supports","hinges","claddings","mesh"]},
+  {"en":"Loads on the model","pl":"Obciążenia modelu","items":["loads","loads-project","loads-cfd","combinations","pattern-loads"]},
+  {"en":"Analyses","pl":"Analizy","items":["analyses","nonlinear","stages","heat-water","slope"]},
+  {"en":"Results","pl":"Wyniki","items":["results","result-views","reactions"]}]},
+ {"en":"Design","pl":"Wymiarowanie","items":["rc-plates","rc-punching","rc-bars","steel","timber"]},
+ {"en":"How it is calculated","pl":"Skąd się biorą wyniki","items":[
+  {"en":"Code loads","pl":"Obciążenia normowe","items":["algo-snow","algo-wind","algo-imposed"]},
+  {"en":"The finite elements","pl":"Elementy skończone","items":["algo-overview","algo-mesh","algo-elements","algo-forces","algo-combinations"]},
+  {"en":"The nonlinear analyses","pl":"Analizy nieliniowe","items":["algo-nonlinear","algo-cracking","algo-contact-bond","algo-large","algo-stages"]},
+  {"en":"Stability, vibrations, fields","pl":"Stateczność, drgania, pola","items":["algo-buckling","algo-fields","algo-slope"]},
+  {"en":"The air flow","pl":"Opływ powietrza","items":["algo-cfd-wind","algo-cfd-snow"]},
+  {"en":"Design","pl":"Wymiarowanie","items":["algo-rc","algo-rc-punching","algo-rc-bars","algo-steel","algo-timber"]},
+  "validation","limits"]},
+ {"en":"Reference","pl":"Informacje pomocnicze","items":["commands","shortcuts","parameters","quantities","files","faq"]}
+]

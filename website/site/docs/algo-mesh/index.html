@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The mesher – KAYENN Documentation</title>
+<meta name="description" content="How one mesh is made of bars, plates and solids that touch and cross anywhere.">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="canonical" href="https://kayenn.org/docs/algo-mesh/">
+<link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-mesh/">
+<link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-mesh/">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="top">
+  <button class="burger" aria-label="Contents" aria-expanded="false" aria-controls="side"><i></i><i></i><i></i></button>
+  <a class="logo" href="/" aria-label="KAYENN – Home"><img src="/img/kayenn_wordmark.svg" width="124" height="21" alt="KAYENN"></a>
+  <a class="here" href="/docs/">Documentation</a>
+  <span class="grow"></span>
+  <a class="lang" href="/pl/docs/algo-mesh/" hreflang="pl" lang="pl" data-lang="pl">Polski</a>
+</header>
+<div class="cols">
+  <aside id="side">
+    <form class="ask" role="search" action="/docs/">
+      <input name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search or ask a question" aria-label="Search or ask a question">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <nav class="tree" aria-label="Contents"><ul><li><details data-k="getting-started"><summary>Getting started</summary><ul><li><a href="/docs/">KAYENN documentation</a></li><li><a href="/docs/install/">Installation and updates</a></li><li><a href="/docs/first-steps/">The first calculation</a></li><li><a href="/docs/examples/">Examples</a></li></ul></details></li><li><details data-k="the-project"><summary>The project</summary><ul><li><a href="/docs/main-window/">The main window</a></li><li><a href="/docs/cases/">Cases, groups and viewports</a></li><li><a href="/docs/location/">Location and load zones</a></li><li><a href="/docs/report/">Report and printout</a></li><li><a href="/docs/view3d/">The 3D view</a></li><li><a href="/docs/console/">The console and commands</a></li><li><a href="/docs/options/">Options and keyboard shortcuts</a></li></ul></details></li><li><details data-k="loads"><summary>Loads</summary><ul><li><a href="/docs/code-loads/">Code loads</a></li><li><a href="/docs/snow/">Snow load to the code</a></li><li><a href="/docs/wind/">Wind load on buildings</a></li><li><a href="/docs/wind-structures/">Wind on walls, signboards, chimneys and lattices</a></li><li><a href="/docs/imposed/">Imposed loads</a></li><li><a href="/docs/own-loads/">Own loads</a></li><li><a href="/docs/materials/">The database of materials</a></li><li><a href="/docs/formulas/">Formulas in own loads</a></li></ul></details></li><li><details data-k="calculations"><summary>Calculations</summary><ul><li><details data-k="the-model"><summary>The model</summary><ul><li><a href="/docs/calc-window/">The calculation window</a></li><li><a href="/docs/drawing/">Drawing the model</a></li><li><a href="/docs/import/">Import from AutoCAD</a></li><li><a href="/docs/elements/">Bars, plates and solids</a></li><li><a href="/docs/sections/">Materials and sections</a></li><li><a href="/docs/supports/">Supports</a></li><li><a href="/docs/hinges/">Hinges</a></li><li><a href="/docs/claddings/">Claddings</a></li><li><a href="/docs/mesh/">The mesh of finite elements</a></li></ul></details></li><li><details data-k="loads-on-the-model"><summary>Loads on the model</summary><ul><li><a href="/docs/loads/">Loads on the model</a></li><li><a href="/docs/loads-project/">Snow and wind from the project on the model</a></li><li><a href="/docs/loads-cfd/">Wind and snow from a simulation (CFD)</a></li><li><a href="/docs/combinations/">Combinations of loads</a></li><li><a href="/docs/pattern-loads/">Imposed loads in zones</a></li></ul></details></li><li><details data-k="analyses"><summary>Analyses</summary><ul><li><a href="/docs/analyses/">Kinds of analysis</a></li><li><a href="/docs/nonlinear/">Nonlinear calculations</a></li><li><a href="/docs/stages/">Stages of construction</a></li><li><a href="/docs/heat-water/">Heat flow and water in the ground</a></li><li><a href="/docs/slope/">Stability of slopes</a></li></ul></details></li><li><details data-k="results"><summary>Results</summary><ul><li><a href="/docs/results/">Results</a></li><li><a href="/docs/result-views/">Sections, surfaces and several windows</a></li><li><a href="/docs/reactions/">Reactions</a></li></ul></details></li></ul></details></li><li><details data-k="design"><summary>Design</summary><ul><li><a href="/docs/rc-plates/">Concrete slabs and walls</a></li><li><a href="/docs/rc-punching/">Punching, shear and studs</a></li><li><a href="/docs/rc-bars/">Concrete beams and columns</a></li><li><a href="/docs/steel/">Steel bars</a></li><li><a href="/docs/timber/">Timber bars</a></li></ul></details></li><li><details data-k="how-it-is-calculated" open><summary>How it is calculated</summary><ul><li><details data-k="code-loads"><summary>Code loads</summary><ul><li><a href="/docs/algo-snow/">How the snow load is calculated</a></li><li><a href="/docs/algo-wind/">How the wind load is calculated</a></li><li><a href="/docs/algo-imposed/">How the imposed load is found</a></li></ul></details></li><li><details data-k="the-finite-elements" open><summary>The finite elements</summary><ul><li><a href="/docs/algo-overview/">From the model to the result</a></li><li><a href="/docs/algo-mesh/" aria-current="page">The mesher</a></li><li><a href="/docs/algo-elements/">The finite elements</a></li><li><a href="/docs/algo-forces/">Forces, diagrams and reactions</a></li><li><a href="/docs/algo-combinations/">Combinations and envelopes</a></li></ul></details></li><li><details data-k="the-nonlinear-analyses"><summary>The nonlinear analyses</summary><ul><li><a href="/docs/algo-nonlinear/">Nonlinear calculations – the method</a></li><li><a href="/docs/algo-cracking/">Cracking of concrete – the method</a></li><li><a href="/docs/algo-contact-bond/">Contact and slip – the method</a></li><li><a href="/docs/algo-large/">Large displacements – the method</a></li><li><a href="/docs/algo-stages/">Stages of construction – the method</a></li></ul></details></li><li><details data-k="stability-vibrations-fields"><summary>Stability, vibrations, fields</summary><ul><li><a href="/docs/algo-buckling/">Buckling and vibrations – the method</a></li><li><a href="/docs/algo-fields/">Heat and water – the method</a></li><li><a href="/docs/algo-slope/">Slopes – the method</a></li></ul></details></li><li><details data-k="the-air-flow"><summary>The air flow</summary><ul><li><a href="/docs/algo-cfd-wind/">Computed wind – the method</a></li><li><a href="/docs/algo-cfd-snow/">Computed snow – the method</a></li></ul></details></li><li><details data-k="design"><summary>Design</summary><ul><li><a href="/docs/algo-rc/">Slabs and walls – the method</a></li><li><a href="/docs/algo-rc-punching/">Punching and shear – the method</a></li><li><a href="/docs/algo-rc-bars/">Beams and columns – the method</a></li><li><a href="/docs/algo-steel/">Steel – the method</a></li><li><a href="/docs/algo-timber/">Timber – the method</a></li></ul></details></li><li><a href="/docs/validation/">Validation</a></li><li><a href="/docs/limits/">What the program does not cover</a></li></ul></details></li><li><details data-k="reference"><summary>Reference</summary><ul><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shortcuts/">Keyboard shortcuts</a></li><li><a href="/docs/parameters/">Design parameters</a></li><li><a href="/docs/quantities/">Quantities of the results</a></li><li><a href="/docs/files/">Files and folders</a></li><li><a href="/docs/faq/">Questions and answers</a></li></ul></details></li></ul></nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <section id="answer" aria-live="polite" hidden></section>
+    <article>
+      <div class="crumbs"><span>How it is calculated</span><span>The finite elements</span></div>
+      <h1>The mesher</h1>
+      <p class="lead">How one mesh is made of bars, plates and solids that touch and cross anywhere.</p>
+      <p>The mesher is a part of the program, written in Rust.</p>
+<h2 id="conform">Joining the geometry<a class="anchor" href="#conform" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Plates lying in one plane become one domain. Then the program finds all intersections: of plates in different planes, of lines with lines and planes, and of points on lines. Every line is divided there, and the pieces are shared by everything that lies on them. That is why touching elements are joined without dividing them by hand.</p>
+<h2 id="size">The size of the elements<a class="anchor" href="#size" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The size at a place is the smallest of: the size of the model or plate, the refinements nearby, and the local size of the geometry – the distance to the nearest edge that does not touch. Away from a small feature the elements grow by 0.3 of the distance, so neighbours differ little.</p>
+<h2 id="plates">Plates<a class="anchor" href="#plates" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Edges are divided first, the same for every plate and bar on them. The inside is filled by a constrained Delaunay triangulation, where each new point makes a triangle of the wanted shape at the front (the frontal–Delaunay method). Pairs of triangles are then joined into quadrilaterals, the best ones first, and the nodes are smoothed so that the worst element around a node gets better. A few triangles stay.</p>
+<h2 id="solids">Solids<a class="anchor" href="#solids" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The surface is meshed like plates. The inside is filled with tetrahedra by the Bowyer–Watson method; missing edges and faces are recovered by extra points, and bad tetrahedra are repaired by moving nodes and swapping faces. Bars inside a solid are edges of tetrahedra, so they share nodes with it. Elements get nodes in the middles of their edges.</p>
+      <nav class="go"><a class="prev" rel="prev" href="/docs/algo-overview/"><small>Previous</small>From the model to the result</a><a class="next" rel="next" href="/docs/algo-elements/"><small>Next</small>The finite elements</a></nav>
+      <p class="ver">For KAYENN 0.5.2</p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#conform">Joining the geometry</a></li><li><a href="#size">The size of the elements</a></li><li><a href="#plates">Plates</a></li><li><a href="#solids">Solids</a></li></ul></nav>
+</div>
+<script>window.KLANG="en";window.KVER="17774000"</script>
+<script src="/docs/docs.js?v=17774000" defer></script>
+</body>
+</html>

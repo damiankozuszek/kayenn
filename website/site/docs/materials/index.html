@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The database of materials – KAYENN Documentation</title>
+<meta name="description" content="Weights of materials, layers and steel sections, which you can search, edit and extend.">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="canonical" href="https://kayenn.org/docs/materials/">
+<link rel="alternate" hreflang="en" href="https://kayenn.org/docs/materials/">
+<link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/materials/">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="top">
+  <button class="burger" aria-label="Contents" aria-expanded="false" aria-controls="side"><i></i><i></i><i></i></button>
+  <a class="logo" href="/" aria-label="KAYENN – Home"><img src="/img/kayenn_wordmark.svg" width="124" height="21" alt="KAYENN"></a>
+  <a class="here" href="/docs/">Documentation</a>
+  <span class="grow"></span>
+  <a class="lang" href="/pl/docs/materials/" hreflang="pl" lang="pl" data-lang="pl">Polski</a>
+</header>
+<div class="cols">
+  <aside id="side">
+    <form class="ask" role="search" action="/docs/">
+      <input name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search or ask a question" aria-label="Search or ask a question">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <nav class="tree" aria-label="Contents"><ul><li><details data-k="getting-started"><summary>Getting started</summary><ul><li><a href="/docs/">KAYENN documentation</a></li><li><a href="/docs/install/">Installation and updates</a></li><li><a href="/docs/first-steps/">The first calculation</a></li><li><a href="/docs/examples/">Examples</a></li></ul></details></li><li><details data-k="the-project"><summary>The project</summary><ul><li><a href="/docs/main-window/">The main window</a></li><li><a href="/docs/cases/">Cases, groups and viewports</a></li><li><a href="/docs/location/">Location and load zones</a></li><li><a href="/docs/report/">Report and printout</a></li><li><a href="/docs/view3d/">The 3D view</a></li><li><a href="/docs/console/">The console and commands</a></li><li><a href="/docs/options/">Options and keyboard shortcuts</a></li></ul></details></li><li><details data-k="loads" open><summary>Loads</summary><ul><li><a href="/docs/code-loads/">Code loads</a></li><li><a href="/docs/snow/">Snow load to the code</a></li><li><a href="/docs/wind/">Wind load on buildings</a></li><li><a href="/docs/wind-structures/">Wind on walls, signboards, chimneys and lattices</a></li><li><a href="/docs/imposed/">Imposed loads</a></li><li><a href="/docs/own-loads/">Own loads</a></li><li><a href="/docs/materials/" aria-current="page">The database of materials</a></li><li><a href="/docs/formulas/">Formulas in own loads</a></li></ul></details></li><li><details data-k="calculations"><summary>Calculations</summary><ul><li><details data-k="the-model"><summary>The model</summary><ul><li><a href="/docs/calc-window/">The calculation window</a></li><li><a href="/docs/drawing/">Drawing the model</a></li><li><a href="/docs/import/">Import from AutoCAD</a></li><li><a href="/docs/elements/">Bars, plates and solids</a></li><li><a href="/docs/sections/">Materials and sections</a></li><li><a href="/docs/supports/">Supports</a></li><li><a href="/docs/hinges/">Hinges</a></li><li><a href="/docs/claddings/">Claddings</a></li><li><a href="/docs/mesh/">The mesh of finite elements</a></li></ul></details></li><li><details data-k="loads-on-the-model"><summary>Loads on the model</summary><ul><li><a href="/docs/loads/">Loads on the model</a></li><li><a href="/docs/loads-project/">Snow and wind from the project on the model</a></li><li><a href="/docs/loads-cfd/">Wind and snow from a simulation (CFD)</a></li><li><a href="/docs/combinations/">Combinations of loads</a></li><li><a href="/docs/pattern-loads/">Imposed loads in zones</a></li></ul></details></li><li><details data-k="analyses"><summary>Analyses</summary><ul><li><a href="/docs/analyses/">Kinds of analysis</a></li><li><a href="/docs/nonlinear/">Nonlinear calculations</a></li><li><a href="/docs/stages/">Stages of construction</a></li><li><a href="/docs/heat-water/">Heat flow and water in the ground</a></li><li><a href="/docs/slope/">Stability of slopes</a></li></ul></details></li><li><details data-k="results"><summary>Results</summary><ul><li><a href="/docs/results/">Results</a></li><li><a href="/docs/result-views/">Sections, surfaces and several windows</a></li><li><a href="/docs/reactions/">Reactions</a></li></ul></details></li></ul></details></li><li><details data-k="design"><summary>Design</summary><ul><li><a href="/docs/rc-plates/">Concrete slabs and walls</a></li><li><a href="/docs/rc-punching/">Punching, shear and studs</a></li><li><a href="/docs/rc-bars/">Concrete beams and columns</a></li><li><a href="/docs/steel/">Steel bars</a></li><li><a href="/docs/timber/">Timber bars</a></li></ul></details></li><li><details data-k="how-it-is-calculated"><summary>How it is calculated</summary><ul><li><details data-k="code-loads"><summary>Code loads</summary><ul><li><a href="/docs/algo-snow/">How the snow load is calculated</a></li><li><a href="/docs/algo-wind/">How the wind load is calculated</a></li><li><a href="/docs/algo-imposed/">How the imposed load is found</a></li></ul></details></li><li><details data-k="the-finite-elements"><summary>The finite elements</summary><ul><li><a href="/docs/algo-overview/">From the model to the result</a></li><li><a href="/docs/algo-mesh/">The mesher</a></li><li><a href="/docs/algo-elements/">The finite elements</a></li><li><a href="/docs/algo-forces/">Forces, diagrams and reactions</a></li><li><a href="/docs/algo-combinations/">Combinations and envelopes</a></li></ul></details></li><li><details data-k="the-nonlinear-analyses"><summary>The nonlinear analyses</summary><ul><li><a href="/docs/algo-nonlinear/">Nonlinear calculations – the method</a></li><li><a href="/docs/algo-cracking/">Cracking of concrete – the method</a></li><li><a href="/docs/algo-contact-bond/">Contact and slip – the method</a></li><li><a href="/docs/algo-large/">Large displacements – the method</a></li><li><a href="/docs/algo-stages/">Stages of construction – the method</a></li></ul></details></li><li><details data-k="stability-vibrations-fields"><summary>Stability, vibrations, fields</summary><ul><li><a href="/docs/algo-buckling/">Buckling and vibrations – the method</a></li><li><a href="/docs/algo-fields/">Heat and water – the method</a></li><li><a href="/docs/algo-slope/">Slopes – the method</a></li></ul></details></li><li><details data-k="the-air-flow"><summary>The air flow</summary><ul><li><a href="/docs/algo-cfd-wind/">Computed wind – the method</a></li><li><a href="/docs/algo-cfd-snow/">Computed snow – the method</a></li></ul></details></li><li><details data-k="design"><summary>Design</summary><ul><li><a href="/docs/algo-rc/">Slabs and walls – the method</a></li><li><a href="/docs/algo-rc-punching/">Punching and shear – the method</a></li><li><a href="/docs/algo-rc-bars/">Beams and columns – the method</a></li><li><a href="/docs/algo-steel/">Steel – the method</a></li><li><a href="/docs/algo-timber/">Timber – the method</a></li></ul></details></li><li><a href="/docs/validation/">Validation</a></li><li><a href="/docs/limits/">What the program does not cover</a></li></ul></details></li><li><details data-k="reference"><summary>Reference</summary><ul><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shortcuts/">Keyboard shortcuts</a></li><li><a href="/docs/parameters/">Design parameters</a></li><li><a href="/docs/quantities/">Quantities of the results</a></li><li><a href="/docs/files/">Files and folders</a></li><li><a href="/docs/faq/">Questions and answers</a></li></ul></details></li></ul></nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <section id="answer" aria-live="polite" hidden></section>
+    <article>
+      <div class="crumbs"><span>Loads</span></div>
+      <h1>The database of materials</h1>
+      <p class="lead">Weights of materials, layers and steel sections, which you can search, edit and extend.</p>
+      <figure><a href="/docs/img/materials_en.webp"><img src="/docs/img/materials_en.webp" width="980" height="760" loading="lazy" alt="The database with its groups"></a><figcaption>The database with its groups</figcaption></figure>
+<h2 id="find">Find a material<a class="anchor" href="#find" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Type any part of the name; several words narrow the search, and Polish letters may be typed without their marks. Double-click an item to add it to the own loads.</p>
+<p>A range from the code is shown in words; the upper limit is taken for the calculation.</p>
+<h2 id="content">What is in it<a class="anchor" href="#content" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul><li>Tables A.1–A.12 of PN-EN 1991-1-1: construction materials, stored materials, liquids,</li><li>common layers and finishes,</li><li>rolled and cold-formed steel sections with their weight per metre.</li></ul>
+<p>The names stay Polish also with the English interface.</p>
+<h2 id="edit">Edit the database<a class="anchor" href="#edit" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Every item has <b class="ui">Edit</b>, <b class="ui">Duplicate</b> and <b class="ui">Delete</b>. Drag items and groups by the handle ⠿ to change their order, or to the right to make a subgroup. Double click renames.</p>
+<p>Nothing is saved by itself: the title shows „*”, and <b class="ui">Database file</b> saves the changes. When you close the window with unsaved changes the program asks.</p>
+<h2 id="several">Several databases<a class="anchor" href="#several" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><b class="ui">Database file</b> also opens the list of your databases: make copies, rename them and choose the default one. The database of the program itself cannot be damaged – you can always bring its contents back. A database can be saved to a file and loaded on another computer.</p>
+<p class="note">The materials of a structure (stiffness, strength, soils) are chosen in the calculation window – see <a href="/docs/sections/">Materials and sections</a>.</p>
+      <nav class="go"><a class="prev" rel="prev" href="/docs/own-loads/"><small>Previous</small>Own loads</a><a class="next" rel="next" href="/docs/formulas/"><small>Next</small>Formulas in own loads</a></nav>
+      <p class="ver">For KAYENN 0.5.2</p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#find">Find a material</a></li><li><a href="#content">What is in it</a></li><li><a href="#edit">Edit the database</a></li><li><a href="#several">Several databases</a></li></ul></nav>
+</div>
+<script>window.KLANG="en";window.KVER="17774000"</script>
+<script src="/docs/docs.js?v=17774000" defer></script>
+</body>
+</html>

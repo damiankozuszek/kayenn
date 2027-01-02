@@ -1,0 +1,792 @@
+{
+ "common": {},
+ "en": {
+  "topics": {
+   "general": [
+    "the program",
+    "(?:what is kayenn|about the program|the program itself)",
+    ""
+   ],
+   "install": [
+    "installation",
+    "(?:install|uninstall|download)",
+    ""
+   ],
+   "update": [
+    "updates",
+    "(?:updat|new version|upgrade)",
+    "install"
+   ],
+   "files": [
+    "files",
+    "(?:file|folder|save|saving|stored|backup|another computer)",
+    "results"
+   ],
+   "location": [
+    "the location",
+    "(?:location|site\\b|map of|zone map|parcel|altitude|address)",
+    ""
+   ],
+   "examples": [
+    "the examples",
+    "example",
+    ""
+   ],
+   "undo": [
+    "undo",
+    "(?:undo|redo|revert)",
+    ""
+   ],
+   "cases": [
+    "the load cases of the project",
+    "(?:project case|list of cases|recently added|duplicate a case)",
+    ""
+   ],
+   "groups": [
+    "groups of cases",
+    "groups? of cases",
+    ""
+   ],
+   "report": [
+    "the report",
+    "(?:report|print|odt|word document)",
+    ""
+   ],
+   "view3d": [
+    "the 3D view",
+    "(?:3d view|3d model|rotat|zoom|view cube|turn the model)",
+    ""
+   ],
+   "trouble": [
+    "problems",
+    "(?:problem|error|does not work|doesn.t work|wrong|strange|fail)",
+    ""
+   ],
+   "console": [
+    "the console",
+    "(?:console|command)",
+    ""
+   ],
+   "shortcuts": [
+    "keyboard shortcuts",
+    "(?:shortcut|hotkey|keyboard|keys\\b)",
+    "console"
+   ],
+   "options": [
+    "options",
+    "(?:program options|options of the program|setting|preference)",
+    ""
+   ],
+   "language": [
+    "the language",
+    "(?:language|english|polish interface)",
+    ""
+   ],
+   "colours": [
+    "colours of the maps",
+    "colou?r",
+    ""
+   ],
+   "codes": [
+    "the codes",
+    "(?:eurocode|standard\\b|the code|code load|national annex|pn-en)",
+    ""
+   ],
+   "snow": [
+    "snow load",
+    "(?:snow|drift|\\bsk\\b)",
+    ""
+   ],
+   "wind": [
+    "wind load",
+    "(?:wind(?!ow)|gust|\\bce\\b|\\bcp[ei]\\b|\\bqp\\b|cscd)",
+    ""
+   ],
+   "imposed": [
+    "imposed load",
+    "(?:imposed|live load|variable load of floor|floor load)",
+    ""
+   ],
+   "own": [
+    "own loads",
+    "(?:own load|self.?weight|dead load|weight of)",
+    ""
+   ],
+   "material": [
+    "materials",
+    "(?:material|density|young)",
+    ""
+   ],
+   "formula": [
+    "formulas",
+    "(?:formula|worksheet|expression for)",
+    ""
+   ],
+   "cfd": [
+    "the computed flow (CFD)",
+    "(?:cfd|simulat|wind tunnel)",
+    ""
+   ],
+   "loads": [
+    "loads of the model",
+    "(?:load on (?:a|the) (?:model|slab|plate|bar|beam|part|surface|element)|line load|point load|area load|concentrated|loads? of the model)",
+    ""
+   ],
+   "combo": [
+    "combinations",
+    "(?:combinat|envelope|partial factor|6\\.10)",
+    ""
+   ],
+   "calc": [
+    "the calculation window",
+    "calculation window",
+    ""
+   ],
+   "draw": [
+    "drawing",
+    "(?:draw(?!down)|sketch|grid line|snap to|object snap|axes of)",
+    ""
+   ],
+   "import": [
+    "importing a drawing",
+    "(?:import|dxf|dwg|autocad)",
+    "draw"
+   ],
+   "bar": [
+    "bars",
+    "(?:\\bbars?\\b|beam|column|truss|girder)",
+    ""
+   ],
+   "plate": [
+    "plates",
+    "(?:plate|slab|shell|wall)",
+    ""
+   ],
+   "solid": [
+    "solids",
+    "solid",
+    ""
+   ],
+   "section": [
+    "sections",
+    "(?:cross.?section|profile of|\\bipe\\b|\\bheb\\b|choose a section)",
+    ""
+   ],
+   "support": [
+    "supports",
+    "(?:support|fixed end|spring|winkler|subgrade)",
+    ""
+   ],
+   "hinge": [
+    "hinges",
+    "(?:hinge|pinned|(?:beam|bar) (?:\\w+ )?on (?:a |an |another |the other )?(?:beam|bar)|release)",
+    "bar"
+   ],
+   "cladding": [
+    "claddings",
+    "cladd",
+    ""
+   ],
+   "mesh": [
+    "the mesh",
+    "(?:mesh|finite element size|refine)",
+    ""
+   ],
+   "analysis": [
+    "the analysis",
+    "(?:analys|calculation time|how long)",
+    ""
+   ],
+   "results": [
+    "results",
+    "(?:result|diagram|read (?:a |the )?value|probe)",
+    ""
+   ],
+   "reaction": [
+    "reactions",
+    "reaction",
+    ""
+   ],
+   "slope": [
+    "slopes",
+    "(?:slope stab|slopes?\\b.*(?:stab|soil|safe)|stability of (?:a )?slope|embankment|bishop|landslide)",
+    ""
+   ],
+   "stages": [
+    "stages of construction",
+    "(?:stage|phase|construction sequence)",
+    ""
+   ],
+   "heat": [
+    "heat flow",
+    "(?:heat|thermal|insulat)",
+    ""
+   ],
+   "temperature": [
+    "temperature",
+    "(?:temperature)",
+    ""
+   ],
+   "water": [
+    "water in the ground",
+    "(?:seep|ground ?water|water table|phreatic|water)",
+    ""
+   ],
+   "plastic": [
+    "yielding",
+    "(?:plastic|yield)",
+    ""
+   ],
+   "limit": [
+    "the ultimate capacity",
+    "(?:ultimate (?:load|capacity)|collapse|limit load|capacity of the structure)",
+    ""
+   ],
+   "crack": [
+    "cracks",
+    "crack",
+    ""
+   ],
+   "contact": [
+    "contact",
+    "(?:contact|friction|uplift|lifting)",
+    ""
+   ],
+   "bond": [
+    "slip of bars",
+    "(?:bond|slip|pull.?out|pile|anchor bolt)",
+    ""
+   ],
+   "large": [
+    "large displacements and cables",
+    "(?:large displacement|second.?order|p.?delta|cable|geometric)",
+    ""
+   ],
+   "buckling": [
+    "buckling",
+    "(?:buckl|alpha ?cr|effective length)",
+    "bar"
+   ],
+   "modal": [
+    "vibrations",
+    "(?:vibrat|frequenc|modal|eigen)",
+    ""
+   ],
+   "rc": [
+    "concrete slabs and walls",
+    "(?:reinforc|rebar|rc slab|concrete (?:slab|wall|plate))",
+    ""
+   ],
+   "rcbar": [
+    "concrete beams and columns",
+    "(?:(?:concrete|reinforc\\w*|rebar|stirrups?)[^.]*(?:beam|column)|(?:beam|column)s?[^.]*(?:concrete|reinforc|stirrup|rebar))",
+    "rc bar plate"
+   ],
+   "punching": [
+    "punching",
+    "(?:punch|stud)",
+    "rc support plate"
+   ],
+   "shear": [
+    "shear",
+    "(?:\\bshear)",
+    ""
+   ],
+   "steel": [
+    "steel",
+    "(?:steel|cold.?formed|lateral.?torsional|purlin)",
+    "bar"
+   ],
+   "timber": [
+    "timber",
+    "(?:timber|wood|glulam)",
+    "bar"
+   ],
+   "deflection": [
+    "deflection",
+    "(?:deflect|sag)",
+    "plate bar"
+   ],
+   "fire": [
+    "fire",
+    "(?:\\bfire|\\br ?\\d{2,3}\\b|\\brei)",
+    ""
+   ],
+   "validation": [
+    "the validation",
+    "(?:validat|verif|accura|hand calculation|trust|correct\\b|reliable)",
+    ""
+   ],
+   "pattern": [
+    "imposed loads in zones",
+    "(?:pattern|chequer|checker|worst arrangement|every other span)",
+    "imposed"
+   ]
+  },
+  "syn": [
+   "rebar reinforcement bars",
+   "slab plate floor",
+   "beam girder bar",
+   "column pillar",
+   "displacement deflection",
+   "vibration frequency modal",
+   "buckling stability",
+   "define enter create add",
+   "delete remove",
+   "show display view",
+   "choose select",
+   "load action",
+   "hinge pin release",
+   "map location",
+   "import dxf dwg",
+   "undo revert",
+   "calculate compute",
+   "envelope combination",
+   "settings options preferences",
+   "crack cracking",
+   "slip bond",
+   "mesh elements",
+   "price cost free paid licence",
+   "fix fixed support"
+  ],
+  "stop": "a an the of in on at to for from by with and or is are be been was were do does did can could may might will would should i my me we you your it its this that these those what which who when where why how there here have has had as if then than so not no any some all about into program kayenn want need please tell possible way ways option options get make calculated calculate computed find found work works come comes from",
+  "intents": [
+   [
+    "ways",
+    "(?:what (?:are )?(?:the |my )?(?:options|ways|possibilit|methods)|options (?:do|are|for)|ways (?:to|of|can)|possibilit|how many ways|how else|in what ways|which ways|alternatives)"
+   ],
+   [
+    "algo",
+    "(?:how (?:is|are|does|do)\\b.*(?:calculat|comput|found|determin|work|derived|obtain|find|come from|made)|where (?:do|does|did).*come from|algorithm|formulas? (?:for|behind|of)|what (?:method|formula|equation)|method of|by what|derivation|theory)"
+   ],
+   [
+    "where",
+    "(?:^where|where (?:is|are|can|do)|in which menu|which (?:button|menu|place))"
+   ],
+   [
+    "limit",
+    "(?:what (?:does|is|are).*not|does(?: not|n.t) (?:cover|include|check|support)|limitation|limits of|not checked|cannot|can.t|^is it possible|^is there|^can (?:the program|kayenn|i|it)|^does (?:the program|kayenn|it)|support for)"
+   ],
+   [
+    "how",
+    "(?:^how|how (?:to|do|can|should)|steps|instruction|way to)"
+   ],
+   [
+    "what",
+    "(?:^what|^why|^which|meaning|explain|difference|definition)"
+   ]
+  ],
+  "say": {
+   "page": "Page",
+   "ways": "There are {n} ways – {x}:",
+   "algo": "How it is calculated – {x}:",
+   "best": "The closest answer:",
+   "limits": "Limits to know about",
+   "also": "Other ways – {x}",
+   "more": "More in the documentation",
+   "none": "Nothing found. Try other words, or one of these questions:",
+   "try": [
+    "What are the ways to define a snow load?",
+    "How is the crack width calculated?",
+    "Where can I see the reactions?",
+    "Can the program check connections?",
+    "How to model a beam lying on another beam?"
+   ]
+  }
+ },
+ "pl": {
+  "topics": {
+   "general": [
+    "program",
+    "(?:co to (?:jest )?kayenn|o programie|czym jest kayenn)",
+    ""
+   ],
+   "install": [
+    "instalacja",
+    "(?:instal|odinstal|pobra[cn])",
+    ""
+   ],
+   "update": [
+    "aktualizacje",
+    "(?:aktualiz|now\\w* wersj)",
+    "install"
+   ],
+   "files": [
+    "pliki",
+    "(?:plik|folder|zapis(?:ac|ywa|u |an)|przechowyw|kopi\\w* zapasow|inn\\w* komputer)",
+    "results"
+   ],
+   "location": [
+    "lokalizacja",
+    "(?:lokalizacj|map[aeyi]\\b.*(?:stref|polsk|dzial)|na mapie|dzialk|adres|wysokosc\\w* n\\.?p)",
+    ""
+   ],
+   "examples": [
+    "przykłady",
+    "przyklad(?:y|ow|owe|ami)\\b",
+    ""
+   ],
+   "undo": [
+    "cofanie",
+    "(?:cofn|cofa|ponow)",
+    ""
+   ],
+   "cases": [
+    "przypadki w projekcie",
+    "(?:list\\w* przypadk|ostatnio dodan|duplik\\w* przypad)",
+    ""
+   ],
+   "groups": [
+    "grupy przypadków",
+    "grup\\w* przypadk",
+    ""
+   ],
+   "report": [
+    "raport",
+    "(?:raport|wydruk|drukow|\\bodt\\b|worda?\\b)",
+    ""
+   ],
+   "view3d": [
+    "widok 3D",
+    "(?:widok\\w* 3d|model\\w* 3d|obrac|obroc\\w* (?:model|widok)|przybliz|kostk)",
+    ""
+   ],
+   "trouble": [
+    "problemy",
+    "(?:problem|blad|bled|nie dziala|dziwn|zle\\b)",
+    ""
+   ],
+   "console": [
+    "konsola",
+    "(?:konsol|polecen|komend)",
+    ""
+   ],
+   "shortcuts": [
+    "skróty klawiaturowe",
+    "(?:skrot|klawisz|klawiatur)",
+    "console"
+   ],
+   "options": [
+    "opcje",
+    "(?:opcj\\w* programu|ustawieni)",
+    ""
+   ],
+   "language": [
+    "język",
+    "(?:jezyk|angielsk|po polsku)",
+    ""
+   ],
+   "colours": [
+    "kolory map",
+    "(?:kolor|barw)",
+    ""
+   ],
+   "codes": [
+    "normy",
+    "(?:norm(?:a|y|ie|owe|owy|owych|e)\\b|eurokod|zalacznik\\w* krajow|pn-en)",
+    ""
+   ],
+   "snow": [
+    "obciążenie śniegiem",
+    "(?:snieg|sniez|zasp[aey]?\\b|worek sniez|work\\w* sniez|\\bsk\\b)",
+    ""
+   ],
+   "wind": [
+    "obciążenie wiatrem",
+    "(?:wiatr|poryw|\\bce\\b|\\bcp[ei]\\b|\\bqp\\b|cscd)",
+    ""
+   ],
+   "imposed": [
+    "obciążenie użytkowe",
+    "uzytkow(?!nik)(?!ani)",
+    ""
+   ],
+   "own": [
+    "obciążenia własne",
+    "(?:obciaz\\w* wlasn|ciezar|stal\\w* obciaz|obciaz\\w* stal(?:e|ych|ego|ymi)\\b)",
+    ""
+   ],
+   "material": [
+    "materiały",
+    "(?:material|modul\\w* (?:e\\b|young)|sprezystosc)",
+    ""
+   ],
+   "formula": [
+    "formuły",
+    "(?:formul|arkusz)",
+    ""
+   ],
+   "cfd": [
+    "obliczony opływ (CFD)",
+    "(?:cfd|symulacj|tunel)",
+    ""
+   ],
+   "loads": [
+    "obciążenia modelu",
+    "(?:obciaz\\w* (?:model|plyt|pret|belk|strop|element|czesc|powierzchni|liniow|skupion)|sil\\w* skupion|obciaz\\w* (?:na|do) (?:model|plyt|pret|belk|strop))",
+    ""
+   ],
+   "combo": [
+    "kombinacje",
+    "(?:kombinac|obwiedni|wspolczynnik\\w* czesciow|6\\.10)",
+    ""
+   ],
+   "calc": [
+    "okno obliczeń",
+    "okn\\w* obliczen",
+    ""
+   ],
+   "draw": [
+    "rysowanie",
+    "(?:rysow|narysow|przyciagan|osie budynku|osi budynku)",
+    ""
+   ],
+   "import": [
+    "import rysunku",
+    "(?:import|dxf|dwg|autocad|wczyta\\w* rysun)",
+    "draw"
+   ],
+   "bar": [
+    "pręty",
+    "(?:\\bpret|belk|belek|slup|kratownic|dzwigar|rygl)",
+    ""
+   ],
+   "plate": [
+    "płyty",
+    "(?:ply[tc]|strop|powlok|scian|tarcz)",
+    ""
+   ],
+   "solid": [
+    "bryły",
+    "bryl",
+    ""
+   ],
+   "section": [
+    "przekroje",
+    "(?:przekroj(?:e|ow|u)? (?:pret|stal|element|wlasn|profil)|profil|dwuteow|\\bipe\\b|\\bheb\\b|dob\\w* przekr)",
+    ""
+   ],
+   "support": [
+    "podpory",
+    "(?:podpor|podparci|utwierdz|sprezyn|podloz|winkler|zamocow|podeprz)",
+    ""
+   ],
+   "hinge": [
+    "przeguby",
+    "(?:przegub|na (?:innej |drugiej )?belce|polaczen\\w* podatn|krzyzuj)",
+    "bar"
+   ],
+   "cladding": [
+    "okładziny",
+    "(?:okladzin|poszyci)",
+    ""
+   ],
+   "mesh": [
+    "siatka",
+    "(?:siatk|zageszcz)",
+    ""
+   ],
+   "analysis": [
+    "analiza",
+    "(?:rodzaj\\w* analiz|jak dlugo|ile trwa|czas oblicz)",
+    ""
+   ],
+   "results": [
+    "wyniki",
+    "(?:wynik|wykres|odczyt)",
+    ""
+   ],
+   "reaction": [
+    "reakcje",
+    "reakcj",
+    ""
+   ],
+   "slope": [
+    "zbocza",
+    "(?:zbocz|skarp|nasyp|bishop|osuwisk)",
+    ""
+   ],
+   "stages": [
+    "etapy budowy",
+    "(?:etap|faz\\w* budow)",
+    ""
+   ],
+   "heat": [
+    "przepływ ciepła",
+    "(?:ciepl|mostek|mostk|izolac)",
+    ""
+   ],
+   "temperature": [
+    "temperatura",
+    "temperatur",
+    ""
+   ],
+   "water": [
+    "woda w gruncie",
+    "(?:\\bwod[aeyiz]|wody|filtrac|zwierciad)",
+    ""
+   ],
+   "plastic": [
+    "uplastycznienie",
+    "(?:plastyczn)",
+    ""
+   ],
+   "limit": [
+    "nośność graniczna",
+    "(?:nosnosc\\w* graniczn|zniszczeni|nosnosc\\w* konstrukc)",
+    ""
+   ],
+   "crack": [
+    "rysy",
+    "(?:\\brys[aey]?\\b|zarysow|spekan|pekni|pekan)",
+    ""
+   ],
+   "contact": [
+    "kontakt",
+    "(?:kontakt|tarci|odryw)",
+    ""
+   ],
+   "bond": [
+    "poślizg prętów",
+    "(?:poslizg|przyczepn|wyrywan|wyciagani|\\bpal[aei]?\\b|\\bpali\\b|kotw)",
+    ""
+   ],
+   "large": [
+    "duże przemieszczenia i cięgna",
+    "(?:duz\\w* przemieszcz|drugi\\w* rzed|p.?delta|ciegn|\\blin[aey]?\\b|nieliniow\\w* geom)",
+    ""
+   ],
+   "buckling": [
+    "wyboczenie",
+    "(?:wybocz|alfa ?cr|dlugosc\\w* wybocz)",
+    "bar"
+   ],
+   "modal": [
+    "drgania",
+    "(?:drgan|czestotliw|modaln)",
+    ""
+   ],
+   "rc": [
+    "płyty i ściany żelbetowe",
+    "(?:zbroj(?!eni\\w* grunt)|zelbet)",
+    ""
+   ],
+   "rcbar": [
+    "belki i słupy żelbetowe",
+    "(?:(?:zbroj|zelbet|strzemi)[^.]*(?:belk|belek|slup)|(?:belk|belek|slup)[^.]*(?:zbroj|zelbet|strzemi)|strzemi)",
+    "rc bar plate"
+   ],
+   "punching": [
+    "przebicie",
+    "(?:przebic|trzpien)",
+    "rc support plate bar rcbar"
+   ],
+   "shear": [
+    "ścinanie",
+    "(?:scinan)",
+    ""
+   ],
+   "steel": [
+    "stal",
+    "(?:\\bstal(?!\\w* (?:obciaz|wartos))(?:\\b|i\\b|ow)|zimnogiet|cienkoscien|zwichrz|platw)",
+    "bar"
+   ],
+   "timber": [
+    "drewno",
+    "(?:drewn|klejon)",
+    "bar"
+   ],
+   "deflection": [
+    "ugięcie",
+    "(?:ugiec|ugina)",
+    "plate bar"
+   ],
+   "fire": [
+    "pożar",
+    "(?:pozar|ogniow|\\brei)",
+    ""
+   ],
+   "validation": [
+    "sprawdzenie programu",
+    "(?:walidac|weryfik|dokladnosc|obliczen\\w* reczn|wiarygodn|poprawnosc|zaufa)",
+    ""
+   ],
+   "pattern": [
+    "obciążenia użytkowe strefami",
+    "(?:strefami|szachown|co drugie przes|najniekorzystniejsz\\w* uklad)",
+    "imposed"
+   ]
+  },
+  "syn": [
+   "zbrojenie prety",
+   "strop plyta",
+   "belka rygiel pret",
+   "przemieszczenie ugiecie",
+   "drgania czestotliwosc",
+   "wyboczenie statecznosc",
+   "zdefiniowac zadac wprowadzic dodac wpisac",
+   "zadawanie definiowanie wprowadzanie dodawanie",
+   "usunac skasowac",
+   "pokazac wyswietlic zobaczyc",
+   "wybrac zaznaczyc",
+   "mapa lokalizacja",
+   "obliczyc policzyc wyliczyc",
+   "obwiednia kombinacja",
+   "ustawienia opcje",
+   "rysa zarysowanie",
+   "poslizg przyczepnosc",
+   "siatka elementy",
+   "raport wydruk",
+   "skarpa zbocze",
+   "fundament podloze",
+   "zagescic zageszczenie zageszczac",
+   "polaczenia wezly",
+   "zamocowac podeprzec podparcie utwierdzenie podpora",
+   "cena kosztuje darmowy platny licencja"
+  ],
+  "stop": "a i o u w z ze na do od po za przez dla przy pod nad lub albo oraz czy jak jaka jaki jakie jakich jakim jaka co gdzie kiedy dlaczego czemu ktory ktora ktore sie jest sa byc bylo moge mozna da mam mamy masz ma chce chcialbym nie tak to ten ta te tego tej tych tym tu tam moj moja moje program programie programu kayenn mozliwosci mozliwosc sposob sposoby opcje ile ktos prosze zrobic bierze biora wynika liczony liczona liczone liczy oblicza obliczany obliczana dziala wziac wziely skad",
+  "intents": [
+   [
+    "ways",
+    "(?:jaki\\w* (?:mam |sa |mamy |istniej\\w* )?(?:mozliwosc|opcj|sposob|metod)|w jaki\\w* sposob(?:y|ach)|na ile sposob|na jakie sposob|ile (?:jest )?sposob|sposoby|mozliwosci\\b|jak inaczej|jakimi sposob|warianty zadawan)"
+   ],
+   [
+    "algo",
+    "(?:jak (?:jest |sa |to jest )?(?:liczon|obliczan|wyznaczan|wyliczan|powstaj|dziala|program (?:liczy|oblicza|wyznacza))|jak (?:liczy|oblicza|wyznacza)|skad (?:sie )?(?:wzi|bier|wynik|pochodz)|algorytm|wzor\\w* (?:na|do|dla)|jakim wzorem|jak\\w* (?:metod|wzor)|na jakiej podstawie|wedlug jakiego|teori)"
+   ],
+   [
+    "limit",
+    "(?:czego (?:program )?nie|nie (?:sprawdza|obejmuje|uwzgledn|liczy|obsluguj)|ogranicz|czy (?:program|kayenn|mozna|da sie|moge|jest|potrafi|umie|uwzgledn|liczy|sprawdza)|nie mozna)"
+   ],
+   [
+    "where",
+    "(?:^gdzie|gdzie (?:jest|sa|znajd|moge|mozna|zobacz)|w ktorym menu|ktory\\w* przycisk)"
+   ],
+   [
+    "how",
+    "(?:^jak\\b|jak (?:zrobic|moge|mozna|dodac|zmienic|wstawic|zadac|zamodel)|w jaki sposob|instrukcj|krok po kroku)"
+   ],
+   [
+    "what",
+    "(?:^co\\b|^dlaczego|^czemu|^czym|co to|co oznacza|znaczenie|wyjasnij|roznic)"
+   ]
+  ],
+  "say": {
+   "page": "Strona",
+   "ways": "Sposobów jest {n} – {x}:",
+   "algo": "Skąd się bierze wynik – {x}:",
+   "best": "Najbliższa odpowiedź:",
+   "limits": "Ograniczenia, o których warto wiedzieć",
+   "also": "Inne sposoby – {x}",
+   "more": "Więcej w dokumentacji",
+   "none": "Nic nie znaleziono. Spróbuj innych słów albo jednego z tych pytań:",
+   "try": [
+    "Jakie mam możliwości definiowania obciążenia śniegiem?",
+    "Jak jest liczona szerokość rys?",
+    "Gdzie zobaczę reakcje?",
+    "Czy program sprawdza połączenia?",
+    "Jak zamodelować belkę leżącą na innej belce?"
+   ]
+  }
+ }
+}

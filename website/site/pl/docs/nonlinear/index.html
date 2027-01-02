@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Obliczenia nieliniowe – KAYENN Dokumentacja</title>
+<meta name="description" content="Cięgna, uplastycznienie, rysy, kontakt, poślizg i duże przemieszczenia; każde włącza się tylko tam, gdzie jest potrzebne.">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="canonical" href="https://kayenn.org/pl/docs/nonlinear/">
+<link rel="alternate" hreflang="en" href="https://kayenn.org/docs/nonlinear/">
+<link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/nonlinear/">
+</head>
+<body>
+<a class="skip" href="#content">Przejdź do treści</a>
+<header class="top">
+  <button class="burger" aria-label="Spis treści" aria-expanded="false" aria-controls="side"><i></i><i></i><i></i></button>
+  <a class="logo" href="/pl/" aria-label="KAYENN – Strona główna"><img src="/img/kayenn_wordmark.svg" width="124" height="21" alt="KAYENN"></a>
+  <a class="here" href="/pl/docs/">Dokumentacja</a>
+  <span class="grow"></span>
+  <a class="lang" href="/docs/nonlinear/" hreflang="en" lang="en" data-lang="en">English</a>
+</header>
+<div class="cols">
+  <aside id="side">
+    <form class="ask" role="search" action="/pl/docs/">
+      <input name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Szukaj albo zadaj pytanie" aria-label="Szukaj albo zadaj pytanie">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <nav class="tree" aria-label="Spis treści"><ul><li><details data-k="getting-started"><summary>Na początek</summary><ul><li><a href="/pl/docs/">Dokumentacja KAYENN</a></li><li><a href="/pl/docs/install/">Instalacja i aktualizacje</a></li><li><a href="/pl/docs/first-steps/">Pierwsze obliczenia</a></li><li><a href="/pl/docs/examples/">Przykłady</a></li></ul></details></li><li><details data-k="the-project"><summary>Projekt</summary><ul><li><a href="/pl/docs/main-window/">Główne okno</a></li><li><a href="/pl/docs/cases/">Przypadki, grupy i widoki</a></li><li><a href="/pl/docs/location/">Lokalizacja i strefy obciążeń</a></li><li><a href="/pl/docs/report/">Raport i wydruk</a></li><li><a href="/pl/docs/view3d/">Widok 3D</a></li><li><a href="/pl/docs/console/">Konsola i polecenia</a></li><li><a href="/pl/docs/options/">Opcje i skróty klawiaturowe</a></li></ul></details></li><li><details data-k="loads"><summary>Obciążenia</summary><ul><li><a href="/pl/docs/code-loads/">Obciążenia normowe</a></li><li><a href="/pl/docs/snow/">Obciążenie śniegiem według normy</a></li><li><a href="/pl/docs/wind/">Obciążenie wiatrem budynków</a></li><li><a href="/pl/docs/wind-structures/">Wiatr na ogrodzeniach, tablicach, kominach i kratownicach</a></li><li><a href="/pl/docs/imposed/">Obciążenia użytkowe</a></li><li><a href="/pl/docs/own-loads/">Obciążenia własne</a></li><li><a href="/pl/docs/materials/">Baza materiałów</a></li><li><a href="/pl/docs/formulas/">Formuły w obciążeniach własnych</a></li></ul></details></li><li><details data-k="calculations" open><summary>Obliczenia</summary><ul><li><details data-k="the-model"><summary>Model</summary><ul><li><a href="/pl/docs/calc-window/">Okno obliczeń</a></li><li><a href="/pl/docs/drawing/">Rysowanie modelu</a></li><li><a href="/pl/docs/import/">Import z AutoCADa</a></li><li><a href="/pl/docs/elements/">Pręty, płyty i bryły</a></li><li><a href="/pl/docs/sections/">Materiały i przekroje</a></li><li><a href="/pl/docs/supports/">Podpory</a></li><li><a href="/pl/docs/hinges/">Przeguby</a></li><li><a href="/pl/docs/claddings/">Okładziny</a></li><li><a href="/pl/docs/mesh/">Siatka elementów skończonych</a></li></ul></details></li><li><details data-k="loads-on-the-model"><summary>Obciążenia modelu</summary><ul><li><a href="/pl/docs/loads/">Obciążenia modelu</a></li><li><a href="/pl/docs/loads-project/">Śnieg i wiatr z projektu na modelu</a></li><li><a href="/pl/docs/loads-cfd/">Wiatr i śnieg z symulacji (CFD)</a></li><li><a href="/pl/docs/combinations/">Kombinacje obciążeń</a></li><li><a href="/pl/docs/pattern-loads/">Obciążenia użytkowe strefami</a></li></ul></details></li><li><details data-k="analyses" open><summary>Analizy</summary><ul><li><a href="/pl/docs/analyses/">Rodzaje analizy</a></li><li><a href="/pl/docs/nonlinear/" aria-current="page">Obliczenia nieliniowe</a></li><li><a href="/pl/docs/stages/">Etapy budowy</a></li><li><a href="/pl/docs/heat-water/">Przepływ ciepła i woda w gruncie</a></li><li><a href="/pl/docs/slope/">Stateczność zboczy</a></li></ul></details></li><li><details data-k="results"><summary>Wyniki</summary><ul><li><a href="/pl/docs/results/">Wyniki</a></li><li><a href="/pl/docs/result-views/">Przekroje, powierzchnie i kilka okien</a></li><li><a href="/pl/docs/reactions/">Reakcje</a></li></ul></details></li></ul></details></li><li><details data-k="design"><summary>Wymiarowanie</summary><ul><li><a href="/pl/docs/rc-plates/">Płyty i ściany żelbetowe</a></li><li><a href="/pl/docs/rc-punching/">Przebicie, ścinanie i trzpienie</a></li><li><a href="/pl/docs/rc-bars/">Belki i słupy żelbetowe</a></li><li><a href="/pl/docs/steel/">Pręty stalowe</a></li><li><a href="/pl/docs/timber/">Pręty drewniane</a></li></ul></details></li><li><details data-k="how-it-is-calculated"><summary>Skąd się biorą wyniki</summary><ul><li><details data-k="code-loads"><summary>Obciążenia normowe</summary><ul><li><a href="/pl/docs/algo-snow/">Jak liczone jest obciążenie śniegiem</a></li><li><a href="/pl/docs/algo-wind/">Jak liczone jest obciążenie wiatrem</a></li><li><a href="/pl/docs/algo-imposed/">Jak wyznaczane są obciążenia użytkowe</a></li></ul></details></li><li><details data-k="the-finite-elements"><summary>Elementy skończone</summary><ul><li><a href="/pl/docs/algo-overview/">Od modelu do wyniku</a></li><li><a href="/pl/docs/algo-mesh/">Generator siatki</a></li><li><a href="/pl/docs/algo-elements/">Elementy skończone</a></li><li><a href="/pl/docs/algo-forces/">Siły, wykresy i reakcje</a></li><li><a href="/pl/docs/algo-combinations/">Kombinacje i obwiednie</a></li></ul></details></li><li><details data-k="the-nonlinear-analyses"><summary>Analizy nieliniowe</summary><ul><li><a href="/pl/docs/algo-nonlinear/">Obliczenia nieliniowe – metoda</a></li><li><a href="/pl/docs/algo-cracking/">Zarysowanie betonu – metoda</a></li><li><a href="/pl/docs/algo-contact-bond/">Kontakt i poślizg – metoda</a></li><li><a href="/pl/docs/algo-large/">Duże przemieszczenia – metoda</a></li><li><a href="/pl/docs/algo-stages/">Etapy budowy – metoda</a></li></ul></details></li><li><details data-k="stability-vibrations-fields"><summary>Stateczność, drgania, pola</summary><ul><li><a href="/pl/docs/algo-buckling/">Wyboczenie i drgania – metoda</a></li><li><a href="/pl/docs/algo-fields/">Ciepło i woda – metoda</a></li><li><a href="/pl/docs/algo-slope/">Zbocza – metoda</a></li></ul></details></li><li><details data-k="the-air-flow"><summary>Opływ powietrza</summary><ul><li><a href="/pl/docs/algo-cfd-wind/">Wiatr z symulacji – metoda</a></li><li><a href="/pl/docs/algo-cfd-snow/">Śnieg z symulacji – metoda</a></li></ul></details></li><li><details data-k="design"><summary>Wymiarowanie</summary><ul><li><a href="/pl/docs/algo-rc/">Płyty i ściany – metoda</a></li><li><a href="/pl/docs/algo-rc-punching/">Przebicie i ścinanie – metoda</a></li><li><a href="/pl/docs/algo-rc-bars/">Belki i słupy – metoda</a></li><li><a href="/pl/docs/algo-steel/">Stal – metoda</a></li><li><a href="/pl/docs/algo-timber/">Drewno – metoda</a></li></ul></details></li><li><a href="/pl/docs/validation/">Sprawdzenie programu</a></li><li><a href="/pl/docs/limits/">Czego program nie obejmuje</a></li></ul></details></li><li><details data-k="reference"><summary>Informacje pomocnicze</summary><ul><li><a href="/pl/docs/commands/">Polecenia</a></li><li><a href="/pl/docs/shortcuts/">Skróty klawiaturowe</a></li><li><a href="/pl/docs/parameters/">Parametry wymiarowania</a></li><li><a href="/pl/docs/quantities/">Wielkości w wynikach</a></li><li><a href="/pl/docs/files/">Pliki i foldery</a></li><li><a href="/pl/docs/faq/">Pytania i odpowiedzi</a></li></ul></details></li></ul></nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <section id="answer" aria-live="polite" hidden></section>
+    <article>
+      <div class="crumbs"><span>Obliczenia</span><span>Analizy</span></div>
+      <h1>Obliczenia nieliniowe</h1>
+      <p class="lead">Cięgna, uplastycznienie, rysy, kontakt, poślizg i duże przemieszczenia; każde włącza się tylko tam, gdzie jest potrzebne.</p>
+      <p>Na początku wszystko tutaj jest wyłączone. To, co włączysz, należy do elementu (albo całego modelu) i wtedy każda kombinacja jest rozwiązywana osobno, bo wyników modelu nieliniowego nie wolno sumować.</p>
+<h2 id="cables">Cięgna i pręty tylko ściskane<a class="anchor" href="#cables" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Jako pracę pręta wybierz <b class="ui">cięgno</b> albo <b class="ui">ściskany</b>. Program znajduje pręty, które wyłączają się w danej kombinacji. Luźne i zerwane pokazuje widok <b class="ui">Pręty – stan (cięgna, nośność)</b>.</p>
+<h2 id="strength">Nośność pręta<a class="anchor" href="#strength" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Wpisz w palecie nośności Nt, Nc, My, Mz albo granicę plastyczności dla siły osiowej. Po osiągnięciu nośności pręt albo się zrywa i oddaje siłę reszcie, albo uplastycznia się i ją zachowuje. Nadaje się to do sprawdzenia katastrofy postępującej.</p>
+<h2 id="plastic">Uplastycznienie materiału<a class="anchor" href="#plastic" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Włącz <b class="ui">Materiał uplastycznia się</b> dla prętów, płyt albo brył. Podaj fy i, jeśli chcesz, moduł wzmocnienia H. Grunty uplastyczniają się według φ, c i ψ. W prętach śledzony jest cały przekrój z włóknami, w płytach warstwy, w bryłach każdy punkt.</p>
+<figure><a href="/docs/img/plastic_pl.webp"><img src="/docs/img/plastic_pl.webp" width="1440" height="860" loading="lazy" alt="Uplastycznienie wspornika stalowego"></a><figcaption>Uplastycznienie wspornika stalowego</figcaption></figure>
+<h2 id="limit">Obciążenie przy zniszczeniu<a class="anchor" href="#limit" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Wybierz <b class="ui">Analiza → Nośność graniczna</b>:</p>
+<ul><li><b class="ui">Zwiększaj obciążenie do zniszczenia</b> – obciążenie rośnie ponad pełne; wynikiem jest mnożnik λ,</li><li><b class="ui">Zmniejszaj wytrzymałość do zniszczenia</b> – wytrzymałość jest dzielona przez rosnącą liczbę; wynikiem jest współczynnik stateczności, jak dla gruntów.</li></ul>
+<p>Wielkość <b class="ui">Mechanizm zniszczenia</b> pokazuje kształt zniszczenia.</p>
+<h2 id="crack">Zarysowanie betonu<a class="anchor" href="#crack" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Włącz <b class="ui">Materiał pęka przy rozciąganiu</b> dla bryły albo dla płyty pracującej w swojej płaszczyźnie (tarczy). Zbrojenie zamodeluj prętami. Program śledzi rysy jedna po drugiej i pokazuje ich przebieg i szerokość.</p>
+<figure><a href="/docs/img/cracks_pl.webp"><img src="/docs/img/cracks_pl.webp" width="1440" height="860" loading="lazy" alt="Rysy w tarczy żelbetowej"></a><figcaption>Rysy w tarczy żelbetowej</figcaption></figure>
+<p>To sposób na obejrzenie pracy detalu, a obliczenia trwają długo. Normową szerokość rys wk wyznacza <a href="/pl/docs/rc-plates/">wymiarowanie płyt i ścian</a>.</p>
+<h2 id="contact">Kontakt zamiast sklejenia<a class="anchor" href="#contact" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Zaznacz bryłę albo jej ścianę i włącz <b class="ui">Kontakt zamiast sklejenia</b>. Podaj współczynnik tarcia i luz, jeśli jest. Części dociskają się wtedy, przesuwają i odrywają. To sposób dla fundamentu na gruncie, bloku na bloku, płyty odrywającej się od podparcia.</p>
+<figure><a href="/docs/img/contact_pl.webp"><img src="/docs/img/contact_pl.webp" width="1440" height="860" loading="lazy" alt="Nacisk pod odrywającym się fundamentem"></a><figcaption>Nacisk pod odrywającym się fundamentem</figcaption></figure>
+<h2 id="bond">Poślizg pręta w bryle<a class="anchor" href="#bond" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Zaznacz pręty i włącz <b class="ui">Poślizg względem bryły</b>. To sposób dla wyrywanego zbrojenia, pali, gwoździ i kotew. Wytrzymałość połączenia wynika z pary stykających się materiałów (pręt żebrowany w betonie, dowolny pręt w gruncie) albo wpisujesz własną dla każdej innej pary: naprężenie graniczne i część rosnącą z naciskiem.</p>
+<figure><a href="/docs/img/bond_pl.webp"><img src="/docs/img/bond_pl.webp" width="1440" height="860" loading="lazy" alt="Naprężenie na pobocznicy pala"></a><figcaption>Naprężenie na pobocznicy pala</figcaption></figure>
+<h2 id="large">Duże przemieszczenia<a class="anchor" href="#large" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Włącz <b class="ui">Analiza → Duże przemieszczenia</b>, gdy zmiana kształtu zmienia siły: smukłe ramy, cięgna, membrany, małowyniosłe łuki. Równowaga jest wtedy szukana na odkształconym kształcie. Idealnie prosty słup sam się nie wyboczy, więc dodaj małą imperfekcję albo siłę poprzeczną.</p>
+<h2 id="together">Co można łączyć<a class="anchor" href="#together" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Uplastycznienie, kontakt i poślizg działają razem, także w etapach budowy. Duże przemieszczenia nie działają z kontaktem, poślizgiem ani zarysowaniem; program mówi o tym przed rozpoczęciem obliczeń.</p>
+      <nav class="go"><a class="prev" rel="prev" href="/pl/docs/analyses/"><small>Poprzednia</small>Rodzaje analizy</a><a class="next" rel="next" href="/pl/docs/stages/"><small>Następna</small>Etapy budowy</a></nav>
+      <p class="ver">Dla KAYENN 0.5.2</p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#cables">Cięgna i pręty tylko ściskane</a></li><li><a href="#strength">Nośność pręta</a></li><li><a href="#plastic">Uplastycznienie materiału</a></li><li><a href="#limit">Obciążenie przy zniszczeniu</a></li><li><a href="#crack">Zarysowanie betonu</a></li><li><a href="#contact">Kontakt zamiast sklejenia</a></li><li><a href="#bond">Poślizg pręta w bryle</a></li><li><a href="#large">Duże przemieszczenia</a></li><li><a href="#together">Co można łączyć</a></li></ul></nav>
+</div>
+<script>window.KLANG="pl";window.KVER="17774000"</script>
+<script src="/docs/docs.js?v=17774000" defer></script>
+</body>
+</html>

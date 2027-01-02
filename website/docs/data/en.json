@@ -1,0 +1,3194 @@
+{
+"version": "0.5.2",
+"commands": [
+{
+"name": "HELP",
+"usage": "[command]",
+"doc": "List of commands or the description of one command.",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "CONSOLE",
+"usage": "[ON|OFF | LINES n | TIME s]",
+"doc": "Shows / hides the console window (View → Console); LINES n – the number of history lines in the main window (default 10); TIME s – after how many seconds an entry disappears (default 10, 0 – it stays).",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "CLEAR",
+"usage": "",
+"doc": "Clears the history in both consoles (the console window and the main window).",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "OPTIONS",
+"usage": "",
+"doc": "The Options window (keyboard shortcuts); when it is open – closes it.",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "SHORTCUTS",
+"usage": "",
+"doc": "Opens the keyboard shortcut file in the text editor.",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "SHORTCUTSRESET",
+"usage": "[YES]",
+"doc": "Restores the default keyboard shortcuts (the previous file – shortcuts.bak).",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "SHORTCUTSRELOAD",
+"usage": "",
+"doc": "Reloads the shortcut file (this also happens every time the file is saved).",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "SHORTCUTSLIST",
+"usage": "",
+"doc": "Lists the keyboard shortcuts and console shortcuts in force.",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "CALC",
+"usage": "[NEW|n]",
+"doc": "The Calculations window (menu Calculations): NEW (default) – a new calculation, n – opens a calculation of the case list (the number or the name of the entry).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCWIN",
+"usage": "[n]",
+"doc": "Chooses the calculation window the CALC… commands act on (no argument – the list of windows).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCCLOSE",
+"usage": "[n]",
+"doc": "Closes a calculation window (the current one or n).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCIMPORT",
+"usage": "file [m|cm|mm]",
+"doc": "Loads geometry from an AutoCAD drawing (DXF or DWG); a further drawing is added to the model.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCMODE",
+"usage": "MODEL|LOADS|RESULTS|REINFORCEMENT [PLATES|BARS]",
+"doc": "Mode of the calculation window: Model, Loads, Results, Reinforcement (of plates or of beams and columns).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCREINF",
+"usage": "target ON|OFF | target SET field value|AUTO | RUN | DEFLECTION | SHOW map [BOTTOM|TOP] [X|Y] [REQUIRED|ADOPTED|OWN] | SHOW DEFLECTION [combination] | CHECKS [plate [check]] | PARAMS SLABS|WALLS|ALL|OFF | MORE ON|OFF | READ x;y;z | READ REMOVE x;y;z | DRAW RECT|AREA|SPAN",
+"doc": "Reinforcement of concrete plates (PN-EN 1992-1-1): ON – plates to be designed; SET – parameters (COVERBOTTOM, COVERTOP, BARBOTTOM, BARTOP, CRACKBOTTOM, CRACKTOP, FYK, PUNCHSTIRRUP, AVERAGE, REDISTRIBUTION, BUCKLING, LAPSHARE, ANGLE, AGGREGATE, HUMIDITY, AGE, CREEP, SHRINKAGE, LIMIT, FIRELOAD, OUTER X|Y, CEMENT S|N|R, PUNCHBETA CALC|CODE, FULL, CRACKMIN, COMPRESSION, SECONDORDER, SHIFT, OWNONLY ON|OFF, EDGEHOOKS 90|180|NONE, FIRE 0|30|60|90|120|180|240, FIRESCHEME AUTO|ONE|TWO|LONG|CONT|FLAT, FIRESIDES ONE|BOTH); RUN – calculates the reinforcement and the cracks, DEFLECTION – the deflection with cracking; CHECKS – the checks of the plates (BENDING, CRACKS, DEFLECTION, SHEAR, PUNCHING, BUCKLING, FIRE, BARS – the map and the worst place); PARAMS, MORE – the parameters in the palette; SHOW – a map (AREA, SPACING, COUNT, REASON, MISSING, CRACKS, CRACKLINES, STEEL, CONCRETE, COMPRESSION, DEFLECTION, DEFLECTIONUSE, SLENDERNESS, PUNCHING, SHEAR, STIRRUPS, FIRE); READ – the reinforcement at a point; DRAW – drawing on the view. Without arguments – the results.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCBARS",
+"usage": "target BOTTOM|TOP X|Y|XY diameter spacing [RECT p1 p2 | AREA p1 p2 p3 …] | EDIT no. [BOTTOM|TOP] [X|Y] [DIA diameter] [SPACING spacing] [RECT p1 p2 | AREA p1 p2 p3 … | WHOLE] | OFF no|ALL | SUGGEST target BOTTOM|TOP X|Y|XY diameter",
+"doc": "Own reinforcement of the designed plates (mm; points x;y;z) – on whole plates or in an area; further bars add to the previous ones and replace the calculated ones. EDIT – changes the bars laid before (WHOLE – on the whole plates). SUGGEST – the largest sufficient spacing. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSTEEL",
+"usage": "target ON|OFF | target SET field value|AUTO | RUN | PROPOSE target | SHOW diagram | READ x;y;z | READ REMOVE x;y;z",
+"doc": "Design of steel bars (PN-EN 1993-1-1): ON – bars to design; SET – parameters (GAMMAM0, GAMMAM1, BUCKLINGY, BUCKLINGZ, LENGTHY, LENGTHZ, LENGTHLT, BEARING, LIMIT, KIND AUTO|BEAM|COLUMN, TUBES AUTO|HOT|COLD, RESTRAINT AUTO|TOP|BOTH, LOADAT TOP|MIDDLE|BOTTOM, LTB ON|OFF, TORSIONAL ON|OFF); RUN – calculates; SHOW – a diagram along the bars (USE, SECTION, SHEAR, STABILITY, WEB, LENGTHY, LENGTHZ, CLASS, DEFLECTION, DEFLECTIONUSE); PROPOSE – chooses a section; READ – the reading at a point. Without arguments – the results.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCTIMBER",
+"usage": "target ON|OFF | target SET field value|AUTO | RUN | PROPOSE target | SHOW diagram | READ x;y;z | READ REMOVE x;y;z",
+"doc": "Design of timber bars (PN-EN 1995-1-1): ON – bars to design; SET – parameters (GAMMAM, KCR, BUCKLINGY, BUCKLINGZ, LENGTHY, LENGTHZ, LENGTHLT, FIRELOAD, LIMIT, LIMITFINAL, KIND AUTO|BEAM|COLUMN, SERVICECLASS 1|2|3, SNOW MEDIUM|SHORT, WIND SHORT|INSTANT, RESTRAINT AUTO|TOP|BOTH, LOADAT TOP|MIDDLE|BOTTOM, FIRE 0|15|30|45|60|90|120, FIRESIDES AUTO|3|4, LTB ON|OFF, SIZEFACTOR ON|OFF); RUN – calculates; SHOW – a diagram along the bars (USE, SECTION, SHEAR, STABILITY, FIRE, LENGTHY, LENGTHZ, DEFLECTION, DEFLECTIONUSE); PROPOSE – chooses a section; READ – the reading at a point. Without arguments – the results.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCBARREINF",
+"usage": "target ON|OFF | target SET field value|AUTO | RUN | DEFLECTION | SHOW diagram [combination] | READ x;y;z | READ REMOVE x;y;z",
+"doc": "Reinforcement of concrete beams and columns (PN-EN 1992-1-1): ON – bars to be designed; SET – parameters (COVER, BARBOTTOM, BARTOP, STIRRUP, LEGS, LEGSY, CRACK, COT, FYK, AGGREGATE, BUCKLINGY, BUCKLINGZ, HUMIDITY, AGE, CREEP, SHRINKAGE, LIMIT, KIND BEAM|COLUMN|AUTO, CEMENT S|N|R, LEGDISTANCE, TORSIONSPACING, COLUMNENDS, TORSION, CRACKMIN, SWAYY, SWAYZ ON|OFF); RUN – calculates the reinforcement, the stirrups and the cracks, DEFLECTION – the deflection with cracking; SHOW – a diagram along the bars (AREA, ADOPTED, REASON, MISSING, STIRRUPS, SPACING, RESISTANCE, STRUTS, SLENDERNESS, CRACKS, STEEL, CONCRETE, DEFLECTION, DEFLECTIONUSE); READ – the reinforcement at a point. Without arguments – the results.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCREBAR",
+"usage": "target BOTTOM|TOP number diameter [FROM a] [TO b] | target PERIMETER number_b [number_h] diameter | PICK | EDIT no. [FROM a] [TO b|END] [COUNT n] [COUNTH n] [DIAMETER d] | SPLIT no. | PROPOSE target | OFF no.|ALL",
+"doc": "Own longitudinal bars of the designed beams (bottom, top; the range in m from the start of the element – further bars add up) and columns (along the perimeter: the number of bars along b and h with the corner ones, a circular section – the number of all). PICK – a part of a beam pointed on the view; EDIT – changes those laid, SPLIT – makes them separate for every bar. PROPOSE – takes the proposal of the program. Without arguments – the list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSTIRRUPS",
+"usage": "target diameter spacing [legs_h [legs_b]] [FROM a] [TO b] | PICK | EDIT no. [FROM a] [TO b|END] [DIAMETER d] [SPACING s] [LEGS n] [LEGSY n] | SPLIT no. | target PROPOSE [diameter] | OFF nr|ALL",
+"doc": "Own stirrups of the designed beams and columns (mm; the range in m from the start of the element); new ones replace those laid before in the same place. PICK – a part of a beam pointed on the view; EDIT – changes those laid, SPLIT – makes them separate for every bar. PROPOSE – stirrups chosen by the program. Without arguments – the list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSPAN",
+"usage": "p1 p2 | OFF nr",
+"doc": "Own span of a plate for the deflection check – a segment between supports (points x;y;z). Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSTUDS",
+"usage": "AT place [STUDS|STIRRUPS] diameter pieces perimeters first spacing | [STUDS|STIRRUPS] X|Y diameter spacing rows RECT p1 p2|AREA p1 p2 p3 … | EDIT no. [STUDS|STIRRUPS] [X|Y] [DIA diameter] [COUNT pieces] [ROWS perimeters] [FIRST distance] [SPACING spacing] [ACROSS row spacing] [RECT p1 p2|AREA p1 p2 p3 …] | OFF no.|ALL | PROPOSE [no.|ALL|x;y;z]",
+"doc": "Reinforcement of designed plates for punching and shear – studs (STUDS) or stirrups (STIRRUPS), dimensions in mm. AT – round a place of punching (the number from CALCPUNCH or a point x;y;z), with an area – for shear: X, Y – the direction of the rows, the spacing in a row and the spacing of the rows. The program lays them by itself when the reinforcement is calculated; those changed stay as they are, those deleted do not come back. PROPOSE – selects them anew. Without arguments – the list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCPUNCH",
+"usage": "place SIZE b [h]|AUTO | place BETA value|AUTO | place ON|OFF",
+"doc": "Punching of plates at columns, point supports, ends and corners of walls and under concentrated loads (PN-EN 1992-1-1, 6.4): place – a number from the list or a point x;y;z; SIZE – the loaded area [mm] (b alone – a circle), BETA – an own factor β, OFF – not checked. Without arguments – the results.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCFILTER",
+"usage": "ELEMENTS|EDGES|POINTS|FACES",
+"doc": "What a click selects on the calculation view: elements, edges, points, faces of solids.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSELECT",
+"usage": "target | ADD target | REMOVE target | ALL | NONE | UNSET | SIMILAR PROPS|KIND|SIZE|PARALLEL|LAYER",
+"doc": "Selection in the calculation window (target: numbers (1,2,5-8, edge 12/e3, point 12/v1, face 12/f2), a group, a drawing layer, SEL, ALL); UNSET – geometry without a function; SIMILAR – similar to the selected: properties, kind, size, direction, drawing layer.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCTYPE",
+"usage": "target BAR|PLATE|SOLID|CLADDING|OPENING|WATER|TIE|NONE",
+"doc": "Function of elements in the calculation: bar, plate, solid, cladding, opening in a plate, water table, soil reinforcement (a line) or geometry only (target: numbers (1,2,5-8, edge 12/e3, point 12/v1, face 12/f2), a group, a drawing layer, SEL, ALL).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCDELETE",
+"usage": "cel",
+"doc": "Deletes elements from the calculation model together with their supports and loads (target: numbers (1,2,5-8, edge 12/e3, point 12/v1, face 12/f2), a group, a drawing layer, SEL, ALL).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCGROUP",
+"usage": "ADD name target | INCLUDE name target | EXCLUDE name target | RENAME old new | DEL name",
+"doc": "Groups of calculation elements (without an argument – a list); target: numbers (1,2,5-8, edge 12/e3, point 12/v1, face 12/f2), a group, a drawing layer, SEL, ALL.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSUPPORT",
+"usage": "target PINNED|FIXED|ROLLER|111000 [kx ky kz] | target OFF | PICK [OFF]",
+"doc": "A support at the given places: pinned, fixed, sliding or restraints ux uy uz φx φy φz (0 / 1) and springs [kN/m, kN/m², kN/m³]; whole elements – bars along their length, plates over their area; OFF – removes; PICK – picking places on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCDISPLAY",
+"usage": "PROFILE|AXES|ELEMENTNUMBERS|NODENUMBERS|LOADS|CLADDINGLOADS [ON|OFF]",
+"doc": "Quick visibility (toolbar, View → Show): bar sections with their eccentricity and the plate thickness, local coordinate systems of the elements, element numbers, numbers of the mesh nodes, loads, loads of the claddings on the bars; without ON / OFF – toggles.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSUPTYPE",
+"usage": "[name [NEW [restraints] | USE | RENAME new | DEL | restraints [kx ky kz]]]",
+"doc": "Kinds of supports of the model (Support panel): without arguments – a list; NEW – a new support (restraints ux uy uz φx φy φz as 0 / 1); USE – the support of the Support tool; restraints [kx ky kz] – changes its parameters at all supported places; RENAME – a new name; DEL – deletes it from the list together with its supports.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCREFINE",
+"usage": "target size|2X|4X|8X [radius] | target OFF | PICK [OFF] | DEGREE 2X|4X|8X",
+"doc": "Mesh refinement at the given places: element size [m] or the degree relative to the base mesh (2X, 4X, 8X – elements so many times smaller) up to a distance equal to the radius [m]; OFF – removes; PICK – picking places on the view; DEGREE – the degree of the Refinement tool.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCADDLOAD",
+"usage": "target [case] Fx Fy Fz [Mx My Mz] | target [case] NORMAL p | target [case] OFF",
+"doc": "Load of the given places in a case (without a name – the chosen one): area [kN/m²], edge and bar [kN/m], point [kN, kNm]; in the axes of the system, Fz < 0 – downwards; one number – Fz; NORMAL – perpendicular to the surface: p > 0 presses, p < 0 pulls off; OFF – removes.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCHINGE",
+"usage": "target FIXED|HINGE|HINGEY|HINGEZ|RESTING | target TYPE name | target SPRING kφy [kφz] | target OWN ux uy uz φx φy φz | PICK [OFF]",
+"doc": "Hinges at the nodes of bars and on the edges of plates: a bar (e.g. 3 – both ends, 3/v1 – its point, 3/x5 – the place where it crosses the element 5) – rigid, a hinge (about both axes or one), RESTING – a beam resting on another one (no moments, no torsion), TYPE – a kind from the list of the model, flexible [kNm/rad], own (6 values: −1 rigid, 0 free, a number – a spring); the edge of a plate (e.g. 5/e2) – FIXED, HINGE or SPRING k [kNm/rad per metre]; PICK – pointing on the view. Without arguments – the list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCHINGETYPE",
+"usage": "[name [NEW [ux uy uz φx φy φz] | USE | RENAME new | DEL | ux uy uz φx φy φz [THROUGH|CUT]]]",
+"doc": "The kinds of hinges of the model (the panel Hinge): without arguments – the list; NEW – a new hinge; USE – the hinge of the tool Hinge; 6 values (−1 rigid, 0 free, a number – a spring) – change it in all places; THROUGH – the bar goes on through the node, CUT – the hinge cuts the bar; RENAME – a new name; DEL – removes it from the list with its hinges.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCCONTACT",
+"usage": "target OFF | target [μ] [gap mm]",
+"doc": "Contact of parts: a solid (e.g. 3) or its flat face (3/f1) presses against the neighbouring parts and rubs against them instead of being glued; μ – the friction coefficient (0.3 by default), gap – to be closed first; OFF – glued. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCLOADS",
+"usage": "[k… | k VALUE x | EDIT k | DEL k…]",
+"doc": "List of the loads of the chosen case (Loads without a selection): without arguments – a list with numbers; k… – selects these loads and shows them on the model; k VALUE x – changes its value (the component on the list); EDIT k – opens the load panel; DEL k… – deletes loads.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCPARTLOAD",
+"usage": "element [case] BAR from to|END VALUE Fx Fy Fz [TO Fx Fy Fz] | … FORCE place VALUE Fx Fy Fz [Mx My Mz] | … AREA points…|ALL VALUE Fx Fy Fz [TO Fx Fy Fz ALONG X|Y|Z] [PLAN] | … LINE p1 p2 VALUE … | … POINT p VALUE … | #no … | #no OFF",
+"doc": "Load on a part of an element: a segment of a bar (distances from the start [m]), a force on a bar, an area of a plate (points x;y;z), a line and a point on a plate; TO – the value at the other end (a linearly varying load), PLAN – per m² of the plan projection; VALUE NORMAL p [TO p] – perpendicular to the surface: p > 0 presses, p < 0 pulls off; #no – change or deletion. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCFIELD",
+"usage": "target [case] Fx|Fy|Fz[END]|Mx|My|Mz project_case value [TIMES factor] | target [case] Fz OFF | VALUES project_case | REFRESH",
+"doc": "A load value taken from a case of the project (a field): it changes together with the case. Target – an element, edge, point or #no of a partial load; FzEND – the value at the end of a varying load. VALUES lists the values of a case. The default factor is −1 for Fz (downwards), 1 for the others; moments – at points. Without arguments – a list of the fields.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCPROJECTLOAD",
+"usage": "case [ON target] [SNOW arrangement] [CPI value] [AT x;y;z] [ROTATE 0|90|180|270] [TOLERANCE m] [MATCH p1 q1 p2 q2 p3 q3 [p4 q4]] [TO \"calculation case\"] [REPLACE no] | REFRESH [no…] | OFF no",
+"doc": "Snow or wind from the project list (number or name) on the calculation model: the zones go to the plates lying in the planes of the roof and walls and to the selected (ON) bars. AT – the centre of the plan and the ground level (without AT – fitted to the model), MATCH – fitting by points: a corner of the building and a point of the model, at least three pairs, REFRESH – anew after a change in the project. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCWINDCFD",
+"usage": "OPEN | RUN [ON target] [DIRS 0 45 90 …] [AXIS angle] [ZONE zone] [ALTITUDE A] [TERRAIN 0|I|II|III|IV] [OPENINGS CLOSED|OPEN] [GROUND z] [QUALITY FAST|NORMAL|FINE|ULTRA] [REPLACE no] | REFRESH no | OFF no",
+"doc": "Wind from a simulation of the flow around the calculation model: load cases for the directions DIRS (0 – towards +X, 90 – towards +Y, turned by AXIS; without DIRS – eight, every 45), for a closed building with cpi = +0.2 and −0.3. The wind acts on claddings, plates, solids and on exposed bars according to their sections. Calculates in the background and adds the cases. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSNOWCFD",
+"usage": "OPEN | RUN [ON target] [DIRS 0 45 90 …] [AXIS angle] [GUARDS ON|OFF] [ZONE zone] [ALTITUDE A] [TERRAIN 0|I|II|III|IV] [OPENINGS CLOSED|OPEN] [GROUND z] [QUALITY FAST|NORMAL|FINE|ULTRA] [REPLACE no] | REFRESH no | OFF no",
+"doc": "Snow from a simulation of snowfall and drifting on the calculation model: a uniform arrangement and the drifts for the wind directions DIRS – with the velocity at which they are the largest. GUARDS – snow guards, the snow does not slide off. Needs claddings, plates or solids. Calculates in the background and adds the cases. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCDRAW",
+"usage": "BAR|COLUMN|PLATE|RECT|WALL|CLADDING|OPENING|LINE|WATER|TIE|POINT [profile] | HEIGHT h | COPIES n | DISTANCE d | KEEP ON|OFF | FORCE|LOADLINE|LOADRECT|LOADAREA | VALUE Fx Fy Fz | OFF",
+"doc": "Drawing on the calculation view: bar, column, plate (contour, rectangle), wall, cladding, opening, line, water table, soil reinforcement, point; profile – e.g. \"IPE 300\". While drawing you can type in the command line a length (4.5), an offset (3;4 or 0;0;3), coordinates (#1;2;3), a length and angle (5<30); properties of the drawn elements – the target DRAFT, e.g. CALCMAT DRAFT Stal S355. HEIGHT – height of columns and walls, COPIES, DISTANCE, KEEP – settings of Copy, Offset, Mirror. FORCE, LOADLINE, LOADRECT, LOADAREA – loads on parts of elements with the value VALUE.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCADD",
+"usage": "BAR|COLUMN|LINE|WATER|TIE|PLATE|CLADDING|OPENING|POINT points… | WALL height points…",
+"doc": "Adds elements to the calculation model; points x;y;z [m] separated by spaces, e.g. CALCADD BAR 0;0;3 6;0;3. Bars, water table, soil reinforcement and walls – between successive points, plate, cladding and opening – corners of the contour.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCMOVE",
+"usage": "[target dx dy dz [ONLY]]",
+"doc": "Moves elements by a vector [m]; points and edges (e.g. 3/v2) – together with everything that ends in them (ONLY – only the given element). Without arguments – moving on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCCOPY",
+"usage": "[target dx dy dz [number of copies]]",
+"doc": "Copies elements with their properties, supports and loads; several copies – at equal distances, e.g. CALCCOPY SEL 0 0 3 4. Without arguments – copying on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCROTATE",
+"usage": "[target angle [x;y;z] [X|Y|Z|nx;ny;nz] [COPY n]]",
+"doc": "Rotates elements by an angle [°] about an axis through a point (by default: the origin, the Z axis); COPY n – keeps the original and adds n copies, each turned by a further angle. Without arguments – rotating on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCMIRROR",
+"usage": "[target X|Y|Z position [COPY] | target x;y;z nx;ny;nz [COPY]]",
+"doc": "Mirrors about a plane perpendicular to the axis at the given position [m] or through a point with the given normal; COPY – the original stays. Without arguments – on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCOFFSET",
+"usage": "[target distance [x;y;z]]",
+"doc": "Parallel bars and lines at the given distance [m] on the work plane, on the side of the given point (without it – to the left of the direction of the element). Without arguments – on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCEXTRUDE",
+"usage": "[target height | target dx dy dz]",
+"doc": "Extrudes points into columns, and edges and lines into walls – vertically to the given height [m] or along a vector, e.g. CALCEXTRUDE 5 -3 (walls under the whole outline of plate 5). Without arguments – on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCTRIM",
+"usage": "[element x;y;z]",
+"doc": "Cuts off the part of a bar or line shown by a point – at the nearest elements that cross it, or the part of a cladding bounded by lines lying on it. Without arguments – clicking on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCCLADDING",
+"usage": "target TWOWAY | target ONEWAY [angle] | target BARS bars | target AUTOBARS | target CUT contours | AUTO [ROOF] [ON bars]",
+"doc": "Claddings – surfaces that only pass loads to the bars: two-way (to the nearest bars) or one-way (angle [°] in the plane of the cladding from the horizontal; without it – across the bars); BARS – only these bars take over the load, AUTOBARS – the program chooses them; CUT – cuts out closed contours; AUTO – claddings on the roof and walls (ROOF – on the roof only) of the frame. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCEXTEND",
+"usage": "[element x;y;z]",
+"doc": "Extends a bar or line – the end nearer to the given point – to the nearest element on its extension. Without arguments – clicking on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSPLIT",
+"usage": "[element x;y;z… | target n | target CROSS]",
+"doc": "Splits bars and lines: at the given points, into n equal parts or (CROSS) everywhere they touch other elements. Without arguments – clicking on the view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCPLANE",
+"usage": "XY|XZ|YZ [position] | ELEMENT n",
+"doc": "Work plane of drawing: horizontal XY at the level Z, vertical XZ, YZ at the given position [m] or the plane of plate n.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCAXES",
+"usage": "X|Y|Z spacings | X|Y|Z OFF",
+"doc": "Building axes (X – 1, 2, 3, Y – A, B, C) and storeys (Z): spacings [m], e.g. CALCAXES X 3x6 5.4; @1.5 at the beginning – the position of the first axis.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSNAP",
+"usage": "POINTS ON|OFF | ALIGN ON|OFF | GRID ON|OFF | STEP m|AUTO",
+"doc": "Snapping while drawing: to points, lines and axes, in line with points (ALIGN – also in line with edges), to the grid; grid step [m].",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSET",
+"usage": "target property value",
+"doc": "Property of elements (JSON): mat, t [m], sec.typ, sec.b, sec.h …, angle [°], ey, ez [m], zebro true|false (a rib below a slab – the program sets the eccentricity ez), praca, nosnosc.Nt …, pekanie.on, plast.on, plast.fy, plast.H [MPa], stan, mesh [m], a bar in a solid: bond.on, bond.tau [kPa], bond.mu, bond.s [mm], bond.k, bond.warunki dobre|inne, bond.base [kPa], heat: heat.lam [W/(mK)], heat.c [J/(kgK)], heat.alpha [1/K], seepage: filt.k, filt.kv [m/s], soil reinforcement: tie.kind geo|nail|anchor, tie.R, tie.k, tie.q, tie.a, tie.free, tie.head; target: numbers (1,2,5-8, edge 12/e3, point 12/v1, face 12/f2), a group, a drawing layer, SEL, ALL.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCBOND",
+"usage": "target MATERIALS|OWN",
+"doc": "Strength of the joint of bars with solids (bars with a slip): MATERIALS – from the pair of materials in contact, OWN – own, at first with the values from the materials (change: CALCSET target bond.tau kPa, CALCSET target bond.mu value); target: numbers (1,2,5-8, edge 12/e3, point 12/v1, face 12/f2), group, drawing layer, SEL, ALL.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCMAT",
+"usage": "target family [material]",
+"doc": "Material of elements from the material database (family: Beton, Stal, Drewno, Mur, Grunty … or Własny; without a material name – a list). Parameters: CALCSET target mat_custom {E, nu, gamma, ft} [kPa, kN/m³, MPa], soil: CALCSET target grunt.ID 0.4 (met, ID, IL, kons, M0, M, E, wilg, woda, gamma, v).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCMATTODB",
+"usage": "target family [name]",
+"doc": "Saves the element's own material (or a soil with its own parameters) in the material database, in the given family – also a new one.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCPROFILE",
+"usage": "target profile [family of profiles]",
+"doc": "A steel profile from the material database as the section of bars, e.g. CALCPROFILE 1-4 \"IPE 200\"; target: numbers (1,2,5-8, edge 12/e3, point 12/v1, face 12/f2), a group, a drawing layer, SEL, ALL.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCCASE",
+"usage": "ADD name | DEL name | RENAME old new | GRAVITY name ON|OFF | KIND name kind [ψ0 ψ1 ψ2] | GROUP name group|OFF | OPEN|CLOSE name | MOVE name BEFORE|AFTER other | MOVE name START|END",
+"doc": "Load cases of the calculation; KIND – the kind of action for the combinations: PERMANENT, A…H (imposed), SNOW, SNOWHIGH, WIND, TEMPERATURE, OTHER (with its own ψ), ACCIDENTAL, SNOWACC, NONE; GROUP – cases acting together; OPEN – loads of the case in the table; MOVE – order on the list; GRAVITY – self-weight of the structure (100%, downwards) in this case; it is always in one case only and disappears from the previous one.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCCOMBO",
+"usage": "GENERATE | RULE 6.10AB|6.10 | SETS STR|EQU|GEO|ACC|CHAR|FREQ|QUASI ON|OFF | CLEAR [part|OWN] | ADD name | DEL name | RENAME old new | SET combination case factor",
+"doc": "Combinations of load cases. GENERATE – a list to PN-EN 1990 from the kinds and groups of the cases (CALCCASE KIND, GROUP), which then changes by itself together with them; RULE, SETS – its settings; CLEAR – deletes the automatic list or a part of it; ADD, SET – an own combination. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCPATTERN",
+"usage": "[ON|OFF | CASE case ON|OFF | JOIN zone zone… | CUT x;y;z x;y;z | AUTO | SHOW ON|OFF | PICK]",
+"doc": "Imposed loads in zones (PN-EN 1991-1-1, 6.2.1): the program divides floors and beams into spans and adds arrangements that exclude each other to the combinations. CASE – whether to divide a case; JOIN – joins zones; CUT – an own zone boundary; AUTO – the program's division; SHOW – zones on the model; PICK – selecting zones on the model. Without arguments – zones and arrangements.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCMESH",
+"usage": "[GENERATE | size m | quads true|false | tol m | auto_soil true|false | crack_refine 0…3]",
+"doc": "Finite element mesh: generation and settings (crack_refine – passes of mesh refinement at the cracks).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCRUN",
+"usage": "[YES]",
+"doc": "Calculates the model (mesh, solution of all cases). Without the self-weight in any case it asks whether to continue; YES – the answer at once.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSTOP",
+"usage": "",
+"doc": "Stops the calculation (meshing – at once, solution – at the next step).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSHOW",
+"usage": "result quantity",
+"doc": "Shows results: a case or a combination and a quantity (model, uz, ux, uy, u, R, Rx, Ry, Rz, RMx, RMy, RMz, mx, my, mxy, nx, ny, nxy, qx, qy, svs, ps, psu, N, Vz, Vy, My, Mz, T, sb, pb, pbu, tb, bslip, bstate, cracks, crackw, sz, sx, sy, txz, tyz, txy, svm, pe, pu, mech, tp, tt, tgap, tslip, slip, temp, tempt, tempb, hq, pw, head, vw, grad).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCDEFORM",
+"usage": "ON|OFF [AUTO|scale]",
+"doc": "Deformation on the results view: AUTO – the scale chosen automatically, a number – the multiplier of the displacements on the picture (1 – true scale).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCDIAGRAMS",
+"usage": "AUTO|height",
+"doc": "Height of the diagrams on the view – bar forces, line reactions and line loads, the design of bars – relative to the automatic one (0.1 to 10; AUTO – 1). No argument – the present value.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCRELIEF",
+"usage": "[ON|OFF] [AUTO|height]",
+"doc": "Plate quantities on the results view as a surface, like the diagram of a bar: the plate is the zero level, the moments over the supports above it, those of the spans below it, other quantities – positive ones above it (without an argument – toggles). A number – the height relative to the automatic one, of the diagrams in the section too.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCREACTIONS",
+"usage": "[SUPPORTS|NODES]",
+"doc": "Support reactions on the view of the results: SUPPORTS – diagrams on lines, maps on faces, resultants; NODES – an arrow with its value at every supported node (no argument – toggles).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCANIMATE",
+"usage": "[ON|OFF]",
+"doc": "Animation on the results view: the deformation, the course of the temperature in time, the movement of water in the ground (no argument – toggles).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCPANEL",
+"usage": "[ON|OFF|AUTO|width]",
+"doc": "Properties panel of the calculation window (without an argument – toggles); hidden – the model view takes the whole window. A number – the panel width in pixels, AUTO – default.",
+"keys": [
+"Ctrl+B"
+],
+"group": "Calculations"
+},
+{
+"name": "CALCMESHVIEW",
+"usage": "[ON|OFF]",
+"doc": "The edges of the mesh elements on the calculation view.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCLARGE",
+"usage": "[ON|OFF]",
+"doc": "Large displacements: equilibrium on the deformed shape of bars, plates and solids (second-order effects, buckling, snap-through, cables); OFF – small displacements, cables with a sag only when they are a mechanism without it; without an argument – toggles.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCLIMIT",
+"usage": "[OFF|LOAD|STRENGTH]",
+"doc": "Ultimate resistance of a model with yielding of solids, plates and bars (CALCSET target plast.on true) or with large displacements: OFF – full load only, LOAD – the load grows further until failure, STRENGTH – the strength is reduced until failure (factor of safety FS). Without an argument – the state.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCADDON",
+"usage": "[REINFORCEMENT|STEEL|TIMBER|SLOPE [ON|OFF]]",
+"doc": "Add-ons of the calculation window: REINFORCEMENT – Reinforcement of concrete members, STEEL – Design of steel bars, TIMBER – Design of timber bars, SLOPE – Slope stability. OFF – hides the mode, menu, tools and kind of analysis of the add-on (the data stay in the calculation); the state is remembered for further calculations. Without ON|OFF – toggles, without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCMASS",
+"usage": "[case factor]",
+"doc": "Mass for natural vibrations from the vertical loads of a case: a factor from zero up (0 – no mass). The self-weight of the elements is always a mass. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSLOPE",
+"usage": "[ALL | case | combination | EC7 ON|OFF]",
+"doc": "The load for which the slope stability is calculated (CALCANALYSIS SLOPE): ALL – all cases together with characteristic values, a case with the self-weight or a combination. EC7 – check of the condition of PN-EN 1997-1 with design values (approach 3). Without arguments – the state, the last factor FS and the check by the method of Bishop.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCANALYSIS",
+"usage": "[STATIC|BUCKLING|MODAL|STAGES|HEAT|SEEP|SLOPE [number of modes]]",
+"doc": "Kind of analysis – what CALCRUN calculates and the results show: STATIC – statics, BUCKLING – buckling (multipliers αcr of every case and combination), MODAL – natural frequencies, STAGES – construction stages (CALCSTAGE), HEAT – heat flow (CALCHEAT), SEEP – seepage of water in soil (CALCSEEP), SLOPE – slope stability (the factor FS of a ground section); number of modes from 1 to 50 (3 at the start). The results of the other analyses stay. Without arguments – the state.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCHEAT",
+"usage": "[STEADY | TIME hours | STEPS n | START °C | target TEMP °C | target EXCHANGE h °C [emissivity] | target FLUX W/m² | target SOURCE W/m³ | target OFF … [TOP|BOTTOM] | CASE case [ON|hour] | CASE OFF]",
+"doc": "Heat flow (CALCANALYSIS HEAT): steady or in time, initial temperature, conditions on faces, edges, points and elements. A value varying in time: hour:value separated by commas, e.g. 0:20,0.5:800. TOP, BOTTOM – one side of a plate (on the z axis side, opposite). CASE – the temperatures act on the structure in this load case. Without arguments – a list of conditions.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSEEP",
+"usage": "[FREE ON|OFF | target HEAD z | target DRAIN | target FLUX m/s | target OFF | CASE case | CASE OFF]",
+"doc": "Seepage of water in soil (CALCANALYSIS SEEP): HEAD – water stands here with its table at the level z [m], DRAIN – water can flow out here, FLUX – inflow to the soil; FREE – the program looks for the free water table. CASE – the water pressure acts on the solids of soil in this load case. Without arguments – a list of conditions.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCTEMP",
+"usage": "target case ΔT [difference] | target case OFF",
+"doc": "Change of temperature of bars, plates and solids in a load case [°C] and the difference between the side of the local z axis and the opposite one (bars, plates).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSTAGE",
+"usage": "[ADD [name] | DEL stage | RENAME stage name | MOVE stage BEFORE stage|END | SHOW stage|ALL | stage ON|OFF|KEEP target | stage LOAD case factor|OFF | stage PULL target kN|OFF | stage ZERO ON|OFF]",
+"doc": "Construction stages (CALCANALYSIS STAGES); stage – a number or name. ON – elements or supports appear in this stage, OFF – disappear, KEEP – no change; LOAD – factor of a load acting from this stage on; PULL – tension of bars and cables; ZERO – displacements counted from the start of the stage; SHOW – the stage shown on the view, ALL – the whole model. Without arguments – a list.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCVISIBLE",
+"usage": "BARS|PLATES|SOLIDS|CLADDINGS|SUPPORTS|LOADS|TRANSPARENT|ALL ON|OFF | ELEMENTS target|ALL ON|OFF | ONLY target | DIALOG",
+"doc": "Visibility on the calculation view: kinds (bars, plates, solids, claddings, supports, loads), transparent solids, elements (target: numbers (1,2,5-8, edge 12/e3, point 12/v1, face 12/f2), a group, a drawing layer, SEL, ALL), ONLY – the given elements only; ALL ON – the whole model (also without a section); DIALOG – the Visibility window.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCCLIP",
+"usage": "X|Y|Z [position] [FLIP] | PLANE px py pz nx ny nz | BOX x0 y0 z0 x1 y1 z1 | OFF | DIALOG [ON|OFF] | RESULTS ON|OFF | HIDE ON|OFF | HEIGHT k | VIEW | PICK [ON|OFF] | AT x;y;z",
+"doc": "Range of the calculation view (a section like in Autodesk Viewer): a plane perpendicular to the X, Y or Z axis through a point with the given coordinate [m] (without it – the centre of the model; FLIP – the other side hidden), any plane (a point and a normal – the side of the normal hidden), Box – the part of the model inside a cuboid; OFF – the whole model; DIALOG – the View range window. RESULTS – the results in the plane of the section: diagrams on the plates, a map on the solids; HIDE – hiding the part cut off; HEIGHT – the height of the diagrams, common with the surface view (1 – automatic); VIEW – the view square to the plane; PICK – the plane through a point clicked on the model, AT – through the given point.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCVIEW",
+"usage": "[NEW] | CLOSE [ALL] | TILE | LINK ON|OFF | TURN ON|OFF",
+"doc": "View windows of the same calculation (menu View): NEW – opens one more window, smaller, over the main one. The model, the results, the reinforcement and undo are common; the mode, the quantity, the combination and the visibility – separate in every window, e.g. the moments beside the needed reinforcement. CLOSE – closes the current view window, CLOSE ALL – all of them; TILE – places the windows side by side; LINK – common section, TURN – common rotation and zoom.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCPROBE",
+"usage": "ON|OFF | AT x;y;z [element] | NODE n | VALUES quantity…|NONE | SHOW what ON|OFF | CLEAR | REMOVE n|x;y;z…",
+"doc": "Reading of values (Tools menu): ON – a tag with the values under the cursor, at any point of an element and of a diagram; a click leaves it on the view. AT – a tag at a point of the model [m] (element – its number, when several meet at the point), NODE – at mesh node n. VALUES – additional quantities on the tags (names as in CALCSHOW). SHOW – the content of the tags: ELEMENT, POSITION, RESULT, COMBO, NODES (mesh nodes only), in the design modes: BARS, SHEAR, SLENDERNESS, FIRE, CRACKS, DEFLECTION, FORCES, USE, STIRRUPS, COMBO. REMOVE – deletes the tags of these nodes and points; CLEAR – all readings and measurements.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCMEASURE",
+"usage": "ON|OFF | n1 n2 | x1,y1,z1 x2,y2,z2 | REMOVE k…",
+"doc": "Distance measurement (Tools menu): ON / OFF – two clicks on the view (in the results – mesh nodes, in Model and Loads – points of the model); n1 n2 – between mesh nodes; x1,y1,z1 x2,y2,z2 – between points [m] (the distance, for an oblique measurement also ΔX, ΔY, ΔZ); REMOVE k… – deletes the k-th measurement (tag).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCSCALE",
+"usage": "FULL | od do",
+"doc": "Range of the colour scale of the result map (sliders at the legend): FULL – the full range (min … max), from to – a chosen range (- – min / max); values outside the scale are grey.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCCOLOURS",
+"usage": "SHADES|RAINBOW | ANIMATE ON|OFF",
+"doc": "Colours of the result maps in all calculation windows: SHADES – from white (zero) to the full colour, red for positive values, blue for negative ones; RAINBOW – from blue (min) to red (max); ANIMATE – whether the colours and values change together with the animation.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCRELOAD",
+"usage": "",
+"doc": "Loads the drawing of the calculation again (the same file after changes in AutoCAD – unchanged elements keep their properties).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCTOPROJECT",
+"usage": "",
+"doc": "Adds the calculation to the project (the entry “Calculations n”) or saves its changes there.",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "CALCREPORT",
+"usage": "[name]",
+"doc": "Adds the current results view to the report (an item in the calculation entry).",
+"keys": [],
+"group": "Calculations"
+},
+{
+"name": "ABOUT",
+"usage": "",
+"doc": "The “About” window.",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "UPDATES",
+"usage": "[AUTO ON|OFF | INSTALL]",
+"doc": "Checks whether there is a new version; INSTALL – downloads it, closes the program, installs it and starts it again; AUTO – checking at start.",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "LANGUAGE",
+"usage": "[EN|PL]",
+"doc": "Interface language (Language menu); without an argument – the current language. The change works at once in every window.",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "RENDERER",
+"usage": "[VTK|BASIC]",
+"doc": "The engine drawing the 3D models: VTK (graphics card) or basic (no graphics card); without an argument – the current one.",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "ASSUMPTIONS",
+"usage": "",
+"doc": "The “Calculation assumptions” window.",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "EXIT",
+"usage": "",
+"doc": "Quits the program (asks about saving changes).",
+"keys": [],
+"group": "Console and options"
+},
+{
+"name": "NEW",
+"usage": "",
+"doc": "New project.",
+"keys": [
+"Ctrl+N"
+],
+"group": "File and project"
+},
+{
+"name": "OPEN",
+"usage": "[file.kayenn]",
+"doc": "Opens a project (without a file name – the file dialog).",
+"keys": [
+"Ctrl+O"
+],
+"group": "File and project"
+},
+{
+"name": "EXAMPLES",
+"usage": "[nr]",
+"doc": "Opens an example project (File → Examples); without an argument – the list of examples.",
+"keys": [],
+"group": "File and project"
+},
+{
+"name": "SAVE",
+"usage": "",
+"doc": "Saves the project (without a file name – the “Save as” dialog).",
+"keys": [
+"Ctrl+S"
+],
+"group": "File and project"
+},
+{
+"name": "SAVEAS",
+"usage": "[file.kayenn]",
+"doc": "Saves the project under a new name.",
+"keys": [
+"Ctrl+Shift+S"
+],
+"group": "File and project"
+},
+{
+"name": "PROJECTINFO",
+"usage": "",
+"doc": "The “Project information” window.",
+"keys": [],
+"group": "File and project"
+},
+{
+"name": "PROJECTNAME",
+"usage": "[project name]",
+"doc": "Shows / sets the project name.",
+"keys": [],
+"group": "File and project"
+},
+{
+"name": "LOCATION",
+"usage": "[latitude longitude [altitude]] | MAP",
+"doc": "Shows / sets the project location (zones and A from the map); MAP – the map window (calling it again closes it).",
+"keys": [],
+"group": "File and project"
+},
+{
+"name": "EDITOR",
+"usage": "",
+"doc": "The report in the default text editor (.odt).",
+"keys": [
+"Ctrl+E"
+],
+"group": "File and project"
+},
+{
+"name": "PRINT",
+"usage": "[file.pdf]",
+"doc": "Print preview; with a file name – straight to PDF.",
+"keys": [
+"Ctrl+P"
+],
+"group": "File and project"
+},
+{
+"name": "UNDO",
+"usage": "[PROJECT|FORM|LAB|CALC]",
+"doc": "Undoes the last change in the project (or in the form / own loads / calculation window).",
+"keys": [
+"Ctrl+Z"
+],
+"group": "File and project"
+},
+{
+"name": "REDO",
+"usage": "[PROJECT|FORM|LAB|CALC]",
+"doc": "Redoes the undone change.",
+"keys": [
+"Ctrl+Y",
+"Ctrl+Shift+Z"
+],
+"group": "File and project"
+},
+{
+"name": "CASES",
+"usage": "",
+"doc": "The list of project cases with numbers (the other commands take these numbers).",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "SELECT",
+"usage": "[number… | ALL | NONE]",
+"doc": "Selects cases (like a click with Ctrl); DELETE and GROUP without arguments act on the selected ones.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "DELETE",
+"usage": "[number…]",
+"doc": "Deletes cases (without arguments – the selected ones). UNDO restores them.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "PRINTCASE",
+"usage": "number… ON|OFF",
+"doc": "Cases or groups on the printout (ON) or working ones – not printed and not numbered (OFF; a number with a letter: 2.1A, a group 2A and its cases 2.1A). Like the “printed” checkbox.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "DUPLICATE",
+"usage": "number",
+"doc": "A copy of the case right below it (name “… - copy”).",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "RENAME",
+"usage": "number name…",
+"doc": "Renames a case or a group.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "EDIT",
+"usage": "number",
+"doc": "Opens a case for editing (like the Edit button); finish – ENDEDIT.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "ENDEDIT",
+"usage": "",
+"doc": "Finishes editing the case (the changes go to the case).",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "EXPAND",
+"usage": "[number… | ALL]",
+"doc": "Expands cases / groups (Expand all).",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "COLLAPSE",
+"usage": "[number… | ALL]",
+"doc": "Collapses cases / groups (Collapse all).",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "GROUP",
+"usage": "[number…]",
+"doc": "Creates a group of cases (without arguments – of the selected ones).",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "SUBGROUP",
+"usage": "group_number",
+"doc": "A new subgroup in a group.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "UNGROUP",
+"usage": "group_number",
+"doc": "Dissolves a group (the cases stay).",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "DELETEGROUP",
+"usage": "group_number",
+"doc": "Deletes a group with its cases. UNDO restores it.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "MOVE",
+"usage": "number BEFORE|AFTER|INTO number  |  number START|END",
+"doc": "Moves a case or a group (instead of dragging by the ⠿ handle): BEFORE / AFTER – next to an entry, INTO – to the end of a group.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "RECENT",
+"usage": "",
+"doc": "List of the recently added cases (all projects and load types); RECENTADD adds the chosen one to the project.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "RECENTWINDOW",
+"usage": "",
+"doc": "The Recently added window: cards of the recently added cases (3D preview, report) with the Add button; again – closes the window.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "RECENTADD",
+"usage": "number…",
+"doc": "Adds cases from the list of recently added ones to the project (numbers as in RECENT); location and zones – those of the project.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "RESULTS",
+"usage": "[number]",
+"doc": "A text report: of a project case or (without a number) of the current form.",
+"keys": [],
+"group": "List of cases"
+},
+{
+"name": "CODES",
+"usage": "[OPEN|CLOSE]",
+"doc": "The Code loads window (Loads menu).",
+"keys": [],
+"group": "Code loads"
+},
+{
+"name": "TAB",
+"usage": "USE|SNOW|WIND",
+"doc": "Chooses the tab of the code loads form.",
+"keys": [],
+"group": "Code loads"
+},
+{
+"name": "FIELD",
+"usage": "[field [value…]]",
+"doc": "Without arguments lists the fields of the current tab; with a name shows the field; with a value sets it (e.g. FIELD snow_type Duopitch, FIELD s_L 12).",
+"keys": [],
+"group": "Code loads"
+},
+{
+"name": "RESTORELOC",
+"usage": "",
+"doc": "Zones and altitude from the location picked on the map (the Restore button).",
+"keys": [],
+"group": "Code loads"
+},
+{
+"name": "ADD",
+"usage": "",
+"doc": "Adds the current code loads form to the project (the Add to project button).",
+"keys": [],
+"group": "Code loads"
+},
+{
+"name": "LAB",
+"usage": "[OPEN|CLOSE]",
+"doc": "The Own loads window (Loads menu).",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "LABLIST",
+"usage": "",
+"doc": "Own load items with results and the total.",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "LABADD",
+"usage": "name [value [unit [multiplier]]]",
+"doc": "Adds a load typed by hand; unit: kN, kN/m, kN/m², kN/m³, kNm, kNm/m (kN/m² by default). The value – a number (a formula – LABFORMULA). Put a name with spaces in quotes.",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "DBSEARCH",
+"usage": "phrase…",
+"doc": "Searches the material database (all words, without Polish diacritics); LABDB adds the results.",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "LABDB",
+"usage": "number… | name",
+"doc": "Adds to own loads the items of the last DBSEARCH result or the item with the given name.",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "LABFIELD",
+"usage": "number NAME|VALUE|UNIT|MULTIPLIER|THICKNESS|WIDTH|LENGTH value",
+"doc": "Changes a field of an own load item; VALUE – a number (an item with a formula loses it; a formula – LABFORMULA); a dimension (thickness, width, length) sets the value and turns it on, the value “-” turns it off.",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "FORMULA",
+"usage": "[number]",
+"doc": "Opens the formula window of an own load item (the fx button in the Value field); without a number – the item whose field has the cursor.",
+"keys": [
+"Ctrl+G"
+],
+"group": "Own loads"
+},
+{
+"name": "FORMULAHELP",
+"usage": "ON|OFF",
+"doc": "Help – the keys on the sheet of the formula window (a watermark) – the Help box.",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "LABFORMULA",
+"usage": "number region… | number -",
+"doc": "Sets the formula of an own-load item – a worksheet as in the formula window; every argument is one region, e.g. \"a:=0.12'm\" \"a*25'kN/'m^3=\": fraction a/b, power x^2, sqrt(x), root(x;n), abs(x), a unit after ', assignment :=, result =, the result in a chosen unit =[cm]; an angle without a unit or with 'rad – in radians, 30'deg – in degrees, 30'grad – in grads; \"#text\" – a comment; “@x:y ” at the start – the position of the region (without it – one below the other). The value of the item – the last “=”. “-” removes the formula (the last value stays).",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "LABDUP",
+"usage": "number",
+"doc": "A copy of an own load item right below it.",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "LABDEL",
+"usage": "number…",
+"doc": "Deletes own load items.",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "LABTODB",
+"usage": "number [category] [source]",
+"doc": "Saves an item typed by hand in the material database (the Add to database button; the category is chosen from the name by default).",
+"keys": [],
+"group": "Own loads"
+},
+{
+"name": "ADDLAB",
+"usage": "",
+"doc": "Adds the own loads to the project (the Add to project button).",
+"keys": [],
+"group": "Own loads"
+}
+],
+"quants": {
+"none": [
+[
+"Model (no results)",
+"",
+"model"
+]
+],
+"disp": [
+[
+"Displacement uz",
+"mm",
+"uz"
+],
+[
+"Displacement ux",
+"mm",
+"ux"
+],
+[
+"Displacement uy",
+"mm",
+"uy"
+],
+[
+"Resultant displacement |u|",
+"mm",
+"u"
+],
+[
+"Crack width",
+"mm",
+"crackw"
+],
+[
+"Failure mechanism",
+"%",
+"mech"
+]
+],
+"react": [
+[
+"Support reactions – all components",
+"",
+"R"
+],
+[
+"Support reactions – force Rx",
+"kN",
+"Rx"
+],
+[
+"Support reactions – force Ry",
+"kN",
+"Ry"
+],
+[
+"Support reactions – force Rz",
+"kN",
+"Rz"
+],
+[
+"Support reactions – moment MRx",
+"kNm",
+"RMx"
+],
+[
+"Support reactions – moment MRy",
+"kNm",
+"RMy"
+],
+[
+"Support reactions – moment MRz",
+"kNm",
+"RMz"
+]
+],
+"shell": [
+[
+"Plates – moment mx",
+"kNm/m",
+"mx"
+],
+[
+"Plates – moment my",
+"kNm/m",
+"my"
+],
+[
+"Plates – moment mxy",
+"kNm/m",
+"mxy"
+],
+[
+"Plates – force nx",
+"kN/m",
+"nx"
+],
+[
+"Plates – force ny",
+"kN/m",
+"ny"
+],
+[
+"Plates – force nxy",
+"kN/m",
+"nxy"
+],
+[
+"Plates – shear force qx",
+"kN/m",
+"qx"
+],
+[
+"Plates – shear force qy",
+"kN/m",
+"qy"
+],
+[
+"Plates – equivalent stress (Huber–Mises)",
+"kPa",
+"svs"
+],
+[
+"Plates – plastic strain",
+"%",
+"ps"
+],
+[
+"Plates – plastic strain at failure",
+"%",
+"psu"
+]
+],
+"beam": [
+[
+"Bars – axial force N",
+"kN",
+"N"
+],
+[
+"Bars – shear force Vz",
+"kN",
+"Vz"
+],
+[
+"Bars – shear force Vy",
+"kN",
+"Vy"
+],
+[
+"Bars – bending moment My",
+"kNm",
+"My"
+],
+[
+"Bars – bending moment Mz",
+"kNm",
+"Mz"
+],
+[
+"Bars – torsional moment T",
+"kNm",
+"T"
+],
+[
+"Bars – normal stress σ",
+"MPa",
+"sb"
+],
+[
+"Bars – plastic strain",
+"%",
+"pb"
+],
+[
+"Bars – plastic strain at failure",
+"%",
+"pbu"
+],
+[
+"Bars – bond stress",
+"kPa",
+"tb"
+],
+[
+"Bars – slip relative to the solid",
+"mm",
+"bslip"
+]
+],
+"bstate": [
+[
+"Bars – state (cables, strength)",
+"",
+"bstate"
+]
+],
+"crack": [
+[
+"Cracks – course and width",
+"mm",
+"cracks"
+]
+],
+"solid": [
+[
+"Solids – stress σz",
+"kPa",
+"sz"
+],
+[
+"Solids – stress σx",
+"kPa",
+"sx"
+],
+[
+"Solids – stress σy",
+"kPa",
+"sy"
+],
+[
+"Solids – stress τxz",
+"kPa",
+"txz"
+],
+[
+"Solids – stress τyz",
+"kPa",
+"tyz"
+],
+[
+"Solids – stress τxy",
+"kPa",
+"txy"
+],
+[
+"Solids – equivalent stress (von Mises)",
+"kPa",
+"svm"
+],
+[
+"Solids – plastic strain",
+"%",
+"pe"
+],
+[
+"Solids – plastic strain at failure",
+"%",
+"pu"
+]
+],
+"touch": [
+[
+"Contact – pressure",
+"kPa",
+"tp"
+],
+[
+"Contact – friction stress",
+"kPa",
+"tt"
+],
+[
+"Contact – gap",
+"mm",
+"tgap"
+],
+[
+"Contact – sliding",
+"mm",
+"tslip"
+]
+],
+"slip": [
+[
+"Slip zone",
+"%",
+"slip"
+]
+],
+"field": [
+[
+"Temperature",
+"°C",
+"temp"
+],
+[
+"Temperature of the plate surface on the side of the z axis",
+"°C",
+"tempt"
+],
+[
+"Temperature of the plate surface on the opposite side",
+"°C",
+"tempb"
+],
+[
+"Heat flux",
+"W/m²",
+"hq"
+],
+[
+"Pore water pressure",
+"kPa",
+"pw"
+],
+[
+"Hydraulic head (water level)",
+"m",
+"head"
+],
+[
+"Seepage velocity",
+"m/d",
+"vw"
+],
+[
+"Hydraulic gradient",
+"",
+"grad"
+]
+]
+},
+"basis": {
+"rc": [
+[
+"Edition of the code",
+"PN-EN 1992-1-1:2008 with the National Annex",
+"the 2nd generation (PN-EN 1992-1-1:2024-05) has no Polish National Annex yet"
+],
+[
+"Material factors",
+"γC = 1.4; γS = 1.15; accidental 1.2 and 1.0; αcc = 1.0",
+"PN-EN 1992-1-1, 2.4.2.4, 3.1.6, National Annex"
+],
+[
+"Bending with axial force",
+"rectangular stress block, eccentricity not less than h/30 and 20 mm",
+"PN-EN 1992-1-1, 3.1.7(3), 6.1(4)"
+],
+[
+"Twisting moment and membrane forces",
+"outer layers of the section, direction of concrete compression 45°",
+"PN-EN 1992-1-1, Annex F; layers – Annex LL PN-EN 1992-2"
+],
+[
+"Diagonal compression of concrete",
+"not more than ν·fcd",
+"PN-EN 1992-1-1, Annex F, (6.6N)"
+],
+[
+"Minimum and maximum reinforcement",
+"0.26·fctm/fyk·d, not less than 0.0013·d; at most 0.04·Ac; transverse at least 20% of the main",
+"PN-EN 1992-1-1, 9.3.1.1, 9.2.1.1"
+],
+[
+"Largest bar spacing",
+"main 3h ≤ 400 mm, transverse 3.5h ≤ 450 mm",
+"PN-EN 1992-1-1, 9.3.1.1(3)"
+],
+[
+"Walls",
+"vertical 0.002·Ac, horizontal 25% of the vertical and 0.001·Ac – half on each side",
+"PN-EN 1992-1-1, 9.6"
+],
+[
+"Minimum for crack control",
+"As,min·σs = kc·k·fct,eff·Act",
+"PN-EN 1992-1-1, 7.3.2"
+],
+[
+"Negligible axial tension",
+"stress of the axial force up to 0.05·fctm: kc as in bending (7.2), not as in pure tension",
+"assumption of the program's author"
+],
+[
+"Crack width",
+"wk = sr,max·(εsm − εcm), quasi-permanent combination",
+"PN-EN 1992-1-1, 7.3.4, Table 7.1N with the National Annex"
+],
+[
+"Cracks oblique to the bars",
+"crack spacing (7.15), reinforcement ratio from both directions",
+"PN-EN 1992-1-1, 7.3.4(4); reinforcement ratio – assumption of the program's author"
+],
+[
+"Stresses",
+"steel ≤ 0.8·fyk, concrete ≤ fck (characteristic), 0.45·fck (quasi-permanent)",
+"PN-EN 1992-1-1, 7.2, National Annex"
+],
+[
+"Place of the cracks",
+"a face cracks when its own tensile stress exceeds fctm; the other face – only by a crack going right through",
+"assumption of the program's author"
+],
+[
+"Cracked section",
+"concrete carries no tension, cracks perpendicular to the largest strain, 40 layers",
+"assumption of the program's author"
+],
+[
+"Averaging of moments over supports",
+"the mean on a strip of the width 0.75 m across the bars; automatic: the smaller of 3h and L/10, at least 2h",
+"Pacoste, Plos, Johansson, KTH 2012, (4.11), (4.23)"
+],
+[
+"Moment within the outline of a column",
+"the value at the face of the column",
+"PN-EN 1992-1-1, 5.3.2.2(3)"
+],
+[
+"Averaging at the ends and corners of walls",
+"as over a column with a side equal to the thickness of the wall",
+"assumption of the program's author"
+],
+[
+"Redistribution of moments",
+"only ULS, δ ≥ 0.7 for steel of classes B and C, δ ≥ k₁ + k₂·xu/d",
+"PN-EN 1992-1-1, 5.5(4)"
+],
+[
+"Redistribution – distribution of forces",
+"the model solved again with a lower stiffness of the zones over the supports – the forces are in equilibrium with the load",
+"assumption of the program's author"
+],
+[
+"Redistribution – columns, walls, shear and punching",
+"from the elastic forces, without redistribution",
+"PN-EN 1992-1-1, 5.5(6)"
+],
+[
+"Redistribution – spans",
+"it was not checked whether the ratio of adjacent spans is within 0.5 – 2",
+"PN-EN 1992-1-1, 5.5(4)"
+],
+[
+"Walls – effective length",
+"l₀ = β·l; held at the top and bottom β = 1, three and four edges – from the length of the wall, a cantilever β = 2",
+"PN-EN 1992-1-1, 12.6.5.1, Table 12.1"
+],
+[
+"Walls – imperfection",
+"eccentricity l₀/400",
+"PN-EN 1992-1-1, 5.2(9)"
+],
+[
+"Walls – second order",
+"when λ > λlim = 20·A·B·C/√n (B = 1.1, C = 0.7): nominal curvature, Kr = 1",
+"PN-EN 1992-1-1, 5.8.3.1, 5.8.8; Kr = 1 – assumption of the program's author, on the safe side"
+],
+[
+"Walls – distribution of the eccentricity",
+"a sine between the floors, to both sides; constant along the height in a cantilever and with β > 1",
+"assumption of the program's author"
+],
+[
+"Walls – cross wall",
+"holds the wall when it has at least half of its thickness and meets it along the whole height without openings",
+"PN-EN 1992-1-1, 12.6.5.1; accuracy of the mesh – assumption of the program's author"
+],
+[
+"Punching – ends and corners of walls",
+"the perimeter 2d round the end of the wall, along the wall up to 1.5d from the end",
+"assumption of the program's author; modelled on 6.4.2 and DIN EN 1992-1-1/NA"
+],
+[
+"Punching – β of walls",
+"from the most loaded sector of the perimeter or constant 1.35 (end) and 1.20 (corner)",
+"DIN EN 1992-1-1/NA, 6.4.3; DAfStb Heft 600 – PN-EN gives none"
+],
+[
+"Punching – force at walls and beams",
+"from the shear of the plate alone along the control perimeter; the wall and the beams carry the rest",
+"assumption of the program's author"
+],
+[
+"Punching – column with beams",
+"a beam deeper than the plate cuts its width out of the perimeter",
+"assumption of the program's author"
+],
+[
+"Punching – concentrated loads",
+"point loads and loads on areas with a perimeter up to 12d; the force without subtracting the pressure inside the perimeter",
+"assumption of the program's author"
+],
+[
+"Punching – common perimeter",
+"an outline round columns whose perimeters meet: the sum of the forces and the eccentricity of their resultant; pairs and groups of up to 4 columns",
+"assumption of the program's author"
+],
+[
+"Punching – perimeters",
+"the face of the column and 2d from it, the shortest perimeter along free edges; without the parts behind openings nearer than 6d",
+"PN-EN 1992-1-1, 6.4.2, 6.4.5(3)"
+],
+[
+"Punching – resistance",
+"vRd,c (6.47) with CRd,c = 0.18/γC and k₁ = 0.1; vRd,max = 0.4·ν·fcd; with stirrups up to 1.5·vRd,c",
+"PN-EN 1992-1-1, 6.4.4, 6.4.5 with the amendments AC:2010 and A1:2014"
+],
+[
+"Punching – eccentricity",
+"β from the moments of the column (6.39)–(6.46) or constant 1.15 / 1.4 / 1.5",
+"PN-EN 1992-1-1, 6.4.3"
+],
+[
+"Punching – eccentricity in two directions",
+"the root of the sum of squares of the shares of both directions",
+"assumption of the program's author; modelled on (6.43)"
+],
+[
+"Punching – a column set back from the edge",
+"where (6.44) and (6.46) give more – the general (6.39) about the centroid of the perimeter, β not less than 1.4 / 1.5",
+"assumption of the program's author"
+],
+[
+"Punching – force",
+"the difference of the forces in the columns above and below the plate, without subtracting the load and the soil pressure inside the perimeter",
+"assumption of the program's author – on the safe side"
+],
+[
+"Punching – stress σcp",
+"the mean over the width of the loaded area plus 3d on each side, at most 0.2·fcd",
+"assumption of the program's author"
+],
+[
+"Punching – stirrups",
+"(6.52), the first perimeter up to 0.5d from the column, spacing up to 0.75d, legs every 1.5d, farther every 2d, at least two perimeters",
+"PN-EN 1992-1-1, 6.4.5, 9.4.3"
+],
+[
+"Studs",
+"calculated as vertical stirrups, up to 1.5·vRd,c; the higher resistance of a technical approval of the product is not used",
+"assumption of the program's author – on the safe side; the code has no separate rules for studs"
+],
+[
+"Studs – arrangement",
+"the distances as for stirrups, the first perimeter from 0.3d to 0.5d; the axes at least 3φ apart, for the heads must not touch",
+"PN-EN 1992-1-1, 9.3.2, 9.4.3; 3φ – assumption of the program's author"
+],
+[
+"Studs – shear in two directions",
+"where the direction of the force changes – a square grid of at most 0.75d",
+"assumption of the program's author"
+],
+[
+"Shear – resistance without stirrups",
+"vRd,c (6.2) with CRd,c = 0.18/γC, k₁ = 0.15, vmin (6.3N)",
+"PN-EN 1992-1-1, 6.2.2"
+],
+[
+"Shear – stirrups",
+"z = 0.9d, cot θ from 1 to 2, at least 0.08·√fck/fyk; spacing up to 0.75d along and 1.5d across the force; slab from 200 mm",
+"PN-EN 1992-1-1, 6.2.3, 9.2.2, 9.3.2, national annex"
+],
+[
+"Shear – near a support",
+"from d from the face of the support; closer only the concrete struts, and the stirrups as at the distance d",
+"PN-EN 1992-1-1, 6.2.1(8)"
+],
+[
+"Shear – direction",
+"principal force √(vx² + vy²), tension bars in its direction: As·cos²",
+"assumption of the program's author; the code does not settle two-way slabs"
+],
+[
+"Shear – peaks of the mesh",
+"mean over a length of 4d across the force",
+"assumption of the program's author"
+],
+[
+"Shear – anchorage",
+"own bars count when they reach lbd + d beyond the section; the calculated reinforcement and the bars at the edges are taken as anchored so",
+"PN-EN 1992-1-1, 6.2.2(1)"
+],
+[
+"Longitudinal force from shear",
+"the reinforcement required in ULS shifted by al = d along the bars both ways; with stirrups al = 0.5·z·cot θ is less",
+"PN-EN 1992-1-1, 6.2.2(5), 9.2.1.3(2)"
+],
+[
+"Longitudinal force from shear",
+"switched off in the parameters – the designer shifts the moment line",
+"PN-EN 1992-1-1, 6.2.2(5), 9.2.1.3(2)"
+],
+[
+"Anchorage",
+"lbd = α₁·α₂·lb,rqd at the stress fyd, α₃ = α₄ = α₅ = 1; fctd = fctk,0.05/γC",
+"PN-EN 1992-1-1, 8.4.2–8.4.4"
+],
+[
+"Bond conditions",
+"poor – bars more than 250 mm above the bottom of the concrete: top bars of slabs, horizontal bars of walls",
+"PN-EN 1992-1-1, 8.4.2, Figure 8.2"
+],
+[
+"Laps",
+"α₆ from the share of the bars lapped in one section; with φ ≥ 20 mm the lap needs transverse reinforcement – it was not designed",
+"PN-EN 1992-1-1, 8.7.3, 8.7.4.1"
+],
+[
+"Ends of own bars",
+"the force grows linearly along lbd",
+"PN-EN 1992-1-1, 9.2.1.3(3)"
+],
+[
+"Ends of own bars – exceptions",
+"at the border with other bars or with the calculated reinforcement – a lap",
+"assumption of the program's author"
+],
+[
+"Edges of slabs and openings",
+"hooks 90°; hooks 180° – the force grows linearly from the edge along lbd; own bars checked for the ULS force, the calculated reinforcement is taken as anchored",
+"PN-EN 1992-1-1, 8.4.4, 9.2.1.3(3)"
+],
+[
+"Joined edges",
+"the bars of walls go on (starter bars); the top bars of slabs with 90° hooks go into the wall or the beam",
+"assumption of the program's author"
+],
+[
+"Fire",
+"tabulated data: the thickness and the axis distance of the bars from the heated surface; the lower layer of slabs, the vertical bars of walls",
+"PN-EN 1992-1-2, 5.4.2, 5.7.2–5.7.4"
+],
+[
+"Fire – heating",
+"slabs from below; with a redistribution above 15 % as one-way slabs",
+"PN-EN 1992-1-2, 5.7.3(2), 5.7.4(1)"
+],
+[
+"Fire – concrete above C50/60",
+"the requirements increased by the factor k = 1.1 or 1.3",
+"PN-EN 1992-1-2, 6.4.3"
+],
+[
+"Fire – top bars",
+"from REI 90 the reach of the top bars of continuous slabs (5.11) and the 20 % of continuous top bars of flat slabs were not checked",
+"PN-EN 1992-1-2, 5.6.3(3), 5.7.4(2)"
+],
+[
+"Deflection",
+"curvature between the uncracked and the cracked state, β = 0.5; a place once cracked stays cracked",
+"PN-EN 1992-1-1, 7.4.3 (7.18), (7.19)"
+],
+[
+"Creep and shrinkage",
+"Ec,eff = Ecm/(1 + φ); curvature from shrinkage",
+"PN-EN 1992-1-1, 7.4.3(5), (6), Annex B, 3.1.4"
+],
+[
+"Cracking",
+"the characteristic combination decides, the largest principal stress greater than fctm",
+"assumption of the program's author"
+],
+[
+"Span length",
+"the shortest segment between supports through the given point (supports on both sides, an angle of at least 130°), otherwise the length of a cantilever",
+"assumption of the program's author"
+],
+[
+"Ribs and columns",
+"uncracked, with the modulus Ec,eff",
+"assumption of the program's author"
+],
+[
+"Restraint in the plane of the plate",
+"without the favourable effect of the compression arising at cracking",
+"assumption of the program's author"
+],
+[
+"Not checked",
+"taking half of the span bars to the end supports and anchoring them beyond the face of the support",
+"PN-EN 1992-1-1, 9.3.1.2"
+]
+],
+"rcb": [
+[
+"Edition of the code",
+"PN-EN 1992-1-1:2008 with the National Annex",
+"the 2nd generation (PN-EN 1992-1-1:2024-05) has no Polish National Annex yet"
+],
+[
+"Material factors",
+"γC = 1.4; γS = 1.15; accidental 1.2 and 1.0; αcc = 1.0",
+"PN-EN 1992-1-1, 2.4.2.4, 3.1.6, National Annex"
+],
+[
+"Resistance of the section",
+"biaxial bending with axial force, parabola-rectangle diagram of the concrete, steel without hardening; the eccentricity not below h/30 and 20 mm",
+"PN-EN 1992-1-1, 3.1.7(1), 3.2.7(2)b, 6.1"
+],
+[
+"Shear",
+"VRd,c and, when it is not enough, a truss with a variable strut angle, cot θ from 1 to 2, z = 0.9·d",
+"PN-EN 1992-1-1, 6.2.2, 6.2.3, National Annex"
+],
+[
+"Forces at a support",
+"at the axis of the support, not reduced to the face or to the distance d",
+"assumption of the program's author – on the safe side"
+],
+[
+"Shear in two directions and torsion",
+"the uses of the struts add up; an equivalent thin-walled section",
+"PN-EN 1992-1-1, 6.3.2; the sum of both directions of shear – assumption of the program's author"
+],
+[
+"Circular section in shear",
+"concrete as a square of the same area, circular hoops with the factor π/4",
+"assumption of the program's author"
+],
+[
+"Stirrups",
+"ρw ≥ 0.08·√fck/fyk, spacing at most 0.75·d; in columns 20φ, the smaller side, 400 mm, near the ends 0.6 of that",
+"PN-EN 1992-1-1, 9.2.2, 9.2.3, 9.5.3"
+],
+[
+"Crack width",
+"wk = sr,max·(εsm − εcm), quasi-permanent combination; the minimum for cracking",
+"PN-EN 1992-1-1, 7.3.4, 7.3.2, Table 7.1N with the National Annex"
+],
+[
+"Stresses",
+"steel ≤ 0.8·fyk, concrete ≤ fck (characteristic), 0.45·fck (quasi-permanent)",
+"PN-EN 1992-1-1, 7.2, National Annex"
+],
+[
+"Beams – longitudinal reinforcement",
+"minimum 0.26·fctm/fyk·b·d and 0.0013·b·d, at most 0.04·Ac; the tensile force due to shear 0.5·V·cot θ",
+"PN-EN 1992-1-1, 9.2.1.1, 6.2.3(7)"
+],
+[
+"Beams – bars for torsion",
+"half at the bottom, half at the top",
+"assumption of the program's author"
+],
+[
+"Own bars ending within a span",
+"the force grows linearly along the anchorage length lbd",
+"PN-EN 1992-1-1, 8.4, 9.2.1.3(3)"
+],
+[
+"Proposal of the program",
+"at least 2 bars and ¼ of the largest reinforcement along the whole length",
+"PN-EN 1992-1-1, 9.2.1.4(1); the division into zones – assumption of the program's author"
+],
+[
+"Rib below the slab",
+"designed as a rectangle for its own forces N and M of the model; the plate works with it through the model, not through an effective width",
+"assumption of the program's author"
+],
+[
+"Columns – longitudinal reinforcement",
+"As ≥ 0.10·NEd/fyd and 0.002·Ac, at most 0.04·Ac; one layout of bars per storey",
+"PN-EN 1992-1-1, 9.5.2"
+],
+[
+"Second-order effects",
+"the nominal curvature method when λ > λlim (B = 1.1); an unbraced structure (marked or l₀ > l) – the additional moment at the ends, too",
+"PN-EN 1992-1-1, 5.8.3.1, 5.8.8, 5.8.9"
+],
+[
+"Imperfection",
+"e = l₀/400, in one direction at a time – the more unfavourable one",
+"PN-EN 1992-1-1, 5.2(9), 5.8.9(2)"
+],
+[
+"Buckling length",
+"given by the user as a share of the length between the floors",
+"PN-EN 1992-1-1, 5.8.3.2"
+],
+[
+"Deflection",
+"the mean curvature (β = 0.5) integrated between the supports; creep and shrinkage; a place once cracked stays cracked",
+"PN-EN 1992-1-1, 7.4.3 (7.18), (7.19), (7.20)"
+],
+[
+"Supports of a beam",
+"columns, walls, supports and cross beams found by the program; the deflection from the chord between them, on an overhang – from the chord of the next span extended",
+"assumption of the program's author"
+],
+[
+"Redistribution of forces after cracking",
+"left out – the forces of the elastic model",
+"assumption of the program's author"
+],
+[
+"Not checked",
+"joints and bearing, laps of bars, shear between a rib and the plate, fire; bends of the bars",
+"PN-EN 1992-1-1, 5.6.4, 6.2.4, 6.5, 8.3, 8.7"
+]
+],
+"steel": [
+[
+"Combinations – resistance",
+"all persistent, transient and accidental ones of the list of combinations",
+"PN-EN 1990, 6.4.3"
+],
+[
+"Partial factors",
+"γM0 = 1.000, γM1 = 1.000",
+"PN-EN 1993-1-1, 6.1, national annex"
+],
+[
+"Yield strength",
+"walls thicker than 40 mm – reduced",
+"PN-EN 1993-1-1, Table 3.1"
+],
+[
+"Class of the section",
+"from the forces of every combination; the web – with the forces grown proportionally to the resistance",
+"PN-EN 1993-1-1, 5.5, Table 5.2"
+],
+[
+"Class 4",
+"effective widths, apart for compression and for bending; the shift of the centroid",
+"PN-EN 1993-1-1, 6.2.2.5, 6.2.9.3; PN-EN 1993-1-5, 4.4"
+],
+[
+"Resistance of the section",
+"classes 1 and 2 – plastic, class 3 – elastic; tees, angles, zeds – always elastic",
+"PN-EN 1993-1-1, 6.2.3–6.2.5, 6.2.9"
+],
+[
+"Shear with bending",
+"above half of the shear resistance the bending resistance is reduced",
+"PN-EN 1993-1-1, 6.2.8, 6.2.10"
+],
+[
+"Torsion",
+"St Venant only; the bimoment and normal stresses of torsion not calculated",
+"PN-EN 1993-1-1, 6.2.7(7), formulas (6.26)–(6.28)"
+],
+[
+"Slender web",
+"no intermediate stiffeners, η = 1, no share of the flanges",
+"PN-EN 1993-1-5, 5.2, 5.3"
+],
+[
+"Buckling",
+"curves of Table 6.2; Ncr from the buckling lengths, torsional and torsional-flexural modes too",
+"PN-EN 1993-1-1, 6.3.1"
+],
+[
+"Buckling lengths",
+"from the buckling modes of the whole structure, for every combination: Ncr = αcr·N, Lcr = π·√(EI/Ncr); a bar belongs to the first mode in which its force does at least 10 % of the work of bending; without a movement of its ends – no more than the distance of the places held",
+"PN-EN 1993-1-1, 5.2.2(8); the limit of 10 % – assumption of the program's author"
+],
+[
+"Stiffness in buckling",
+"elastic, with the joints and supports of the model; cables and bars out of work in a combination – without a stiffness; first-order forces",
+"PN-EN 1993-1-1, 5.2.2(8)"
+],
+[
+"Lateral-torsional buckling",
+"I sections – the method for rolled and welded sections, λ̄LT,0 = 0.4, β = 0.75, with the factor f; others – the general method, curve d",
+"PN-EN 1993-1-1, 6.3.2.2, 6.3.2.3, national annex"
+],
+[
+"Critical moment Mcr",
+"by the energy method from the real moment diagram, fork supports at the ends of the length, free warping; the code gives no formula",
+"assumption of the program's author"
+],
+[
+"Bending with compression",
+"method 2, Cm for an even or a point load – the less favourable",
+"PN-EN 1993-1-1, 6.3.3, Annex B, national annex"
+],
+[
+"Cold-formed sections – scope",
+"cold-formed channels, angles and Z sections, with lips too; the yield strength of the base material, without the hardening of the corners; steel S…, N, M thinner than 3 mm – 0.9·fy; the thickness t of the section – without the zinc coating",
+"PN-EN 1993-1-3, 3.2, Tables 3.1a, 5.1, (5.2a)"
+],
+[
+"Cold-formed sections – local buckling",
+"effective widths of the walls, notional widths between the middles of the corners",
+"PN-EN 1993-1-3, 5.1, 5.5.2; PN-EN 1993-1-5, 4.4"
+],
+[
+"Cold-formed sections – distortional buckling",
+"a flange with a lip on an elastic foundation, a reduced thickness of the stiffener, with iteration; a lip shorter than 0.2·b – neglected",
+"PN-EN 1993-1-3, 5.5.3.2, (5.10)–(5.17)"
+],
+[
+"Cold-formed sections – resistance of the section",
+"elastic, of the effective section; compression with the shift of the centroid; shear without stiffeners at the supports",
+"PN-EN 1993-1-3, 6.1.2–6.1.10"
+],
+[
+"Cold-formed sections – stability",
+"curve b with lips, c without; torsional and torsional-flexural buckling; lateral-torsional buckling – curve b; (N/Nb,Rd)^0.8 + (M/Mb,Rd)^0.8 ≤ 1",
+"PN-EN 1993-1-3, 6.2, Table 6.3, (6.36)"
+],
+[
+"Cold-formed sections – deflection",
+"a fictitious second moment of area that depends on the stresses",
+"PN-EN 1993-1-3, 7.1(3)"
+],
+[
+"Cold-formed sections – sheeting",
+"the restraint of purlins by the sheeting is not taken into account (chapter 10) – on the safe side",
+"assumption of the program's author"
+],
+[
+"Cold-formed sections – local forces",
+"a single unstiffened web not held against rotation; the force – the jump of the shear force; opposite forces nearer than 1.5·hw are not taken into account",
+"PN-EN 1993-1-3, 6.1.7.2, 6.1.11"
+],
+[
+"Bending with compression – sections other than I",
+"factors kij as for class 3; Annex B concerns doubly symmetric sections",
+"assumption of the program's author"
+],
+[
+"Deflection",
+"characteristic combinations, with the shear deformation; the limit – a value of the designer",
+"PN-EN 1993-1-1, 7.2.1, national annex"
+],
+[
+"Not checked",
+"connections, holes and the net section (6.2.3(2)b), concentrated forces on the web of rolled and welded sections (PN-EN 1993-1-5, 6), fatigue, vibrations, fire (PN-EN 1993-1-2)",
+"PN-EN 1993-1-1"
+]
+],
+"timber": [
+[
+"Combinations – resistance",
+"all persistent, transient and accidental ones of the list; each also without its shorter loads, with the lower kmod",
+"PN-EN 1990, 6.4.3; PN-EN 1995-1-1, 3.1.3(2)"
+],
+[
+"Strengths",
+"solid timber – classes C and D; glulam – classes GL",
+"PN-EN 338:2016; PN-EN 14080:2013"
+],
+[
+"Load duration",
+"permanent – permanent; storage (category E) – long-term; imposed – medium-term; snow and wind – by the parameters; accidental – instantaneous",
+"PN-EN 1995-1-1, Table 2.2"
+],
+[
+"kmod, kdef",
+"by the service class and the shortest load of the combination",
+"PN-EN 1995-1-1, Tables 3.1, 3.2"
+],
+[
+"Bending with axial force",
+"km = 0.7 rectangular section, 1 – round (with the resultant moment)",
+"PN-EN 1995-1-1, 6.1.6, 6.2.3, 6.2.4"
+],
+[
+"Shear",
+"τ = 1.5·V/(kcr·A), round section 4/3; both directions – the geometric sum",
+"PN-EN 1995-1-1, 6.1.7; assumption of the program's author"
+],
+[
+"Shear with torsion",
+"τtor/(kshape·fv,d) + (τd/fv,d)² ≤ 1; the code gives no combined condition",
+"PN-EN 1995-1-1, 6.1.8; assumption of the program's author"
+],
+[
+"Buckling",
+"kc,y, kc,z with E0.05",
+"PN-EN 1995-1-1, 6.3.2"
+],
+[
+"Buckling lengths",
+"from the buckling modes of the whole structure, for every combination: Ncr = αcr·N, Lcr = π·√(EI/Ncr); a bar belongs to the first mode in which its force does at least 10 % of the work of bending; without a movement of its ends – no more than the distance of the places held",
+"PN-EN 1993-1-1, 5.2.2(8), as for steel; assumption of the program's author"
+],
+[
+"Stiffness in buckling",
+"elastic, with the joints and supports of the model; cables and bars out of work in a combination – without a stiffness; first-order forces",
+"assumption of the program's author"
+],
+[
+"Lateral-torsional buckling",
+"kcrit from the critical stress",
+"PN-EN 1995-1-1, 6.3.3 (6.30), (6.33)–(6.35)"
+],
+[
+"Critical stress",
+"by the energy method from the real moment diagram, with E0.05 and G0.05 – instead of the effective lengths of Table 6.1",
+"PN-EN 1995-1-1, 6.3.3 (6.31); assumption of the program's author"
+],
+[
+"G of solid timber",
+"Emean/16, G0.05 = E0.05/16; glulam 650 and 540 MPa",
+"PN-EN 338; PN-EN 14080"
+],
+[
+"Instantaneous deflection",
+"characteristic combinations, with the shear deformation",
+"PN-EN 1995-1-1, 2.2.3, 7.2"
+],
+[
+"Final deflection",
+"permanent·(1 + kdef), leading variable·(1 + ψ₂·kdef), others·(ψ₀ + ψ₂·kdef)",
+"PN-EN 1995-1-1, 2.2.3(5)"
+],
+[
+"Fire",
+"reduced section: def = βn·t + k₀·7 mm; kmod,fi = 1, γM,fi = 1, kfi = 1.25 (solid), 1.15 (glulam); buckling lengths as at normal temperature",
+"PN-EN 1995-1-2, 2.3, 3.4.2, 4.2.2"
+],
+[
+"Fire – forces",
+"ηfi times the forces of the fundamental combinations",
+"PN-EN 1995-1-2, 2.4.2(2), (3)"
+],
+[
+"Not checked",
+"connections, compression across the grain at supports (6.1.5), notches (6.5), tapered and curved beams (6.4), vibrations of floors (7.3)",
+"PN-EN 1995-1-1"
+]
+],
+"wind": [
+[
+"Use of a simulation (CFD)",
+"instead of the coefficients of the code tables",
+"PN-EN 1991-1-4, 1.5(1): numerical methods proven or properly justified"
+],
+[
+"Basic wind velocity",
+"zone 1, A = 200 m",
+"PN-EN 1991-1-4, 4.2, Table NA.1"
+],
+[
+"Directional and season factor",
+"cdir = cseason = 1",
+"PN-EN 1991-1-4, 4.2(2), recommended values"
+],
+[
+"Mean wind velocity profile",
+"vm(z) = cr(z)·c₀·vb, terrain category II",
+"PN-EN 1991-1-4, 4.3.1 (4.3), Table NA.3"
+],
+[
+"Orography",
+"c₀ = 1 (flat terrain)",
+"assumption of the program's author; in hilly terrain PN-EN 1991-1-4, 4.3.3"
+],
+[
+"Inflow turbulence",
+"Iv(z) by the terrain category",
+"PN-EN 1991-1-4, 4.4 (4.7)"
+],
+[
+"Turbulence length scale",
+"L(z) for the height of the model",
+"PN-EN 1991-1-4, Annex B, (B.1)"
+],
+[
+"Gust spectrum",
+"isotropic von Kármán turbulence",
+"assumption of the program's author"
+],
+[
+"Flow equations",
+"large eddy simulation (LES), lattice Boltzmann method D3Q27 with cumulants",
+"Geier et al. 2015; joining of the grids: Rohde et al. 2006"
+],
+[
+"Subgrid-scale model",
+"Smagorinsky, constant 0.08",
+"assumption of the program's author"
+],
+[
+"Grid and averaging time",
+"about 13 cells per model height (for lattice structures – depending on the width), up to 40·h/v",
+"assumption of the program's author"
+],
+[
+"Computational domain",
+"from 3 h in front of the model to 6 h behind it, the model on flat terrain without neighbouring buildings",
+"assumption of the program's author"
+],
+[
+"Finer grid at the walls",
+"cells twice smaller in a band around the building, at least 36 along the largest dimension of the model",
+"assumption of the program's author"
+],
+[
+"Roughness of the walls and roof",
+"z₀ = 2 mm, logarithmic velocity profile at the wall; boundaries: Bouzidi et al. 2001",
+"assumption of the program's author"
+],
+[
+"Peak velocity pressure",
+"qp(h) = 0.850 kN/m²",
+"PN-EN 1991-1-4, 4.5 (4.8), Table NA.3"
+],
+[
+"Peak value",
+"mean and 3.5 standard deviations",
+"PN-EN 1991-1-4, 4.5 (4.8): 1 + 7·Iv = 1 + 2·3.5·Iv; for the pressure on the model – assumption of the program's author"
+],
+[
+"Gusts larger than the computational domain",
+"added by the quasi-steady theory",
+"Asghari Mooneghi, Irwin, Gan Chowdhury 2016"
+],
+[
+"Internal pressure",
+"cpi = +0.2 and −0.3",
+"PN-EN 1991-1-4, 7.2.9(6), Note 2"
+],
+[
+"Friction forces",
+"ignored",
+"assumption of the program's author; PN-EN 1991-1-4, 5.3(4) allows it when the area parallel to the wind is not more than four times the area perpendicular to it"
+],
+[
+"Bars in the simulation",
+"instead of cutting the section out of the air, the program slows the air down with the drag of the bar; the sheltering of bars by others results from the flow",
+"the actuator line method: Sørensen, Shen 2002; its use for bar structures – assumption of the program's author"
+],
+[
+"Width of the slowed strip of air",
+"±1.5 cells, not less than ±0.75·cf·b, with a correction for the bar's own slowing of the air",
+"assumption of the program's author"
+],
+[
+"Sharp-edged sections (8)",
+"cf,0 = 2",
+"PN-EN 1991-1-4, 7.7(1), Note 1"
+],
+[
+"Rectangular sections (4)",
+"cf,0 depending on d/b, without a reduction for rounded corners; increased by 25% for d/b < 0.2",
+"PN-EN 1991-1-4, 7.6, Figure 7.23, 7.6(3)"
+],
+[
+"Circular sections (6)",
+"cf,0 depending on Re and k/b; k = 0.2 mm (steel), 1 mm (others)",
+"PN-EN 1991-1-4, 7.9.2, Figure 7.28, Table 7.13; the choice of k – assumption of the program's author"
+],
+[
+"Wind oblique to the section",
+"forces on both sides of the section separately, from the square of the velocity perpendicular to the bar",
+"assumption of the program's author"
+],
+[
+"Slenderness of the bars",
+"ψλ = 1 (no reduction)",
+"PN-EN 1991-1-4, 7.13; on the safe side – assumption of the program's author"
+],
+[
+"Gusts at the bars",
+"not weaker than in unsheltered wind",
+"assumption of the program's author"
+],
+[
+"Sheltered bars",
+"lying in a cladding or plate, inside a solid or a closed building – without a load of their own",
+"assumption of the program's author"
+],
+[
+"Structural factor",
+"cₛcd = 1",
+"assumption of the program's author; PN-EN 1991-1-4, 6.2(1) allows it, among others, for buildings up to 15 m – check others to 6.3"
+]
+],
+"snow": [
+[
+"Use of a simulation (CFD)",
+"instead of the shape coefficients of the code",
+"PN-EN 1991-1-3, 1.5: in agreement with the client and the relevant authority"
+],
+[
+"Snow load on the ground",
+"zone 2, A = 200 m, sk = 0.900 kN/m²",
+"PN-EN 1991-1-3, Table NB.1"
+],
+[
+"Uniform arrangement",
+"s = μ₁(α)·Ce·Ct·sk, Ce = Ct = 1",
+"PN-EN 1991-1-3, 5.2, 5.3, Table 5.2; Ce = Ct = 1 – assumption of the program's author"
+],
+[
+"Snow guards",
+"none – the snow slides off to μ₁(α)",
+"PN-EN 1991-1-3, 5.3.2; the path of the sliding – assumption of the program's author"
+],
+[
+"Mean wind velocity profile",
+"vm(z) = cr(z)·c₀·vb, terrain category II",
+"PN-EN 1991-1-4, 4.3.1 (4.3), Table NA.3"
+],
+[
+"Orography",
+"c₀ = 1 (flat terrain)",
+"assumption of the program's author; in hilly terrain PN-EN 1991-1-4, 4.3.3"
+],
+[
+"Inflow turbulence",
+"Iv(z) by the terrain category",
+"PN-EN 1991-1-4, 4.4 (4.7)"
+],
+[
+"Turbulence length scale",
+"L(z) for the height of the model",
+"PN-EN 1991-1-4, Annex B, (B.1)"
+],
+[
+"Gust spectrum",
+"isotropic von Kármán turbulence",
+"assumption of the program's author"
+],
+[
+"Flow equations",
+"large eddy simulation (LES), lattice Boltzmann method D3Q27 with cumulants",
+"Geier et al. 2015; joining of the grids: Rohde et al. 2006"
+],
+[
+"Subgrid-scale model",
+"Smagorinsky, constant 0.08",
+"assumption of the program's author"
+],
+[
+"Grid and averaging time",
+"about 13 cells per model height (for lattice structures – depending on the width), up to 40·h/v",
+"assumption of the program's author"
+],
+[
+"Computational domain",
+"from 3 h in front of the model to 6 h behind it, the model on flat terrain without neighbouring buildings",
+"assumption of the program's author"
+],
+[
+"Roughness of the walls and roof",
+"z₀ = 2 mm, logarithmic velocity profile at the wall; boundaries: Bouzidi et al. 2001",
+"assumption of the program's author"
+],
+[
+"Snowfall",
+"flakes fall at 0.5 m/s, intensity 1 mm of water per hour",
+"assumption of the program's author"
+],
+[
+"Drifting of snow at the surface",
+"snow flux depending on the friction velocity",
+"Pomeroy, Gray 1990"
+],
+[
+"Gusts in the drifting",
+"flux averaged over the velocities of the gusts (normal distribution), separately in every direction",
+"assumption of the program's author"
+],
+[
+"Separation of the wind behind an edge and a ridge",
+"at the roof a back flow of 0.25 of the speed over it; the friction recovers over a way of 3 lengths of the separation",
+"assumption of the program's author"
+],
+[
+"Snow carried over an edge or a ridge",
+"50 % stays in the shelter behind it, the wind takes the rest away",
+"O'Rourke; the value – an assumption of the program's author"
+],
+[
+"Shape of a drift",
+"the snow fills the shelter from the wall, the parapet or the valley, the thickness decreases 1:4; the shelter reaches 8 heights of the obstacle; a drift not higher than the obstacle",
+"the slope as in ASCE 7; the rest – an assumption of the program's author"
+],
+[
+"Way over which drifting follows the wind",
+"0.5 m – the snow flux evened out over this way, not less than one cell of the grid",
+"assumption of the program's author"
+],
+[
+"Drifting threshold",
+"friction velocity 0.2 m/s (fresh snow), snow roughness 0.5 mm",
+"assumption of the program's author"
+],
+[
+"Weight of drifted snow",
+"2 kN/m³",
+"PN-EN 1991-1-3, 5.3.6"
+],
+[
+"Wind during the snowfall",
+"velocities 4–10 m/s (mean, 10 m above the ground)",
+"lower limit – the drifting threshold of about 4.5 m/s (O'Rourke et al. 2005); upper limit – assumption of the program's author"
+],
+[
+"Choice of the worst wind",
+"the most snow in the drifts; a second case when at another velocity a drift is higher by over 15%; without drifts – the most uneven snow",
+"assumption of the program's author"
+]
+]
+},
+"params": {
+"rc": [
+[
+"Cover – bottom",
+"mm",
+"Nominal cover cnom of the outer bar layer on the side opposite to the local z axis",
+"COVERBOTTOM"
+],
+[
+"Cover – top",
+"mm",
+"Nominal cover cnom of the outer bar layer on the side of the local z axis",
+"COVERTOP"
+],
+[
+"Bar diameter – bottom",
+"mm",
+"Basic bottom reinforcement – this diameter is used to choose the spacing and to check the cracks",
+"BARBOTTOM"
+],
+[
+"Bar diameter – top",
+"mm",
+"Basic top reinforcement – this diameter is used to choose the spacing and to check the cracks",
+"BARTOP"
+],
+[
+"Cracks wk,max – bottom",
+"mm",
+"PN-EN 1992-1-1, Table 7.1N with the National Annex: X0, XC1 – 0.4 mm; other exposure classes – 0.3 mm; watertightness – to PN-EN 1992-3",
+"CRACKBOTTOM"
+],
+[
+"Cracks wk,max – top",
+"mm",
+"PN-EN 1992-1-1, Table 7.1N with the National Annex: X0, XC1 – 0.4 mm; other exposure classes – 0.3 mm; watertightness – to PN-EN 1992-3",
+"CRACKTOP"
+],
+[
+"Steel fyk",
+"MPa",
+"Yield strength of the reinforcement, 400–600 MPa (B500 – 500)",
+"FYK"
+],
+[
+"Studs and stirrups – from",
+"mm",
+"The smallest diameter of studs and stirrups for punching and shear (6.4.5, 9.3.2, 9.4.3)",
+"PUNCHSTIRRUP"
+],
+[
+"Averaging over supports",
+"m",
+"Width of the strip on which the moments over a column, a point support, the end and corner of a wall are averaged; empty – the smaller of 3h and 1/10 of the span, at least 2h; 0 – no averaging",
+"AVERAGE"
+],
+[
+"Redistribution of moments δ",
+"",
+"The moment over the support after the redistribution to the elastic one (5.5): 1 – no redistribution, at least 0.7 (steel of class B or C); only ULS, the spans take over the rest",
+"REDISTRIBUTION"
+],
+[
+"Buckling of walls l₀ / l",
+"",
+"l – the height of the wall between the floors; empty – by Table 12.1: 1 when held at the top and bottom, less with cross walls, 2 – a cantilever",
+"BUCKLING"
+],
+[
+"Laps in one section",
+"%",
+"The part of the bars lapped in one section (8.7.3) – the lap length depends on it",
+"LAPSHARE"
+],
+[
+"Angle of the x bars",
+"°",
+"Rotation of the direction of the x bars from the local x axis of the plate; the y bars – perpendicular",
+"ANGLE"
+],
+[
+"Aggregate dg",
+"mm",
+"Largest aggregate size – the smallest clear distance between bars (8.2(2))",
+"AGGREGATE"
+],
+[
+"Humidity RH",
+"%",
+"Mean ambient humidity: indoors – 50%, outdoors – 80%",
+"HUMIDITY"
+],
+[
+"Age at loading t₀",
+"days",
+"Age of the concrete at loading (striking of the formwork)",
+"AGE"
+],
+[
+"Creep φ(∞,t₀)",
+"",
+"Empty – calculated to Annex B",
+"CREEP"
+],
+[
+"Shrinkage εcs",
+"‰",
+"Empty – calculated to 3.1.4(6) and Annex B",
+"SHRINKAGE"
+],
+[
+"Allowable deflection L /",
+"",
+"PN-EN 1992-1-1, 7.4.1(4): L/250 in the quasi-permanent combination; L/500 when the deflection could damage adjacent parts",
+"LIMIT"
+],
+[
+"Walls – utilisation μfi",
+"",
+"The part of the resistance of the wall used in fire (PN-EN 1992-1-2, 5.3.2(3)); 0.7 – safe without a calculation",
+"FIRELOAD"
+]
+],
+"rcb": [
+[
+"Cover of the stirrups",
+"mm",
+"Nominal cover cnom measured to the stirrups",
+"COVER"
+],
+[
+"Bar diameter – bottom, columns",
+"mm",
+"Bottom bars of beams, all bars of columns and circular sections",
+"BARBOTTOM"
+],
+[
+"Bar diameter – top",
+"mm",
+"Top bars of beams",
+"BARTOP"
+],
+[
+"Diameter of the stirrups",
+"mm",
+"Closed stirrups; in columns at least 6 mm and ¼ of the bar diameter (9.5.3(1))",
+"STIRRUP"
+],
+[
+"Stirrup legs along h",
+"pcs",
+"The least number of vertical stirrup legs – they carry the force Vz; in a wide beam the program itself takes more of them (9.2.2(8))",
+"LEGS"
+],
+[
+"Stirrup legs along b",
+"pcs",
+"Number of the horizontal legs of the beam stirrups – they carry the force Vy",
+"LEGSY"
+],
+[
+"Cracks wk,max",
+"mm",
+"PN-EN 1992-1-1, Table 7.1N with the National Annex: X0, XC1 – 0.4 mm; other exposure classes – 0.3 mm",
+"CRACK"
+],
+[
+"Largest cot θ",
+"",
+"Inclination of the concrete struts: from 1 to 2 (National Annex to 6.2.3(2)); the program takes the largest at which the concrete holds – the fewest stirrups",
+"COT"
+],
+[
+"Steel fyk",
+"MPa",
+"Yield strength of the reinforcement, 400–600 MPa (B500 – 500)",
+"FYK"
+],
+[
+"Aggregate dg",
+"mm",
+"Largest aggregate size – the smallest clear distance between bars (8.2(2))",
+"AGGREGATE"
+],
+[
+"Buckling in the plane of h: l₀ / l",
+"",
+"Effective length of the column bent by My (5.8.3.2): 1 – both ends pinned, 0.7 – one fixed, 0.5 – both fixed, 2 – cantilever; l – the length between the floors",
+"BUCKLINGY"
+],
+[
+"Buckling in the plane of b: l₀ / l",
+"",
+"Effective length of the column bent by Mz (5.8.3.2)",
+"BUCKLINGZ"
+],
+[
+"Humidity RH",
+"%",
+"Mean ambient humidity: indoors – 50%, outdoors – 80%",
+"HUMIDITY"
+],
+[
+"Age at loading t₀",
+"days",
+"Age of the concrete at loading (striking of the formwork)",
+"AGE"
+],
+[
+"Creep φ(∞,t₀)",
+"",
+"Empty – calculated to Annex B",
+"CREEP"
+],
+[
+"Shrinkage εcs",
+"‰",
+"Empty – calculated to 3.1.4(6) and Annex B",
+"SHRINKAGE"
+],
+[
+"Allowable deflection L /",
+"",
+"PN-EN 1992-1-1, 7.4.1(4): L/250 in the quasi-permanent combination; L/500 when the deflection could damage adjacent parts",
+"LIMIT"
+],
+[
+"Legs at most 0.75·d apart (9.2.2(8))",
+"",
+"The distance of the vertical legs of the stirrups across the beam, at most 0.75·d and 600 mm. Off – as many legs as you give; their area for the forces is always checked",
+"LEGDISTANCE"
+],
+[
+"Torsion: spacing ≤ u/8 (9.2.3(3))",
+"",
+"The spacing of the stirrups along the beam where torsion acts: at most u/8 and the smaller side of the section. Off – 0.75·d (9.2.2(6)) stays; the area of the stirrups for torsion is always checked",
+"TORSIONSPACING"
+],
+[
+"Column: closer at the ends (9.5.3(4))",
+"",
+"At the floors, over the length of the larger side of the column, the spacing times 0.6. Off – the same spacing over the whole height",
+"COLUMNENDS"
+],
+[
+"Reinforce for torsion",
+"",
+"Switch off when the torsion comes only from compatibility and is not needed for equilibrium (6.3.1(2)) – the minimum stirrups stay",
+"TORSION"
+],
+[
+"Minimum for crack control (7.3.2)",
+"",
+"Reinforcement taking the cracking force – where the concrete is in tension",
+"CRACKMIN"
+],
+[
+"Sway in the plane of h possible",
+"",
+"An unbraced structure: the second-order moments act at the ends of the column, too. With l₀ / l above 1 – always",
+"SWAYY"
+],
+[
+"Sway in the plane of b possible",
+"",
+"An unbraced structure: the second-order moments act at the ends of the column, too. With l₀ / l above 1 – always",
+"SWAYZ"
+]
+],
+"steel": [
+[
+"Factor γM0",
+"",
+"Resistance of sections; national annex: 1.0",
+"GAMMAM0"
+],
+[
+"Factor γM1",
+"",
+"Stability; national annex: 1.0",
+"GAMMAM1"
+],
+[
+"Buckling about axis y: Lcr / L",
+"",
+"Empty – from the buckling of the whole structure. A typed number – a multiple of the distance of the places held: 1 – both ends pinned, 0.7 – one fixed, 2 – a cantilever; above 1 – a sway frame",
+"BUCKLINGY"
+],
+[
+"Buckling about axis z: Lcr / L",
+"",
+"Empty – from the buckling of the whole structure; the z axis – buckling in the plane of the width of the section",
+"BUCKLINGZ"
+],
+[
+"Buckling length Lcr,y",
+"m",
+"Empty – from the buckling of the whole structure or the factor above",
+"LENGTHY"
+],
+[
+"Buckling length Lcr,z",
+"m",
+"Empty – from the buckling of the whole structure or the factor above",
+"LENGTHZ"
+],
+[
+"Spacing of lateral restraints",
+"m",
+"The length between the places held against lateral-torsional buckling; empty – from the model",
+"LENGTHLT"
+],
+[
+"Bearing length at supports and under forces",
+"mm",
+"Cold-formed sections: the resistance of the web to local forces passed through the flange (PN-EN 1993-1-3, 6.1.7). Empty – the forces come in through fasteners in the web, do not check",
+"BEARING"
+],
+[
+"Allowable deflection L /",
+"",
+"Characteristic combination; for example L/350 – main girders, L/250 – floor beams, L/200 – purlins. The designer sets the value by the national annex and the requirements of the client",
+"LIMIT"
+],
+[
+"Check lateral-torsional buckling",
+"",
+"Switch off when the bar cannot buckle laterally",
+"LTB"
+],
+[
+"Check torsional and torsional-flexural buckling",
+"",
+"Open sections: 6.3.1.4",
+"TORSIONAL"
+],
+[
+"Tubes – production",
+"by the profile / hot finished / cold",
+"The buckling curve of tubes (Table 6.2): hot finished – a, cold formed – c",
+"TUBES"
+],
+[
+"Lateral restraint",
+"as in the model / upper flange held along the whole bar / both flanges held along the whole bar",
+"A slab or sheeting connected to the flange holds it along the whole length",
+"RESTRAINT"
+],
+[
+"Transverse load acts on",
+"the upper flange / the middle of the section / the lower flange",
+"A load on the upper flange lowers the critical moment",
+"LOADAT"
+]
+],
+"timber": [
+[
+"Factor γM",
+"",
+"Empty – 1.3 solid timber, 1.25 glulam; accidental combinations – 1.0",
+"GAMMAM"
+],
+[
+"Crack factor kcr",
+"",
+"The part of the width carrying shear (6.1.7(2))",
+"KCR"
+],
+[
+"Buckling about axis y: Lcr / L",
+"",
+"Empty – from the buckling of the whole structure. A typed number – a multiple of the distance of the places held: 1 – both ends pinned, 0.7 – one fixed, 2 – a cantilever; above 1 – a sway frame",
+"BUCKLINGY"
+],
+[
+"Buckling about axis z: Lcr / L",
+"",
+"Empty – from the buckling of the whole structure; the z axis – buckling in the plane of the width of the section",
+"BUCKLINGZ"
+],
+[
+"Buckling length Lcr,y",
+"m",
+"Empty – from the buckling of the whole structure or the factor above",
+"LENGTHY"
+],
+[
+"Buckling length Lcr,z",
+"m",
+"Empty – from the buckling of the whole structure or the factor above",
+"LENGTHZ"
+],
+[
+"Spacing of lateral restraints",
+"m",
+"The length between the places held against lateral-torsional buckling; empty – from the model",
+"LENGTHLT"
+],
+[
+"Load in a fire ηfi",
+"",
+"The part of the design loads acting in a fire (PN-EN 1995-1-2, 2.4.2): 0.6, storage (category E) – 0.7",
+"FIRELOAD"
+],
+[
+"Instantaneous deflection winst: L /",
+"",
+"Characteristic combination; Table 7.2: beams from L/300 to L/500",
+"LIMIT"
+],
+[
+"Final deflection wfin: L /",
+"",
+"With creep; Table 7.2: beams from L/150 to L/300",
+"LIMITFINAL"
+],
+[
+"Check lateral-torsional buckling",
+"",
+"Switch off when the bar cannot buckle laterally",
+"LTB"
+],
+[
+"Use the depth factor kh",
+"",
+"A higher strength of sections shallower than 150 mm (solid timber) and 600 mm (glulam) – (3.1), (3.2)",
+"SIZEFACTOR"
+],
+[
+"Service class",
+"1 – heated interiors / 2 – under a roof, unheated / 3 – outdoors",
+"The humidity of the surroundings (2.3.1.3) – kmod and kdef depend on it",
+"SERVICECLASS"
+],
+[
+"Snow – duration",
+"medium-term / short-term",
+"The duration class of the snow load (Table 2.2)",
+"SNOW"
+],
+[
+"Wind – duration",
+"short-term / instantaneous",
+"The duration class of the wind load (Table 2.2)",
+"WIND"
+],
+[
+"Lateral restraint",
+"as in the model / upper flange held along the whole bar / both flanges held along the whole bar",
+"A slab or sheeting connected to the flange holds it along the whole length",
+"RESTRAINT"
+],
+[
+"Transverse load acts on",
+"the upper flange / the middle of the section / the lower flange",
+"A load on the upper flange lowers the critical moment",
+"LOADAT"
+],
+[
+"Fire resistance",
+"do not check / R 15 / R 30 / R 45 / R 60 / R 90 / R 120",
+"The reduced cross-section method, an unprotected bar (PN-EN 1995-1-2, 4.2.2)",
+"FIRE"
+],
+[
+"Fire acts from",
+"3 sides – beams, 4 sides – columns / 3 sides / 4 sides",
+"A beam under a floor is protected from above",
+"FIRESIDES"
+]
+]
+},
+"maps": {
+"rc": [
+[
+"Reinforcement area",
+"mm²/m",
+"AREA"
+],
+[
+"Bar spacing",
+"mm",
+"SPACING"
+],
+[
+"Number of bars per metre",
+"pcs/m",
+"COUNT"
+],
+[
+"What governs the reinforcement",
+"",
+"REASON"
+],
+[
+"Missing own reinforcement",
+"mm²/m",
+"MISSING"
+],
+[
+"Crack width",
+"mm",
+"CRACKS"
+],
+[
+"Cracks – course and width",
+"mm",
+"CRACKLINES"
+],
+[
+"Reinforcement stress (characteristic comb.)",
+"MPa",
+"STEEL"
+],
+[
+"Concrete compressive stress (characteristic comb.)",
+"MPa",
+"CONCRETE"
+],
+[
+"Utilisation of concrete in compression (ULS)",
+"%",
+"COMPRESSION"
+],
+[
+"Deflection with cracking",
+"mm",
+"DEFLECTION"
+],
+[
+"Utilisation of the allowable deflection",
+"%",
+"DEFLECTIONUSE"
+],
+[
+"Slenderness of walls – part of the limit λlim",
+"%",
+"SLENDERNESS"
+],
+[
+"Punching",
+"%",
+"PUNCHING"
+],
+[
+"Shear – utilisation of the resistance",
+"%",
+"SHEAR"
+],
+[
+"Shear reinforcement required",
+"mm²/m²",
+"STIRRUPS"
+],
+[
+"Fire resistance – required to provided",
+"%",
+"FIRE"
+]
+],
+"rcb": [
+[
+"Longitudinal reinforcement required",
+"mm²",
+"AREA"
+],
+[
+"Longitudinal reinforcement adopted",
+"mm²",
+"ADOPTED"
+],
+[
+"What governs the reinforcement",
+"",
+"REASON"
+],
+[
+"Missing own reinforcement",
+"mm²",
+"MISSING"
+],
+[
+"Stirrups required",
+"mm²/m",
+"STIRRUPS"
+],
+[
+"Spacing of the stirrups",
+"mm",
+"SPACING"
+],
+[
+"Use of the resistance (N, My, Mz)",
+"%",
+"RESISTANCE"
+],
+[
+"Use of the concrete struts",
+"%",
+"STRUTS"
+],
+[
+"Slenderness of the columns – share of the limit λlim",
+"%",
+"SLENDERNESS"
+],
+[
+"Crack width",
+"mm",
+"CRACKS"
+],
+[
+"Reinforcement stress (characteristic comb.)",
+"MPa",
+"STEEL"
+],
+[
+"Concrete compressive stress (characteristic comb.)",
+"MPa",
+"CONCRETE"
+],
+[
+"Deflection with cracking",
+"mm",
+"DEFLECTION"
+],
+[
+"Utilisation of the allowable deflection",
+"%",
+"DEFLECTIONUSE"
+]
+],
+"steel": [
+[
+"Utilisation of the resistance",
+"%",
+"USE"
+],
+[
+"Resistance of the section (N, M, V)",
+"%",
+"SECTION"
+],
+[
+"Shear and torsion",
+"%",
+"SHEAR"
+],
+[
+"Stability – buckling and lateral-torsional buckling",
+"%",
+"STABILITY"
+],
+[
+"Local forces on the web – cold-formed sections",
+"%",
+"WEB"
+],
+[
+"Buckling length Lcr,y",
+"m",
+"LENGTHY"
+],
+[
+"Buckling length Lcr,z",
+"m",
+"LENGTHZ"
+],
+[
+"Class of the section",
+"",
+"CLASS"
+],
+[
+"Deflection – characteristic combination",
+"mm",
+"DEFLECTION"
+],
+[
+"Utilisation of the allowable deflection",
+"%",
+"DEFLECTIONUSE"
+]
+],
+"timber": [
+[
+"Utilisation of the resistance",
+"%",
+"USE"
+],
+[
+"Resistance of the section (N, M)",
+"%",
+"SECTION"
+],
+[
+"Shear and torsion",
+"%",
+"SHEAR"
+],
+[
+"Stability – buckling and lateral-torsional buckling",
+"%",
+"STABILITY"
+],
+[
+"Utilisation in a fire",
+"%",
+"FIRE"
+],
+[
+"Buckling length Lcr,y",
+"m",
+"LENGTHY"
+],
+[
+"Buckling length Lcr,z",
+"m",
+"LENGTHZ"
+],
+[
+"Deflection – instantaneous or final",
+"mm",
+"DEFLECTION"
+],
+[
+"Utilisation of the allowable deflection",
+"%",
+"DEFLECTIONUSE"
+]
+]
+},
+"examples": [
+[
+"concrete_slab",
+"Concrete slab"
+],
+[
+"wind_on_building_cfd",
+"Wind on a building (CFD)"
+],
+[
+"steel_bracket_limit_load",
+"Steel bracket – limit load"
+],
+[
+"nailed_slope",
+"Slope with soil nails"
+],
+[
+"earth_dam_seepage",
+"Earth dam – seepage of water"
+],
+[
+"balcony_thermal_bridge",
+"Balcony – thermal bridge"
+],
+[
+"bridge_construction_stages",
+"Cable-stayed bridge – construction stages"
+],
+[
+"dome_snap_through",
+"Bar dome – snap-through"
+],
+[
+"footing_uplift",
+"Footing – uplift from the ground"
+],
+[
+"footbridge_vibrations",
+"Footbridge – natural vibrations"
+],
+[
+"steel_hall",
+"Steel hall – code loads, design"
+],
+[
+"timber_roof",
+"Timber roof – beams on beams, fire"
+],
+[
+"concrete_frame",
+"Concrete frame – reinforcement of beams and columns"
+],
+[
+"flat_slab",
+"Flat slab – reinforcement and punching"
+],
+[
+"plate_girder_buckling",
+"Plate girder – buckling"
+],
+[
+"deep_beam_cracking",
+"Deep beam – cracking of concrete"
+],
+[
+"pile_in_soil",
+"Pile in clay – skin friction"
+],
+[
+"cable_net",
+"Cable net – large displacements"
+],
+[
+"water_tank",
+"Water tank – water pressure and temperature"
+],
+[
+"snow_drifts_cfd",
+"Snow drifts at a taller building (CFD)"
+],
+[
+"loads_of_a_house",
+"Loads of a house"
+]
+]
+}

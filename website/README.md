@@ -59,6 +59,14 @@ windows of the program with the English / Polish interface. The page plays them 
 they are in sight; there are no controls and no context menu on purpose. When a film, a poster or `style.css` changes, raise
 the number in `?v=` in both pages – browsers keep the old file.
 
+The documentation (`site/docs/`, `site/pl/docs/`) is **generated** – do not edit these pages by hand. The text is in
+`docs/content/en` and `docs/content/pl` (the marks are described at the top of `docs/build.py`), the tree in
+`docs/content/tree.json`, the words the search understands in `docs/content/ask.json`, the style and the search itself in
+`site/docs/docs.css` and `docs.js`. The tables of commands, parameters and quantities come from the program:
+`python website/docs/export.py` (needs the program's environment), then `python website/docs/build.py` (plain Python) – it
+fails on a dead link, an interface name the program does not have, a missing picture or sections that differ between the
+languages. The search runs in the browser; nothing is sent anywhere.
+
 So: edit `site/` in the repository, commit and push – the page is live within 5 minutes (nginx serves the
 files at once, no restart). After a change of `nginx.conf`: `docker compose restart` in `kayenn/website`.
 New nginx image: `docker compose pull && docker compose up -d`.
