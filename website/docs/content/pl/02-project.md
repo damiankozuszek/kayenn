@@ -23,7 +23,7 @@ Ctrl+Z cofa, a Ctrl+Y (albo Ctrl+Shift+Z) ponawia – w każdym oknie. Każde ma
 Po cofnięciu do stanu zapisanego program nie pyta już o zapis.
 
 === cases | Przypadki, grupy i widoki | karta grupa kolejność numer drukowany roboczy duplikuj nazwa ostatnio dodane viewport
-> Każde obciążenie i obliczenia dodane do projektu stają się kartą; tu opisano, jak karty otwierać, edytować, układać i grupować.
+> Obciążenia i obliczenia dodane do projektu mają postać kart. Strona opisuje ich edycję, kolejność, numerację i grupowanie.
 
 ![Rozwinięta karta z modelem i raportem](main-card)
 
@@ -40,39 +40,53 @@ Podgląd reaguje na kółko dopiero po kliknięciu; wcześniej kółko przewija 
 ![Przypadki w grupach; jeden tylko roboczy, nie do druku](cases-groups)
 
 ## Kolejność przypadków {#order howto cases groups}
-Przeciągnij przypadek za uchwyt ⠿. W górę i w dół zmieniasz kolejność; w prawo wkładasz przypadek do grupy powyżej albo do nowej grupy; w lewo wyjmujesz go o poziom wyżej.
+Należy przeciągnąć przypadek za uchwyt ⠿. Przesunięcie w górę lub w dół zmienia kolejność, w prawo – umieszcza przypadek w grupie powyżej albo w nowej grupie, a w lewo – przenosi go o poziom wyżej.
 
 Numery wynikają z położenia: 1, 2, a w grupie 2.1, 2.2.
 
 ## Zaznaczanie i grupowanie {#groups howto cases groups}
-Kliknięcie zaznacza przypadek, Ctrl+kliknięcie dokłada kolejny, Shift+kliknięcie zaznacza zakres. Potem kliknij prawym przyciskiem i wybierz utworzenie grupy albo przeciągnij wszystkie w prawo. {Usuń zaznaczone} usuwa zaznaczone przypadki.
+Kliknięcie zaznacza przypadek, Ctrl+kliknięcie dokłada kolejny, Shift+kliknięcie zaznacza zakres. Potem kliknąć prawym przyciskiem i wybrać utworzenie grupy albo przeciągnąć wszystkie w prawo. {Usuń zaznaczone} usuwa zaznaczone przypadki.
 
 Kliknięcie nagłówka grupy prawym przyciskiem pozwala zmienić nazwę, dodać podgrupę, rozwiązać grupę albo usunąć ją razem z przypadkami.
 
 ## Przypadki drukowane i robocze {#printed concept cases report}
-Każdy przypadek i każda grupa ma pole „drukowany”. Przypadek bez tego zaznaczenia zostaje w projekcie, ale nie trafia na wydruk, a jego numer dostaje literę: po 2.1 jest 2.1A. Dzięki temu numeracja na wydruku nie ma luk.
+Każdy przypadek i każda grupa ma pole „drukowany”. Przypadek bez tego zaznaczenia pozostaje w projekcie, lecz nie jest drukowany, a jego numer otrzymuje literę: po 2.1 jest 2.1A. Dzięki temu numeracja na wydruku nie ma luk.
 
 ## Kilka widoków jednego przypadku {#viewports howto cases view3d}
-Kliknij podgląd rozwiniętej karty prawym przyciskiem i wybierz {Duplikuj}, żeby dostać kolejny widok tego samego przypadku. Każdy widok ma własny kierunek i przełączniki, i każdy trafia na wydruk. Kreskowana ramka pokazuje, co zostanie wydrukowane.
+Należy kliknąć podgląd rozwiniętej karty prawym przyciskiem i wybrać {Duplikuj}, aby utworzyć kolejny widok tego samego przypadku. Każdy widok ma własny kierunek i przełączniki, i każdy trafia na wydruk. Kreskowana ramka pokazuje, co zostanie wydrukowane.
 
 ## Ponowne użycie przypadku {#recent way cases snow wind imposed own}
 Przycisk {Ostatnio dodane} nad listą pokazuje 12 ostatnich przypadków dodanych w dowolnym projekcie – jako karty z modelami. {Dodaj} kopiuje przypadek do bieżącego projektu i przelicza go dla jego lokalizacji, wysokości i stref.
 
 ![Ostatnio dodane przypadki z przyciskiem {Dodaj}](recent)
 
+## Numeracja {#numbering ref cases report}
+Numer wynika z miejsca na liście i zmienia się wraz z kolejnością. Przypadki pominięte na wydruku otrzymują numer poprzedzającego przypadku drukowanego z literą, dzięki czemu numery w raporcie są kolejne.
+
+^ Przykłady numeracji
+| Położenie | Numer |
+| --- | --- |
+| druga pozycja na poziomie głównym | 2 |
+| pierwszy przypadek grupy o numerze 2 | 2.1 |
+| przypadek roboczy po przypadku 2.1 | 2.1A |
+| przypadek roboczy przed pierwszym drukowanym w grupie 2 | 2.0A |
+| pierwszy przypadek w grupie roboczej po pozycji 1 | 1.1A |
+
+Tymi samymi numerami wskazuje się przypadki w poleceniach, np. `EXPAND 2.1`.
+
 === location | Lokalizacja i strefy obciążeń | mapa adres działka wysokość npm strefa położenie współrzędne
-> Jedno miejsce na mapie ustala strefę śniegową, strefę wiatrową i wysokość n.p.m. dla całego projektu.
+> Lokalizacja obiektu wyznacza strefę śniegową, strefę wiatrową i wysokość nad poziomem morza dla całego projektu.
 
 ![Mapa ze strefami śniegowymi](map)
 
 ## Ustawienie lokalizacji {#set howto location snow wind}
-Otwórz {Plik → Informacje o projekcie…} i kliknij {Wybierz na mapie…}. Miejsce znajdziesz na trzy sposoby:
+Należy otworzyć {Plik → Informacje o projekcie…} i kliknąć {Wybierz na mapie…}. Miejsce wskazuje się na jeden z trzech sposobów:
 
-1. kliknij mapę,
-2. wpisz adres ({Adres}),
-3. wpisz działkę ewidencyjną ({Działka}): nazwę obrębu i numer działki albo pełny identyfikator.
+1. kliknięcie mapy,
+2. wpisanie adresu ({Adres}),
+3. wpisanie działki ewidencyjnej ({Działka}): nazwy obrębu i numeru działki albo pełnego identyfikatora.
 
-Potwierdź przyciskiem {Zatwierdź lokalizację}. Strefy i wysokość przechodzą do wszystkich przypadków projektu i do obu okien obciążeń normowych.
+Należy potwierdzić przyciskiem {Zatwierdź lokalizację}. Strefy i wysokość przechodzą do wszystkich przypadków projektu i do obu okien obciążeń normowych.
 
 ![Informacje o projekcie z lokalizacją](projectinfodialog)
 
@@ -80,32 +94,59 @@ Potwierdź przyciskiem {Zatwierdź lokalizację}. Strefy i wysokość przechodz�
 Strefę i wysokość A można zmienić w formularzu śniegu i wiatru. Wartość inna niż z mapy jest oznaczona na czerwono z dopiskiem. {Przywróć} wraca do wartości z mapy.
 
 ## Skąd pochodzą strefy {#source algo location snow wind}
-Granice zdigitalizowano z Rys. NB.1 normy PN-EN 1991-1-3 i Rys. NA.1 normy PN-EN 1991-1-4, więc ich dokładność to około 3–5 km. W pobliżu granicy program ostrzega; dla śniegu załącznik krajowy (NB1.7) dopuszcza w pasie 10 km średnią z obu stref – ustaw ją, wybierając strefę ręcznie.
+Granice zdigitalizowano z Rys. NB.1 normy PN-EN 1991-1-3 i Rys. NA.1 normy PN-EN 1991-1-4, więc ich dokładność to około 3–5 km. W pobliżu granicy program ostrzega; dla śniegu załącznik krajowy (NB1.7) dopuszcza w pasie 10 km średnią z obu stref ; wprowadza się ją, wybierając strefę ręcznie.
 
-Wysokość pochodzi z modelu terenu Copernicus przez usługę Open-Meteo, mapa z OpenStreetMap, a działki z usługi ULDK. W terenie pagórkowatym sprawdź wysokość, bo siatka modelu terenu jest rzadka.
+Wysokość pochodzi z modelu terenu Copernicus przez usługę Open-Meteo, mapa z OpenStreetMap, a działki z usługi ULDK. W terenie pagórkowatym wysokość należy zweryfikować, ponieważ siatka modelu terenu jest rzadka.
+
+## Wpływ na obciążenia {#influence concept location snow wind}
+^ Wielkości wyznaczane przez lokalizację
+| Dana | Śnieg | Wiatr |
+| --- | --- | --- |
+| strefa | obciążenie gruntu $s_k$, Tablica NB.1 | bazowa prędkość $v_{b,0}$ i ciśnienie $q_{b,0}$, Tablica NA.1 |
+| wysokość A | $s_k$ w strefach 1, 3 i 5; współczynnik zmienności w Załączniku D | $v_{b,0}$ powyżej 300 m w strefach 1 i 3 |
+| współrzędne | – | – |
+
+Kategorii terenu i ekspozycji dachu nie wyznacza się z mapy. Zależą od otoczenia budynku i ocenia je projektant. Zależności podają strony [Obciążenie śniegiem](algo-snow#ground) i [Obciążenie wiatrem](algo-wind).
 
 === report | Raport i wydruk | drukowanie pdf word odt eksport nagłówek
 > Raport zbiera drukowane przypadki z rysunkami, tabelami i założeniami; można go wydrukować, zapisać jako PDF albo edytować w edytorze tekstu.
 
 ## Wydruk albo PDF {#print howto report}
-Wybierz {Plik → Drukuj…} (Ctrl+P). Podgląd pokazuje cały dokument; stamtąd drukujesz albo wybierasz systemową drukarkę PDF. Polecenie `PRINT plik.pdf` zapisuje PDF od razu.
+Należy wybrać {Plik → Drukuj…} (Ctrl+P). Podgląd pokazuje cały dokument; z niego można wydrukować raport albo wybrać systemową drukarkę PDF. Polecenie `PRINT plik.pdf` zapisuje PDF od razu.
 
 Nazwa projektu jest w nagłówku każdej strony. Ustawia się ją w {Plik → Informacje o projekcie…}.
 
 ![Strony gotowego wydruku](printout)
 
 ## Edycja raportu w edytorze tekstu {#edit howto report}
-Wybierz {Plik → Otwórz w edytorze tekstu} (Ctrl+E). Program zapisuje raport jako plik `.odt` i otwiera go w domyślnym edytorze, gdzie dodasz dane biura, uwagi i podpisy.
+Należy wybrać {Plik → Otwórz w edytorze tekstu} (Ctrl+E). Program zapisuje raport jako plik `.odt` i otwiera go w domyślnym edytorze, w którym można dodać dane biura, uwagi i podpisy.
 
 ## Obliczenia w raporcie {#calc howto report results}
-W oknie obliczeń ustaw widok, który chcesz pokazać, i wybierz {Plik → Dodaj do raportu}. Każde wywołanie dodaje jeden rysunek z tabelą i opisem. Obliczenia muszą być wcześniej zapisane w projekcie.
+W oknie obliczeń należy ustawić żądany widok i wybrać {Plik → Dodaj do raportu}. Każde wywołanie dodaje jeden rysunek z tabelą i opisem. Obliczenia muszą być wcześniej zapisane w projekcie.
 
 ## Co jest w raporcie {#content concept report}
 - **Obciążenia normowe** – dane, wzory z podstawionymi wartościami, tabele wyników z punktami normy i rysunki modelu.
 - **Obciążenia własne** – każda pozycja z obliczeniem i źródłem oraz suma.
-- **Obliczenia** – wybrany widok, największe wartości, kombinacje oraz tabela założeń z punktem normy albo publikacją, z której każde pochodzi. To, co nie wynika z normy, jest oznaczone jako założenie twórcy programu.
+- **Obliczenia** – wybrany widok, największe wartości, kombinacje oraz tabela założeń z punktem normy albo publikacją, z której każde pochodzi. Przyjęcie, które nie wynika z normy, jest oznaczone jako założenie twórcy programu.
 
 Wszystkie obciążenia podawane przez program są wartościami charakterystycznymi, bez współczynników częściowych γ i kombinacyjnych ψ. Wartości obliczeniowe pojawiają się dopiero w kombinacjach w oknie obliczeń.
+
+## Zalecana zawartość raportu z obliczeń {#checklist concept report results}
+Obliczenia metodą elementów skończonych można sprawdzić tylko wtedy, gdy raport dokumentuje nie tylko wyniki, lecz także założenia. Zaleca się umieszczenie w nim następujących widoków.
+
+^ Widoki, które warto dodać do raportu
+| Widok | Cel |
+| --- | --- |
+| model z podporami i numerami elementów | geometria i warunki brzegowe |
+| rzeczywiste przekroje i grubości | kontrola wprowadzonych danych |
+| siatka | ocena dokładności |
+| każdy przypadek obciążenia z legendą | kontrola obciążeń |
+| reakcje z sumami | równowaga z przyłożonym obciążeniem |
+| deformacja w kombinacji charakterystycznej | ocena zachowania konstrukcji i ugięcia |
+| obwiednie sił wewnętrznych | podstawa wymiarowania |
+| mapy zbrojenia lub wykorzystania | wynik wymiarowania |
+
+Dołączana przez program tabela założeń podaje normę lub publikację, na której opiera się każda wielkość.
 
 === view3d | Widok 3D | obracanie zbliżenie przesuwanie kostka kamera mysz model
 > Obracanie, zbliżanie i ustawianie widoku z wybranej strony działa tak samo w każdym widoku 3D programu.
@@ -118,21 +159,21 @@ Wszystkie obciążenia podawane przez program są wartościami charakterystyczny
 W obliczeniach podwójne kliknięcie środkowym przyciskiem dopasowuje do okna wszystko, co widoczne.
 
 ## Kostka widoku {#cube howto view3d}
-Kostka w prawym górnym rogu obraca model. Kliknij ścianę – widok na wprost, krawędź – widok między dwiema ścianami, narożnik – widok izometryczny. Domek nad kostką przywraca widok domyślny.
+Kostka w prawym górnym rogu obraca model. Kliknięcie ściany daje widok na wprost, krawędzi – widok pośredni między dwiema ścianami, a narożnika – widok izometryczny. Domek nad kostką przywraca widok domyślny.
 
 ## Co pokazują widoki obciążeń {#toggles where view3d snow wind}
 ![Śnieg na dachu narysowany w skali](codes-snow-3d)
 
 Przełączniki nad widokiem włączają i wyłączają obciążenia, etykiety, wymiary pól, wymiary budynku i orografii. Grubość warstwy jest proporcjonalna do obciążenia: dla wiatru czerwony dociska, niebieski odrywa. Kliknięcie wymiaru pozwala go zmienić.
 
-## Widok działa wolno albo jest pusty {#engine howto view3d trouble}
-Modele 3D rysuje karta graficzna. Gdy sterownik sprawia kłopoty, wyłącz {Rysuj modele 3D kartą graficzną (VTK)} w {Plik → Opcje…} albo użyj polecenia `RENDERER BASIC`. Prostszy silnik pokazuje to samo, tylko wolniej przy dużych modelach.
+## Problemy z wyświetlaniem modelu 3D {#engine howto view3d trouble}
+Modele 3D rysuje karta graficzna. W razie problemów ze sterownikiem należy wyłączyć {Rysuj modele 3D kartą graficzną (VTK)} w {Plik → Opcje…} albo użyć polecenia `RENDERER BASIC`. Prostszy silnik daje ten sam obraz, lecz przy dużych modelach działa wolniej.
 
 === console | Konsola i polecenia | wiersz poleceń klawiatura wpisywanie historia skrypt
-> Wszystko, co da się kliknąć, da się też wpisać; konsola pokazuje, jakie polecenie robi to, co właśnie zrobiono.
+> Każda funkcja programu jest dostępna również jako polecenie tekstowe, co umożliwia powtarzanie i dokumentowanie pracy.
 
 ## Wpisywanie poleceń {#type howto console}
-Po prostu zacznij pisać w dowolnym oknie, gdy kursor nie stoi w polu tekstowym. Wiersz pojawia się w lewym dolnym rogu razem z listą pasujących poleceń. Tab uzupełnia nazwę, Enter wykonuje, Esc anuluje.
+Polecenie można wpisywać w dowolnym oknie, gdy kursor nie znajduje się w polu tekstowym. Wiersz poleceń pojawia się w lewym dolnym rogu razem z listą pasujących poleceń. Tab uzupełnia nazwę, Enter wykonuje, Esc anuluje.
 
 Bez argumentów polecenie pyta o nie po kolei. Z argumentami wykonuje się od razu:
 
@@ -146,13 +187,33 @@ Argumenty ze spacjami bierze się w cudzysłów. ↑ i ↓ przywołują wcześni
 
 ![Konsola z wpisanymi poleceniami](console)
 
-## Nauka poleceń przy pracy {#learn howto console}
+## Zapis czynności jako poleceń {#learn howto console}
 Każda czynność w oknach jest zapisywana w konsoli jako polecenie, które robi to samo. Całą historię otwiera {Widok → Konsola}. `HELP` wypisuje polecenia, a `HELP` z nazwą (albo nazwa i `HELP`) objaśnia jedno z nich.
 
 Nazwy poleceń są takie same w każdym języku interfejsu. Wszystkie są na stronie [Polecenia](commands).
 
-## Jak długo widać wpisy {#stay howto console options}
+## Czas wyświetlania wpisów {#stay howto console options}
 Wpis znika po 10 sekundach. `CONSOLE TIME 30` zmienia czas (0 – wpisy zostają), `CONSOLE LINES 5` liczbę wierszy.
+
+## Składnia {#syntax ref console}
+^ Zasady zapisu poleceń
+| Element | Zapis |
+| --- | --- |
+| polecenie i słowa kluczowe | angielskie, wielkimi lub małymi literami |
+| rozdzielenie argumentów | spacja |
+| tekst zawierający spacje | w cudzysłowie |
+| współrzędne punktu | `x;y;z` w metrach |
+| przełącznik | `ON`, `OFF` |
+| numer przypadku | jak na liście: `3`, `2.1`, `2.1A` |
+| powtórzenie ostatniego polecenia | Enter w pustym wierszu |
+
+Regularną konstrukcję można opisać krótką serią poleceń, np. dwa słupy i belkę:
+
+```
+CALCADD BAR 0;0;0 0;0;4
+CALCADD BAR 6;0;0 6;0;4
+CALCADD BAR 0;0;4 6;0;4
+```
 
 === options | Opcje i skróty klawiaturowe | ustawienia język kolory silnik preferencje konfiguracja
 > Język, kolory map, silnik rysowania i własne skróty klawiaturowe.
@@ -163,7 +224,7 @@ Wpis znika po 10 sekundach. `CONSOLE TIME 30` zmienia czas (0 – wpisy zostają
 Język wybiera się w menu {Język}. Wszystkie otwarte okna zmieniają się od razu. Własne nazwy i zawartość bazy materiałów nie są tłumaczone.
 
 ## Zmiana kolorów map {#colours howto colours options results}
-Wybierz {Plik → Opcje…} albo {Widok → Kolory map} w obliczeniach. Są dwa zestawy:
+Należy wybrać {Plik → Opcje…} albo {Widok → Kolory map} w obliczeniach. Są dwa zestawy:
 
 - **Od bieli** – biel to zero, odcienie czerwonego to wartości dodatnie, niebieskiego ujemne. Ten sam odcień oznacza tę samą odległość od zera.
 - **Tęcza** – od niebieskiego dla najmniejszej do czerwonego dla największej wartości.
@@ -171,7 +232,7 @@ Wybierz {Plik → Opcje…} albo {Widok → Kolory map} w obliczeniach. Są dwa 
 Można też wybrać, czy kolory i wartości rosną razem z animacją.
 
 ## Zmiana skrótów klawiaturowych {#shortcuts howto shortcuts options}
-W {Plik → Opcje…} kliknij {Edytuj skróty klawiaturowe}. Plik otworzy się w edytorze tekstu; każdy wiersz łączy klawisze z poleceniem:
+W {Plik → Opcje…} należy kliknąć {Edytuj skróty klawiaturowe}. Plik otworzy się w edytorze tekstu; każdy wiersz łączy klawisze z poleceniem:
 
 ```
 Ctrl+P, *PRINT
@@ -179,6 +240,6 @@ Ctrl+F9, *PROJECTNAME Nowa nazwa
 ll, *LABLIST
 ```
 
-Lewa strona z „+” albo klawisz F1–F12 to skrót; wszystko inne to skrót literowy wpisywany w konsoli. Zmiana działa zaraz po zapisaniu pliku, a błędy są zgłaszane w konsoli. {Przywróć domyślne skróty klawiaturowe} wraca do pliku początkowego, a Twój zachowuje jako `shortcuts.bak`.
+Lewa strona z „+” albo klawisz F1–F12 to skrót; wszystko inne to skrót literowy wpisywany w konsoli. Zmiana działa zaraz po zapisaniu pliku, a błędy są zgłaszane w konsoli. {Przywróć domyślne skróty klawiaturowe} wraca do pliku początkowego, a dotychczasowy zachowuje jako `shortcuts.bak`.
 
 Domyślne skróty są na stronie [Skróty klawiaturowe](shortcuts).

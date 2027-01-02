@@ -1,0 +1,89 @@
+{
+ "ec0": {
+  "pl": "PN-EN 1990:2004. *Eurokod – Podstawy projektowania konstrukcji*, z załącznikiem krajowym.",
+  "en": "PN-EN 1990:2004. *Eurocode – Basis of structural design*, with the Polish National Annex."
+ },
+ "ec1-1": {
+  "pl": "PN-EN 1991-1-1:2004. *Eurokod 1 – Oddziaływania na konstrukcje. Ciężar objętościowy, ciężar własny, obciążenia użytkowe w budynkach*.",
+  "en": "PN-EN 1991-1-1:2004. *Eurocode 1 – Actions on structures. Densities, self-weight, imposed loads for buildings*."
+ },
+ "ec1-3": {
+  "pl": "PN-EN 1991-1-3:2005. *Eurokod 1 – Oddziaływania na konstrukcje. Obciążenie śniegiem*, z załącznikiem krajowym.",
+  "en": "PN-EN 1991-1-3:2005. *Eurocode 1 – Actions on structures. Snow loads*, with the Polish National Annex."
+ },
+ "ec1-4": {
+  "pl": "PN-EN 1991-1-4:2008. *Eurokod 1 – Oddziaływania na konstrukcje. Oddziaływania wiatru*, z załącznikiem krajowym.",
+  "en": "PN-EN 1991-1-4:2008. *Eurocode 1 – Actions on structures. Wind actions*, with the Polish National Annex."
+ },
+ "ec2": {
+  "pl": "PN-EN 1992-1-1:2008. *Eurokod 2 – Projektowanie konstrukcji z betonu. Reguły ogólne i reguły dla budynków*, z załącznikiem krajowym.",
+  "en": "PN-EN 1992-1-1:2008. *Eurocode 2 – Design of concrete structures. General rules and rules for buildings*, with the Polish National Annex."
+ },
+ "ec2-fire": {
+  "pl": "PN-EN 1992-1-2:2008. *Eurokod 2 – Projektowanie konstrukcji z betonu. Projektowanie z uwagi na warunki pożarowe*.",
+  "en": "PN-EN 1992-1-2:2008. *Eurocode 2 – Design of concrete structures. Structural fire design*."
+ },
+ "ec3": {
+  "pl": "PN-EN 1993-1-1:2006. *Eurokod 3 – Projektowanie konstrukcji stalowych. Reguły ogólne i reguły dla budynków*, z załącznikiem krajowym.",
+  "en": "PN-EN 1993-1-1:2006. *Eurocode 3 – Design of steel structures. General rules and rules for buildings*, with the Polish National Annex."
+ },
+ "ec3-3": {
+  "pl": "PN-EN 1993-1-3:2008. *Eurokod 3 – Projektowanie konstrukcji stalowych. Konstrukcje z kształtowników i blach profilowanych na zimno*.",
+  "en": "PN-EN 1993-1-3:2008. *Eurocode 3 – Design of steel structures. Cold-formed members and sheeting*."
+ },
+ "ec3-5": {
+  "pl": "PN-EN 1993-1-5:2008. *Eurokod 3 – Projektowanie konstrukcji stalowych. Blachownice*.",
+  "en": "PN-EN 1993-1-5:2008. *Eurocode 3 – Design of steel structures. Plated structural elements*."
+ },
+ "ec5": {
+  "pl": "PN-EN 1995-1-1:2010. *Eurokod 5 – Projektowanie konstrukcji drewnianych. Reguły ogólne i reguły dla budynków*.",
+  "en": "PN-EN 1995-1-1:2010. *Eurocode 5 – Design of timber structures. Common rules and rules for buildings*."
+ },
+ "ec5-fire": {
+  "pl": "PN-EN 1995-1-2:2008. *Eurokod 5 – Projektowanie konstrukcji drewnianych. Projektowanie konstrukcji z uwagi na warunki pożarowe*.",
+  "en": "PN-EN 1995-1-2:2008. *Eurocode 5 – Design of timber structures. Structural fire design*."
+ },
+ "ec7": {
+  "pl": "PN-EN 1997-1:2008. *Eurokod 7 – Projektowanie geotechniczne. Zasady ogólne*, z załącznikiem krajowym.",
+  "en": "PN-EN 1997-1:2008. *Eurocode 7 – Geotechnical design. General rules*, with the Polish National Annex."
+ },
+ "iso10456": {
+  "pl": "PN-EN ISO 10456. *Materiały i wyroby budowlane – Właściwości cieplno-wilgotnościowe*.",
+  "en": "PN-EN ISO 10456. *Building materials and products – Hygrothermal properties*."
+ },
+ "asce7": "ASCE/SEI 7. *Minimum design loads and associated criteria for buildings and other structures*.",
+ "mc2010": "fib. *fib Model Code for Concrete Structures 2010*. Ernst & Sohn, Berlin 2013.",
+ "bathe": "Bathe K.J. *Finite Element Procedures*. Prentice Hall, Upper Saddle River 1996.",
+ "george": "George A. Nested dissection of a regular finite element mesh. *SIAM Journal on Numerical Analysis* 10(2), 1973, 345–363.",
+ "duff": "Duff I.S., Reid J.K. The multifrontal solution of indefinite sparse symmetric linear equations. *ACM Transactions on Mathematical Software* 9(3), 1983, 302–325.",
+ "bowyer": "Bowyer A. Computing Dirichlet tessellations. *The Computer Journal* 24(2), 1981, 162–166.",
+ "watson": "Watson D.F. Computing the n-dimensional Delaunay tessellation with application to Voronoi polytopes. *The Computer Journal* 24(2), 1981, 167–172.",
+ "rebay": "Rebay S. Efficient unstructured mesh generation by means of Delaunay triangulation and Bowyer–Watson algorithm. *Journal of Computational Physics* 106(1), 1993, 125–138.",
+ "dvorkin": "Bathe K.J., Dvorkin E.N. A four-node plate bending element based on Mindlin/Reissner plate theory and a mixed interpolation. *International Journal for Numerical Methods in Engineering* 21(2), 1985, 367–383.",
+ "batoz": "Batoz J.L., Bathe K.J., Ho L.W. A study of three-node triangular plate bending elements. *International Journal for Numerical Methods in Engineering* 15(12), 1980, 1771–1812.",
+ "allman": "Allman D.J. A compatible triangular element including vertex rotations for plane elasticity analysis. *Computers & Structures* 19(1–2), 1984, 1–8.",
+ "taylor": "Taylor R.L., Beresford P.J., Wilson E.L. A non-conforming element for stress analysis. *International Journal for Numerical Methods in Engineering* 10(6), 1976, 1211–1219.",
+ "krabb": "Krabbenhøft K., Karim M.R., Lyamin A.V., Sloan S.W. Associated computational plasticity schemes for nonassociated frictional materials. *International Journal for Numerical Methods in Engineering* 90(9), 2012, 1089–1117.",
+ "felippa": "Felippa C.A., Haugen B. A unified formulation of small-strain corotational finite elements: I. Theory. *Computer Methods in Applied Mechanics and Engineering* 194(21–24), 2005, 2285–2335.",
+ "grimes": "Grimes R.G., Lewis J.G., Simon H.D. A shifted block Lanczos algorithm for solving sparse symmetric generalized eigenproblems. *SIAM Journal on Matrix Analysis and Applications* 15(1), 1994, 228–272.",
+ "alexander": "Alexander R. Diagonally implicit Runge–Kutta methods for stiff O.D.E.’s. *SIAM Journal on Numerical Analysis* 14(6), 1977, 1006–1021.",
+ "bathekh": "Bathe K.J., Khoshgoftaar M.R. Finite element free surface seepage analysis without mesh iteration. *International Journal for Numerical and Analytical Methods in Geomechanics* 3(1), 1979, 13–22.",
+ "bishop": "Bishop A.W. The use of the slip circle in the stability analysis of slopes. *Géotechnique* 5(1), 1955, 7–17.",
+ "griffiths": "Griffiths D.V., Lane P.A. Slope stability analysis by finite elements. *Géotechnique* 49(3), 1999, 387–403.",
+ "geier": "Geier M., Schönherr M., Pasquali A., Krafczyk M. The cumulant lattice Boltzmann equation in three dimensions: Theory and validation. *Computers & Mathematics with Applications* 70(4), 2015, 507–547.",
+ "smag": "Smagorinsky J. General circulation experiments with the primitive equations: I. The basic experiment. *Monthly Weather Review* 91(3), 1963, 99–164.",
+ "mooneghi": "Asghari Mooneghi M., Irwin P., Chowdhury A.G. Partial turbulence simulation method for predicting peak wind loads on small structures and building appurtenances. *Journal of Wind Engineering and Industrial Aerodynamics* 157, 2016, 47–62.",
+ "pomeroy": "Pomeroy J.W., Gray D.M. Saltation of snow. *Water Resources Research* 26(7), 1990, 1583–1594.",
+ "pacoste": "Pacoste C., Plos M., Johansson M. *Recommendations for finite element analysis for the design of reinforced concrete slabs*. KTH Royal Institute of Technology, Stockholm 2012.",
+ "souza": "de Souza Neto E.A., Perić D., Owen D.R.J. *Computational Methods for Plasticity: Theory and Applications*. Wiley, Chichester 2008.",
+ "spacone": "Spacone E., Filippou F.C., Taucer F.F. Fibre beam–column model for non-linear analysis of R/C frames: Part I. Formulation. *Earthquake Engineering & Structural Dynamics* 25(7), 1996, 711–725.",
+ "bouzidi": "Bouzidi M., Firdaouss M., Lallemand P. Momentum transfer of a Boltzmann-lattice fluid with boundaries. *Physics of Fluids* 13(11), 2001, 3452–3459.",
+ "rohde": "Rohde M., Kandhai D., Derksen J.J., van den Akker H.E.A. A generic, mass conservative local grid refinement technique for lattice-Boltzmann schemes. *International Journal for Numerical Methods in Fluids* 51(4), 2006, 439–468.",
+ "sorensen": "Sørensen J.N., Shen W.Z. Numerical modeling of wind turbine wakes. *Journal of Fluids Engineering* 124(2), 2002, 393–399.",
+ "shewchuk": "Shewchuk J.R. Adaptive precision floating-point arithmetic and fast robust geometric predicates. *Discrete & Computational Geometry* 18(3), 1997, 305–363.",
+ "sloan": "Sloan S.W. A fast algorithm for generating constrained Delaunay triangulations. *Computers & Structures* 47(3), 1993, 441–450.",
+ "pn03020": {
+  "pl": "PN-81/B-03020. *Grunty budowlane. Posadowienie bezpośrednie budowli. Obliczenia statyczne i projektowanie*.",
+  "en": "PN-81/B-03020. *Building soils. Foundation bases. Static calculation and design* (in Polish)."
+ }
+}

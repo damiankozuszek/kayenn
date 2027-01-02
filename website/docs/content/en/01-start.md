@@ -1,11 +1,11 @@
 === start | KAYENN documentation | manual help guide knowledge base about what is kayenn
-> What the program does, how it is arranged, and where to look in this documentation.
+> This page describes the purpose and structure of the program, the standards it follows, the conventions used, and the arrangement of the documentation.
 
-KAYENN is a finite element package for structural engineers. One project holds everything that belongs to one structure: the calculations, the loads to the design codes, your own loads, and the printout of all of them.
+KAYENN is a finite element package for structural engineers. One project holds everything that belongs to one structure: the calculations, the loads to the design codes, own loads, and the printout of all of them.
 
 ![The main window with the cases of a project](main)
 
-## What is where {#map where general}
+## Location of the functions {#map where general}
 The main window lists everything in the project; every other window is opened from its menu.
 
 | To do this | Open |
@@ -18,9 +18,9 @@ The main window lists everything in the project; every other window is opened fr
 | Print or edit the report | {Plik → Drukuj…}, {Plik → Otwórz w edytorze tekstu} – [Report](report) |
 
 ## How to use this documentation {#use concept general}
-The tree on the left goes from general to detailed. The first parts describe what to click; the part „How it is calculated” gives the methods, formulas and assumptions behind the results, for those who want to know where a number comes from.
+The tree on the left goes from general to detailed. The first parts describe the operation of the program, and the part „How it is calculated” the methods, formulas and assumptions on which every value is based.
 
-The search field takes single words and whole questions, for example „what ways do I have to define a snow load?” or „how is the deflection of a cracked slab calculated?”. It works in your browser; nothing you type is sent anywhere.
+The search field takes single words and whole questions, for example „what ways do I have to define a snow load?” or „how is the deflection of a cracked slab calculated?”. The search runs in the browser; the text typed is not sent anywhere.
 
 ## Which codes the program follows {#codes concept codes}
 The parts that follow design codes use the Polish editions of the Eurocodes with the Polish National Annexes (PN-EN).
@@ -38,13 +38,42 @@ The parts that follow design codes use the Polish editions of the Eurocodes with
 
 The finite element calculations themselves are not tied to any country.
 
-> The program is a calculation aid. Check the results against the code and your own experience; the responsibility for the design stays with the designer. See [Validation](validation) and [What the program does not do](limits).
+> The program is a calculation aid. Check the results against the code and engineering experience; the responsibility for the design stays with the designer. See [Validation](validation) and [What the program does not do](limits).
+
+## Typical course of work {#workflow concept general}
+^ Stages of work on a structure
+| Stage | Activity | Described in |
+| --- | --- | --- |
+| 1 | location and load zones | [Location](location) |
+| 2 | characteristic loads to the codes and permanent loads | [Code loads](code-loads), [Own loads](own-loads) |
+| 3 | geometry, materials, supports, mesh | [Drawing](drawing), [Elements](elements), [Mesh](mesh) |
+| 4 | loads on the model and combinations | [Loads](loads), [Combinations](combinations) |
+| 5 | analysis and verification of the results | [Analyses](analyses), [Results](results) |
+| 6 | design of concrete, steel or timber | [Slabs](rc-plates), [Steel](steel), [Timber](timber) |
+| 7 | report | [Report](report) |
+
+The stages are independent: the program can be used only to determine code loads, or only for a finite element calculation.
+
+## Conventions {#conventions ref general}
+^ Units and signs used throughout the program and the documentation
+| Quantity | Convention |
+| --- | --- |
+| length, displacement | m in the model, mm in sections and results |
+| force, moment | kN, kNm; per unit width of a plate kN/m, kNm/m |
+| stress, strength | MPa; soil and contact kPa |
+| temperature | °C |
+| global axes | right-handed, Z vertical, upwards |
+| axial force and stress | positive in tension |
+| loads | components along the global axes, so gravity is negative |
+| characteristic and design values | index k and index d, as in the Eurocodes |
+
+Numbers in square brackets refer to the bibliography at the bottom of the page. Equations, figures and tables are numbered within each page.
 
 === install | Installation and updates | download setup windows macos linux uninstall version license price free
 > KAYENN is free and open source and runs on Windows, macOS and Linux; updates are found and installed from inside the program.
 
 ## Install the program {#install howto install}
-Download the package for your system from [kayenn.org](/) or from the releases page on GitHub; no account is needed.
+The package for the operating system is downloaded from [kayenn.org](/) or from the releases page on GitHub; no account is needed.
 
 - **Windows** – run the installer. It also connects `.kayenn` files with the program, so a double click opens a project.
 - **macOS** – open the `.dmg` and move KAYENN to Applications. There are separate packages for Apple silicon and Intel.
@@ -59,8 +88,8 @@ With {Sprawdzaj automatycznie} switched on the program looks for a new version a
 
 ![The window {O programie} with the version and updates](about)
 
-## Where the program keeps its files {#folders where files}
-Your settings, the shortcut file, your database of materials and the stored results are in one folder:
+## Location of the program files {#folders where files}
+The settings, the shortcut file, the user's database of materials and the stored results are in one folder:
 
 | System | Folder |
 | --- | --- |
@@ -68,13 +97,24 @@ Your settings, the shortcut file, your database of materials and the stored resu
 | macOS | `~/Library/Application Support/KAYENN` |
 | Linux | `~/.config/KAYENN` |
 
-Unexpected errors are written there to `errors.log` – attach it when you report a problem.
+Unexpected errors are written there to `errors.log` ; it is advisable to attach it to a report of a problem.
 
 ## Internet connection {#internet concept install location}
 The program works without the internet. The connection is used only for the map, the search of addresses and plots, the altitude of the site, and the check for updates.
 
+## Hardware requirements {#requirements ref install}
+^ Guidance on the computer
+| Component | Significance |
+| --- | --- |
+| processor | 64-bit; the matrix factorisation, the mesh generator and the flow simulation use all the cores |
+| memory | decides the largest possible model, particularly with solids; a slab or a frame needs little |
+| graphics card | OpenGL 3.2 for the main drawing engine; a simpler engine is available without it |
+| disk | results kept on the computer take up to 2 GB |
+
+The factorisation of the stiffness matrix is the most demanding step. In a model of solids the time grows faster than the number of unknowns, so halving the element size increases it many times over.
+
 === first-steps | The first calculation | tutorial quick start beginner example slab beam
-> A simply supported steel beam from an empty window to the bending moment, in ten steps.
+> The complete calculation of a simply supported steel beam in ten steps, together with the verification of the result by hand.
 
 ## Calculate a beam {#beam howto draw bar}
 The example is a beam of 6 m under 10 kN/m; the bending moment should be $q L^2 / 8 = 45$ kNm plus the self weight.
@@ -94,10 +134,25 @@ The example is a beam of 6 m under 10 kN/m; the bending moment should be $q L^2 
 
 ![The load, step 7](step-load) ![The result: 45 kNm in the middle](step-result)
 
-## What to do next {#next concept general}
+## Further steps {#next concept general}
 Save the calculation in the project with {Plik → Dodaj do projektu}, and put the present view into the printout with {Plik → Dodaj do raportu}. Then read [The model and its elements](elements), [Loads on the model](loads) and [Results](results).
 
 The quickest way to see the other possibilities is to open one of the [examples](examples).
+
+## Verification by hand {#verify concept results validation}
+For a simply supported beam with a uniform load the largest moment, shear force and deflection are
+$$M = \frac{q L^2}{8}, \quad V = \frac{q L}{2}, \quad w = \frac{5 q L^4}{384 E I} + \frac{q L^2}{8 G A_s}$$ {beam}
+The second term of the deflection results from shear deformation, which the bar element takes into account.
+
+^ Comparison for IPE 300, $q$ = 10 kN/m, $L$ = 6 m, $I$ = 8364 cm⁴
+| Quantity | By (@beam) | Program |
+| --- | --- | --- |
+| bending moment | 45.0 kNm | 45.00 kNm |
+| reaction of each support | 30.0 kN | 30.00 kN |
+| deflection without shear | 9.61 mm | – |
+| deflection with shear | 9.87 mm | 9.869 mm |
+
+The self weight of the profile, 0.42 kN/m, adds a further 1.9 kNm in its own load case. Such a comparison with a simple scheme is recommended for every new model.
 
 === examples | Examples | sample demo ready models
 > Twenty-one ready projects come with the program; each opens as a new project, so the original never changes.

@@ -1,6 +1,6 @@
 /* The documentation (/docs/, /pl/docs/). Own file: the main page is a film, these pages are for reading. */
 :root{color-scheme:light dark;
-  --bg:#fff;--side:#f7f8fa;--text:#1c2430;--muted:#566070;--line:#dfe3ea;--accent:#2563eb;--tint:#eaf1fe;--code:#f1f3f7;--mark:#fde68a;--head:#0a1020}
+  --bg:#fff;--side:#f7f8fa;--text:#1c2430;--muted:#566070;--line:#dfe3ea;--accent:#2563eb;--tint:#eaf1fe;--code:#f1f3f7;--mark:#fde68a;--head:#0a1020;--serif:"STIX Two Text",Cambria,"Noto Serif","Source Serif 4",Georgia,"Times New Roman",serif}
 @media (prefers-color-scheme:dark){:root{
   --bg:#0e131d;--side:#121826;--text:#e8ebf1;--muted:#a0aaba;--line:#283142;--accent:#7aa5ff;--tint:#1a2640;--code:#1a2130;--mark:#6b5310}}
 *{box-sizing:border-box}
@@ -35,28 +35,28 @@ main:focus{outline:none}
 .tree a[aria-current]{color:var(--accent);font-weight:600;border-left-color:var(--accent);background:var(--tint)}
 
 main{padding:34px clamp(20px,4.5vw,72px) 80px;min-width:0}
-article,#answer{max-width:860px}
+article,#answer{max-width:800px}
 .crumbs{font-size:13.5px;color:var(--muted);min-height:20px}.crumbs span+span::before{content:"›";margin:0 7px}
-h1,h2,h3{line-height:1.25;letter-spacing:-.012em;text-wrap:balance}
-h1{font-size:34px;font-weight:600;margin:6px 0 8px}
-h2{font-size:23px;font-weight:600;margin:42px 0 10px;padding-top:4px}
-h3{font-size:18px;font-weight:600;margin:28px 0 6px}
-.lead{font-size:19px;line-height:1.5;color:var(--muted);margin:0 0 26px}
+h1,h2,h3{line-height:1.25;text-wrap:balance;font-family:var(--serif)}
+h1{font-size:33px;font-weight:700;margin:6px 0 14px}
+h2{font-size:22.5px;font-weight:700;margin:42px 0 10px;padding-top:4px}
+h3{font-size:18.5px;font-weight:700;margin:28px 0 6px}
+.lead{font-size:16.5px;line-height:1.55;margin:0 0 30px;padding:12px 0;border:solid var(--line);border-width:1px 0}
 p{margin:0 0 14px}ul,ol{margin:0 0 16px;padding-left:24px}li{margin:5px 0}
 .anchor{opacity:0;margin-left:8px;font-weight:400}h2:hover .anchor,h3:hover .anchor{opacity:.6}
 b.ui{font-weight:600}
 code{font:.9em ui-monospace,Consolas,"Noto Sans Mono",monospace;background:var(--code);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
 pre{background:var(--code);border-radius:8px;padding:14px 16px;overflow:auto}pre code{background:none;padding:0}
 kbd{font:12.5px "Segoe UI",system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--bg);white-space:nowrap}
-.note{border-left:3px solid var(--accent);background:var(--tint);padding:11px 16px;border-radius:0 8px 8px 0}
-.eq{margin:16px 0;padding:12px 16px;overflow-x:auto;background:var(--code);border-radius:8px;font-size:18px}
+.note{border-left:2px solid var(--muted);padding:2px 0 2px 16px;margin:20px 0}
 math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math}
-.eq math{text-align:left;margin:0;width:max-content}
-figure{margin:24px 0}figure img{display:block;width:100%;max-width:var(--w);height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
-figcaption{font-size:14px;color:var(--muted);margin-top:8px}
-.tab{overflow-x:auto;margin:0 0 18px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
-th{text-align:left;font-weight:600;border-bottom:2px solid var(--line);padding:7px 12px 7px 0;vertical-align:bottom}
-td{border-bottom:1px solid var(--line);padding:8px 14px 8px 0;vertical-align:top}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin:18px 0;font-size:18.5px}.eq>div{overflow-x:auto;overflow-y:hidden;padding:4px 0}.eq>span{font:17px var(--serif)}
+.eq math{margin:0 auto;width:max-content}
+figure{margin:28px 0}figure img{display:block;width:100%;max-width:var(--w);height:auto;margin:0 auto;background:#fff}
+figcaption,caption{font:15px/1.45 var(--serif);color:var(--text);margin-top:10px;text-align:center}caption{caption-side:top;text-align:left;margin:0;padding:0 0 7px}
+.tab{overflow-x:auto;margin:22px 0 24px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th{text-align:left;font-weight:600;border-top:1.5px solid var(--text);border-bottom:1px solid var(--text);padding:7px 14px 7px 0;vertical-align:bottom}
+td{padding:5px 14px 5px 0;vertical-align:top}tbody tr:last-child td{border-bottom:1.5px solid var(--text)}.cmds td,.basis td{border-bottom:1px solid var(--line)}
 .cmds td:first-child{width:170px}.cmds td code[id]{scroll-margin-top:80px;font-weight:600}.use{display:inline-block;margin-top:6px;font-size:12.5px}
 .basis td:first-child{width:25%}.basis td:last-child{width:30%;color:var(--muted)}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:56px}
@@ -93,8 +93,8 @@ td{border-bottom:1px solid var(--line);padding:8px 14px 8px 0;vertical-align:top
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.top,#side,.toc,.go{display:none}.cols{display:block}}
 /* drawings (figures.py): the colours follow the page */
-.fig{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;--r:#d1493f;--k:#3b4656}
-.fig text{font-size:15px;fill:var(--text)}.fig .mu{fill:var(--muted);font-size:13.5px}.fig .b{font-weight:700}.fig .sub{font-size:11px}
+.fig{display:block;width:100%;height:auto;--r:#d1493f;--k:#3b4656}
+.fig text{font-size:15.5px;font-family:var(--serif);fill:var(--text)}.fig .mu{fill:var(--muted);font-size:13.5px}.fig .b{font-weight:700}.fig .sub{font-size:11px}
 .fig line,.fig polyline,.fig polygon,.fig rect{fill:none;stroke-width:1.5;stroke-linejoin:round}
 .fig .k{stroke:var(--k)}.fig .a{stroke:var(--accent)}.fig .a1{stroke:var(--accent);stroke-width:.8}.fig .r{stroke:var(--r)}.fig .m{stroke:var(--muted);stroke-width:1}.fig .m2{stroke:var(--muted);stroke-width:2}.fig .g{stroke:var(--line);stroke-width:1}
 .fig .d{stroke:var(--muted);stroke-dasharray:5 4}.fig .d2{stroke:var(--k);stroke-width:2;stroke-dasharray:7 4}.fig .w{stroke-width:2.6}
@@ -104,3 +104,11 @@ td{border-bottom:1px solid var(--line);padding:8px 14px 8px 0;vertical-align:top
 /* several pictures side by side: the widths by their shapes (--r), so that the heights agree */
 .figs{display:flex;flex-wrap:wrap;gap:0 18px;margin:24px 0;align-items:flex-start}.figs figure{margin:0 0 12px;flex:var(--r,2) 1 calc(var(--r,2)*150px);min-width:0;max-width:var(--w)}
 @media (max-width:640px){figure:has(>.fig){overflow-x:auto}.fig{min-width:480px}figure:has(>.fig) figcaption{position:sticky;left:0}}
+/* the setting of a technical publication: serif text, numbered headings, equations, figures and tables, references */
+article{font:17.5px/1.58 var(--serif)}article p,article li,figcaption{hyphens:auto}
+@media (min-width:700px){article p:not(.lead,.ver),article li{text-align:justify}article td,article th,figcaption,.figs figcaption{text-align:left;hyphens:manual}figure:not(.figs *)>figcaption{text-align:center}}
+article table,.crumbs,.ver,.go{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif}article table{font-size:14.5px}article caption{font-size:15px}
+.no{font-variant-numeric:tabular-nums}h1 .no,h2 .no{margin-right:.65em}.tree .no{color:var(--muted);font-weight:400;flex:none;min-width:30px}.tree summary .no{min-width:0}.tree a{display:flex;gap:6px}.tree a[aria-current] .no{color:inherit}
+b.ui{font-weight:600;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif;font-size:.89em}table b.ui{font-size:1em}
+.cite{padding:0 1px}ol.refs{padding-left:0;list-style:none;counter-reset:r;font-size:15.5px;line-height:1.45}ol.refs li{counter-increment:r;position:relative;padding-left:38px;text-align:left!important;overflow-wrap:anywhere}ol.refs li::before{content:"[" counter(r) "]";position:absolute;left:0}
+:target{scroll-margin-top:90px}li:target,.eq:target{background:var(--tint)}

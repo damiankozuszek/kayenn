@@ -7,7 +7,8 @@ then   > one sentence – what the page is about.   Sections:   ## Title {#id ki
 kind: way (a way of doing it) · howto · where · concept · algo (how it is calculated) · limit · ref; the first sentence of a section is its
 summary in the search. Marks: **bold**, *slanted*, `code`, [text](slug#id), {Name in the program} – the Polish text of the interface (the English
 pages get its translation; an unknown name stops the build), $formula$, $$formula$$ (small LaTeX → MathML), ![caption](shot) or ![caption](svg:drawing)
-(several in one line – side by side), | tables |,
+(several in one line – side by side: a, b …), | tables | (a line ^ Caption before; else the title of the section), (@name) – the number of the
+equation $$…$$ {name}, (@fig:picture) – of a figure, [@key] or [@key, 6.2] – a citation of content/refs.json (the list stands at the end of the page),
 - lists, 1. lists, > notes, @@block – a part written from the data of the program."""
 import html
 import json
@@ -29,12 +30,12 @@ esc = lambda s: html.escape(s, quote=False)
 
 WORDS = {
     "en": dict(docs="Documentation", search="Search or ask a question", clear="Clear", menu="Contents", home="Home", here="On this page", prev="Previous", next="Next",
-               lang="Polski", lc="pl", key="Key", command="Command", usage="Arguments", what="What it does", name="Name", unit="Unit", word="In commands",
+               lang="Polski", lc="pl", key="Key", command="Command", usage="Arguments", what="What it does", name="Name", unit="Unit", word="In commands", fig="Fig.", tab="Table", refs="References", note="Note.",
                quantity="Quantity", taken="What was taken", basis="Basis", group="Group", skip="Skip to the content", version="For KAYENN", dl="Download",
                desc="The knowledge base of KAYENN: how to use the program and how its results are calculated."),
     "pl": dict(docs="Dokumentacja", search="Szukaj albo zadaj pytanie", clear="Wyczyść", menu="Spis treści", home="Strona główna", here="Na tej stronie", prev="Poprzednia",
                next="Następna", lang="English", lc="en", key="Skrót", command="Polecenie", usage="Argumenty", what="Co robi", name="Nazwa", unit="Jednostka",
-               word="W poleceniach", quantity="Wielkość", taken="Co przyjęto", basis="Podstawa", group="Grupa", skip="Przejdź do treści", version="Dla KAYENN", dl="Pobierz",
+               word="W poleceniach", fig="Rys.", tab="Tab.", refs="Bibliografia", note="Uwaga.", quantity="Wielkość", taken="Co przyjęto", basis="Podstawa", group="Grupa", skip="Przejdź do treści", version="Dla KAYENN", dl="Pobierz",
                desc="Baza wiedzy KAYENN: jak używać programu i skąd biorą się jego wyniki.")}
 
 # ------------------------------------------------------------------ formulas: a small LaTeX → MathML
@@ -186,15 +187,54 @@ class Lang:
                 out.append(p)
         return f'<b class="ui">{" → ".join(esc(x.rstrip("…") if len(out) > 1 else x) for x in out)}</b>'
 
+    def cite(self, q):
+        out = []
+        for c in q[1].split(";"):
+            k, _, where = c.strip().lstrip("@").partition(",")
+            if k not in REFS:
+                ERR.append(f"{self.L} {self.at}: no such reference {k}")
+                continue
+            if k not in self.refs:
+                self.refs.append(k)
+            n = self.refs.index(k) + 1
+            out.append(f'<a class="cite" href="#ref-{n}">{n}</a>' + (f", {esc(where.strip())}" if where else ""))
+        return "[" + "; ".join(out) + "]"
+
+    def number(self, q):
+        k = q[1]
+        if k not in self.nums:
+            ERR.append(f"{self.L} {self.at}: no equation or figure {k}")
+            return "?"
+        if k.startswith("fig:"):
+            return f'<a href="#fig-{self.nums[k].rstrip("abcdef")}">{self.W["fig"]} {self.nums[k]}</a>'
+        return f'<a href="#eq-{self.nums[k]}">({self.nums[k]})</a>'
+
+    def count(self, p):
+        """The numbers of the equations and figures of a page – before its text, which may refer to them."""
+        self.nums, self.refs, self.n_eq, self.n_fig, self.n_tab, e, f = {}, [], 0, 0, 0, 0, 0
+        for l in p["body"].split("\n"):
+            if re.search(r"\$\$(?: \{[\w-]+\})?\s*$", l) and not l.strip() == "$$":
+                e += 1
+                if q := re.search(r"\$\$ \{([\w-]+)\}\s*$", l):
+                    self.nums[q[1]] = str(e)
+            if l.startswith("!["):
+                f += 1
+                N = re.findall(r"\]\(([\w:-]+)\)(?= !\[|$)", l.rstrip())
+                for i, n in enumerate(N):
+                    self.nums["fig:" + n.replace("svg:", "")] = str(f) + ("abcdefghijklmnopqrstuvwxyz"[i] if len(N) > 1 else "")
+
     def inline(self, s):
         keep = []
-
         def k(x):
             keep.append(x)
             return f"\x02{len(keep) - 1}\x02"
         s = re.sub(r"`([^`]+)`", lambda q: k(f"<code>{esc(q[1])}</code>"), s)
         s = re.sub(r"\$([^$]+)\$", lambda q: k(mathml(q[1])), s)
         s = re.sub(r"\{([^{}]+)\}", lambda q: k(self.ui(q[1])), s)
+        if self.L == "pl":                        # no one-letter words at the ends of lines
+            s = re.sub(r"(?<![\w`$])([aiouwzAIOUWZ]) (?=\S)", "\\1\u00a0", s)
+        s = re.sub(r"\[(@[^\]]+)\]", lambda q: k(self.cite(q)), s)
+        s = re.sub(r"\(@([\w:-]+)\)", lambda q: k(self.number(q)), s)
         s = esc(s)
         s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
         s = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", s)
@@ -210,27 +250,32 @@ class Lang:
         LINKS.append((self.L, self.at, slug or self.at, sec))
         return f'<a href="{(self.base + slug + "/") if slug else ""}{"#" + sec if sec else ""}">{t}</a>'
 
-    def picture(self, cap, name):
+    def picture(self, cap, name, label=""):
         """A picture of the program (img/<name>_<language>.webp) or a drawing (svg:<name> – figures.py) with its caption. Narrow ones keep their size;
         several in one line stand side by side – the widths by their shapes, so that the heights agree."""
         cap = self.inline(cap)
         alt = html.escape(text_of(cap))
+        cap = (f"<b>{label}</b> " if label else "") + cap
         if name.startswith("svg:"):
             if name[4:] not in figures.FIGS:
                 return ""
-            return f'<figure>{figures.figure(name[4:], self.L, text_of(cap))}<figcaption>{cap}</figcaption></figure>'
+            return f'<figure>{figures.figure(name[4:], self.L, html.unescape(alt))}<figcaption>{cap}</figcaption></figure>'
         f = f"{name}_{self.L}.webp"
         if not os.path.exists(os.path.join(SITE, "docs", "img", f)):
             return ""
         USED.add(f)
         w, h = webp_size(os.path.join(SITE, "docs", "img", f))
-        return (f'<figure style="--w:{w}px;--r:{w / h:.3f}"><a href="/docs/img/{f}"><img src="/docs/img/{f}" width="{w}" height="{h}" loading="lazy" alt="{alt}"></a>'
+        return (f'<figure style="--w:{w // 2 if w > 600 else w}px;--r:{w / h:.3f}"><a href="/docs/img/{f}"><img src="/docs/img/{f}" width="{w}" height="{h}" loading="lazy" alt="{alt}"></a>'
                 f'<figcaption>{cap}</figcaption></figure>')
 
     def table(self, rows, head, cls=""):
         h = "".join(f"<th>{x}</th>" for x in head)
         b = "".join("<tr>" + "".join(f"<td>{x}</td>" for x in r) + "</tr>" for r in rows)
-        return f'<div class="tab {cls}"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+        cap = ""
+        if cls != "cmds":
+            self.n_tab += 1
+            cap, self.cap = f'<caption><b>{self.W["tab"]} {self.n_tab}.</b> {self.cap or self.sect}</caption>', ""
+        return f'<div class="tab {cls}"><table>{cap}<thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
     def block(self, arg):
         D, W, a = self.data, self.W, arg.split()
@@ -267,6 +312,8 @@ class Lang:
     def body(self, p):
         """The HTML of a page; fills its sections for the search."""
         self.at, self.toc = p["slug"], []
+        self.cap, self.sect, no = "", esc(p["title"]), 0
+        self.count(p)
         out, sec = [], dict(id="", title=p["title"], kind="concept", topics=[], text=[])
         p["secs"] = [sec]
         L = p["body"].split("\n")
@@ -282,9 +329,14 @@ class Lang:
                 plain = text_of(t)
                 sid = q[3] or slug(plain)
                 n = len(q[1])
-                out.append(f'<h{n} id="{sid}">{t}<a class="anchor" href="#{sid}" aria-hidden="true" tabindex="-1">#</a></h{n}>')
+                num = ""
                 if n == 2:
-                    self.toc.append((sid, plain))
+                    no += 1
+                    num = f'<span class="no">{p["no"]}.{no}</span>'
+                self.sect = t
+                out.append(f'<h{n} id="{sid}">{num}{t}<a class="anchor" href="#{sid}" aria-hidden="true" tabindex="-1">#</a></h{n}>')
+                if n == 2:
+                    self.toc.append((sid, f'{p["no"]}.{no} {plain}'))
                 w = (q[4] or "").split()
                 sec = dict(id=sid, title=plain, kind=w[0] if w and w[0] in KINDS else sec["kind"] if n > 2 else "concept", topics=w[1:] if w and w[0] in KINDS else w, text=[])
                 if w and w[0] not in KINDS:
@@ -295,18 +347,25 @@ class Lang:
                 h = self.block(l[2:])
             elif l.startswith("$$"):
                 s = l[2:]
-                while not s.rstrip().endswith("$$"):
+                while not re.search(r"\$\$(?: \{[\w-]+\})?\s*$", s):
                     s += " " + L[i]
                     i += 1
-                h = f'<div class="eq">{mathml(s.rstrip()[:-2], True)}</div>'
+                self.n_eq += 1
+                s = re.sub(r"\$\$(?: \{[\w-]+\})?\s*$", "", s)
+                h = f'<div class="eq" id="eq-{self.n_eq}"><div>{mathml(s, True)}</div><span>({self.n_eq})</span></div>'
                 out.append(h)
                 continue
+            elif l.startswith("^ "):
+                self.cap = self.inline(l[2:])
+                continue
             elif l.startswith("!["):
-                f = [self.picture(*q) for q in re.findall(r"!\[(.*?)\]\(([\w:-]+)\)(?= !\[|$)", l)]
+                self.n_fig += 1
+                Q = re.findall(r"!\[(.*?)\]\(([\w:-]+)\)(?= !\[|$)", l)
+                f = [self.picture(*q, label=(f'{self.W["fig"]} {self.n_fig}{chr(97 + j)}.' if len(Q) > 1 else f'{self.W["fig"]} {self.n_fig}.')) for j, q in enumerate(Q)]
                 if len(f) != l.count("![") or not all(f):
                     ERR.append(f"{self.L} {self.at}: pictures {l[:80]}")
                     continue
-                out.append(f'<div class="figs">{"".join(f)}</div>' if len(f) > 1 else f[0])
+                out.append(f'<div class="figs" id="fig-{self.n_fig}">{"".join(f)}</div>' if len(f) > 1 else f[0].replace("<figure", f'<figure id="fig-{self.n_fig}"', 1))
                 continue
             elif l.startswith("|"):
                 rows = [l]
@@ -333,7 +392,7 @@ class Lang:
                 while i < len(L) and L[i].startswith("> "):
                     s.append(L[i][2:].rstrip())
                     i += 1
-                h = f'<p class="note">{self.inline(" ".join(s))}</p>'
+                h = f'<p class="note"><b>{self.W["note"]}</b> {self.inline(" ".join(s))}</p>'
             elif l.startswith("```"):
                 s = []
                 while not L[i].startswith("```"):
@@ -350,10 +409,19 @@ class Lang:
             out.append(h)
             if not (l.startswith("@@commands") or l.startswith("@@shortcuts")):
                 sec["text"].append(text_of(h))
+        if self.refs:
+            out.append(f'<h2 class="refs" id="references">{self.W["refs"]}</h2><ol class="refs">' + "".join(f'<li id="ref-{n + 1}">{self.ref(k)}</li>' for n, k in enumerate(self.refs)) + "</ol>")
         return "\n".join(out)
+
+    def ref(self, k):
+        r = REFS[k]
+        t = r if isinstance(r, str) else r[self.L]
+        t = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", esc(t))
+        return re.sub(r"doi:(\S+[^\s.])", r'<a href="https://doi.org/\1">doi:\1</a>', t)
 
 
 def text_of(h):
+    h = re.sub(r"<caption>.*?</caption>|\[(?:<a class=\"cite\".*?)\]", "", h, flags=re.S)
     h = re.sub(r"<math.*?</math>", lambda q: re.sub("<[^>]+>", "", q[0]), h, flags=re.S)
     h = re.sub(r"</(td|th|li|p|tr|h\d)>|<br>", " ", h)
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h))).strip()
@@ -375,6 +443,7 @@ def webp_size(f):
 
 
 LINKS = []
+REFS = json.load(open(os.path.join(HERE, "content", "refs.json"), encoding="utf-8"))
 TRANS = {k: v for k, v in json.load(open(os.path.join(ROOT, "kayenn_lang_en.json"), encoding="utf-8")).items() if isinstance(v, str)}
 _src = open(os.path.join(ROOT, "kayenn.pyw"), encoding="utf-8").read()
 SAME = set(re.findall(r'"([^"\n]{1,80})"', _src))
@@ -386,11 +455,16 @@ def tree_html(G, tree, cur):
         if isinstance(x, str):
             p = G.pages[x]
             c = ' aria-current="page"' if x == cur else ""
-            return f'<li><a href="{G.base}{x}/"{c}>{esc(p["title"])}</a></li>'
+            return f'<li><a href="{G.base}{x}/"{c}><span class="no">{p["no"]}</span><span>{esc(p["title"])}</span></a></li>'
         inside = any(cur == y or (isinstance(y, dict) and cur in y["items"]) for y in x["items"])
         k = slug(x["en"])
-        return (f'<li><details data-k="{k}"{" open" if inside else ""}><summary>{esc(x[G.L])}</summary><ul>' + "".join(node(y) for y in x["items"]) + "</ul></details></li>")
+        return (f'<li><details data-k="{k}"{" open" if inside else ""}><summary>{f'<span class="no">{x["no"]}</span>' if "no" in x else ""}{esc(x[G.L])}</summary><ul>' + "".join(node(y) for y in x["items"]) + "</ul></details></li>")
     return "<ul>" + "".join(node(x) for x in tree) + "</ul>"
+
+
+def numbered(tree):
+    """page → its number: chapter.page, the pages counted through the subgroups of the chapter."""
+    return {s: f"{c}.{n}" for c, x in enumerate(tree, 1) for n, s in enumerate(flat([x]), 1)}
 
 
 def flat(tree):
@@ -425,6 +499,12 @@ def main():
     if any("no page" in e for e in ERR) and "--part" not in sys.argv:
         print("\n".join(ERR))
         return 1
+    for G in Gs.values():
+        for s, n in numbered(tree).items():
+            if s in G.pages:
+                G.pages[s]["no"] = n
+    for c, x in enumerate(tree, 1):
+        x["no"] = c
     tpl = open(os.path.join(HERE, "page.html"), encoding="utf-8").read()
     want = set()
     ver = str(int(os.path.getmtime(os.path.join(SITE, "docs", "docs.css"))) % 10 ** 7 + int(os.path.getmtime(os.path.join(SITE, "docs", "docs.js"))) % 10 ** 7)
@@ -445,7 +525,7 @@ def main():
                     go += f'<a class="{c}" rel="{c}" href="{G.base}{seq[k]}/"><small>{W[c]}</small>{esc(G.pages[seq[k]]["title"])}</a>'
             first = s == order[0]
             path = "" if first else s + "/"
-            r = dict(L=L, TITLE=esc(p["title"]), SUM=esc(text_of(G.inline(p["sum"]))), SUMH=G.inline(p["sum"]), TREE=tree_html(G, t, s), BODY=b, TOC=toc, GO=go, BASE=G.base,
+            r = dict(L=L, TITLE=esc(p["title"]), NO=p["no"], SUM=esc(text_of(G.inline(p["sum"]))), SUMH=G.inline(p["sum"]), TREE=tree_html(G, t, s), BODY=b, TOC=toc, GO=go, BASE=G.base,
                      PATH=path, OTHER=(WORDS and ("/pl/docs/" if L == "en" else "/docs/")) + path, CRUMBS="".join(f"<span>{esc(x)}</span>" for x in crumbs(G, tree, s)), V=ver,
                      HOMEURL="/" if L == "en" else "/pl/", VERSION=G.data["version"], **{"W_" + k.upper(): v for k, v in W.items()})
             h = re.sub(r"\[\[(\w+)\]\]", lambda q: r[q[1]], tpl)
