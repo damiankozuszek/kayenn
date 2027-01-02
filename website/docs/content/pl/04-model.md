@@ -16,10 +16,14 @@
 
 Dodatki włącza się w menu {Dodatki}. Dodatek użyty w obliczeniach pokazuje się sam; ukrycie nie usuwa jego danych.
 
+![Hala w trybie {Model}: pręty, podpory i przeguby](hall-model)
+
 ## Paleta {#palette where calc}
 Paleta po prawej zawsze dotyczy tego, co jest zaznaczone: przy zaznaczonym pręcie pokazuje własności pręta, bez zaznaczenia – ustawienia trybu. Ctrl+B chowa ją i pokazuje; szerokość zmienia się, przeciągając lewą krawędź.
 
 Przy kilku zaznaczonych elementach zmiana własności dotyczy wszystkich, a pole, które się między nimi różni, jest puste.
+
+![Menu okna obliczeń](fem-menus)
 
 ## Zaznaczanie elementów {#select howto calc draw}
 Wybierz, co zaznacza kliknięcie: {Elementy}, {Krawędzie}, {Węzły} albo {Ściany brył}. Potem:
@@ -54,6 +58,8 @@ Wybierz narzędzie z menu {Rysowanie} i klikaj punkty na widoku; Esc kończy. To
 | {Linia}, {Punkt} | geometria bez funkcji, do dzielenia i wyciągania |
 | {Woda}, {Zbrojenie gruntu} | do [stateczności zboczy](slope) |
 
+![Osie i kondygnacje jako pomoc](draw-axes) ![Słupy, belki i strop](draw-model)
+
 ## Wpisywanie dokładnych wymiarów {#typing howto draw}
 Wskaż kursorem kierunek, wpisz wymiar i naciśnij Enter:
 
@@ -77,6 +83,8 @@ Zaznacz elementy i wybierz z menu {Edycja}: {Przesuń}, {Kopiuj} (kilka kopii w 
 
 Zaznaczony punkt można przeciągnąć; wszystko, co się w nim kończy, idzie za nim. {Edycja → Cofnij} cofa każdą zmianę.
 
+![Kopiowanie zaznaczonych elementów](draw-copy)
+
 ## Rysowanie poleceniami {#commands way draw console}
 Każde narzędzie ma polecenie, więc model można wpisać albo wkleić wiersz po wierszu: `CALCADD BAR 0;0;0 0;0;3`, `CALCADD PLATE 0;0;3 6;0;3 6;4;3 0;4;3`. Przydaje się przy regularnych konstrukcjach. Zobacz [Polecenia](commands).
 
@@ -87,6 +95,8 @@ Każde narzędzie ma polecenie, więc model można wpisać albo wkleić wiersz p
 Wybierz {Plik → Wczytaj rysunek…}, wskaż plik i sprawdź jednostkę rysunku. To sposób, gdy geometria już istnieje w AutoCADzie. Kolejny rysunek dodaje się do modelu, a nie zastępuje pierwszego.
 
 DXF jest czytany wprost. DWG wymaga AutoCADa albo bezpłatnego ODA File Converter na komputerze.
+
+![Wczytany rysunek przed wybraniem funkcji linii](import)
 
 ## Co staje się czym {#kinds ref import}
 | Na rysunku | W modelu |
@@ -113,6 +123,8 @@ Program proponuje funkcję na podstawie nazw warstw, na przykład słupy, stropy
 
 Funkcję narysowanego elementu wybiera się w palecie. Elementy, które się stykają albo przecinają, łączą się w siatce same; nie trzeba ich ręcznie dzielić.
 
+![Płyty i pręty z prawdziwą grubością i przekrojami](slab-3d)
+
 ## Pręty {#bars way bar}
 Pręt ma materiał, przekrój, obrót wokół osi i mimośrody ey, ez. Stosuj go tam, gdzie długość jest kilka razy większa od przekroju.
 
@@ -126,6 +138,8 @@ Sposób pracy pręta wybiera się w palecie:
 
 ## Żebra pod płytą {#ribs howto bar plate}
 Narysuj belkę w płaszczyźnie płyty i włącz {Żebro pod płytą}. Program przesunie jej oś pod płytę, więc obie pracują razem jak przekrój teowy – przez sam model.
+
+![Strop na belkach i słupach](slab-beams)
 
 ## Płyty {#plates way plate}
 Płyta ma materiał i grubość, pracuje na zginanie i w swojej płaszczyźnie. Stosuj ją do stropów, ścian i blach. W palecie wybiera się pracę w płaszczyźnie; pionowy przekrój gruntu używa płaskiego stanu odkształcenia.
@@ -151,6 +165,10 @@ Dla własnego materiału wybierz {Własny} i wpisz wartości. {Zapisz w bazie} z
 
 ## Wybór przekroju {#section howto section bar}
 Profile stalowe pochodzą z wbudowanych tablic (dwuteowniki, ceowniki, kątowniki, rury, profile gięte na zimno). Inne kształty podaje się wymiarami: prostokąt, koło, rura, dwuteownik, teownik, kątownik, ceownik, zetownik. {Własny} przyjmuje wprost pole i momenty bezwładności; taki przekrój nie ma naprężeń na krawędziach, nie da się go wymiarować ani uplastycznić.
+
+![Przekroje hali; kolor mówi, który to profil](sections-3d)
+
+![Paleta pręta z materiałem i przekrojem](section-panel) ![Paleta gruntu](soil-panel)
 
 ## Grunty {#soil howto material solid slope}
 Wybierz rodzaj gruntu i stopień zagęszczenia ID albo plastyczności IL. Sztywność wynika z PN-81/B-03020, a zamiast niej można wpisać wartości z badań. φ, c i kąt dylatancji ψ są potrzebne do uplastycznienia i stateczności zboczy; o wartościach wziętych ze starej normy program ostrzega.
@@ -201,6 +219,8 @@ Zamiast swobodnego obrotu podaj sztywność obrotową w kNm/rad. Własne rodzaje
 ## Belka leżąca na innej belce {#crossing howto hinge bar}
 Dwie krzyżujące się belki są w tym miejscu połączone sztywno. Gdy jedna leży na drugiej, wybierz tam {Oparcie belki na belce}: górna belka biegnie bez przerwy, a między nimi przechodzi tylko siła. W obliczeniach liniowych takie połączenie trzyma też na odrywanie.
 
+![Krokwie oparte na dźwigarach](roof-3d)
+
 ## Przeguby płyt {#plates howto hinge plate}
 Krawędź płyty może dostać przegub, który pozwala jej obracać się wokół krawędzi, na przykład strop oparty na ścianie.
 
@@ -213,11 +233,17 @@ Narysuj okładzinę na szkielecie prętowym, gdy obciążenie jest w kN/m², a p
 ## Tworzenie okładzin {#make howto cladding}
 Narysuj je przez {Rysowanie → Okładzina} albo pozwól programowi znaleźć dach i ściany szkieletu przyciskami automatycznymi w palecie. Otwory wycina {Otwór}.
 
+![Okładziny dachu i ścian hali; strzałki pokazują kierunek przekazywania](claddings)
+
 ## Jak dzieli się obciążenie {#ways concept cladding}
 - **Dwukierunkowo** – każde miejsce oddaje obciążenie najbliższemu prętowi, więc pole kwadratowe daje trójkąty i trapezy.
 - **Jednokierunkowo** – obciążenie idzie wzdłuż wybranego kierunku na pręty po obu stronach, jak w blasze fałdowej.
 
 Strzałki na okładzinie pokazują kierunek. Można też wskazać, które pręty przejmują obciążenie. {Widok → Pokaż} potrafi pokazać obciążenia, które pręty naprawdę dostają. Obciążona okładzina, która nie leży na żadnym pręcie, jest zgłaszana jako błąd.
+
+![Paleta okładziny](cladding-panel)
+
+![Obciążenie, które pręty dostają od okładzin](cladding-loads)
 
 === mesh | Siatka elementów skończonych | siatka rozmiar zagęszczenie gęstość element czworokąt trójkąt czworościan
 > Program robi siatkę sam; Ty decydujesz, jak jest gęsta i gdzie ma być gęstsza.
@@ -229,6 +255,10 @@ Dla stropów dobrym początkiem jest od jednej do dwóch grubości płyty i co n
 
 ## Zagęszczenie w jednym miejscu {#refine howto mesh}
 Weź narzędzie {Zagęszczenie} i kliknij punkt, krawędź albo powierzchnię. Wybierz, ile razy mniejsze mają być elementy i jak daleko to sięga; dalej rosną stopniowo.
+
+![Siatka zagęszczona przy jednym słupie](mesh)
+
+![Paleta zagęszczenia](mesh-panel)
 
 ## Czy siatka jest wystarczająco gęsta? {#check howto mesh results}
 Zmniejsz rozmiar o połowę i porównaj potrzebne wyniki. Najpierw ustalają się przemieszczenia, później momenty, a na końcu siły poprzeczne i naprężenia w narożach. Naprężenie w ostrym narożu wklęsłym albo pod siłą punktową rośnie bez granic – takie miejsce nie ma dokładnej wartości; oceniaj je po sile.

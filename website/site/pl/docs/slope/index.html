@@ -7,7 +7,7 @@
 <title>Stateczność zboczy – KAYENN Dokumentacja</title>
 <meta name="description" content="Współczynnik stateczności pionowego przekroju gruntu – z elementów skończonych i metodą Bishopa, z wodą i zbrojeniem.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/slope/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/slope/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/slope/">
@@ -35,13 +35,15 @@
       <div class="crumbs"><span>Obliczenia</span><span>Analizy</span></div>
       <h1>Stateczność zboczy</h1>
       <p class="lead">Współczynnik stateczności pionowego przekroju gruntu – z elementów skończonych i metodą Bishopa, z wodą i zbrojeniem.</p>
-      <figure><a href="/docs/img/slope_pl.webp"><img src="/docs/img/slope_pl.webp" width="1440" height="860" loading="lazy" alt="Powierzchnia poślizgu skarpy z gwoździami"></a><figcaption>Powierzchnia poślizgu skarpy z gwoździami</figcaption></figure>
+      <figure style="--w:1440px;--r:1.674"><a href="/docs/img/slope_pl.webp"><img src="/docs/img/slope_pl.webp" width="1440" height="860" loading="lazy" alt="Powierzchnia poślizgu skarpy z gwoździami"></a><figcaption>Powierzchnia poślizgu skarpy z gwoździami</figcaption></figure>
 <h2 id="run">Obliczenie zbocza<a class="anchor" href="#run" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Włącz dodatek <b class="ui">Stateczność zboczy</b> i wybierz <b class="ui">Analiza → Rodzaj analizy → Stateczność zbocza</b>.</p>
 <ol><li>Narysuj przekrój na płaszczyźnie pionowej, osobna płyta dla każdej warstwy gruntu.</li><li>Podaj φ, c i γ gruntów; grunt bez odpływu wody dostaje zamiast nich cᵤ.</li><li>Jeśli jest woda, narysuj zwierciadło przez <b class="ui">Rysowanie → Woda</b>.</li><li>Ustaw obciążenia na krawędziach.</li><li>Wybierz obciążenie analizy i kliknij <b class="ui">Oblicz</b>.</li></ol>
 <p>Wynikiem jest FS – ile razy może spaść wytrzymałość, zanim zbocze się zsunie – kształt osuwiska oraz najgorszy okrąg Bishopa jako fioletowa linia. Gdy obie metody różnią się o więcej niż 10 %, program o tym mówi.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/slope-section_pl.webp"><img src="/docs/img/slope-section_pl.webp" width="1040" height="514" loading="lazy" alt="Przekrój skarpy: grunty, zwierciadło wody i gwoździe"></a><figcaption>Przekrój skarpy: grunty, zwierciadło wody i gwoździe</figcaption></figure>
 <h2 id="ties">Zbrojenie gruntu<a class="anchor" href="#ties" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Narysuj linie przez <b class="ui">Rysowanie → Zbrojenie gruntu</b> i wybierz geosyntetyk, gwóźdź albo kotwę. Podaj wytrzymałość obliczeniową i opór na wyrywanie. Tych wytrzymałości program nie dzieli przez FS.</p>
+<figure style="--w:384px;--r:1.204"><a href="/docs/img/tie-panel_pl.webp"><img src="/docs/img/tie-panel_pl.webp" width="384" height="319" loading="lazy" alt="Paleta gwoździa"></a><figcaption>Paleta gwoździa</figcaption></figure>
 <h2 id="ec7">Sprawdzenie według Eurokodu 7<a class="anchor" href="#ec7" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><b class="ui">Sprawdź warunek PN-EN 1997-1 (Eurokod 7)</b> powtarza obliczenia z wartościami obliczeniowymi: podejście 3, wybrane w polskim załączniku krajowym. Warunek jest spełniony, gdy współczynnik wynosi co najmniej 1.</p>
 <h2 id="limits">Gdzie kończy się metoda<a class="anchor" href="#limits" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -52,7 +54,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#run">Obliczenie zbocza</a></li><li><a href="#ties">Zbrojenie gruntu</a></li><li><a href="#ec7">Sprawdzenie według Eurokodu 7</a></li><li><a href="#limits">Gdzie kończy się metoda</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

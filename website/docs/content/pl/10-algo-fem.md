@@ -9,6 +9,8 @@
 5. **Z przemieszczeń wyznaczane są siły**, a reakcje z równowagi podpartych węzłów.
 6. **Kombinacje i obwiednie** powstają przez sumowanie przypadków, jeśli model jest liniowy.
 
+![Wynik policzony na siatce: mapa razem z elementami](mesh-results)
+
 ## Podstawowe założenia {#assumptions algo analysis}
 Wewnątrz obowiązują m, kN i kPa. Materiały są izotropowe i liniowo sprężyste, dopóki nie włączysz uplastycznienia albo zarysowania. Przemieszczenia są małe, dopóki nie włączysz dużych. Układ jest prawoskrętny, oś Z w górę.
 
@@ -25,6 +27,8 @@ Generator jest częścią programu, napisaną w języku Rust.
 ## Połączenie geometrii {#conform algo mesh}
 Płyty leżące w jednej płaszczyźnie stają się jednym obszarem. Potem program znajduje wszystkie przecięcia: płyt z różnych płaszczyzn, linii z liniami i płaszczyznami oraz punkty na liniach. W tych miejscach każda linia jest dzielona, a kawałki są wspólne dla wszystkiego, co na nich leży. Dlatego stykające się elementy łączą się bez ręcznego dzielenia.
 
+![Ściana i strop dzielą węzły na wspólnej krawędzi](svg:mesh-conform)
+
 ## Rozmiar elementów {#size algo mesh}
 Rozmiar w danym miejscu to najmniejsza wartość z: rozmiaru modelu albo płyty, pobliskich zagęszczeń i lokalnego wymiaru geometrii – odległości do najbliższej krawędzi, która się nie styka. Z dala od drobnego szczegółu elementy rosną o 0,3 odległości, więc sąsiednie mało się różnią.
 
@@ -36,6 +40,8 @@ Powierzchnia dostaje siatkę tak jak płyty. Wnętrze wypełniają czworościany
 
 === algo-elements | Elementy skończone | belka timoszenko powłoka mitc4 dkt czworościan tet10 sformułowanie sztywność
 > Jakie elementy opisują pręty, płyty i bryły i co z tego wynika dla dokładności.
+
+![Elementy skończone programu i ich węzły](svg:elements)
 
 ## Pręty {#beam algo bar}
 Pręt to belka Timoszenki o dwóch węzłach i sześciu przemieszczeniach w każdym: siła osiowa, zginanie w dwóch płaszczyznach z odkształceniem od ścinania i skręcanie swobodne. Macierz sztywności jest dokładna dla obciążeń w węzłach, a siły zastępcze obciążenia rozłożonego też są dokładne; podział pręta zmienia tylko jego rysunek i połączenie z płytami.
@@ -72,6 +78,8 @@ Płyta przekazuje siłę na żebro tylko w węzłach siatki, co dałoby wykres z
 $$\int N_i(s) t(s) ds = F_i$$
 
 i wyznacza siły w pręcie z jego równowagi pod obciążeniem t. Nic nie jest uśredniane, a sumy są zachowane. Skoki zostają tam, gdzie są prawdziwe: przy podporach, siłach skupionych i dochodzących prętach. Tak samo jest z prętami z poślizgiem w bryłach.
+
+![Siła poprzeczna w żebrze przed rozłożeniem i po nim](svg:tied)
 
 ## Płyty {#plates algo plate results}
 Momenty i siły są wyznaczane w każdym elemencie w osiach lokalnych i uśredniane w węzłach między elementami jednej płaszczyzny. Tam, gdzie zmienia się grubość, płaszczyzna albo materiał, każda strona zachowuje swoją wartość. Znaczniki ekstremów pokazują wartości w węzłach.
@@ -127,3 +135,5 @@ Kombinacje leżące między innymi, które w modelu liniowym nie mogą zdecydowa
 
 ## Obwiednie {#envelope algo combo results}
 W modelu liniowym każda wartość to suma przypadków razy współczynniki, a największej i najmniejszej szuka się w każdym miejscu osobno, razem z kombinacją. Sąsiednie miejsca mogą więc pochodzić z różnych kombinacji, a obwiednia nie ma deformacji. W modelu nieliniowym obwiednia powstaje z kombinacji rozwiązanych po kolei.
+
+![Obwiednia momentów ramy z wszystkich kombinacji](envelope)

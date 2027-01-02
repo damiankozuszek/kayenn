@@ -7,7 +7,7 @@
 <title>Buckling and vibrations – the method – KAYENN Documentation</title>
 <meta name="description" content="Two eigenvalue problems on the same stiffness matrix.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/algo-buckling/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-buckling/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-buckling/">
@@ -46,13 +46,14 @@
 <p>For each ultimate combination the buckling shapes of the whole structure are found. A bar takes part in a shape when its own force does at least 10 % of the work of its bending (an assumption of the author). Then</p>
 <div class="eq"><math display="block"><mrow><msub><mi>L</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mo>=</mo><mi>π</mi><msqrt><mrow><mfrac><mrow><mi>E</mi><mi>I</mi></mrow><mrow><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mi>N</mi></mrow></mfrac></mrow></msqrt></mrow></math></div>
 <p>A shape in which the ends of the bar move sideways gives a length of any size. In the others the length is limited to the distance of the places that hold the bar. A factor you type replaces all this and multiplies that distance.</p>
+<figure><svg class="fig" viewBox="0 0 720 300" role="img" aria-label="The buckling length depends on the fixing and the sway of the ends"><line x1="90.0" y1="250.0" x2="90.0" y2="50.0" class="d"/><polyline points="90.0,250.0 93.8,243.3 97.5,236.7 101.1,230.0 104.6,223.3 108.0,216.7 111.2,210.0 114.1,203.3 116.8,196.7 119.1,190.0 121.2,183.3 122.9,176.7 124.2,170.0 125.2,163.3 125.8,156.7 126.0,150.0 125.8,143.3 125.2,136.7 124.2,130.0 122.9,123.3 121.2,116.7 119.1,110.0 116.8,103.3 114.1,96.7 111.2,90.0 108.0,83.3 104.6,76.7 101.1,70.0 97.5,63.3 93.8,56.7 90.0,50.0" class="a w n"/><line x1="90.0" y1="8.0" x2="90.0" y2="44.0" class="r"/><polygon points="90.0,44.0 93.3,35.6 86.7,35.6" class="fr"/><text x="110.0" y="290.0" text-anchor="middle" class="">L<tspan class="sub" dy="4">cr</tspan><tspan dy="-4">​</tspan> = L</text><circle cx="90.0" cy="250.0" r="5" class="fk"/><circle cx="90.0" cy="50.0" r="5" class="fk"/><line x1="290.0" y1="250.0" x2="290.0" y2="50.0" class="d"/><polyline points="290.0,250.0 290.4,243.3 291.7,236.7 293.6,230.0 296.2,223.3 299.3,216.7 302.7,210.0 306.3,203.3 309.8,196.7 313.2,190.0 316.2,183.3 318.8,176.7 320.8,170.0 322.1,163.3 322.8,156.7 322.7,150.0 321.9,143.3 320.4,136.7 318.3,130.0 315.7,123.3 312.8,116.7 309.6,110.0 306.3,103.3 303.0,96.7 299.9,90.0 297.0,83.3 294.6,76.7 292.6,70.0 291.2,63.3 290.3,56.7 290.0,50.0" class="a w n"/><line x1="290.0" y1="8.0" x2="290.0" y2="44.0" class="r"/><polygon points="290.0,44.0 293.3,35.6 286.7,35.6" class="fr"/><text x="310.0" y="290.0" text-anchor="middle" class="">L<tspan class="sub" dy="4">cr</tspan><tspan dy="-4">​</tspan> ≈ 0.7 L</text><rect x="268.0" y="250.0" width="44.0" height="8.0" class="k ft"/><circle cx="290.0" cy="50.0" r="5" class="fk"/><line x1="480.0" y1="250.0" x2="480.0" y2="50.0" class="d"/><polyline points="480.0,250.0 480.1,243.3 480.3,236.7 480.7,230.0 481.3,223.3 482.0,216.7 482.8,210.0 483.8,203.3 485.0,196.7 486.3,190.0 487.7,183.3 489.3,176.7 491.0,170.0 492.8,163.3 494.8,156.7 496.9,150.0 499.1,143.3 501.4,136.7 503.7,130.0 506.2,123.3 508.8,116.7 511.5,110.0 514.2,103.3 517.0,96.7 519.8,90.0 522.7,83.3 525.6,76.7 528.6,70.0 531.6,63.3 534.6,56.7 537.6,50.0" class="a w n"/><line x1="537.6" y1="8.0" x2="537.6" y2="44.0" class="r"/><polygon points="537.6,44.0 540.9,35.6 534.3,35.6" class="fr"/><text x="500.0" y="290.0" text-anchor="middle" class="">L<tspan class="sub" dy="4">cr</tspan><tspan dy="-4">​</tspan> = 2L</text><rect x="458.0" y="250.0" width="44.0" height="8.0" class="k ft"/><text x="580.0" y="120.0" text-anchor="start" class="">joints</text><text x="580.0" y="140.0" text-anchor="start" class="">that sway</text></svg><figcaption>The buckling length depends on the fixing and the sway of the ends</figcaption></figure>
       <nav class="go"><a class="prev" rel="prev" href="/docs/algo-stages/"><small>Previous</small>Stages of construction – the method</a><a class="next" rel="next" href="/docs/algo-fields/"><small>Next</small>Heat and water – the method</a></nav>
       <p class="ver">For KAYENN 0.5.2</p>
     </article>
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#buckling">Buckling</a></li><li><a href="#modal">Vibrations</a></li><li><a href="#lengths">Buckling lengths of bars</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

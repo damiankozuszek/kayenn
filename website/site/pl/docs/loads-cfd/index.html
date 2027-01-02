@@ -7,7 +7,7 @@
 <title>Wiatr i śnieg z symulacji (CFD) – KAYENN Dokumentacja</title>
 <meta name="description" content="Program oblicza opływ powietrza wokół prawdziwego kształtu modelu i zamienia go na przypadki obciążenia wiatrem i zawianym śniegiem.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/loads-cfd/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/loads-cfd/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/loads-cfd/">
@@ -35,14 +35,17 @@
       <div class="crumbs"><span>Obliczenia</span><span>Obciążenia modelu</span></div>
       <h1>Wiatr i śnieg z symulacji (CFD)</h1>
       <p class="lead">Program oblicza opływ powietrza wokół prawdziwego kształtu modelu i zamienia go na przypadki obciążenia wiatrem i zawianym śniegiem.</p>
-      <figure><a href="/docs/img/wind-cfd_pl.webp"><img src="/docs/img/wind-cfd_pl.webp" width="1440" height="860" loading="lazy" alt="Ciśnienie wiatru z symulacji"></a><figcaption>Ciśnienie wiatru z symulacji</figcaption></figure>
+      <figure style="--w:1440px;--r:1.674"><a href="/docs/img/wind-cfd_pl.webp"><img src="/docs/img/wind-cfd_pl.webp" width="1440" height="860" loading="lazy" alt="Ciśnienie wiatru z symulacji"></a><figcaption>Ciśnienie wiatru z symulacji</figcaption></figure>
 <h2 id="wind">Wiatr z symulacji<a class="anchor" href="#wind" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wybierz <b class="ui">Obciążenia → Wiatr CFD</b>. Program symuluje porywisty wiatr wokół modelu i dodaje przypadki obciążeń dla wybranych kierunków. To sposób dla kształtów, których norma nie opisuje, dla części osłaniających się nawzajem oraz dla kratownic i wież.</p>
 <ol><li>Sprawdź, czy model ma powierzchnie zatrzymujące wiatr: płyty, bryły albo <a href="/pl/docs/claddings/">okładziny</a>. Odsłonięte pręty program znajduje sam.</li><li>Ustaw strefę, wysokość i teren; poziom gruntu jest zaproponowany.</li><li>Wybierz kierunki. Domyślnie jest ich osiem, co 45°, bo kształt mocny wzdłuż osi może być słaby przy wietrze ukośnym.</li><li>Wybierz, czy budynek jest zamknięty. Zamknięty dostaje przypadki z cpi = +0,2 i −0,3.</li><li>Wybierz dokładność i uruchom. Symulacja działa w tle; można dalej pracować.</li></ol>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/wind-map_pl.webp"><img src="/docs/img/wind-map_pl.webp" width="1040" height="514" loading="lazy" alt="Obliczony wiatr na dwóch budynkach"></a><figcaption>Obliczony wiatr na dwóch budynkach</figcaption></figure>
+<figure style="--w:384px;--r:0.655"><a href="/docs/img/wind-cfd-panel_pl.webp"><img src="/docs/img/wind-cfd-panel_pl.webp" width="384" height="586" loading="lazy" alt="Ustawienia symulacji wiatru"></a><figcaption>Ustawienia symulacji wiatru</figcaption></figure>
 <h2 id="snow">Śnieg z symulacji<a class="anchor" href="#snow" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wybierz <b class="ui">Obciążenia → Śnieg CFD</b>. Program pozwala śniegowi padać, przemieszczać się i osiadać w obliczonym wietrze; dodaje jeden przypadek równomierny i zaspy dla wybranych kierunków. To sposób dla dachów o wielu poziomach, z koszami i przeszkodami. Model musi mieć powierzchnie; same pręty nie wystarczą.</p>
-<figure><a href="/docs/img/snow-cfd_pl.webp"><img src="/docs/img/snow-cfd_pl.webp" width="1440" height="860" loading="lazy" alt="Zaspy śnieżne z symulacji"></a><figcaption>Zaspy śnieżne z symulacji</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/snow-cfd_pl.webp"><img src="/docs/img/snow-cfd_pl.webp" width="1440" height="860" loading="lazy" alt="Zaspy śnieżne z symulacji"></a><figcaption>Zaspy śnieżne z symulacji</figcaption></figure>
 <p>Włącz barierki, jeśli śnieg nie może się zsunąć. Wiatru w czasie opadu się nie wybiera: program szuka prędkości, przy której zaspy są największe.</p>
+<figure style="--w:2122px;--r:3.736"><a href="/docs/img/snow-maps_pl.webp"><img src="/docs/img/snow-maps_pl.webp" width="2122" height="568" loading="lazy" alt="Śnieg równomierny i z zaspami"></a><figcaption>Śnieg równomierny i z zaspami</figcaption></figure>
 <h2 id="accuracy">Dokładność<a class="anchor" href="#accuracy" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Gęstsza siatka widzi mniejsze szczegóły i liczy dłużej: komórki o połowę mniejsze to około szesnaście razy więcej pracy. Zacznij od szybkiego ustawienia, a najdokładniejszego użyj do ostatecznego wyniku. Szczegółów mniejszych od komórki symulacja nie widzi.</p>
 <h2 id="allowed">Czy te obciążenia można przyjąć w projekcie?<a class="anchor" href="#allowed" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -54,7 +57,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#wind">Wiatr z symulacji</a></li><li><a href="#snow">Śnieg z symulacji</a></li><li><a href="#accuracy">Dokładność</a></li><li><a href="#allowed">Czy te obciążenia można przyjąć w projekcie?</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

@@ -19,11 +19,15 @@ Select bars, plates, edges, faces or points and type the value in the palette. U
 
 Directions are global, so a load downwards has a negative Fz. {Na m² rzutu poziomego} counts the load per area in plan, as the code does for snow on a slope.
 
+![Line loads on beams as diagrams](load-lines)
+
 ## Load on a part of an element {#part way loads snow wind imposed bar plate solid}
 Draw it with {Siła skupiona}, {Obciążenie liniowe}, {Obszar prostokątny} or {Dowolny obszar} from the menu {Obciążenia}. Use it for a drift of snow, a strip under a wall, or a machine. The mesh needs no edges there, and a load along a line or over an area may change linearly.
 
 ## Load square to a surface {#normal howto loads wind}
 Choose the direction square to the surface for pressure and suction: plus presses, minus pulls off. The load then follows the slope of each surface.
+
+![Water pressure growing with the depth](load-water)
 
 ## Value taken from the project {#link way loads snow wind imposed own}
 The small button › at a field of a value takes the number from a case of the project. Use it when you place the load yourself but want its value to follow the code load: {Odśwież pola z wartościami z projektu} updates all such fields after a change.
@@ -32,6 +36,8 @@ Whole arrangements of snow and wind can be placed at once – see [Snow and wind
 
 ## Temperature {#temperature way loads temperature}
 Select elements and type a change of temperature, and for bars and plates also the difference between their faces. A case can also take the temperatures from the [heat flow](heat-water). In a structure that can expand freely temperature causes no forces.
+
+![A temperature on the wall of a tank](load-temp)
 
 ## Change or delete loads {#edit howto loads}
 Without a selection the palette lists the loads of the case. Click a row to see the load on the model, change its value there, or delete it. Equal loads lying side by side are one row. A click on a load in the view selects it; the delete key removes it.
@@ -42,8 +48,12 @@ Without a selection the palette lists the loads of the case. Click a row to see 
 ## Snow from the project on the model {#snow way snow loads}
 In the calculation window choose {Obciążenia → Śnieg zgodnie z normą} and pick a snow case of the project. The program places all its zones and drifts on the roof of the model. Use it when the roof has one of the shapes of the code and you want the drifts in the right places without drawing them.
 
+![Snow from the project on the roof of a hall](hall-snow)
+
 ## Wind from the project on the model {#wind way wind loads}
 Choose {Obciążenia → Wiatr zgodnie z normą} and pick a wind case. Every zone of the walls and roof lands on the surface it belongs to, together with the chosen pressure inside. Repeat it for each direction of the wind.
+
+![Wind from the project on the walls and the roof](hall-wind)
 
 ## Fit the building to the model {#fit howto snow wind loads}
 The program first tries to find the position by itself. If the model is turned or has another shape, correct it in one of two ways:
@@ -70,12 +80,18 @@ Choose {Obciążenia → Wiatr CFD}. The program simulates the gusty wind round 
 4. Choose whether the building is closed. A closed one gets cases with cpi = +0.2 and −0.3.
 5. Choose the accuracy and start. It runs in the background; you can go on working.
 
+![The computed wind on two buildings](wind-map)
+
+![Settings of the wind simulation](wind-cfd-panel)
+
 ## Snow from a simulation {#snow way snow cfd loads}
 Choose {Obciążenia → Śnieg CFD}. The program lets the snow fall, blow and settle in the computed wind, and adds one even case and the drifts for the chosen directions. Use it for roofs with many levels, valleys and obstacles. The model needs surfaces; bars alone are not enough.
 
 ![Snow drifts from the simulation](snow-cfd)
 
 Switch on the snow guards if the snow cannot slide off. You do not choose the wind during the snowfall: the program looks for the speed that makes the largest drifts.
+
+![Even snow and snow with drifts](snow-maps)
 
 ## Accuracy {#accuracy concept cfd}
 A finer grid sees smaller details and takes longer: halving the cells costs about sixteen times more work. Start with the quick setting to check the idea, and use the finest one for the final result. Details smaller than one cell are not seen.
@@ -99,6 +115,8 @@ Give every load case its kind and click {Generuj kombinacje}. The list then foll
 | {Wyjątkowa} | accidental situations |
 | {Charakterystyczna}, {Częsta}, {Quasi-stała} | deflection, cracks, comfort |
 
+![Load cases and combinations in the palette](cases-panel)
+
 ## Cases that act together or exclude each other {#groups howto combo}
 Snow cases exclude each other, and so do wind cases, so several arrangements can be added without worry. Imposed loads are free: each may be absent. Give cases the same group to make them act together, and different groups to make them exclude each other.
 
@@ -112,11 +130,15 @@ In the results choose an envelope instead of one combination: every place then s
 
 The factors and the rules are listed in [Combinations and envelopes](algo-combinations).
 
+![The envelope of moments of a frame](envelope)
+
 === pattern-loads | Imposed loads in zones | pattern loading chequerboard spans worst arrangement alternate
 > The imposed load is placed on the spans where it is the worst, instead of everywhere at once.
 
 ## Switch on the zones {#on way imposed loads combo pattern}
 Choose {Obciążenia → Obciążenia użytkowe strefami} and switch it on. The program divides the floors and beams into spans and adds the arrangements to the combinations. Use it for continuous slabs and beams, where a full load gives too small moments in the spans.
+
+![A slab divided into zones](pattern-slab)
 
 ## Correct the division {#division howto imposed loads pattern}
 The zones can be shown on the model. Join zones that carry one load together, or cut a zone with your own line; {Auto} goes back to the division of the program. A single case can be left undivided.
@@ -131,3 +153,5 @@ PN-EN 1991-1-1, 6.2.1, treats the imposed load of one storey as free and lets th
 - for irregular plans, arrangements that leave out every zone once and load every pair of neighbours once.
 
 Only one arrangement acts at a time. The number of combinations grows quickly, so use [envelopes](combinations#envelope) to read the results.
+
+![Examples of arrangements on a slab with 4 × 3 spans](svg:pattern)

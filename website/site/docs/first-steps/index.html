@@ -7,7 +7,7 @@
 <title>The first calculation – KAYENN Documentation</title>
 <meta name="description" content="A simply supported steel beam from an empty window to the bending moment, in ten steps.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/first-steps/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/first-steps/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/first-steps/">
@@ -37,8 +37,9 @@
       <p class="lead">A simply supported steel beam from an empty window to the bending moment, in ten steps.</p>
       <h2 id="beam">Calculate a beam<a class="anchor" href="#beam" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>The example is a beam of 6 m under 10 kN/m; the bending moment should be <math><mrow><mi>q</mi><msup><mi>L</mi><mn>2</mn></msup><mo>/</mo><mn>8</mn><mo>=</mo><mn>45</mn></mrow></math> kNm plus the self weight.</p>
-<ol><li>In the main window click <b class="ui">Calculations</b>. An empty calculation opens in the mode <b class="ui">Model</b>.</li><li>Set the vertical working plane: <b class="ui">Drawing → Work plane → Vertical XZ</b>.</li><li>Choose <b class="ui">Drawing → Bar</b>. Click the origin, move the cursor to the right, type <code>6</code> and press Enter. End with Esc.</li><li>Click the beam. In the palette on the right choose the material and the section, for example steel S355 and IPE 300.</li><li>Choose the tool <b class="ui">Support</b>, take <b class="ui">Pinned</b> and click the left end; take <b class="ui">Sliding</b> and click the right end. Leave one direction along the beam held, or the beam slides away.</li><li>Switch to the mode <b class="ui">Loads</b>. Add a load case, for example „Imposed”.</li><li>Select the beam and type the load along the axis z: −10 kN/m. Minus means downwards.</li><li>Check which case holds the self weight of the structure: it is switched on in exactly one case.</li><li>Click <b class="ui">Calculate</b>. The program makes the mesh and solves every load case.</li><li>In the mode <b class="ui">Results</b> choose the case and the quantity <b class="ui">Bars – bending moment My</b>.</li></ol>
-<figure><a href="/docs/img/fem-diagram_en.webp"><img src="/docs/img/fem-diagram_en.webp" width="1440" height="860" loading="lazy" alt="Bars with their bending moments"></a><figcaption>Bars with their bending moments</figcaption></figure>
+<ol><li>In the main window click <b class="ui">Calculations</b>. An empty calculation opens in the mode <b class="ui">Model</b>.</li><li>Set the vertical working plane: <b class="ui">Drawing → Work plane → Vertical XZ</b>.</li><li>Choose <b class="ui">Drawing → Bar</b>. Click the origin, move the cursor to the right, type <code>6</code> and press Enter. End with Esc.</li><li>Click the beam. In the palette on the right choose the material and the section, for example steel S355 and IPE 300.</li><li>Choose the tool <b class="ui">Support</b>, take <b class="ui">Pinned</b> and click both ends of the beam.</li><li>Switch to the mode <b class="ui">Loads</b>. Add a load case, for example „Imposed”.</li><li>Select the beam and type the load along the axis z: −10 kN/m. Minus means downwards.</li><li>Check which case holds the self weight of the structure: it is switched on in exactly one case.</li><li>Click <b class="ui">Calculate</b>. The program makes the mesh and solves every load case.</li><li>In the mode <b class="ui">Results</b> choose the case and the quantity <b class="ui">Bars – bending moment My</b>.</li></ol>
+<div class="figs"><figure style="--w:1180px;--r:1.595"><a href="/docs/img/step-bar_en.webp"><img src="/docs/img/step-bar_en.webp" width="1180" height="740" loading="lazy" alt="The beam after step 4"></a><figcaption>The beam after step 4</figcaption></figure><figure style="--w:1180px;--r:1.595"><a href="/docs/img/step-supports_en.webp"><img src="/docs/img/step-supports_en.webp" width="1180" height="740" loading="lazy" alt="Supports, step 5"></a><figcaption>Supports, step 5</figcaption></figure></div>
+<div class="figs"><figure style="--w:1180px;--r:1.595"><a href="/docs/img/step-load_en.webp"><img src="/docs/img/step-load_en.webp" width="1180" height="740" loading="lazy" alt="The load, step 7"></a><figcaption>The load, step 7</figcaption></figure><figure style="--w:1180px;--r:1.595"><a href="/docs/img/step-result_en.webp"><img src="/docs/img/step-result_en.webp" width="1180" height="740" loading="lazy" alt="The result: 45 kNm in the middle"></a><figcaption>The result: 45 kNm in the middle</figcaption></figure></div>
 <h2 id="next">What to do next<a class="anchor" href="#next" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Save the calculation in the project with <b class="ui">File → Add to project</b>, and put the present view into the printout with <b class="ui">File → Add to report</b>. Then read <a href="/docs/elements/">The model and its elements</a>, <a href="/docs/loads/">Loads on the model</a> and <a href="/docs/results/">Results</a>.</p>
 <p>The quickest way to see the other possibilities is to open one of the <a href="/docs/examples/">examples</a>.</p>
@@ -48,7 +49,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#beam">Calculate a beam</a></li><li><a href="#next">What to do next</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

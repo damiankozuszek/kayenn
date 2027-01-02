@@ -20,6 +20,8 @@ $$L_{cr} = \pi \sqrt{\frac{EI}{\alpha_{cr} N}}$$
 
 A shape in which the ends of the bar move sideways gives a length of any size. In the others the length is limited to the distance of the places that hold the bar. A factor you type replaces all this and multiplies that distance.
 
+![The buckling length depends on the fixing and the sway of the ends](svg:lcr)
+
 === algo-fields | Heat and water – the method | heat equation conduction convection radiation fourier darcy permeability free surface phreatic line transient algorithm
 > One equation describes the flow of heat and of water; only the quantities differ.
 
@@ -30,12 +32,16 @@ On the surface heat is exchanged by $q = h (T_a - T)$, and with an emissivity al
 
 In time the program uses an implicit method of the second order with two stages (SDIRK2), stable for any step.
 
+![The temperature in a wall with a balcony slab](heat)
+
 ## Water in the ground {#seep algo water}
 Steady flow by Darcy's law:
 
 $$\nabla \cdot (k \nabla h) = 0, \quad h = z + \frac{p}{\gamma_w}$$
 
 with γw = 10 kN/m³. Where the pressure is negative, the soil is above the water and its permeability is reduced to a thousandth. So the free surface appears by itself on a fixed mesh. A face where water may leave has p = 0 as long as water flows out, and is closed elsewhere. Flow in time and the capillary zone are not followed.
+
+![The water head and the free surface in a dam](seep)
 
 ## Action on the structure {#action algo loads heat water}
 A temperature gives free strains $\alpha \Delta T$; the stresses come from what holds the structure. The pressure of water acts as a force in the soil, and the stresses shown are effective: $\sigma' = \sigma + p$, with tension positive.
@@ -52,6 +58,8 @@ Independently, the program looks for the worst circle by the simplified method o
 $$F = \frac{\sum [c b + (W - u b) \tan\varphi] / m_\alpha}{\sum W \sin\alpha}, \quad m_\alpha = \cos\alpha + \frac{\sin\alpha \tan\varphi}{F}$$
 
 It checks a grid of circles through two points of the surface and then improves the worst one. A difference between the methods larger than 10 % is reported: usually the real slide is not a circle, or it is a thin one at the surface.
+
+![The slip circle divided into slices](svg:bishop)
 
 ## Water {#water algo slope water}
 Under the water table the soil has its saturated weight, and the pressure in the pores is γw times the depth below the table. Water standing above the ground presses on it. Undrained layers use total stresses and cᵤ. The flow of water is not taken from the seepage analysis here.

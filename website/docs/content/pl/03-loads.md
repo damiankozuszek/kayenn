@@ -38,8 +38,14 @@ Przypadek można potem wydrukować albo [ułożyć na modelu konstrukcji](loads-
 | walcowy | równomierny i trójkątne zaspy po jednej stronie |
 | przy wyższej budowli | równomierny i zaspa od wiatru oraz od śniegu zsuwającego się z wyższego dachu |
 
+![Te same kształty na modelu, z obciążeniem narysowanym na dachu](snow-shapes)
+
+![Zaspa przy wyższej budowli](snow-taller) ![Zaspy za attyką](snow-parapet)
+
 ## Zaspy wyjątkowe {#exceptional howto snow}
 Włącz {Wyjątkowe} w karcie budynku. Pojawią się dodatkowe elementy: przybudówka, zadaszenie nad drzwiami, przeszkoda, attyka przy okapie albo na szczycie. Są liczone według Załącznika B z ustaleniami polskiego załącznika krajowego, dają osobne przypadki wyjątkowe i nie zmieniają trwałych.
+
+![Zaspa wyjątkowa za attyką przy okapie](snow-exceptional)
 
 ## Nawis śnieżny i barierki {#overhang howto snow}
 Nawis na krawędzi (6.3) program dodaje sam dla miejsc powyżej 300 m n.p.m. i w strefie 4. Siła na barierki (6.4) pojawia się po włączeniu {Barierki przeciwśnieżne lub attyka przy okapie}; śnieg nie może się wtedy zsunąć, więc μ wynosi co najmniej 0,8.
@@ -66,6 +72,10 @@ W zakładce {Wiatr} okna {Obciążenia normowe} wybierz kształt budynku i podaj
 
 Dostępne są dachy płaskie (o krawędziach ostrych, zaokrąglonych, mansardowych albo z attyką), jedno-, dwu-, cztero- i wielospadowe, łukowe, kopuły i wiaty.
 
+![Formularz obciążenia wiatrem](wind-form)
+
+![Kształty budynków z polami parcia (czerwone) i ssania (niebieskie)](wind-shapes)
+
 ## Ciśnienie wewnętrzne {#cpi howto wind}
 Są trzy metody z normy:
 
@@ -76,6 +86,8 @@ Są trzy metody z normy:
 ## Kierunek i pora roku {#cdir howto wind}
 Gdy nie wiadomo, jak budynek jest obrócony, zostaw {dowolny kierunek (c_dir = 1,0)}. Po wybraniu sektora 30° współczynnik kierunkowy pochodzi z Tablicy NA.2 dla danej strefy, a model pokazuje różę wiatrów. Sektor to strona, z której wieje wiatr.
 
+![Wybrany sektor wiatru i strony świata wokół budynku](wind-rose)
+
 ## Wzgórza, sąsiedzi, teren {#terrain howto wind}
 Opcje w karcie {Teren}:
 
@@ -83,6 +95,8 @@ Opcje w karcie {Teren}:
 - {Teren niższej kategorii od strony nawietrznej (NA.16)} – decyduje otwarty teren blisko budynku.
 - {Budynek ponad dwa razy wyższy w sąsiedztwie (Załącznik A.4)} – wartość szczytowa jest brana z większej wysokości.
 - {Wysokość przemieszczenia h_dis – teren kategorii IV (Załącznik A.5)} – gęsta zabudowa unosi profil wiatru.
+
+![Budynek na wzgórzu w prawdziwej skali](wind-hill)
 
 ## Dalsze części obciążenia wiatrem {#more howto wind}
 Raport podaje też współczynnik konstrukcyjny cₛcd budynków wyższych niż 15 m, tarcie wzdłuż długich ścian i dachów, obciążenie attyki oraz ciśnienia na powłokach ścian wielowarstwowych.
@@ -106,6 +120,8 @@ W zakładce {Wiatr} wybierz konstrukcję z tej samej listy {Rodzaj}, na której 
 | Kratownice | 7.11 | siła na pręty |
 | Flagi | 7.12 | siła |
 
+![Konstrukcje na modelu](wind-structures)
+
 ## Smukłość i współczynnik konstrukcyjny {#factor concept wind}
 Zmniejszenie ze względu na swobodny koniec ψλ (7.13) program wyznacza z długości i wypełnienia. Współczynnik cₛcd liczony jest według Załącznika B, procedura 1, z podanej częstotliwości drgań n₁ i tłumienia; dla komina kołowego spełniającego 6.2(1)d wynosi 1.
 
@@ -124,6 +140,8 @@ Dla stropów kategorii A–D wybierz ciężar ścianki na metr. Program dodaje 0
 
 ## Redukcja dla dużej powierzchni i wielu kondygnacji {#reduction howto imposed}
 Podaj powierzchnię A przypadającą na element (αA) albo liczbę kondygnacji n nad słupem lub ścianą (αn). Program proponuje redukcję tylko tam, gdzie dopuszcza ją norma. W kombinacjach nie wolno stosować jednocześnie αn i ψ₀ dla obciążenia towarzyszącego.
+
+![Współczynnik redukcji αA dla kategorii A i B](svg:imposed-alpha)
 
 ## Wózki, pojazdy i bariery {#special howto imposed}
 Oprócz obciążeń równomiernych są osie wózków widłowych FL1–FL6 ze współczynnikiem dynamicznym opon, pojazdy w garażach (kategorie F i G), dachy (H oraz I, gdy są użytkowane jak A–G) i siły na bariery parkingów według Załącznika B.

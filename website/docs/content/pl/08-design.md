@@ -12,13 +12,19 @@ Najpierw policz statykę z [kombinacjami](combinations). Potem:
 4. Kliknij {Przelicz zbrojenie}. Zbrojenie liczy się na nowo tylko tym przyciskiem – program mówi, gdy jest nieaktualne.
 5. Obejrzyj „Sprawdzenia” w palecie: dla każdej płyty wykorzystanie zginania, rys, ugięcia, ścinania, przebicia, wyboczenia ścian, pożaru i zakotwienia. Kliknięcie prowadzi do najgorszego miejsca.
 
+![Paleta wymiarowania ze sprawdzeniami](rc-panel)
+
 ## Odczytywanie map {#maps howto rc results}
 Wybierz warstwę (dół albo góra, kierunek x albo y) i mapę: pole w cm²/m, rozstaw dla wybranej średnicy, co decyduje, szerokość rys, naprężenia. Dół to strona przeciwna do osi lokalnej z. {Odczyt} pokazuje pręty wszystkich warstw w punkcie.
+
+![Szerokość rys na stropie](rc-cracks)
 
 ## Układanie własnych prętów {#bars howto rc}
 W części z własnym zbrojeniem wybierz warstwę, średnicę i rozstaw, a potem narysuj prostokąt albo dowolny obszar lub zazbrój całą płytę. Pręty ułożone jedne na drugich sumują się. Gdzie jest ich za mało, program zostawia policzone i pokazuje, czego brakuje; {Sprawdzaj tylko ułożone pręty} liczy tylko Twoje.
 
 Kliknij obrys obszaru, żeby go zmienić, przeciągnij narożniki albo usuń go klawiszem Delete.
+
+![Własne pręty nad słupami](rc-own)
 
 ## Ugięcie zarysowanej płyty {#deflection way rc deflection}
 Wybierz {Zbrojenie → Sprawdź ugięcie}. Program wyznacza sztywność każdego zarysowanego elementu z pełzaniem i skurczem, a z nią ugięcie całej płyty. Przęsła znajduje sam; własne narysujesz przez {Przęsło}.
@@ -54,8 +60,12 @@ Gdzie beton nie wystarcza, program sam układa trzpienie, o ile pozwalają na to
 
 Gdy nie wystarczą nawet najgęstsze trzpienie, komunikat podaje grubość płyty, która by wystarczyła.
 
+![Obwody kontrolne i ułożone trzpienie](rc-studs-zoom)
+
 ## Ścinanie poza przebiciem {#shear way shear rc}
 {Zbrojenie → Ścinanie poza przebiciem} pokazuje wykorzystanie nośności płyty bez strzemion i potrzebne strzemiona. Zbrojenie na ścinanie jest możliwe w płytach o grubości co najmniej 200 mm.
+
+![Wykorzystanie na ścinanie na całym stropie](rc-shear)
 
 ## Gdy przebicie jest przekroczone {#fail howto punching trouble}
 Próbuj w tej kolejności: dodaj pręty górne nad słupem (zwiększają vRd,c), ułóż trzpienie, zrób głowicę albo grubszą płytę, powiększ słup, użyj lepszego betonu. Metodę opisuje strona [Przebicie i ścinanie – metoda](algo-rc-punching).
@@ -75,6 +85,8 @@ Program potrafi zamienić potrzebne pola na całe pręty i strefy strzemion. Prz
 
 Zasięg zmienisz, przeciągając uchwyty na końcach odcinka albo klikając jego wymiar i wpisując nowy.
 
+![Pręty przyjęte przez program](rc-bars-own) ![Strzemiona](rc-stirrups)
+
 ## Słupy {#columns howto rcbar}
 Słup jest dzielony na kondygnacje, każda z jednym układem prętów. Podaj długość efektywną jako część wysokości kondygnacji i zaznacz kierunki, w których budynek może się przechylać; momenty drugiego rzędu działają wtedy także na końcach.
 
@@ -93,11 +105,15 @@ Włącz {Dodatki → Wymiarowanie prętów stalowych} i przejdź do trybu {Stal}
 
 {Odczyt} w punkcie podaje siły, kombinację i punkt normy, który decyduje.
 
+![Wyniki wymiarowania prętów stalowych](steel-panel)
+
 ## Dobór lżejszego przekroju {#propose howto steel section}
 {Stal → Dobierz przekrój} znajduje najlżejszy przekrój z tej samej serii, który wystarcza. Wszystkie elementy o tym samym przekroju zmieniają się razem. Ze sztywnością zmieniają się siły, więc policz jeszcze raz i sprawdź.
 
 ## Długości wyboczeniowe {#lengths concept steel buckling}
 Gdy pola są puste, długości wynikają z wyboczenia całej konstrukcji, osobno dla każdej kombinacji, więc rama przechyłowa dostaje długie. Współczynnik albo długość wpisz tylko wtedy, gdy wiesz lepiej. Szczegóły: [Długości wyboczeniowe](algo-buckling#lengths).
+
+![Długości wyboczeniowe znalezione w konstrukcji](steel-lengths)
 
 ## Zwichrzenie {#ltb howto steel}
 Program znajduje miejsca trzymane z boku: podpory, dochodzące pręty, płyty. Jeśli stężeń nie ma w modelu, podaj ich rozstaw ręcznie albo zaznacz, że poszycie trzyma jeden lub oba pasy. Wybierz, czy obciążenie działa na górny pas, co jest mniej korzystne.
@@ -119,6 +135,8 @@ Każda kombinacja jest sprawdzana także bez obciążeń krótkotrwałych, bo mo
 
 ## Ugięcie {#deflection howto timber deflection}
 Sprawdzane są dwie granice: ugięcie chwilowe i końcowe z pełzaniem. W parametrach podaje się je jako L podzielone przez liczbę.
+
+![Ugięcie dachu drewnianego](timber-defl)
 
 ## Pożar {#fire howto timber fire}
 Wybierz odporność od R 15 do R 120 i liczbę stron wystawionych na ogień. Przekrój jest zmniejszany o zwęglenie, a reszta sprawdzana dla mniejszego obciążenia w pożarze.

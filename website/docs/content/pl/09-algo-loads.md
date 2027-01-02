@@ -26,12 +26,16 @@ gdzie $V = 0,8 \exp(-0,0006 A)$ i n ≥ 5. Dla n = 50 wzór daje z powrotem $s_k
 | wielopołaciowy (5.3.4) | (i) μ₁ na połaciach, (ii) μ₂ dla średniego kąta we wszystkich koszach jednocześnie; μ₂ = 1,6, gdy połać ma ponad 60° (NA.9) |
 | walcowy (5.3.5) | μ₃ = 0,2 + 10h/b, najwyżej 2,0, gdzie styczna ma do 60°; dalej 0; (ii) i (iii) to odbicia lustrzane |
 
+![Współczynniki kształtu w zależności od kąta](svg:snow-mu)
+
 ## Przy wyższej budowli {#taller algo snow}
 Na niższym dachu (5.3.6) $\mu_2 = \mu_s + \mu_w$:
 
 $$\mu_w = \frac{b_1 + b_2}{2h} \le \frac{\gamma h}{s_k}$$
 
 przy 0,8 ≤ μw ≤ 4 i γ = 2 kN/m³. Zaspa ma długość ls = 2h, od 5 do 15 m. μs pochodzi od śniegu zsuwającego się z wyższego dachu: nic do 15°, a powyżej połowa obciążenia przyległej połaci rozłożona w trójkąt na ls.
+
+![Obciążenie niższego dachu](svg:snow-taller)
 
 ## Przy attykach i przeszkodach {#obstacle algo snow}
 Według 6.2 zaspa ma μ₂ = γh/sk od 0,8 do 2,0 i maleje do μ₁ = 0,8 na długości ls = 2h (5–15 m). Attyka daje zaspy wzdłuż wszystkich krawędzi; w narożu decyduje bliższa.
@@ -80,6 +84,8 @@ Współczynnik ekspozycji pochodzi z Tablicy NA.3 opublikowanej normy:
 
 Poniżej zmin i powyżej zmax obowiązują wartości z tych granic.
 
+![Współczynnik ekspozycji według Tablicy NA.3](svg:wind-ce)
+
 ## Wzgórza i skarpy {#orography algo wind}
 c₀ wynika ze wzorów (A.4)–(A.13) dla nachylenia Φ = H/Lu i położenia x; dla Φ poniżej 0,05 wynosi 1. Współczynnik ekspozycji jest wtedy równy
 
@@ -94,6 +100,8 @@ czyli to wzór (4.8) ze współczynnikiem chropowatości z Tablicy NA.3.
 - **Wielospadowe** – 7.2.7: pierwsza nawa jak pojedynczy dach, następne z 0,8 albo 0,6 tej wartości.
 - **Łuki i kopuły** – Rys. 7.11 i 7.12. Dla wiatru wzdłuż łuku norma nie podaje wartości; program przyjmuje je jak dla dachu dwuspadowego o kącie cięciwy, co jest założeniem twórcy programu.
 - **Wiaty** – Tablice 7.6 i 7.7: ciśnienia netto w polach i siła całkowita z jej położeniem.
+
+![Pola dachu płaskiego i ścian, widok z góry](svg:wind-zones)
 
 ## Ciśnienie wewnętrzne {#cpi algo wind}
 Albo +0,2 i −0,3, albo wartość z Rys. 7.13 dla wskaźnika otworów μ (od 0,35 do −0,5), albo przy ścianie dominującej od 0,75·cpe (otwory dwa razy większe niż gdzie indziej) do 0,90·cpe (trzy razy i więcej).
@@ -119,6 +127,8 @@ Dla powierzchni A przypadającej na element i dla n kondygnacji nad nim:
 $$\alpha_A = \frac{5}{7} \psi_0 + \frac{A_0}{A} \le 1,0 , \quad \alpha_n = \frac{2 + (n-2)\psi_0}{n}$$
 
 gdzie A₀ = 10 m². Dla kategorii C i D αA wynosi co najmniej 0,6. Redukcja obejmuje wartość z Tablicy 6.2 z dodatkiem na ścianki, a nie siłę skupioną Qk.
+
+![αA dla ψ₀ = 0,7](svg:imposed-alpha)
 
 ## Wózki widłowe {#forklift algo imposed}
 Obciążenie osi mnoży się przez φ = 1,40 dla opon pneumatycznych i 2,00 dla pełnych; siła pozioma to 0,3·Qk. Jednocześnie działa obciążenie równomierne powierzchni.

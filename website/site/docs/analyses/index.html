@@ -7,7 +7,7 @@
 <title>Kinds of analysis – KAYENN Documentation</title>
 <meta name="description" content="What can be calculated for a model, how to start it, and what to check when it stops.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/analyses/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/analyses/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/analyses/">
@@ -40,12 +40,14 @@
 <div class="tab "><table><thead><tr><th>Analysis</th><th>Answers</th></tr></thead><tbody><tr><td><b class="ui">Statics</b></td><td>displacements, forces, stresses, reactions – linear or <a href="/docs/nonlinear/">nonlinear</a></td></tr><tr><td><b class="ui">Buckling</b></td><td>how many times the load may grow before the structure buckles</td></tr><tr><td><b class="ui">Natural frequencies</b></td><td>natural frequencies and shapes</td></tr><tr><td><b class="ui">Construction stages</b></td><td>the state after every <a href="/docs/stages/">stage of construction</a></td></tr><tr><td><b class="ui">Heat flow</b></td><td><a href="/docs/heat-water/">temperatures</a>, steady or in time</td></tr><tr><td><b class="ui">Seepage of water in soil</b></td><td><a href="/docs/heat-water/#seep">water in the ground</a></td></tr><tr><td><b class="ui">Slope stability</b></td><td>the <a href="/docs/slope/">factor of safety of a slope</a></td></tr></tbody></table></div>
 <h2 id="buckling">Buckling<a class="anchor" href="#buckling" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose <b class="ui">Buckling</b> to get the multiplier αcr and the shape of buckling for every case and combination. αcr = 3.5 means that the load could grow 3.5 times before the elastic structure loses stability. The combination is safe from sway effects when αcr is large; PN-EN 1993-1-1 draws the line at 10 for elastic analysis.</p>
-<figure><a href="/docs/img/buckling_en.webp"><img src="/docs/img/buckling_en.webp" width="1440" height="860" loading="lazy" alt="The buckling of a plate girder"></a><figcaption>The buckling of a plate girder</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/buckling_en.webp"><img src="/docs/img/buckling_en.webp" width="1440" height="860" loading="lazy" alt="The buckling of a plate girder"></a><figcaption>The buckling of a plate girder</figcaption></figure>
 <p>Imperfections and yielding are not included, so αcr is an upper limit, not the capacity. The same calculation gives the buckling lengths for the <a href="/docs/steel/">design of steel</a> and timber.</p>
+<figure style="--w:1498px;--r:1.754"><a href="/docs/img/buckling-shapes_en.webp"><img src="/docs/img/buckling-shapes_en.webp" width="1498" height="854" loading="lazy" alt="The first four buckling modes"></a><figcaption>The first four buckling modes</figcaption></figure>
 <h2 id="modal">Natural vibrations<a class="anchor" href="#modal" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose <b class="ui">Natural frequencies</b> and the number of shapes. The mass of the elements is always counted; add the mass of other loads by typing a factor at each load case, for example 0.3 for the imposed load.</p>
-<figure><a href="/docs/img/modal_en.webp"><img src="/docs/img/modal_en.webp" width="1440" height="860" loading="lazy" alt="The first shape of vibration of a footbridge"></a><figcaption>The first shape of vibration of a footbridge</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/modal_en.webp"><img src="/docs/img/modal_en.webp" width="1440" height="860" loading="lazy" alt="The first shape of vibration of a footbridge"></a><figcaption>The first shape of vibration of a footbridge</figcaption></figure>
 <p>The size of a shape says nothing about real displacements; only the shape and the frequency do.</p>
+<figure style="--w:1498px;--r:1.754"><a href="/docs/img/modal-shapes_en.webp"><img src="/docs/img/modal-shapes_en.webp" width="1498" height="854" loading="lazy" alt="The first four modes of vibration"></a><figcaption>The first four modes of vibration</figcaption></figure>
 <h2 id="errors">Messages that stop the calculation<a class="anchor" href="#errors" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul><li><strong>A mechanism</strong> – a part can move freely; see <a href="/docs/supports/#mechanism">Supports</a>.</li><li><strong>No self weight</strong> – the program asks whether to go on, because no case holds the weight of the structure.</li><li><strong>No equilibrium</strong> – in a nonlinear calculation the load is beyond the capacity. The result shows the multiplier reached.</li></ul>
 <p><b class="ui">Analysis → Stop the calculation</b> stops a running calculation.</p>
@@ -57,7 +59,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#run">Choose the analysis and run it</a></li><li><a href="#buckling">Buckling</a></li><li><a href="#modal">Natural vibrations</a></li><li><a href="#errors">Messages that stop the calculation</a></li><li><a href="#time">How long it takes</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

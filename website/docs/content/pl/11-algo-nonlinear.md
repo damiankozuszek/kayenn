@@ -8,6 +8,8 @@ $$\mathbf{R}(\mathbf{u}) = \lambda \mathbf{F}_0 - \mathbf{F}_{int}(\mathbf{u}) =
 
 metodą Newtona: pozostała siła jest rozwiązywana z bieżącą (styczną) sztywnością, i tak do skutku, aż zniknie. Gdy krok nie jest zbieżny, zostaje zmniejszony o połowę. Każda kombinacja jest rozwiązywana osobno; historia uplastycznienia i poślizgu przechodzi z kroku na krok.
 
+![Jeden krok obciążenia w metodzie Newtona](svg:newton)
+
 ## Cięgna i nośności prętów {#events algo large plastic bar}
 Model, w którym ograniczenia mają tylko pręty (cięgna, pręty tylko ściskane, nośności Nt, Nc, My, Mz), jest rozwiązywany **od zdarzenia do zdarzenia**. Między zdarzeniami jest liniowy, więc obciążenie, przy którym następny pręt się luzuje, napina, uplastycznia albo zrywa, jest znajdowane dokładnie. Zerwany pręt znika, a jego siła przechodzi na resztę. Przeguby plastyczne z tej metody się nie odciążają.
 
@@ -22,6 +24,8 @@ $$\sigma_{eq} = \sqrt{\frac{3}{2} \mathbf{s} : \mathbf{s}} \le f_y + H \bar{\var
 | płyta | 8 warstw na grubości w płaskim stanie naprężenia; ścinanie poprzeczne zostaje sprężyste |
 | bryła | 4 punkty w każdym czworościanie |
 
+![Zależność naprężenie–odkształcenie i warstwy płyty](svg:mises)
+
 ## Uplastycznienie gruntu {#mohr algo plastic slope solid}
 Warunek Mohra–Coulomba ze spójnością c, tarciem φ i dylatancją ψ:
 
@@ -30,6 +34,8 @@ $$\tau \le c + \sigma_n \tan\varphi$$
 Naprężenie wraca na powierzchnię warunku w naprężeniach głównych. Przy ψ < φ program rozwiązuje ciąg zadań z ψ = φ, w których spójność jest dopasowana do bieżącego nacisku (Krabbenhøft 2012), bo bezpośrednia droga często nie jest zbieżna. Grunt bez odpływu wody używa φ = 0 i cᵤ.
 
 Najtrudniejszy jest grunt o φ około 30° i ψ = 0: program może się zatrzymać przed prawdziwą granicą, więc znaleziona nośność bywa za mała – w teście ławy fundamentowej o 15 %.
+
+![Granica wytrzymałości gruntu i koła naprężeń](svg:mohr)
 
 ## Obciążenie przy zniszczeniu {#limit algo limit}
 Po osiągnięciu pełnego obciążenia albo mnoży się je przez λ, albo dzieli wytrzymałość przez F:
@@ -47,6 +53,8 @@ Element pęka, gdy największe rozciąganie w jego środku osiąga $f_{ct}$ – 
 ## Kolejność rys {#order algo crack}
 Obciążenie idzie od rysy do rysy: następny poziom to ten, przy którym najbardziej wytężony niezarysowany element osiąga wytrzymałość. Naraz pękają tylko niektóre – nowa rysa wstrzymuje elementy obok siebie wzdłuż swojej normalnej, bliższe niż dwa rozmiary siatki – i model jest rozwiązywany jeszcze raz. Dlatego rysy wychodzą jako osobne linie, jak w rzeczywistości, a nie jako spękany obszar.
 
+![Numery pokazują kolejność rys w zginanej belce](svg:crack-order)
+
 ## Szerokość rysy {#width algo crack}
 Szerokość na mapie to odkształcenie w poprzek rysy pomnożone przez rozmiar elementu. To założenie twórcy programu. Nie jest to obliczeniowa szerokość wk z PN-EN 1992-1-1; tę wyznacza wymiarowanie płyt i ścian.
 
@@ -63,12 +71,16 @@ $$p = k_n \delta, \quad k_n = 100 \frac{E}{h}, \quad |\tau| \le \mu p$$
 
 gdzie E należy do bardziej podatnej części, a h to rozmiar jej elementów. Warstwa jest na tyle sztywna, że nie zmienia widocznie wyników. Najpierw zamyka się luz. Spójności nie ma, a przesuw jest mały: punkt zachowuje swojego partnera po drugiej stronie. Sztywność warstwy i proponowane μ = 0,3 to założenia twórcy programu.
 
+![Docisk tylko na styku; przesuw po przekroczeniu μp](svg:contact)
+
 ## Poślizg prętów żebrowanych w betonie {#bond algo bond}
 Pręt dostaje własne węzły, połączone z bryłą sprężynami na pobocznicy. Naprężenie zależy od poślizgu według fib Model Code 2010, Tablica 6.1-1, wyciąganie, wartości średnie:
 
 $$\tau = \tau_{max} (s/s_1)^{0,4}$$
 
 do s₁, dalej stałe, a potem malejące do wartości resztkowej. Rozłupania otuliny program nie sprawdza.
+
+![Naprężenie przyczepności w zależności od poślizgu](svg:bond)
 
 ## Pręty w gruncie {#soil algo bond slope}
 Granica na pobocznicy rośnie z naciskiem na pręt:
@@ -91,6 +103,8 @@ Każdy pręt i każda płyta ma własny układ, który przesuwa się i obraca ra
 
 Sztywność styczna zawiera wpływ bieżących sił, $\mathbf{K}_T = \mathbf{K}_0 + \mathbf{K}_G$, więc rozciąganie usztywnia konstrukcję, a ściskanie ją osłabia. Obejmuje to w całości efekty drugiego rzędu (P–Δ i P–δ).
 
+![Układ, który porusza się z elementem](svg:corot)
+
 ## Utrata stateczności {#stability algo large buckling}
 Gdy sztywność styczna przestaje być dodatnia, równowaga jest niestateczna: konstrukcja wybacza się albo przeskakuje. Program zatrzymuje się tam i podaje osiągnięte obciążenie. Dalszej ścieżki nie śledzi.
 
@@ -111,6 +125,8 @@ Wszystko, co zmienia się w jednym etapie, zmienia się razem, proporcjonalnie d
 
 ## Narodziny elementu {#birth algo stages}
 Element mierzy odkształcenia od przemieszczeń z chwili, w której się pojawił, więc zaczyna bez naprężeń. Nowe pręty i płyty są przedłużeniem odkształconej części, stycznie do niej. Nowe bryły zaczynają w miejscu podanym w modelu.
+
+![Nowy odcinek przedłuża ugiętą część](svg:stages)
 
 ## Naciąg cięgien i prętów {#pull algo stages}
 W etapie naciągania siła jest zadana, a pręt nie ma własnej sztywności. Potem jego długość zostaje ustalona i siła zmienia się razem z konstrukcją, więc następne naciągane cięgno zmienia wcześniejsze, tak jak na budowie.

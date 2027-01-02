@@ -7,7 +7,7 @@
 <title>Płyty i ściany żelbetowe – KAYENN Dokumentacja</title>
 <meta name="description" content="Potrzebne zbrojenie, szerokość rys i ugięcie stropów i ścian według PN-EN 1992-1-1, razem z prętami ułożonymi przez Ciebie.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/rc-plates/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/rc-plates/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/rc-plates/">
@@ -35,18 +35,21 @@
       <div class="crumbs"><span>Wymiarowanie</span></div>
       <h1>Płyty i ściany żelbetowe</h1>
       <p class="lead">Potrzebne zbrojenie, szerokość rys i ugięcie stropów i ścian według PN-EN 1992-1-1, razem z prętami ułożonymi przez Ciebie.</p>
-      <figure><a href="/docs/img/rc-area_pl.webp"><img src="/docs/img/rc-area_pl.webp" width="1440" height="860" loading="lazy" alt="Potrzebne zbrojenie stropu"></a><figcaption>Potrzebne zbrojenie stropu</figcaption></figure>
+      <figure style="--w:1440px;--r:1.674"><a href="/docs/img/rc-area_pl.webp"><img src="/docs/img/rc-area_pl.webp" width="1440" height="860" loading="lazy" alt="Potrzebne zbrojenie stropu"></a><figcaption>Potrzebne zbrojenie stropu</figcaption></figure>
 <h2 id="design">Wymiarowanie stropu albo ściany<a class="anchor" href="#design" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Najpierw policz statykę z <a href="/pl/docs/combinations/">kombinacjami</a>. Potem:</p>
 <ol><li>Włącz <b class="ui">Dodatki → Zbrojenie elementów żelbetowych</b> i przejdź do trybu <b class="ui">Zbrojenie</b>.</li><li>Zaznacz płyty i kliknij <b class="ui">Wymiaruj zaznaczone</b> albo zwymiaruj wszystkie betonowe z menu <b class="ui">Zbrojenie</b>.</li><li>Ustaw otulinę, średnice i szerokość rys. <b class="ui">Więcej parametrów</b> pokazuje resztę; stropy i ściany mają osobne zestawy.</li><li>Kliknij <b class="ui">Przelicz zbrojenie</b>. Zbrojenie liczy się na nowo tylko tym przyciskiem – program mówi, gdy jest nieaktualne.</li><li>Obejrzyj „Sprawdzenia” w palecie: dla każdej płyty wykorzystanie zginania, rys, ugięcia, ścinania, przebicia, wyboczenia ścian, pożaru i zakotwienia. Kliknięcie prowadzi do najgorszego miejsca.</li></ol>
+<figure style="--w:384px;--r:0.401"><a href="/docs/img/rc-panel_pl.webp"><img src="/docs/img/rc-panel_pl.webp" width="384" height="958" loading="lazy" alt="Paleta wymiarowania ze sprawdzeniami"></a><figcaption>Paleta wymiarowania ze sprawdzeniami</figcaption></figure>
 <h2 id="maps">Odczytywanie map<a class="anchor" href="#maps" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wybierz warstwę (dół albo góra, kierunek x albo y) i mapę: pole w cm²/m, rozstaw dla wybranej średnicy, co decyduje, szerokość rys, naprężenia. Dół to strona przeciwna do osi lokalnej z. <b class="ui">Odczyt</b> pokazuje pręty wszystkich warstw w punkcie.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/rc-cracks_pl.webp"><img src="/docs/img/rc-cracks_pl.webp" width="1040" height="514" loading="lazy" alt="Szerokość rys na stropie"></a><figcaption>Szerokość rys na stropie</figcaption></figure>
 <h2 id="bars">Układanie własnych prętów<a class="anchor" href="#bars" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>W części z własnym zbrojeniem wybierz warstwę, średnicę i rozstaw, a potem narysuj prostokąt albo dowolny obszar lub zazbrój całą płytę. Pręty ułożone jedne na drugich sumują się. Gdzie jest ich za mało, program zostawia policzone i pokazuje, czego brakuje; <b class="ui">Sprawdzaj tylko ułożone pręty</b> liczy tylko Twoje.</p>
 <p>Kliknij obrys obszaru, żeby go zmienić, przeciągnij narożniki albo usuń go klawiszem Delete.</p>
+<figure style="--w:775px;--r:1.047"><a href="/docs/img/rc-own_pl.webp"><img src="/docs/img/rc-own_pl.webp" width="775" height="740" loading="lazy" alt="Własne pręty nad słupami"></a><figcaption>Własne pręty nad słupami</figcaption></figure>
 <h2 id="deflection">Ugięcie zarysowanej płyty<a class="anchor" href="#deflection" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wybierz <b class="ui">Zbrojenie → Sprawdź ugięcie</b>. Program wyznacza sztywność każdego zarysowanego elementu z pełzaniem i skurczem, a z nią ugięcie całej płyty. Przęsła znajduje sam; własne narysujesz przez <b class="ui">Przęsło</b>.</p>
-<figure><a href="/docs/img/rc-deflection_pl.webp"><img src="/docs/img/rc-deflection_pl.webp" width="1440" height="860" loading="lazy" alt="Ugięcie zarysowanego stropu"></a><figcaption>Ugięcie zarysowanego stropu</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/rc-deflection_pl.webp"><img src="/docs/img/rc-deflection_pl.webp" width="1440" height="860" loading="lazy" alt="Ugięcie zarysowanego stropu"></a><figcaption>Ugięcie zarysowanego stropu</figcaption></figure>
 <h2 id="fire">Pożar<a class="anchor" href="#fire" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wybierz w parametrach wymaganą odporność. Grubość płyty i odległość osi prętów są sprawdzane z tablic PN-EN 1992-1-2.</p>
 <h2 id="settings">Ustawienia, które zmieniają ilość stali<a class="anchor" href="#settings" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -59,7 +62,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#design">Wymiarowanie stropu albo ściany</a></li><li><a href="#maps">Odczytywanie map</a></li><li><a href="#bars">Układanie własnych prętów</a></li><li><a href="#deflection">Ugięcie zarysowanej płyty</a></li><li><a href="#fire">Pożar</a></li><li><a href="#settings">Ustawienia, które zmieniają ilość stali</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

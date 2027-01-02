@@ -7,7 +7,7 @@
 <title>Rysowanie modelu – KAYENN Dokumentacja</title>
 <meta name="description" content="Pręty, słupy, płyty i ściany rysowane wprost w widoku 3D, z wpisywaniem wymiarów, przyciąganiem i osiami budynku.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/drawing/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/drawing/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/drawing/">
@@ -38,6 +38,7 @@
       <h2 id="draw">Rysowanie w oknie<a class="anchor" href="#draw" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wybierz narzędzie z menu <b class="ui">Rysowanie</b> i klikaj punkty na widoku; Esc kończy. To sposób dla modeli tworzonych od początku w programie.</p>
 <div class="tab "><table><thead><tr><th>Narzędzie</th><th>Jak</th></tr></thead><tbody><tr><td><b class="ui">Pręt</b></td><td>punkt po punkcie, łańcuch prętów</td></tr><tr><td><b class="ui">Słup</b></td><td>jedno kliknięcie, wysokość ustawiona w palecie</td></tr><tr><td><b class="ui">Płyta</b>, <b class="ui">Płyta prostokątna</b></td><td>narożniki; dla prostokąta dwa</td></tr><tr><td><b class="ui">Ściana</b></td><td>linia podstawy i wysokość</td></tr><tr><td><b class="ui">Okładzina</b></td><td>powierzchnia, która tylko przekazuje obciążenie na pręty – <a href="/pl/docs/claddings/">Okładziny</a></td></tr><tr><td><b class="ui">Otwór</b></td><td>wycina otwór w płycie pod spodem</td></tr><tr><td><b class="ui">Linia</b>, <b class="ui">Punkt</b></td><td>geometria bez funkcji, do dzielenia i wyciągania</td></tr><tr><td><b class="ui">Woda</b>, <b class="ui">Zbrojenie gruntu</b></td><td>do <a href="/pl/docs/slope/">stateczności zboczy</a></td></tr></tbody></table></div>
+<div class="figs"><figure style="--w:1180px;--r:1.595"><a href="/docs/img/draw-axes_pl.webp"><img src="/docs/img/draw-axes_pl.webp" width="1180" height="740" loading="lazy" alt="Osie i kondygnacje jako pomoc"></a><figcaption>Osie i kondygnacje jako pomoc</figcaption></figure><figure style="--w:1180px;--r:1.595"><a href="/docs/img/draw-model_pl.webp"><img src="/docs/img/draw-model_pl.webp" width="1180" height="740" loading="lazy" alt="Słupy, belki i strop"></a><figcaption>Słupy, belki i strop</figcaption></figure></div>
 <h2 id="typing">Wpisywanie dokładnych wymiarów<a class="anchor" href="#typing" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wskaż kursorem kierunek, wpisz wymiar i naciśnij Enter:</p>
 <div class="tab "><table><thead><tr><th>Wpisujesz</th><th>Znaczenie</th></tr></thead><tbody><tr><td><code>4,5</code></td><td>4,5 m w kierunku kursora</td></tr><tr><td><code>3;4</code> albo <code>0;0;3</code></td><td>przesunięcie od ostatniego punktu</td></tr><tr><td><code>5&lt;30</code></td><td>5 m pod kątem 30°</td></tr><tr><td><code>#1;2;3</code></td><td>współrzędne w układzie globalnym</td></tr></tbody></table></div>
@@ -49,6 +50,7 @@
 <h2 id="edit">Zmiany narysowanego modelu<a class="anchor" href="#edit" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Zaznacz elementy i wybierz z menu <b class="ui">Edycja</b>: <b class="ui">Przesuń</b>, <b class="ui">Kopiuj</b> (kilka kopii w równych odstępach), <b class="ui">Obróć</b>, <b class="ui">Lustro</b>, <b class="ui">Odsuń</b>, <b class="ui">Wyciągnij</b> (punkt w słup, krawędź w ścianę), <b class="ui">Utnij</b>, <b class="ui">Wydłuż</b>, <b class="ui">Podziel</b>. Kopie zachowują własności, podpory i obciążenia.</p>
 <p>Zaznaczony punkt można przeciągnąć; wszystko, co się w nim kończy, idzie za nim. <b class="ui">Edycja → Cofnij</b> cofa każdą zmianę.</p>
+<figure style="--w:1180px;--r:1.595"><a href="/docs/img/draw-copy_pl.webp"><img src="/docs/img/draw-copy_pl.webp" width="1180" height="740" loading="lazy" alt="Kopiowanie zaznaczonych elementów"></a><figcaption>Kopiowanie zaznaczonych elementów</figcaption></figure>
 <h2 id="commands">Rysowanie poleceniami<a class="anchor" href="#commands" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Każde narzędzie ma polecenie, więc model można wpisać albo wkleić wiersz po wierszu: <code>CALCADD BAR 0;0;0 0;0;3</code>, <code>CALCADD PLATE 0;0;3 6;0;3 6;4;3 0;4;3</code>. Przydaje się przy regularnych konstrukcjach. Zobacz <a href="/pl/docs/commands/">Polecenia</a>.</p>
       <nav class="go"><a class="prev" rel="prev" href="/pl/docs/calc-window/"><small>Poprzednia</small>Okno obliczeń</a><a class="next" rel="next" href="/pl/docs/import/"><small>Następna</small>Import z AutoCADa</a></nav>
@@ -57,7 +59,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#draw">Rysowanie w oknie</a></li><li><a href="#typing">Wpisywanie dokładnych wymiarów</a></li><li><a href="#plane">Płaszczyzna robocza</a></li><li><a href="#snap">Przyciąganie i osie</a></li><li><a href="#edit">Zmiany narysowanego modelu</a></li><li><a href="#commands">Rysowanie poleceniami</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

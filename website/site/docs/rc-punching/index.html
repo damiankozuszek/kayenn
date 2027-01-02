@@ -7,7 +7,7 @@
 <title>Punching, shear and studs – KAYENN Documentation</title>
 <meta name="description" content="The program finds the places of punching by itself, checks them, and proposes studs where concrete alone is not enough.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/rc-punching/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/rc-punching/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/rc-punching/">
@@ -35,15 +35,17 @@
       <div class="crumbs"><span>Design</span></div>
       <h1>Punching, shear and studs</h1>
       <p class="lead">The program finds the places of punching by itself, checks them, and proposes studs where concrete alone is not enough.</p>
-      <figure><a href="/docs/img/rc-punch_en.webp"><img src="/docs/img/rc-punch_en.webp" width="1440" height="860" loading="lazy" alt="Punching at the columns of a flat slab"></a><figcaption>Punching at the columns of a flat slab</figcaption></figure>
+      <figure style="--w:1440px;--r:1.674"><a href="/docs/img/rc-punch_en.webp"><img src="/docs/img/rc-punch_en.webp" width="1440" height="860" loading="lazy" alt="Punching at the columns of a flat slab"></a><figcaption>Punching at the columns of a flat slab</figcaption></figure>
 <h2 id="check">Check punching<a class="anchor" href="#check" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Punching is calculated together with the reinforcement of the slab; show it with <b class="ui">Reinforcement → Punching</b>. The places are found in the model: columns, point supports, ends and corners of walls, and concentrated loads. Each gets its use, its perimeters and the reason.</p>
 <p>A point support or a point force needs the size of the loaded area from you – click the place and type it. A head over a column is modelled as a thicker region of the slab.</p>
 <h2 id="studs">Studs and stirrups<a class="anchor" href="#studs" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Where the concrete is not enough the program lays studs by itself, as far as the code and the thickness allow. Change the diameter, the number on a perimeter, the number of perimeters and the spacing, or choose stirrups instead. What you have changed stays as it is, what you remove does not come back; <b class="ui">Reinforcement → Select reinforcement for punching and shear</b> proposes everything again.</p>
 <p>When even the densest studs are not enough, the message gives the thickness of the slab that would do.</p>
+<figure style="--w:1040px;--r:2.185"><a href="/docs/img/rc-studs-zoom_en.webp"><img src="/docs/img/rc-studs-zoom_en.webp" width="1040" height="476" loading="lazy" alt="Control perimeters and the studs laid"></a><figcaption>Control perimeters and the studs laid</figcaption></figure>
 <h2 id="shear">Shear away from punching<a class="anchor" href="#shear" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><b class="ui">Reinforcement → Shear outside punching</b> shows the use of the shear resistance of the slab without stirrups and the stirrups needed. Shear reinforcement is possible in slabs of at least 200 mm.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/rc-shear_en.webp"><img src="/docs/img/rc-shear_en.webp" width="1040" height="514" loading="lazy" alt="Utilisation in shear over the whole slab"></a><figcaption>Utilisation in shear over the whole slab</figcaption></figure>
 <h2 id="fail">When punching is exceeded<a class="anchor" href="#fail" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>In this order: add bars at the top over the column (they raise vRd,c), lay studs, make a head or a thicker slab, enlarge the column, use better concrete. The method is in <a href="/docs/algo-rc-punching/">Punching and shear – the method</a>.</p>
       <nav class="go"><a class="prev" rel="prev" href="/docs/rc-plates/"><small>Previous</small>Concrete slabs and walls</a><a class="next" rel="next" href="/docs/rc-bars/"><small>Next</small>Concrete beams and columns</a></nav>
@@ -52,7 +54,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#check">Check punching</a></li><li><a href="#studs">Studs and stirrups</a></li><li><a href="#shear">Shear away from punching</a></li><li><a href="#fail">When punching is exceeded</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

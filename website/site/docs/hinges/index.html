@@ -7,7 +7,7 @@
 <title>Hinges – KAYENN Documentation</title>
 <meta name="description" content="Joints between bars, and between plates, that turn freely, turn elastically, or only carry forces.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/hinges/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/hinges/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/hinges/">
@@ -35,7 +35,7 @@
       <div class="crumbs"><span>Calculations</span><span>The model</span></div>
       <h1>Hinges</h1>
       <p class="lead">Joints between bars, and between plates, that turn freely, turn elastically, or only carry forces.</p>
-      <figure><a href="/docs/img/fem-hinge_en.webp"><img src="/docs/img/fem-hinge_en.webp" width="1440" height="860" loading="lazy" alt="Choosing a hinge"></a><figcaption>Choosing a hinge</figcaption></figure>
+      <figure style="--w:1440px;--r:1.674"><a href="/docs/img/fem-hinge_en.webp"><img src="/docs/img/fem-hinge_en.webp" width="1440" height="860" loading="lazy" alt="Choosing a hinge"></a><figcaption>Choosing a hinge</figcaption></figure>
 <p>Without a hinge all the bars meeting in a point are joined rigidly.</p>
 <h2 id="place">Put a hinge at a node<a class="anchor" href="#place" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Take the tool <b class="ui">Hinge</b>, click the bar, and then its node. To do many at once, hold Ctrl and drag around the nodes.</p>
@@ -44,6 +44,7 @@
 <p>Give a rotational stiffness in kNm/rad instead of a free rotation. Own kinds are kept in the list of the model, like the supports; a change applies to all the places where the kind is used.</p>
 <h2 id="crossing">A beam lying on another beam<a class="anchor" href="#crossing" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Two beams that cross are joined rigidly at the crossing. When one lies on the other, choose <b class="ui">Beam resting on a beam</b> there: the upper beam goes on without interruption, and only the force passes between them. In a linear calculation this joint holds against lifting, too.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/roof-3d_en.webp"><img src="/docs/img/roof-3d_en.webp" width="1040" height="514" loading="lazy" alt="Rafters resting on girders"></a><figcaption>Rafters resting on girders</figcaption></figure>
 <h2 id="plates">Hinges of plates<a class="anchor" href="#plates" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>An edge of a plate can get a hinge that lets it turn about the edge, for example a slab resting on a wall.</p>
       <nav class="go"><a class="prev" rel="prev" href="/docs/supports/"><small>Previous</small>Supports</a><a class="next" rel="next" href="/docs/claddings/"><small>Next</small>Claddings</a></nav>
@@ -52,7 +53,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#place">Put a hinge at a node</a></li><li><a href="#springs">Semi-rigid joints</a></li><li><a href="#crossing">A beam lying on another beam</a></li><li><a href="#plates">Hinges of plates</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

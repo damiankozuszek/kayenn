@@ -7,7 +7,7 @@
 <title>Heat flow and water in the ground – KAYENN Documentation</title>
 <meta name="description" content="Two more analyses on the same model: temperatures in the structure, steady or in time, and water seeping through soil.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/heat-water/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/heat-water/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/heat-water/">
@@ -39,14 +39,16 @@
 <p>Choose <b class="ui">Analysis → Kind of analysis → Heat flow</b> and give conditions to surfaces, edges, points or elements:</p>
 <ul><li>a fixed temperature,</li><li>exchange with the surroundings: the coefficient h [W/(m²K)] and the temperature, with radiation if you give the emissivity,</li><li>a heat flux, or a source inside an element.</li></ul>
 <p>The flow may be steady or in time; values can follow a table of time and value. For the heat to enter a plate from one side choose its face.</p>
-<figure><a href="/docs/img/heat_en.webp"><img src="/docs/img/heat_en.webp" width="1440" height="860" loading="lazy" alt="A thermal bridge in a balcony slab"></a><figcaption>A thermal bridge in a balcony slab</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/heat_en.webp"><img src="/docs/img/heat_en.webp" width="1440" height="860" loading="lazy" alt="A thermal bridge in a balcony slab"></a><figcaption>A thermal bridge in a balcony slab</figcaption></figure>
+<div class="figs"><figure style="--w:1180px;--r:1.595"><a href="/docs/img/heat-conditions_en.webp"><img src="/docs/img/heat-conditions_en.webp" width="1180" height="740" loading="lazy" alt="Thermal conditions on the surfaces"></a><figcaption>Thermal conditions on the surfaces</figcaption></figure><figure style="--w:1180px;--r:1.595"><a href="/docs/img/heat-flux_en.webp"><img src="/docs/img/heat-flux_en.webp" width="1180" height="740" loading="lazy" alt="The heat flow gathers in the bridge"></a><figcaption>The heat flow gathers in the bridge</figcaption></figure></div>
 <h2 id="action">Temperatures as a load<a class="anchor" href="#action" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>In a load case of the kind temperature switch on the temperatures of the heat flow, steady or at a chosen hour. The structure then expands by <math><mrow><mi>α</mi><mi>Δ</mi><mi>T</mi></mrow></math>, and the forces follow where it cannot move.</p>
 <h2 id="seep">Water in the ground<a class="anchor" href="#seep" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose <b class="ui">Analysis → Kind of analysis → Seepage of water in soil</b> for solids or plates of soil. Conditions:</p>
 <ul><li>standing water with its level,</li><li>a surface where water can flow out,</li><li>an inflow.</li></ul>
-<figure><a href="/docs/img/seep_en.webp"><img src="/docs/img/seep_en.webp" width="1440" height="860" loading="lazy" alt="Seepage through an earth dam"></a><figcaption>Seepage through an earth dam</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/seep_en.webp"><img src="/docs/img/seep_en.webp" width="1440" height="860" loading="lazy" alt="Seepage through an earth dam"></a><figcaption>Seepage through an earth dam</figcaption></figure>
 <p>With <b class="ui">The program looks for the water table</b> the program finds the free surface by itself. The results are the head, the pressure, the velocity and the gradient; the total flow is given for every condition. The permeability comes from the kind of soil as a typical value with a warning, so type the measured one.</p>
+<div class="figs"><figure style="--w:1180px;--r:1.595"><a href="/docs/img/seep-conditions_en.webp"><img src="/docs/img/seep-conditions_en.webp" width="1180" height="740" loading="lazy" alt="Water levels as conditions"></a><figcaption>Water levels as conditions</figcaption></figure><figure style="--w:1040px;--r:2.023"><a href="/docs/img/seep-velocity_en.webp"><img src="/docs/img/seep-velocity_en.webp" width="1040" height="514" loading="lazy" alt="The velocity of seepage"></a><figcaption>The velocity of seepage</figcaption></figure></div>
 <h2 id="pore">Pressure of the water as a load<a class="anchor" href="#pore" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>In a load case switch on the pressure of the seeping water. It acts on the solids of soil as the pore pressure, so the stresses shown are effective ones. This does not work in the stages of construction.</p>
 <p>The equations are in <a href="/docs/algo-fields/">Heat and water – the method</a>.</p>
@@ -56,7 +58,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#heat">Heat flow</a></li><li><a href="#action">Temperatures as a load</a></li><li><a href="#seep">Water in the ground</a></li><li><a href="#pore">Pressure of the water as a load</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

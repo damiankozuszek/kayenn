@@ -15,6 +15,8 @@ $$m_{x,d} = m_x \pm |m_{xy}|, \quad m_{y,d} = m_y \pm |m_{xy}|$$
 
 and the area follows from a rectangular stress block. Then come the minimum (9.3.1.1, and 9.6 for walls), the minimum for cracks (7.3.2), the crack width and the stress limits of 7.2. The largest decides, and the map {Co decyduje o zbrojeniu} says which.
 
+![A slab as two layers carrying the moment](svg:layers)
+
 ## Crack width {#cracks algo rc crack}
 For the quasi-permanent combination by 7.3.4:
 
@@ -28,6 +30,8 @@ Each element gets a stiffness between the uncracked and the cracked state by (7.
 $$\zeta = 1 - \beta \left(\frac{\sigma_{sr}}{\sigma_s}\right)^2, \quad \beta = 0.5$$
 
 with creep by the effective modulus and with shrinkage (Annex B). The slab is solved again with these stiffnesses until they settle. The deflection is measured from the line between the supports of a span, as the code limits it, and not from the original level.
+
+![The curvature adopted between the uncracked and the cracked state](svg:zeta)
 
 ## Walls {#walls algo rc}
 The effective length follows Table 12.1 from the floors and cross walls of the model. Above λlim the nominal curvature method adds second-order moments in both directions, with an imperfection of l₀/400.
@@ -53,6 +57,8 @@ The perimeter u₁ lies 2d from the column. The program draws it round the real 
 
 β follows from the moments passed to the slab, expressions (6.39)–(6.46), or is the constant value of 6.4.3(6). For walls it is the most loaded part of the perimeter divided by the mean.
 
+![The control perimeter and the reinforcement around a column](svg:punching)
+
 ## Studs and stirrups {#studs algo punching shear}
 $$v_{Rd,cs} = 0.75 v_{Rd,c} + 1.5 \frac{d}{s_r} \frac{A_{sw} f_{ywd,ef}}{u_1 d} \le 1.5 v_{Rd,c}$$
 
@@ -74,12 +80,16 @@ $$V_{Rd,s} = \frac{A_{sw}}{s} z f_{ywd} \cot\theta, \quad 1 \le \cot\theta \le 2
 
 The program takes the flattest struts the concrete can bear. The additional tension 0.5·V·cot θ is added to the longitudinal bars. Torsion acts on an equivalent thin-walled section; the uses of the struts by shear and torsion add up.
 
+![The truss in a beam](svg:truss)
+
 ## Columns {#columns algo rcbar}
 Above λlim = 20·A·B·C/√n the nominal curvature method gives
 
 $$M_{Ed} = M_{0Ed} + N_{Ed} (e_i + e_2), \quad e_2 = \frac{1}{r} \frac{l_0^2}{c}$$
 
 with an imperfection eᵢ = l₀/400. In a building that can sway the second-order moment acts at the ends, too.
+
+![The parts of the moment in a slender column](svg:column2)
 
 ## Cracks and deflection {#service algo rcbar crack deflection}
 The same formulas as for [slabs](algo-rc#cracks), in every section. The deflection is the double integral of the mean curvature between the supports, which the program finds in the model. The forces stay those of the elastic model.
@@ -97,6 +107,8 @@ The class is found for the forces of each combination. Classes 1 and 2 use plast
 $$N_{b,Rd} = \chi \frac{A f_y}{\gamma_{M1}}, \quad \bar{\lambda} = \sqrt{\frac{A f_y}{N_{cr}}}$$
 
 with the curves of Table 6.2. Ncr follows from the [buckling lengths](algo-buckling#lengths); torsional and torsional-flexural buckling are checked, too.
+
+![The buckling curves of PN-EN 1993-1-1, Fig. 6.4](svg:chi)
 
 ## Lateral-torsional buckling {#ltb algo steel}
 χLT follows 6.3.2.3 with $\bar{\lambda}_{LT,0} = 0.4$ and β = 0.75 for I sections and the general method for others. The critical moment Mcr is found by the energy method from the real diagram of moments between the places held, with the position of the load on the section.
@@ -131,6 +143,8 @@ $$w_{fin} = w_G (1 + k_{def}) + w_{Q,1} (1 + \psi_2 k_{def}) + \sum w_{Q,i} (\ps
 
 ## Fire {#fire algo timber fire}
 The section loses $d_{ef} = \beta_n t + k_0 \cdot 7$ mm from each exposed side. The rest is checked with the strength of the 20 % fractile and the forces multiplied by ηfi.
+
+![The section after a fire](svg:charring)
 
 ## Basis of every quantity {#basis ref timber codes}
 @@basis timber

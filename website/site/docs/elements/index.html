@@ -7,7 +7,7 @@
 <title>Bars, plates and solids – KAYENN Documentation</title>
 <meta name="description" content="The three kinds of elements can be joined in one model; each is a different way to describe a part of a structure.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/elements/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/elements/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/elements/">
@@ -38,20 +38,22 @@
       <h2 id="kinds">What ways there are to model a part<a class="anchor" href="#kinds" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="tab "><table><thead><tr><th>Element</th><th>For</th><th>Results</th></tr></thead><tbody><tr><td><b class="ui">Bar</b></td><td>beams, columns, ties, cables, reinforcement, piles</td><td>N, V, M, T, stress</td></tr><tr><td><b class="ui">Plate</b></td><td>slabs, walls, sheets, shells</td><td>moments, forces in the plane, shear</td></tr><tr><td><b class="ui">Solid</b></td><td>blocks, soil, thick footings, details</td><td>stresses</td></tr></tbody></table></div>
 <p>The function of a drawn element is chosen in the palette. Elements that touch or cross are joined by themselves in the mesh; you do not have to divide them by hand.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/slab-3d_en.webp"><img src="/docs/img/slab-3d_en.webp" width="1040" height="514" loading="lazy" alt="Plates and bars with their real thickness and sections"></a><figcaption>Plates and bars with their real thickness and sections</figcaption></figure>
 <h2 id="bars">Bars<a class="anchor" href="#bars" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>A bar has a material, a section, a rotation about its axis and eccentricities ey, ez. Use it where the length is several times greater than the section.</p>
-<figure><a href="/docs/img/fem-bar_en.webp"><img src="/docs/img/fem-bar_en.webp" width="1440" height="860" loading="lazy" alt="The palette of a bar"></a><figcaption>The palette of a bar</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/fem-bar_en.webp"><img src="/docs/img/fem-bar_en.webp" width="1440" height="860" loading="lazy" alt="The palette of a bar"></a><figcaption>The palette of a bar</figcaption></figure>
 <p>How a bar works is chosen in the palette:</p>
 <ul><li><b class="ui">bar</b> – carries everything; <b class="ui">pinned</b> – the axial force only,</li><li><b class="ui">cable</b> – tension only, <b class="ui">compression only</b> – compression only,</li><li>strengths can be given, after which the bar breaks or yields – see <a href="/docs/nonlinear/">Nonlinear calculations</a>.</li></ul>
 <h2 id="ribs">Ribs under slabs<a class="anchor" href="#ribs" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Draw the beam in the plane of the slab and switch on <b class="ui">Rib below the slab</b>. The program moves its axis below the slab, so both work together as a T-section through the model itself.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/slab-beams_en.webp"><img src="/docs/img/slab-beams_en.webp" width="1040" height="514" loading="lazy" alt="A slab on beams and columns"></a><figcaption>A slab on beams and columns</figcaption></figure>
 <h2 id="plates">Plates<a class="anchor" href="#plates" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>A plate has a material and a thickness, and works both in bending and in its plane. Use it for slabs, walls and sheets. In the palette you choose how it works in its plane; a vertical section of soil uses plane strain.</p>
-<figure><a href="/docs/img/fem-plate_en.webp"><img src="/docs/img/fem-plate_en.webp" width="1440" height="860" loading="lazy" alt="The palette of a plate"></a><figcaption>The palette of a plate</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/fem-plate_en.webp"><img src="/docs/img/fem-plate_en.webp" width="1440" height="860" loading="lazy" alt="The palette of a plate"></a><figcaption>The palette of a plate</figcaption></figure>
 <p>Forces are given in the local axes: switch them on with <b class="ui">View → Show</b> – x red, y green, z blue.</p>
 <h2 id="solids">Solids<a class="anchor" href="#solids" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Solids come from an AutoCAD drawing, or from a plate or face extruded in the program. Use them for massive parts, soil and local details. Their results are stresses in the global axes.</p>
-<figure><a href="/docs/img/fem-solid_en.webp"><img src="/docs/img/fem-solid_en.webp" width="1440" height="860" loading="lazy" alt="The palette of a solid"></a><figcaption>The palette of a solid</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/fem-solid_en.webp"><img src="/docs/img/fem-solid_en.webp" width="1440" height="860" loading="lazy" alt="The palette of a solid"></a><figcaption>The palette of a solid</figcaption></figure>
 <p><b class="ui">Automatic support of the solid boundaries</b> supports the sides and bottom of a soil block. A bar inside a solid can be joined rigidly or <a href="/docs/nonlinear/#bond">with a slip</a>. Parts that only touch can be given <a href="/docs/nonlinear/#contact">contact</a> instead of being glued.</p>
       <nav class="go"><a class="prev" rel="prev" href="/docs/import/"><small>Previous</small>Import from AutoCAD</a><a class="next" rel="next" href="/docs/sections/"><small>Next</small>Materials and sections</a></nav>
       <p class="ver">For KAYENN 0.5.2</p>
@@ -59,7 +61,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#kinds">What ways there are to model a part</a></li><li><a href="#bars">Bars</a></li><li><a href="#ribs">Ribs under slabs</a></li><li><a href="#plates">Plates</a></li><li><a href="#solids">Solids</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

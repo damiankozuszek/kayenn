@@ -7,7 +7,7 @@
 <title>Pręty, płyty i bryły – KAYENN Dokumentacja</title>
 <meta name="description" content="Trzy rodzaje elementów można łączyć w jednym modelu; każdy to inny sposób opisania części konstrukcji.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/elements/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/elements/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/elements/">
@@ -38,20 +38,22 @@
       <h2 id="kinds">Jak można zamodelować część konstrukcji<a class="anchor" href="#kinds" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="tab "><table><thead><tr><th>Element</th><th>Do czego</th><th>Wyniki</th></tr></thead><tbody><tr><td><b class="ui">Pręt</b></td><td>belki, słupy, ściągi, cięgna, zbrojenie, pale</td><td>N, V, M, T, naprężenie</td></tr><tr><td><b class="ui">Płyta</b></td><td>stropy, ściany, blachy, powłoki</td><td>momenty, siły w płaszczyźnie, ścinanie</td></tr><tr><td><b class="ui">Bryła</b></td><td>bloki, grunt, masywne fundamenty, detale</td><td>naprężenia</td></tr></tbody></table></div>
 <p>Funkcję narysowanego elementu wybiera się w palecie. Elementy, które się stykają albo przecinają, łączą się w siatce same; nie trzeba ich ręcznie dzielić.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/slab-3d_pl.webp"><img src="/docs/img/slab-3d_pl.webp" width="1040" height="514" loading="lazy" alt="Płyty i pręty z prawdziwą grubością i przekrojami"></a><figcaption>Płyty i pręty z prawdziwą grubością i przekrojami</figcaption></figure>
 <h2 id="bars">Pręty<a class="anchor" href="#bars" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Pręt ma materiał, przekrój, obrót wokół osi i mimośrody ey, ez. Stosuj go tam, gdzie długość jest kilka razy większa od przekroju.</p>
-<figure><a href="/docs/img/fem-bar_pl.webp"><img src="/docs/img/fem-bar_pl.webp" width="1440" height="860" loading="lazy" alt="Paleta pręta"></a><figcaption>Paleta pręta</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/fem-bar_pl.webp"><img src="/docs/img/fem-bar_pl.webp" width="1440" height="860" loading="lazy" alt="Paleta pręta"></a><figcaption>Paleta pręta</figcaption></figure>
 <p>Sposób pracy pręta wybiera się w palecie:</p>
 <ul><li><b class="ui">pręt</b> – przenosi wszystko; <b class="ui">przegubowy</b> – tylko siłę osiową,</li><li><b class="ui">cięgno</b> – tylko rozciąganie, <b class="ui">ściskany</b> – tylko ściskanie,</li><li>można podać nośności, po których pręt się zrywa albo uplastycznia – zobacz <a href="/pl/docs/nonlinear/">Obliczenia nieliniowe</a>.</li></ul>
 <h2 id="ribs">Żebra pod płytą<a class="anchor" href="#ribs" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Narysuj belkę w płaszczyźnie płyty i włącz <b class="ui">Żebro pod płytą</b>. Program przesunie jej oś pod płytę, więc obie pracują razem jak przekrój teowy – przez sam model.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/slab-beams_pl.webp"><img src="/docs/img/slab-beams_pl.webp" width="1040" height="514" loading="lazy" alt="Strop na belkach i słupach"></a><figcaption>Strop na belkach i słupach</figcaption></figure>
 <h2 id="plates">Płyty<a class="anchor" href="#plates" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Płyta ma materiał i grubość, pracuje na zginanie i w swojej płaszczyźnie. Stosuj ją do stropów, ścian i blach. W palecie wybiera się pracę w płaszczyźnie; pionowy przekrój gruntu używa płaskiego stanu odkształcenia.</p>
-<figure><a href="/docs/img/fem-plate_pl.webp"><img src="/docs/img/fem-plate_pl.webp" width="1440" height="860" loading="lazy" alt="Paleta płyty"></a><figcaption>Paleta płyty</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/fem-plate_pl.webp"><img src="/docs/img/fem-plate_pl.webp" width="1440" height="860" loading="lazy" alt="Paleta płyty"></a><figcaption>Paleta płyty</figcaption></figure>
 <p>Siły są podawane w osiach lokalnych: pokażesz je przez <b class="ui">Widok → Pokaż</b> – x czerwona, y zielona, z niebieska.</p>
 <h2 id="solids">Bryły<a class="anchor" href="#solids" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Bryły pochodzą z rysunku AutoCADa albo z płyty lub ściany wyciągniętej w programie. Stosuj je do masywnych części, gruntu i lokalnych detali. Wynikami są naprężenia w osiach globalnych.</p>
-<figure><a href="/docs/img/fem-solid_pl.webp"><img src="/docs/img/fem-solid_pl.webp" width="1440" height="860" loading="lazy" alt="Paleta bryły"></a><figcaption>Paleta bryły</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/fem-solid_pl.webp"><img src="/docs/img/fem-solid_pl.webp" width="1440" height="860" loading="lazy" alt="Paleta bryły"></a><figcaption>Paleta bryły</figcaption></figure>
 <p><b class="ui">Automatyczne podparcie brzegów brył</b> podpiera boki i spód bloku gruntu. Pręt w bryle może być połączony sztywno albo <a href="/pl/docs/nonlinear/#bond">z poślizgiem</a>. Części, które się tylko stykają, mogą dostać <a href="/pl/docs/nonlinear/#contact">kontakt</a> zamiast sklejenia.</p>
       <nav class="go"><a class="prev" rel="prev" href="/pl/docs/import/"><small>Poprzednia</small>Import z AutoCADa</a><a class="next" rel="next" href="/pl/docs/sections/"><small>Następna</small>Materiały i przekroje</a></nav>
       <p class="ver">Dla KAYENN 0.5.2</p>
@@ -59,7 +61,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#kinds">Jak można zamodelować część konstrukcji</a></li><li><a href="#bars">Pręty</a></li><li><a href="#ribs">Żebra pod płytą</a></li><li><a href="#plates">Płyty</a></li><li><a href="#solids">Bryły</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

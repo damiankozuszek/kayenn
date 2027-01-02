@@ -7,7 +7,7 @@
 <title>The mesh of finite elements – KAYENN Documentation</title>
 <meta name="description" content="The program makes the mesh by itself; you decide how fine it is and where it should be finer.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/mesh/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/mesh/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/mesh/">
@@ -40,6 +40,8 @@
 <p>A good start for slabs is the thickness to twice the thickness, and at least 6–8 elements along a span.</p>
 <h2 id="refine">Make it finer in one place<a class="anchor" href="#refine" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Take the tool <b class="ui">Refinement</b> and click a point, an edge or a surface. Choose how many times smaller the elements should be and how far this reaches; from there they grow gradually.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/mesh_en.webp"><img src="/docs/img/mesh_en.webp" width="1040" height="514" loading="lazy" alt="A mesh refined at one column"></a><figcaption>A mesh refined at one column</figcaption></figure>
+<figure style="--w:384px;--r:1.846"><a href="/docs/img/mesh-panel_en.webp"><img src="/docs/img/mesh-panel_en.webp" width="384" height="208" loading="lazy" alt="The palette of a refinement"></a><figcaption>The palette of a refinement</figcaption></figure>
 <h2 id="check">Is the mesh fine enough?<a class="anchor" href="#check" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Halve the size and compare the results you need. Displacements settle first, moments later, and shear forces and stresses at corners last. A stress at a sharp inner corner or under a point load grows without limit – such a place has no exact value; judge it by the force.</p>
 <p>How the mesh is made is described in <a href="/docs/algo-mesh/">The mesher</a>.</p>
@@ -49,7 +51,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#size">Set the size</a></li><li><a href="#refine">Make it finer in one place</a></li><li><a href="#check">Is the mesh fine enough?</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

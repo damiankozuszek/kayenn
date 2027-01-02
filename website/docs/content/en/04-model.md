@@ -16,10 +16,14 @@
 
 The add-ons are switched on in the menu {Dodatki}. An add-on used by the calculation shows by itself; hiding one keeps its data.
 
+![A hall in the mode {Model}: bars, supports and hinges](hall-model)
+
 ## The palette {#palette where calc}
 The palette on the right always concerns what is selected: with a bar selected it shows the properties of the bar, with nothing selected the settings of the mode. Ctrl+B hides and shows it; its left edge can be dragged.
 
 With several elements selected a changed property goes to all of them, and a field that differs between them is empty.
+
+![Menus of the calculation window](fem-menus)
 
 ## Select elements {#select howto calc draw}
 Choose what a click takes: {Elementy}, {Krawędzie}, {Węzły} or {Ściany brył}. Then:
@@ -54,6 +58,8 @@ Choose a tool from the menu {Rysowanie} and click the points in the view; Esc en
 | {Linia}, {Punkt} | geometry without a function, for dividing and extruding |
 | {Woda}, {Zbrojenie gruntu} | for the [stability of slopes](slope) |
 
+![Axes and storeys as a guide](draw-axes) ![Columns, beams and a slab](draw-model)
+
 ## Type exact dimensions {#typing howto draw}
 Point the direction with the cursor and type, then press Enter:
 
@@ -77,6 +83,8 @@ Select elements and choose from the menu {Edycja}: {Przesuń}, {Kopiuj} (several
 
 A selected point can be dragged; everything that ends in it follows. {Edycja → Cofnij} takes back any change.
 
+![Copying the selected elements](draw-copy)
+
 ## Draw with commands {#commands way draw console}
 Every tool has a command, so a model can be typed or pasted line by line: `CALCADD BAR 0;0;0 0;0;3`, `CALCADD PLATE 0;0;3 6;0;3 6;4;3 0;4;3`. It is handy for regular structures. See [Commands](commands).
 
@@ -87,6 +95,8 @@ Every tool has a command, so a model can be typed or pasted line by line: `CALCA
 Choose {Plik → Wczytaj rysunek…}, pick the file and check the unit of the drawing. Use it when the geometry already exists in AutoCAD. Another drawing is added to the model, not put in place of the first one.
 
 DXF is read directly. DWG needs AutoCAD or the free ODA File Converter on the computer.
+
+![A loaded drawing before the functions of its lines are chosen](import)
 
 ## What becomes what {#kinds ref import}
 | In the drawing | In the model |
@@ -113,6 +123,8 @@ The program suggests the function from the names of the layers, for example colu
 
 The function of a drawn element is chosen in the palette. Elements that touch or cross are joined by themselves in the mesh; you do not have to divide them by hand.
 
+![Plates and bars with their real thickness and sections](slab-3d)
+
 ## Bars {#bars way bar}
 A bar has a material, a section, a rotation about its axis and eccentricities ey, ez. Use it where the length is several times greater than the section.
 
@@ -126,6 +138,8 @@ How a bar works is chosen in the palette:
 
 ## Ribs under slabs {#ribs howto bar plate}
 Draw the beam in the plane of the slab and switch on {Żebro pod płytą}. The program moves its axis below the slab, so both work together as a T-section through the model itself.
+
+![A slab on beams and columns](slab-beams)
 
 ## Plates {#plates way plate}
 A plate has a material and a thickness, and works both in bending and in its plane. Use it for slabs, walls and sheets. In the palette you choose how it works in its plane; a vertical section of soil uses plane strain.
@@ -151,6 +165,10 @@ For your own material choose {Własny} and type the values. {Zapisz w bazie} kee
 
 ## Choose a section {#section howto section bar}
 Steel profiles come from the built-in tables (I, channels, angles, tubes, cold-formed sections). Other shapes are given by their dimensions: rectangle, circle, tube, I, T, L, channel, Z. {Własny} takes the area and the moments of inertia directly; such a section has no stresses at its edges and cannot be designed or yield.
+
+![Sections of a hall; the colour tells which profile it is](sections-3d)
+
+![The palette of a bar with the material and the section](section-panel) ![The palette of a soil](soil-panel)
 
 ## Soils {#soil howto material solid slope}
 Choose the kind of soil and its density index ID or liquidity index IL. The stiffness follows from PN-81/B-03020, and you can type measured values instead. φ, c and the angle of dilation ψ are needed for yielding and for the stability of slopes; values taken from the old code are announced with a warning.
@@ -201,6 +219,8 @@ Give a rotational stiffness in kNm/rad instead of a free rotation. Own kinds are
 ## A beam lying on another beam {#crossing howto hinge bar}
 Two beams that cross are joined rigidly at the crossing. When one lies on the other, choose {Oparcie belki na belce} there: the upper beam goes on without interruption, and only the force passes between them. In a linear calculation this joint holds against lifting, too.
 
+![Rafters resting on girders](roof-3d)
+
 ## Hinges of plates {#plates howto hinge plate}
 An edge of a plate can get a hinge that lets it turn about the edge, for example a slab resting on a wall.
 
@@ -213,11 +233,17 @@ Draw a cladding on a skeleton of bars when the load comes as kN/m² but there is
 ## Make claddings {#make howto cladding}
 Draw them with {Rysowanie → Okładzina}, or let the program find the roof and the walls of the skeleton with the automatic buttons in the palette. Cut openings with {Otwór}.
 
+![Claddings of the roof and walls of a hall; the arrows show the direction of transfer](claddings)
+
 ## How the load is divided {#ways concept cladding}
 - **Two ways** – every place gives its load to the nearest bar, so a square field makes triangles and trapezoids.
 - **One way** – the load goes along the chosen direction to the bars on both sides, as in sheeting.
 
 Arrows on the cladding show the direction. You can also choose which bars take the load. {Widok → Pokaż} can show the loads the bars really receive. A loaded cladding that lies on no bar is reported as an error.
+
+![The palette of a cladding](cladding-panel)
+
+![The load the bars receive from the claddings](cladding-loads)
 
 === mesh | The mesh of finite elements | mesh size refine density elements quad triangle tetrahedron
 > The program makes the mesh by itself; you decide how fine it is and where it should be finer.
@@ -229,6 +255,10 @@ A good start for slabs is the thickness to twice the thickness, and at least 6�
 
 ## Make it finer in one place {#refine howto mesh}
 Take the tool {Zagęszczenie} and click a point, an edge or a surface. Choose how many times smaller the elements should be and how far this reaches; from there they grow gradually.
+
+![A mesh refined at one column](mesh)
+
+![The palette of a refinement](mesh-panel)
 
 ## Is the mesh fine enough? {#check howto mesh results}
 Halve the size and compare the results you need. Displacements settle first, moments later, and shear forces and stresses at corners last. A stress at a sharp inner corner or under a point load grows without limit – such a place has no exact value; judge it by the force.

@@ -7,7 +7,7 @@
 <title>Ciepło i woda – metoda – KAYENN Dokumentacja</title>
 <meta name="description" content="Jedno równanie opisuje przepływ ciepła i wody; różnią się tylko wielkości.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/algo-fields/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-fields/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-fields/">
@@ -39,10 +39,12 @@
 <div class="eq"><math display="block"><mrow><mi>ρ</mi><mi>c</mi><mfrac><mrow><mo>∂</mo><mi>T</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>λ</mi><mo>∇</mo><mi>T</mi><mo stretchy="false">)</mo><mo>+</mo><mi>Q</mi></mrow></math></div>
 <p>Na powierzchni ciepło wymienia się według <math><mrow><mi>q</mi><mo>=</mo><mi>h</mi><mo stretchy="false">(</mo><msub><mi>T</mi><mi>a</mi></msub><mo>−</mo><mi>T</mi><mo stretchy="false">)</mo></mrow></math>, a przy podanej emisyjności także przez promieniowanie, <math><mrow><mi>q</mi><mo>=</mo><mi>ε</mi><mi>σ</mi><mo stretchy="false">(</mo><msubsup><mi>T</mi><mi>a</mi><mn>4</mn></msubsup><mo>−</mo><msup><mi>T</mi><mn>4</mn></msup><mo stretchy="false">)</mo></mrow></math> w kelwinach. λ i c pochodzą z PN-EN ISO 10456 albo od Ciebie i nie zmieniają się z temperaturą. Płyty mają temperaturę po obu stronach, więc widać różnicę na grubości.</p>
 <p>W czasie program używa niejawnej metody drugiego rzędu o dwóch etapach (SDIRK2), stabilnej dla każdego kroku.</p>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/heat_pl.webp"><img src="/docs/img/heat_pl.webp" width="1440" height="860" loading="lazy" alt="Temperatura w ścianie z płytą balkonu"></a><figcaption>Temperatura w ścianie z płytą balkonu</figcaption></figure>
 <h2 id="seep">Woda w gruncie<a class="anchor" href="#seep" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Przepływ ustalony według prawa Darcy'ego:</p>
 <div class="eq"><math display="block"><mrow><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>k</mi><mo>∇</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1em"/><mi>h</mi><mo>=</mo><mi>z</mi><mo>+</mo><mfrac><mrow><mi>p</mi></mrow><mrow><msub><mi>γ</mi><mi>w</mi></msub></mrow></mfrac></mrow></math></div>
 <p>gdzie γw = 10 kN/m³. Tam, gdzie ciśnienie jest ujemne, grunt leży nad wodą i jego wodoprzepuszczalność spada do jednej tysięcznej. Dzięki temu swobodne zwierciadło pojawia się samo na stałej siatce. Ściana, którą woda może wypływać, ma p = 0, dopóki woda wypływa, a poza tym jest zamknięta. Przepływu w czasie i strefy kapilarnej program nie śledzi.</p>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/seep_pl.webp"><img src="/docs/img/seep_pl.webp" width="1440" height="860" loading="lazy" alt="Poziom wody i swobodne zwierciadło w zaporze"></a><figcaption>Poziom wody i swobodne zwierciadło w zaporze</figcaption></figure>
 <h2 id="action">Działanie na konstrukcję<a class="anchor" href="#action" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Temperatura daje swobodne odkształcenia <math><mrow><mi>α</mi><mi>Δ</mi><mi>T</mi></mrow></math>; naprężenia powstają od tego, co trzyma konstrukcję. Ciśnienie wody działa jak siła w gruncie, a pokazywane naprężenia są efektywne: <math><mrow><msup><mi>σ</mi><mo>′</mo></msup><mo>=</mo><mi>σ</mi><mo>+</mo><mi>p</mi></mrow></math>, rozciąganie dodatnie.</p>
       <nav class="go"><a class="prev" rel="prev" href="/pl/docs/algo-buckling/"><small>Poprzednia</small>Wyboczenie i drgania – metoda</a><a class="next" rel="next" href="/pl/docs/algo-slope/"><small>Następna</small>Zbocza – metoda</a></nav>
@@ -51,7 +53,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#heat">Ciepło</a></li><li><a href="#seep">Woda w gruncie</a></li><li><a href="#action">Działanie na konstrukcję</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

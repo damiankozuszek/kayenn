@@ -26018,7 +26018,7 @@ class FemStaging:
         return els, [r for r in self.sel if r in S and r not in els], [r for r in els if role(r) == "pręty"]
 
     def stage_refs_text(self, els, sup):
-        return ", ".join([self.refs_name(list(els))] * bool(els) + [f"{tr('podpory')}: {len(sup)}" for _ in range(bool(sup))])
+        return ", ".join([self.refs_name(list(els or ()))] * bool(els) + [f"{tr('podpory')}: {len(sup)}" for _ in range(bool(sup))])
 
     def stage_text(self, k):
         """The changes of a stage in words."""

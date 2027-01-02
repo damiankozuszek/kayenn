@@ -12,6 +12,8 @@ Główne okno otwiera się jako pierwsze, także po podwójnym kliknięciu pliku
 - {Język} – język interfejsu. Zmienia się od razu, bez ponownego uruchamiania.
 - {O programie} – wersja, aktualizacje i założenia do obliczeń.
 
+![Menu głównego okna](menus)
+
 ## Okna nie blokują się nawzajem {#windows concept general}
 Obciążenia normowe, mapa, obliczenia i podgląd wydruku mogą być otwarte jednocześnie, także na kilku monitorach. Na odpowiedź czekają tylko krótkie pytania.
 
@@ -35,6 +37,8 @@ Kartę rozwija strzałka po lewej. W środku są podgląd 3D, przełączniki wid
 
 Podgląd reaguje na kółko dopiero po kliknięciu; wcześniej kółko przewija listę.
 
+![Przypadki w grupach; jeden tylko roboczy, nie do druku](cases-groups)
+
 ## Kolejność przypadków {#order howto cases groups}
 Przeciągnij przypadek za uchwyt ⠿. W górę i w dół zmieniasz kolejność; w prawo wkładasz przypadek do grupy powyżej albo do nowej grupy; w lewo wyjmujesz go o poziom wyżej.
 
@@ -54,6 +58,8 @@ Kliknij podgląd rozwiniętej karty prawym przyciskiem i wybierz {Duplikuj}, że
 ## Ponowne użycie przypadku {#recent way cases snow wind imposed own}
 Przycisk {Ostatnio dodane} nad listą pokazuje 12 ostatnich przypadków dodanych w dowolnym projekcie – jako karty z modelami. {Dodaj} kopiuje przypadek do bieżącego projektu i przelicza go dla jego lokalizacji, wysokości i stref.
 
+![Ostatnio dodane przypadki z przyciskiem {Dodaj}](recent)
+
 === location | Lokalizacja i strefy obciążeń | mapa adres działka wysokość npm strefa położenie współrzędne
 > Jedno miejsce na mapie ustala strefę śniegową, strefę wiatrową i wysokość n.p.m. dla całego projektu.
 
@@ -67,6 +73,8 @@ Otwórz {Plik → Informacje o projekcie…} i kliknij {Wybierz na mapie…}. Mi
 3. wpisz działkę ewidencyjną ({Działka}): nazwę obrębu i numer działki albo pełny identyfikator.
 
 Potwierdź przyciskiem {Zatwierdź lokalizację}. Strefy i wysokość przechodzą do wszystkich przypadków projektu i do obu okien obciążeń normowych.
+
+![Informacje o projekcie z lokalizacją](projectinfodialog)
 
 ## Strefa i wysokość wpisane ręcznie {#manual howto location snow wind}
 Strefę i wysokość A można zmienić w formularzu śniegu i wiatru. Wartość inna niż z mapy jest oznaczona na czerwono z dopiskiem. {Przywróć} wraca do wartości z mapy.
@@ -83,6 +91,8 @@ Wysokość pochodzi z modelu terenu Copernicus przez usługę Open-Meteo, mapa z
 Wybierz {Plik → Drukuj…} (Ctrl+P). Podgląd pokazuje cały dokument; stamtąd drukujesz albo wybierasz systemową drukarkę PDF. Polecenie `PRINT plik.pdf` zapisuje PDF od razu.
 
 Nazwa projektu jest w nagłówku każdej strony. Ustawia się ją w {Plik → Informacje o projekcie…}.
+
+![Strony gotowego wydruku](printout)
 
 ## Edycja raportu w edytorze tekstu {#edit howto report}
 Wybierz {Plik → Otwórz w edytorze tekstu} (Ctrl+E). Program zapisuje raport jako plik `.odt` i otwiera go w domyślnym edytorze, gdzie dodasz dane biura, uwagi i podpisy.
@@ -133,6 +143,8 @@ CALCADD BAR 0;0;3 6;0;3
 ```
 
 Argumenty ze spacjami bierze się w cudzysłów. ↑ i ↓ przywołują wcześniejsze polecenia.
+
+![Konsola z wpisanymi poleceniami](console)
 
 ## Nauka poleceń przy pracy {#learn howto console}
 Każda czynność w oknach jest zapisywana w konsoli jako polecenie, które robi to samo. Całą historię otwiera {Widok → Konsola}. `HELP` wypisuje polecenia, a `HELP` z nazwą (albo nazwa i `HELP`) objaśnia jedno z nich.

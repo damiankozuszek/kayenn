@@ -7,7 +7,7 @@
 <title>The mesher – KAYENN Documentation</title>
 <meta name="description" content="How one mesh is made of bars, plates and solids that touch and cross anywhere.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/algo-mesh/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-mesh/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-mesh/">
@@ -38,6 +38,7 @@
       <p>The mesher is a part of the program, written in Rust.</p>
 <h2 id="conform">Joining the geometry<a class="anchor" href="#conform" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Plates lying in one plane become one domain. Then the program finds all intersections: of plates in different planes, of lines with lines and planes, and of points on lines. Every line is divided there, and the pieces are shared by everything that lies on them. That is why touching elements are joined without dividing them by hand.</p>
+<figure><svg class="fig" viewBox="0 0 720 290" role="img" aria-label="A wall and a slab share the nodes of their common edge"><polygon points="70.0,200.0 504.0,200.0 624.0,80.0 190.0,80.0" class="m ft"/><line x1="70.0" y1="200.0" x2="190.0" y2="80.0" class="m"/><line x1="132.0" y1="200.0" x2="252.0" y2="80.0" class="m"/><line x1="194.0" y1="200.0" x2="314.0" y2="80.0" class="m"/><line x1="256.0" y1="200.0" x2="376.0" y2="80.0" class="m"/><line x1="318.0" y1="200.0" x2="438.0" y2="80.0" class="m"/><line x1="380.0" y1="200.0" x2="500.0" y2="80.0" class="m"/><line x1="442.0" y1="200.0" x2="562.0" y2="80.0" class="m"/><line x1="504.0" y1="200.0" x2="624.0" y2="80.0" class="m"/><line x1="70.0" y1="200.0" x2="504.0" y2="200.0" class="m"/><line x1="100.0" y1="170.0" x2="534.0" y2="170.0" class="m"/><line x1="130.0" y1="140.0" x2="564.0" y2="140.0" class="m"/><line x1="160.0" y1="110.0" x2="594.0" y2="110.0" class="m"/><line x1="190.0" y1="80.0" x2="624.0" y2="80.0" class="m"/><polygon points="130.0,140.0 564.0,140.0 564.0,244.0 130.0,244.0" class="a fa"/><line x1="130.0" y1="140.0" x2="130.0" y2="244.0" class="a1"/><line x1="192.0" y1="140.0" x2="192.0" y2="244.0" class="a1"/><line x1="254.0" y1="140.0" x2="254.0" y2="244.0" class="a1"/><line x1="316.0" y1="140.0" x2="316.0" y2="244.0" class="a1"/><line x1="378.0" y1="140.0" x2="378.0" y2="244.0" class="a1"/><line x1="440.0" y1="140.0" x2="440.0" y2="244.0" class="a1"/><line x1="502.0" y1="140.0" x2="502.0" y2="244.0" class="a1"/><line x1="564.0" y1="140.0" x2="564.0" y2="244.0" class="a1"/><line x1="130.0" y1="166.0" x2="564.0" y2="166.0" class="a1"/><line x1="130.0" y1="192.0" x2="564.0" y2="192.0" class="a1"/><line x1="130.0" y1="218.0" x2="564.0" y2="218.0" class="a1"/><circle cx="130.0" cy="140.0" r="4" class="fk"/><circle cx="192.0" cy="140.0" r="4" class="fk"/><circle cx="254.0" cy="140.0" r="4" class="fk"/><circle cx="316.0" cy="140.0" r="4" class="fk"/><circle cx="378.0" cy="140.0" r="4" class="fk"/><circle cx="440.0" cy="140.0" r="4" class="fk"/><circle cx="502.0" cy="140.0" r="4" class="fk"/><circle cx="564.0" cy="140.0" r="4" class="fk"/><line x1="376.0" y1="80.0" x2="376.0" y2="20.0" class="r w"/><circle cx="376.0" cy="80.0" r="5" class="fr"/><text x="386.0" y="36.0" text-anchor="start" class="">column</text><text x="590.0" y="76.0" text-anchor="start" class="">slab</text><text x="574.0" y="236.0" text-anchor="start" class="">wall</text><circle cx="80.0" cy="272.0" r="4" class="fk"/><text x="92.0" y="277.0" text-anchor="start" class="">nodes shared by the slab and the wall</text></svg><figcaption>A wall and a slab share the nodes of their common edge</figcaption></figure>
 <h2 id="size">The size of the elements<a class="anchor" href="#size" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>The size at a place is the smallest of: the size of the model or plate, the refinements nearby, and the local size of the geometry – the distance to the nearest edge that does not touch. Away from a small feature the elements grow by 0.3 of the distance, so neighbours differ little.</p>
 <h2 id="plates">Plates<a class="anchor" href="#plates" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -50,7 +51,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#conform">Joining the geometry</a></li><li><a href="#size">The size of the elements</a></li><li><a href="#plates">Plates</a></li><li><a href="#solids">Solids</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

@@ -14,6 +14,10 @@ Wybierz {Analiza → Rodzaj analizy → Etapy budowy}. Pojawi się panel z list�
 
 Elementu, który pojawia się w którymś etapie, wcześniej nie ma. Elementy nigdzie nie wymienione są od początku.
 
+![Lista etapów i to, co pojawia się w wybranym](stages-panel)
+
+![Cztery chwile budowy mostu](stages-series)
+
 ## O czym pamiętać {#notes concept stages}
 - Nowy element przychodzi bez naprężeń. Nowe pręty i płyty są przedłużeniem odkształconej części, do której dochodzą.
 - Podpora dodana później trzyma miejsce, w którym konstrukcja się znalazła, a nie pierwotne.
@@ -37,6 +41,8 @@ Przepływ może być ustalony albo w czasie; wartości mogą iść za tabelą cz
 
 ![Mostek cieplny w płycie balkonu](heat)
 
+![Warunki cieplne na powierzchniach](heat-conditions) ![Strumień ciepła skupia się w mostku](heat-flux)
+
 ## Temperatury jako obciążenie {#action way temperature loads heat}
 W przypadku obciążenia rodzaju temperatura włącz temperatury z przepływu ciepła, ustalone albo w wybranej godzinie. Konstrukcja wydłuża się wtedy o $\alpha \Delta T$, a siły powstają tam, gdzie nie może się ruszyć.
 
@@ -50,6 +56,8 @@ Wybierz {Analiza → Rodzaj analizy → Filtracja wody w gruncie} dla brył albo
 ![Filtracja przez zaporę ziemną](seep)
 
 Przy włączonym {Program szuka zwierciadła wody} program sam znajduje swobodne zwierciadło. Wynikami są wysokość hydrauliczna, ciśnienie, prędkość i spadek; dla każdego warunku podany jest łączny przepływ. Współczynnik filtracji pochodzi z rodzaju gruntu jako typowy, z ostrzeżeniem, więc wpisz wartość z badań.
+
+![Poziomy wody jako warunki](seep-conditions) ![Prędkość filtracji](seep-velocity)
 
 ## Ciśnienie wody jako obciążenie {#pore way loads water}
 W przypadku obciążenia włącz ciśnienie przesączającej się wody. Działa ono na bryły gruntu jak ciśnienie w porach, więc pokazywane naprężenia są efektywne. W etapach budowy to nie działa.
@@ -72,8 +80,12 @@ Włącz dodatek {Stateczność zboczy} i wybierz {Analiza → Rodzaj analizy →
 
 Wynikiem jest FS – ile razy może spaść wytrzymałość, zanim zbocze się zsunie – kształt osuwiska oraz najgorszy okrąg Bishopa jako fioletowa linia. Gdy obie metody różnią się o więcej niż 10 %, program o tym mówi.
 
+![Przekrój skarpy: grunty, zwierciadło wody i gwoździe](slope-section)
+
 ## Zbrojenie gruntu {#ties howto slope}
 Narysuj linie przez {Rysowanie → Zbrojenie gruntu} i wybierz geosyntetyk, gwóźdź albo kotwę. Podaj wytrzymałość obliczeniową i opór na wyrywanie. Tych wytrzymałości program nie dzieli przez FS.
+
+![Paleta gwoździa](tie-panel)
 
 ## Sprawdzenie według Eurokodu 7 {#ec7 howto slope codes}
 {Sprawdź warunek PN-EN 1997-1 (Eurokod 7)} powtarza obliczenia z wartościami obliczeniowymi: podejście 3, wybrane w polskim załączniku krajowym. Warunek jest spełniony, gdy współczynnik wynosi co najmniej 1.
@@ -91,20 +103,30 @@ W trybie {Wyniki} wybierz dwie rzeczy: wynik ({Wyniki dla} – przypadek, kombin
 
 Mapy są rysowane na płytach i bryłach, wykresy na prętach. Wszystkie wielkości wymienia strona [Wielkości](quantities).
 
+![Przemieszczenie pionowe na płaskim rysunku](slab-uz)
+
 ## Znaki {#signs concept results}
 - Siła osiowa i naprężenie: plus oznacza rozciąganie.
 - Momenty płyt mx, my: indeks to kierunek, w którym moment rozciąga włókna – mx odpowiada prętom wzdłuż x. Plus rozciąga stronę przeciwną do osi z, czyli dół stropu.
 - Wykresy momentów w prętach są rysowane po stronie rozciąganej.
 - Przemieszczenie uz: minus oznacza w dół.
 
+![Znak momentu i strona wykresu](svg:signs)
+
 ## Odczyt wartości w dowolnym punkcie {#probe howto results}
 Wybierz {Odczyt wartości} (narzędzie {Odczyt}). Plakietka podąża za kursorem i pokazuje wartość w tym miejscu elementu, wykresu albo przekroju; kliknięcie ją zostawia. W palecie wybierz, co plakietki zawierają, na przykład inne wielkości, współrzędne albo tylko węzły siatki. {Pomiar odległości} mierzy odległość dwóch punktów.
+
+![Odczyty zostawione kliknięciem](probe)
 
 ## Skala kolorów {#scale howto results colours}
 Przeciągnij suwaki przy legendzie, żeby zawęzić zakres; wartości poza nim stają się szare, a znacznik największej wartości przechodzi na największą w zakresie. Od razu widać, gdzie moment przekracza wybraną liczbę. W domyślnym zestawie kolorów biel zawsze oznacza zero.
 
+![Skala zawężona do wybranego zakresu](scale) ![Dwa zestawy kolorów](colours)
+
 ## Deformacja i animacja {#deform howto results}
 {Deformacja} rysuje przemieszczony kształt; skalę dobiera program albo wpisujesz ją sam. {Animacja} przechodzi od zera do pełnego obciążenia; w przepływie ciepła biegnie przez czas, a w filtracji pokazuje wodę płynącą swoimi drogami. W modelach nieliniowych animacja tylko skaluje stan końcowy.
+
+![Strop narysowany z ugięciem](slab-deformed)
 
 === result-views | Przekroje, powierzchnie i kilka okien | przekrój płaszczyzna cięcie zakres widoku powierzchnia wartości obok siebie okna wysokość wykresów
 > Sposoby zajrzenia do środka modelu i porównania wyników.
@@ -116,6 +138,8 @@ Otwórz {Zakres widoku…}. Wybierz płaszczyznę w poprzek X, Y albo Z lub box 
 
 Przy włączonych {Wyniki w przekroju} płyty pokazują wykres w miejscu przecięcia, a bryły mapę. Wyłączone {Ukryj odciętą część} zostawia cały model.
 
+![Naprężenia na przecięciu brył](solid-section)
+
 ## Momenty jako powierzchnia {#relief howto results plate}
 {Widok powierzchni} pokazuje wielkość płyt jak wykres pręta rozciągnięty nad stropem: płyta to zero, momenty podporowe wznoszą się nad nią, a przęsłowe wiszą pod nią – zawsze po stronie rozciąganej.
 
@@ -124,8 +148,12 @@ Przy włączonych {Wyniki w przekroju} płyty pokazują wykres w miejscu przeci�
 ## Wysokość wykresów {#height howto results}
 Suwak {Wykresy} na dole zmienia wysokość wszystkich wykresów prętów; podwójne kliknięcie ustawia automatyczną.
 
+![Wykres momentów zginających w ramie](fem-diagram)
+
 ## Kilka widoków naraz {#windows howto results view3d}
 {Widok → Nowe okno widoku} otwiera kolejne okno tych samych obliczeń. Każde ma własny tryb, wielkość, kombinację i ukryte części, na przykład momenty obok zbrojenia. Przekrój może być wspólny, obrót także, jeśli chcesz. {Widok → Ułóż okna widoku obok siebie} układa je na ekranie.
+
+![Dwa widoki tego samego stropu](views)
 
 === reactions | Reakcje | reakcja podpora siła na fundament wypadkowa tabela
 > Siły, którymi podpory działają na konstrukcję: dla każdej podpory, wzdłuż linii, na powierzchniach i w każdym węźle.
@@ -137,8 +165,12 @@ W {Wielkość} wybierz jedną składową, na przykład {Reakcje podpór – sił
 
 {Reakcje w węzłach} pokazuje zamiast tego strzałkę z wartością w każdym podpartym węźle.
 
+![Reakcje jako strzałki w węzłach](reaction-nodes)
+
 ## Tabela podpór {#table where reaction results}
 Paleta wypisuje podpory ze wszystkimi sześcioma składowymi i sumami; kliknięcie pokazuje podporę na modelu. Sumami sprawdzisz całe obciążenie. W obwiedni tabela podaje też kombinację i pozostałe siły działające razem z największą – tak jak potrzeba do fundamentu.
+
+![Tabela reakcji podpór](reaction-table)
 
 ## Znaki {#signs concept reaction}
 Reakcje to siły podpory działające na konstrukcję w osiach globalnych, więc dodatnie Rz pcha w górę. Obciążenie fundamentu ma znak przeciwny. Momenty linii i powierzchni są liczone względem ich środka.

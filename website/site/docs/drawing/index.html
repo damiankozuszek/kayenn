@@ -7,7 +7,7 @@
 <title>Drawing the model – KAYENN Documentation</title>
 <meta name="description" content="Bars, columns, plates and walls drawn directly in the 3D view, with typed lengths, snapping and building axes.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/drawing/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/drawing/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/drawing/">
@@ -38,6 +38,7 @@
       <h2 id="draw">Draw in the window<a class="anchor" href="#draw" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose a tool from the menu <b class="ui">Drawing</b> and click the points in the view; Esc ends. Use it for models made from the beginning in the program.</p>
 <div class="tab "><table><thead><tr><th>Tool</th><th>How</th></tr></thead><tbody><tr><td><b class="ui">Bar</b></td><td>point after point, a chain of bars</td></tr><tr><td><b class="ui">Column</b></td><td>one click, the height set in the palette</td></tr><tr><td><b class="ui">Plate</b>, <b class="ui">Rectangular plate</b></td><td>the corners; two corners for a rectangle</td></tr><tr><td><b class="ui">Wall</b></td><td>the base line and the height</td></tr><tr><td><b class="ui">Cladding</b></td><td>a surface that only hands its load to the bars – <a href="/docs/claddings/">Claddings</a></td></tr><tr><td><b class="ui">Opening</b></td><td>cuts a hole in the plate under it</td></tr><tr><td><b class="ui">Line</b>, <b class="ui">Point</b></td><td>geometry without a function, for dividing and extruding</td></tr><tr><td><b class="ui">Water</b>, <b class="ui">Soil reinforcement</b></td><td>for the <a href="/docs/slope/">stability of slopes</a></td></tr></tbody></table></div>
+<div class="figs"><figure style="--w:1180px;--r:1.595"><a href="/docs/img/draw-axes_en.webp"><img src="/docs/img/draw-axes_en.webp" width="1180" height="740" loading="lazy" alt="Axes and storeys as a guide"></a><figcaption>Axes and storeys as a guide</figcaption></figure><figure style="--w:1180px;--r:1.595"><a href="/docs/img/draw-model_en.webp"><img src="/docs/img/draw-model_en.webp" width="1180" height="740" loading="lazy" alt="Columns, beams and a slab"></a><figcaption>Columns, beams and a slab</figcaption></figure></div>
 <h2 id="typing">Type exact dimensions<a class="anchor" href="#typing" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Point the direction with the cursor and type, then press Enter:</p>
 <div class="tab "><table><thead><tr><th>You type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>4.5</code></td><td>4.5 m in the direction of the cursor</td></tr><tr><td><code>3;4</code> or <code>0;0;3</code></td><td>a shift from the last point</td></tr><tr><td><code>5&lt;30</code></td><td>5 m at 30°</td></tr><tr><td><code>#1;2;3</code></td><td>coordinates in the global system</td></tr></tbody></table></div>
@@ -49,6 +50,7 @@
 <h2 id="edit">Change what is drawn<a class="anchor" href="#edit" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Select elements and choose from the menu <b class="ui">Edit</b>: <b class="ui">Move</b>, <b class="ui">Copy</b> (several copies at equal distances), <b class="ui">Rotate</b>, <b class="ui">Mirror</b>, <b class="ui">Offset</b>, <b class="ui">Extrude</b> (a point into a column, an edge into a wall), <b class="ui">Trim</b>, <b class="ui">Extend</b>, <b class="ui">Split</b>. Properties, supports and loads go with the copies.</p>
 <p>A selected point can be dragged; everything that ends in it follows. <b class="ui">Edit → Undo</b> takes back any change.</p>
+<figure style="--w:1180px;--r:1.595"><a href="/docs/img/draw-copy_en.webp"><img src="/docs/img/draw-copy_en.webp" width="1180" height="740" loading="lazy" alt="Copying the selected elements"></a><figcaption>Copying the selected elements</figcaption></figure>
 <h2 id="commands">Draw with commands<a class="anchor" href="#commands" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Every tool has a command, so a model can be typed or pasted line by line: <code>CALCADD BAR 0;0;0 0;0;3</code>, <code>CALCADD PLATE 0;0;3 6;0;3 6;4;3 0;4;3</code>. It is handy for regular structures. See <a href="/docs/commands/">Commands</a>.</p>
       <nav class="go"><a class="prev" rel="prev" href="/docs/calc-window/"><small>Previous</small>The calculation window</a><a class="next" rel="next" href="/docs/import/"><small>Next</small>Import from AutoCAD</a></nav>
@@ -57,7 +59,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#draw">Draw in the window</a></li><li><a href="#typing">Type exact dimensions</a></li><li><a href="#plane">The working plane</a></li><li><a href="#snap">Snapping and axes</a></li><li><a href="#edit">Change what is drawn</a></li><li><a href="#commands">Draw with commands</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

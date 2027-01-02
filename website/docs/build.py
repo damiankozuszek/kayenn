@@ -6,7 +6,8 @@ A content file holds pages; a page begins with a line   === slug | Title | other
 then   > one sentence – what the page is about.   Sections:   ## Title {#id kind topic topic}
 kind: way (a way of doing it) · howto · where · concept · algo (how it is calculated) · limit · ref; the first sentence of a section is its
 summary in the search. Marks: **bold**, *slanted*, `code`, [text](slug#id), {Name in the program} – the Polish text of the interface (the English
-pages get its translation; an unknown name stops the build), $formula$, $$formula$$ (small LaTeX → MathML), ![caption](shot), | tables |,
+pages get its translation; an unknown name stops the build), $formula$, $$formula$$ (small LaTeX → MathML), ![caption](shot) or ![caption](svg:drawing)
+(several in one line – side by side), | tables |,
 - lists, 1. lists, > notes, @@block – a part written from the data of the program."""
 import html
 import json
@@ -15,11 +16,15 @@ import re
 import shutil
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import figures  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SITE = os.path.join(ROOT, "website", "site")
 KINDS = ("way", "howto", "where", "concept", "algo", "limit", "ref")
 ERR = []
+USED = set()                                 # the pictures used in the texts
 esc = lambda s: html.escape(s, quote=False)
 
 WORDS = {
@@ -205,6 +210,23 @@ class Lang:
         LINKS.append((self.L, self.at, slug or self.at, sec))
         return f'<a href="{(self.base + slug + "/") if slug else ""}{"#" + sec if sec else ""}">{t}</a>'
 
+    def picture(self, cap, name):
+        """A picture of the program (img/<name>_<language>.webp) or a drawing (svg:<name> – figures.py) with its caption. Narrow ones keep their size;
+        several in one line stand side by side – the widths by their shapes, so that the heights agree."""
+        cap = self.inline(cap)
+        alt = html.escape(text_of(cap))
+        if name.startswith("svg:"):
+            if name[4:] not in figures.FIGS:
+                return ""
+            return f'<figure>{figures.figure(name[4:], self.L, text_of(cap))}<figcaption>{cap}</figcaption></figure>'
+        f = f"{name}_{self.L}.webp"
+        if not os.path.exists(os.path.join(SITE, "docs", "img", f)):
+            return ""
+        USED.add(f)
+        w, h = webp_size(os.path.join(SITE, "docs", "img", f))
+        return (f'<figure style="--w:{w}px;--r:{w / h:.3f}"><a href="/docs/img/{f}"><img src="/docs/img/{f}" width="{w}" height="{h}" loading="lazy" alt="{alt}"></a>'
+                f'<figcaption>{cap}</figcaption></figure>')
+
     def table(self, rows, head, cls=""):
         h = "".join(f"<th>{x}</th>" for x in head)
         b = "".join("<tr>" + "".join(f"<td>{x}</td>" for x in r) + "</tr>" for r in rows)
@@ -279,14 +301,12 @@ class Lang:
                 h = f'<div class="eq">{mathml(s.rstrip()[:-2], True)}</div>'
                 out.append(h)
                 continue
-            elif (q := re.match(r"!\[(.*)\]\((.+)\)$", l)):
-                f = f"{q[2]}_{self.L}.webp"
-                if not os.path.exists(os.path.join(SITE, "docs", "img", f)):
-                    ERR.append(f"{self.L} {self.at}: no picture {f}")
+            elif l.startswith("!["):
+                f = [self.picture(*q) for q in re.findall(r"!\[(.*?)\]\(([\w:-]+)\)(?= !\[|$)", l)]
+                if len(f) != l.count("![") or not all(f):
+                    ERR.append(f"{self.L} {self.at}: pictures {l[:80]}")
                     continue
-                w, hh = webp_size(os.path.join(SITE, "docs", "img", f))
-                cap = self.inline(q[1])
-                out.append(f'<figure><a href="/docs/img/{f}"><img src="/docs/img/{f}" width="{w}" height="{hh}" loading="lazy" alt="{html.escape(text_of(cap))}"></a><figcaption>{cap}</figcaption></figure>')
+                out.append(f'<div class="figs">{"".join(f)}</div>' if len(f) > 1 else f[0])
                 continue
             elif l.startswith("|"):
                 rows = [l]

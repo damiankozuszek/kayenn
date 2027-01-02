@@ -38,8 +38,14 @@ The case can then be printed, or [placed on the model of the structure](loads-pr
 | cylindrical | uniform and the triangular drifts on one side |
 | next to a taller building | uniform, and the drift from the wind and from snow sliding off the higher roof |
 
+![The same shapes on the model, with the load drawn on the roof](snow-shapes)
+
+![A drift at a taller building](snow-taller) ![Drifts behind parapets](snow-parapet)
+
 ## Exceptional snow drifts {#exceptional howto snow}
 Switch on {Wyjątkowe} in the card of the building. Extra elements appear: an annex, a canopy over a door, an obstruction, a parapet at the eaves or at the gable. They follow Annex B with the choices of the Polish National Annex, give separate accidental cases, and do not change the persistent ones.
+
+![An exceptional drift behind a parapet at the eaves](snow-exceptional)
 
 ## Snow overhanging the edge, snow guards {#overhang howto snow}
 The overhanging snow (6.3) is added by itself for sites above 300 m and in zone 4. The force on snow guards (6.4) appears when you switch on {Barierki przeciwśnieżne lub attyka przy okapie}; then the snow cannot slide off, so μ is at least 0.8.
@@ -66,6 +72,10 @@ Choose the shape of the building and its dimensions in the tab {Wiatr} of the wi
 
 The shapes are flat (with sharp, rounded or mansard edges, or a parapet), mono- and duopitch, hipped, multispan, vaulted roofs, domes and canopies.
 
+![The form of the wind load](wind-form)
+
+![Building shapes with zones of pressure (red) and suction (blue)](wind-shapes)
+
 ## The pressure inside {#cpi howto wind}
 Three methods of the code are offered:
 
@@ -76,6 +86,8 @@ Three methods of the code are offered:
 ## Direction and season {#cdir howto wind}
 Without knowing how the building is turned, leave {dowolny kierunek (c_dir = 1,0)}. With a sector of 30° chosen, the directional factor comes from Table NA.2 for the zone, and the model shows a compass rose. The sector is the side the wind blows from.
 
+![The chosen wind sector and the points of the compass around the building](wind-rose)
+
 ## Hills, neighbours, rougher terrain {#terrain howto wind}
 Options in the card {Teren}:
 
@@ -83,6 +95,8 @@ Options in the card {Teren}:
 - {Teren niższej kategorii od strony nawietrznej (NA.16)} – open terrain near the building decides.
 - {Budynek ponad dwa razy wyższy w sąsiedztwie (Załącznik A.4)} – the peak pressure is taken higher up.
 - {Wysokość przemieszczenia h_dis – teren kategorii IV (Załącznik A.5)} – dense buildings lift the wind profile.
+
+![A building on a hill at the real scale](wind-hill)
 
 ## Further parts of the wind load {#more howto wind}
 The report also gives the structural factor cₛcd for buildings higher than 15 m, the friction along long walls and roofs, the load on a parapet, and the pressures on the skins of walls with several layers.
@@ -106,6 +120,8 @@ In the tab {Wiatr} choose the structure from the same list {Rodzaj} where the sh
 | Lattices | 7.11 | force on the members |
 | Flags | 7.12 | force |
 
+![The structures on the model](wind-structures)
+
 ## Slenderness and the structural factor {#factor concept wind}
 The reduction for the free end ψλ (7.13) is found from the length and the solidity. The factor cₛcd follows Annex B, procedure 1, with the natural frequency n₁ and the damping you enter; for a circular chimney that meets 6.2(1)d it is 1.
 
@@ -124,6 +140,8 @@ For floors of categories A–D choose the weight of the partition per metre. The
 
 ## Reduction for a large area or many storeys {#reduction howto imposed}
 Enter the area A carried by the element (αA) or the number of storeys n above the column or wall (αn). Only the cases the code allows are offered. In combinations αn and ψ₀ must not be used together for an accompanying load.
+
+![The reduction factor αA for the categories A and B](svg:imposed-alpha)
 
 ## Forklifts, vehicles and barriers {#special howto imposed}
 Besides uniform loads there are the axle loads of forklifts FL1–FL6 with the dynamic factor of their tyres, vehicles in garages (categories F and G), roofs (H, and I when used like A–G), and the forces on parking barriers by Annex B.

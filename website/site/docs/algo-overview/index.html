@@ -7,7 +7,7 @@
 <title>From the model to the result – KAYENN Documentation</title>
 <meta name="description" content="What happens between the click on Calculate and the map on the screen.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/algo-overview/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-overview/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-overview/">
@@ -37,6 +37,7 @@
       <p class="lead">What happens between the click on Calculate and the map on the screen.</p>
       <h2 id="steps">The steps of a calculation<a class="anchor" href="#steps" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol><li><strong>The model is checked and compiled.</strong> Elements, supports and loads become layers with properties; claddings turn into loads of bars; loads from the project and the simulation are laid on their surfaces.</li><li><strong>The mesh is made</strong> – one mesh for bars, plates and solids, in which everything that touches shares its nodes. See <a href="/docs/algo-mesh/">The mesher</a>.</li><li><strong>The stiffness matrix is assembled</strong> from the matrices of the <a href="/docs/algo-elements/">elements</a>.</li><li><strong>The equations are solved</strong> <math><mrow><mi mathvariant="bold">K</mi><mi mathvariant="bold">u</mi><mo>=</mo><mi mathvariant="bold">F</mi></mrow></math> – once for all load cases in a linear model, step by step in a nonlinear one.</li><li><strong>Forces are found</strong> from the displacements, and the reactions from the equilibrium of the supported nodes.</li><li><strong>Combinations and envelopes</strong> are made by adding up the cases, if the model is linear.</li></ol>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/mesh-results_en.webp"><img src="/docs/img/mesh-results_en.webp" width="1040" height="514" loading="lazy" alt="A result computed on the mesh: the map together with the elements"></a><figcaption>A result computed on the mesh: the map together with the elements</figcaption></figure>
 <h2 id="assumptions">Basic assumptions<a class="anchor" href="#assumptions" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Units inside are m, kN and kPa. Materials are isotropic and, unless yielding or cracking is switched on, linearly elastic. Displacements are small unless large ones are switched on. The axes are right-handed with Z up.</p>
 <h2 id="solver">The solution of the equations<a class="anchor" href="#solver" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -48,7 +49,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#steps">The steps of a calculation</a></li><li><a href="#assumptions">Basic assumptions</a></li><li><a href="#solver">The solution of the equations</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

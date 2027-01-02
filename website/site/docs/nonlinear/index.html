@@ -7,7 +7,7 @@
 <title>Nonlinear calculations – KAYENN Documentation</title>
 <meta name="description" content="Cables, yielding, cracks, contact, slip and large displacements; each is switched on only where it is needed.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/nonlinear/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/nonlinear/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/nonlinear/">
@@ -38,27 +38,34 @@
       <p>Everything here is off at first. What is switched on belongs to the element (or to the model), and then every combination is solved on its own, because results of a nonlinear model cannot be added up.</p>
 <h2 id="cables">Cables and bars without tension or compression<a class="anchor" href="#cables" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose <b class="ui">cable</b> or <b class="ui">compression only</b> as the work of the bar. The program finds which bars switch off under each combination. In the view <b class="ui">Bars – state (cables, strength)</b> you see the slack and broken ones.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/cables_en.webp"><img src="/docs/img/cables_en.webp" width="1040" height="514" loading="lazy" alt="Forces in a cable net"></a><figcaption>Forces in a cable net</figcaption></figure>
 <h2 id="strength">Strength of a bar<a class="anchor" href="#strength" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Type the strengths Nt, Nc, My, Mz in the palette, or the yield strength for the axial force. When a strength is reached the bar either breaks and passes its force to the rest, or yields and keeps it. This suits the check of a progressive collapse.</p>
 <h2 id="plastic">Yielding of the material<a class="anchor" href="#plastic" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Switch on <b class="ui">The material yields</b> for bars, plates or solids. Give fy and, if you like, the hardening modulus H. Soils yield by their φ, c and ψ. Bars then follow the whole section with its fibres, plates their layers, solids every point.</p>
-<figure><a href="/docs/img/plastic_en.webp"><img src="/docs/img/plastic_en.webp" width="1440" height="860" loading="lazy" alt="Yielding of a steel bracket"></a><figcaption>Yielding of a steel bracket</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/plastic_en.webp"><img src="/docs/img/plastic_en.webp" width="1440" height="860" loading="lazy" alt="Yielding of a steel bracket"></a><figcaption>Yielding of a steel bracket</figcaption></figure>
+<figure style="--w:384px;--r:0.990"><a href="/docs/img/plastic-panel_en.webp"><img src="/docs/img/plastic-panel_en.webp" width="384" height="388" loading="lazy" alt="Yielding in the palette of a solid"></a><figcaption>Yielding in the palette of a solid</figcaption></figure>
 <h2 id="limit">The load at the collapse<a class="anchor" href="#limit" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose <b class="ui">Analysis → Ultimate resistance</b>:</p>
 <ul><li><b class="ui">Increase the load until failure</b> – the load grows beyond the full one; the result is the multiplier λ,</li><li><b class="ui">Reduce the strength until failure</b> – the strength is divided by a growing number; the result is the factor of safety, as used for soils.</li></ul>
 <p>The quantity <b class="ui">Failure mechanism</b> shows the shape of the collapse.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/mechanism_en.webp"><img src="/docs/img/mechanism_en.webp" width="1040" height="514" loading="lazy" alt="The collapse mechanism of a bracket"></a><figcaption>The collapse mechanism of a bracket</figcaption></figure>
 <h2 id="crack">Cracking of concrete<a class="anchor" href="#crack" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Switch on <b class="ui">The material cracks in tension</b> for a solid, or for a plate working in its plane (a deep beam). Model the reinforcement as bars. The program follows the cracks one after another and shows their course and width.</p>
-<figure><a href="/docs/img/cracks_en.webp"><img src="/docs/img/cracks_en.webp" width="1440" height="860" loading="lazy" alt="Cracks of a deep beam"></a><figcaption>Cracks of a deep beam</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/cracks_en.webp"><img src="/docs/img/cracks_en.webp" width="1440" height="860" loading="lazy" alt="Cracks of a deep beam"></a><figcaption>Cracks of a deep beam</figcaption></figure>
 <p>It is a way to look at the behaviour of a detail, and it takes long. The crack width wk of the code is found in the <a href="/docs/rc-plates/">design of slabs and walls</a>.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/crack-width_en.webp"><img src="/docs/img/crack-width_en.webp" width="1040" height="514" loading="lazy" alt="Crack widths in the same deep beam"></a><figcaption>Crack widths in the same deep beam</figcaption></figure>
 <h2 id="contact">Contact instead of gluing<a class="anchor" href="#contact" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Select a solid or its face and switch on <b class="ui">Contact instead of gluing</b>. Give the coefficient of friction and a gap if there is one. The parts then press on each other, slide and lift. Use it for a footing on soil, a block on a block, a slab lifting from its support.</p>
-<figure><a href="/docs/img/contact_en.webp"><img src="/docs/img/contact_en.webp" width="1440" height="860" loading="lazy" alt="Pressure under a footing that lifts"></a><figcaption>Pressure under a footing that lifts</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/contact_en.webp"><img src="/docs/img/contact_en.webp" width="1440" height="860" loading="lazy" alt="Pressure under a footing that lifts"></a><figcaption>Pressure under a footing that lifts</figcaption></figure>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/contact-gap_en.webp"><img src="/docs/img/contact-gap_en.webp" width="1040" height="514" loading="lazy" alt="The gap under an eccentrically loaded footing"></a><figcaption>The gap under an eccentrically loaded footing</figcaption></figure>
 <h2 id="bond">Slip of a bar in a solid<a class="anchor" href="#bond" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Select the bars and switch on <b class="ui">Slip relative to the solid</b>. Use it for reinforcement being pulled out, piles, nails and anchors. The strength of the joint comes from the two materials that meet (ribbed steel in concrete, any bar in soil), or you type your own for any other pair: the shear strength and the part that grows with the pressure.</p>
-<figure><a href="/docs/img/bond_en.webp"><img src="/docs/img/bond_en.webp" width="1440" height="860" loading="lazy" alt="Shear along a pile"></a><figcaption>Shear along a pile</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/bond_en.webp"><img src="/docs/img/bond_en.webp" width="1440" height="860" loading="lazy" alt="Shear along a pile"></a><figcaption>Shear along a pile</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/bond-model_en.webp"><img src="/docs/img/bond-model_en.webp" width="1440" height="860" loading="lazy" alt="A pile in a block of soil"></a><figcaption>A pile in a block of soil</figcaption></figure>
 <h2 id="large">Large displacements<a class="anchor" href="#large" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Switch on <b class="ui">Analysis → Large displacements</b> when the change of the shape changes the forces: slender frames, cables, membranes, shallow arches. The equilibrium is then found on the deformed shape. A perfectly straight column does not buckle by itself, so add a small imperfection or side load.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/dome_en.webp"><img src="/docs/img/dome_en.webp" width="1040" height="514" loading="lazy" alt="Forces in a shallow dome"></a><figcaption>Forces in a shallow dome</figcaption></figure>
 <h2 id="together">What can be joined with what<a class="anchor" href="#together" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Yielding, contact and slip work together and in the stages of construction. Large displacements do not work with contact, slip or cracking; the program says so before it starts.</p>
       <nav class="go"><a class="prev" rel="prev" href="/docs/analyses/"><small>Previous</small>Kinds of analysis</a><a class="next" rel="next" href="/docs/stages/"><small>Next</small>Stages of construction</a></nav>
@@ -67,7 +74,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#cables">Cables and bars without tension or compression</a></li><li><a href="#strength">Strength of a bar</a></li><li><a href="#plastic">Yielding of the material</a></li><li><a href="#limit">The load at the collapse</a></li><li><a href="#crack">Cracking of concrete</a></li><li><a href="#contact">Contact instead of gluing</a></li><li><a href="#bond">Slip of a bar in a solid</a></li><li><a href="#large">Large displacements</a></li><li><a href="#together">What can be joined with what</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

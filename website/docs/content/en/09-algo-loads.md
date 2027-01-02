@@ -26,12 +26,16 @@ with $V = 0.8 \exp(-0.0006 A)$ and n ≥ 5. For n = 50 it gives $s_k$ back.
 | multispan (5.3.4) | (i) μ₁ on the slopes, (ii) μ₂ of the mean angle in all valleys at once; μ₂ = 1.6 when a slope is over 60° (NA.9) |
 | cylindrical (5.3.5) | μ₃ = 0.2 + 10h/b, at most 2.0, where the tangent is up to 60°; 0 beyond; (ii) and (iii) are mirror images |
 
+![Shape coefficients against the slope](svg:snow-mu)
+
 ## Next to a taller building {#taller algo snow}
 On the lower roof (5.3.6) $\mu_2 = \mu_s + \mu_w$:
 
 $$\mu_w = \frac{b_1 + b_2}{2h} \le \frac{\gamma h}{s_k}$$
 
 with 0.8 ≤ μw ≤ 4 and γ = 2 kN/m³. The drift has the length ls = 2h, between 5 and 15 m. μs comes from the snow sliding off the higher roof: nothing up to 15°, otherwise half of the load of the adjacent slope, spread as a triangle over ls.
+
+![The load on the lower roof](svg:snow-taller)
 
 ## At parapets and obstructions {#obstacle algo snow}
 By 6.2 the drift has μ₂ = γh/sk between 0.8 and 2.0 and falls to μ₁ = 0.8 over ls = 2h (5–15 m). A parapet gives drifts along all the edges; in a corner the nearer edge decides.
@@ -80,6 +84,8 @@ The exposure coefficient is taken from Table NA.3 of the published standard:
 
 Below zmin and above zmax the values of the limits apply.
 
+![The exposure factor of Table NA.3](svg:wind-ce)
+
 ## Hills and escarpments {#orography algo wind}
 c₀ follows from expressions (A.4)–(A.13) with the slope Φ = H/Lu and the place x; for Φ below 0.05 it is 1. Then the exposure coefficient is
 
@@ -94,6 +100,8 @@ which is expression (4.8) with the roughness factor of Table NA.3.
 - **Multispan** – 7.2.7: the first span as a single roof, the following ones with 0.8 or 0.6 of it.
 - **Vaults and domes** – Fig. 7.11 and 7.12. Along a vault the code gives no values; the program takes those of a duopitch roof with the angle of the chord, which is an assumption of the author.
 - **Canopies** – Tables 7.6 and 7.7: net pressures by zones and the total force with its centre.
+
+![Zones of a flat roof and walls, seen from above](svg:wind-zones)
 
 ## The pressure inside {#cpi algo wind}
 Either +0.2 and −0.3, or the value of Fig. 7.13 for the ratio μ of openings (0.35 to −0.5), or with a dominant wall 0.75·cpe (openings twice as large as elsewhere) to 0.90·cpe (three times and more).
@@ -119,6 +127,8 @@ For the area A carried by an element and for n storeys above it:
 $$\alpha_A = \frac{5}{7} \psi_0 + \frac{A_0}{A} \le 1.0, \quad \alpha_n = \frac{2 + (n-2)\psi_0}{n}$$
 
 with A₀ = 10 m². For categories C and D αA is at least 0.6. The reduction covers the value of Table 6.2 with the allowance for partitions, not the concentrated load Qk.
+
+![αA for ψ₀ = 0.7](svg:imposed-alpha)
 
 ## Forklifts {#forklift algo imposed}
 The axle load is multiplied by φ = 1.40 for pneumatic and 2.00 for solid tyres; the horizontal force is 0.3·Qk. The uniform load of the area acts at the same time.

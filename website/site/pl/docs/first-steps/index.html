@@ -7,7 +7,7 @@
 <title>Pierwsze obliczenia – KAYENN Dokumentacja</title>
 <meta name="description" content="Belka stalowa swobodnie podparta: od pustego okna do momentu zginającego w dziesięciu krokach.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/first-steps/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/first-steps/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/first-steps/">
@@ -37,8 +37,9 @@
       <p class="lead">Belka stalowa swobodnie podparta: od pustego okna do momentu zginającego w dziesięciu krokach.</p>
       <h2 id="beam">Obliczenie belki<a class="anchor" href="#beam" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Przykład to belka o długości 6 m pod obciążeniem 10 kN/m; moment powinien wynieść <math><mrow><mi>q</mi><msup><mi>L</mi><mn>2</mn></msup><mo>/</mo><mn>8</mn><mo>=</mo><mn>45</mn></mrow></math> kNm i trochę więcej od ciężaru własnego.</p>
-<ol><li>W głównym oknie kliknij <b class="ui">Obliczenia</b>. Otworzą się puste obliczenia w trybie <b class="ui">Model</b>.</li><li>Ustaw pionową płaszczyznę roboczą: <b class="ui">Rysowanie → Płaszczyzna robocza → Pionowa XZ</b>.</li><li>Wybierz <b class="ui">Rysowanie → Pręt</b>. Kliknij początek układu, przesuń kursor w prawo, wpisz <code>6</code> i naciśnij Enter. Zakończ klawiszem Esc.</li><li>Kliknij belkę. W palecie po prawej wybierz materiał i przekrój, na przykład stal S355 i IPE 300.</li><li>Wybierz narzędzie <b class="ui">Podpora</b>, weź <b class="ui">Przegubowa</b> i kliknij lewy koniec; weź <b class="ui">Przesuwna</b> i kliknij prawy koniec. Jeden kierunek wzdłuż belki musi zostać zablokowany, inaczej belka odjedzie.</li><li>Przejdź do trybu <b class="ui">Obciążenia</b>. Dodaj przypadek obciążenia, na przykład „Użytkowe”.</li><li>Zaznacz belkę i wpisz obciążenie wzdłuż osi z: −10 kN/m. Minus oznacza w dół.</li><li>Sprawdź, w którym przypadku jest ciężar własny konstrukcji: jest włączony dokładnie w jednym.</li><li>Kliknij <b class="ui">Oblicz</b>. Program zrobi siatkę i rozwiąże wszystkie przypadki.</li><li>W trybie <b class="ui">Wyniki</b> wybierz przypadek i wielkość <b class="ui">Pręty – moment zginający My</b>.</li></ol>
-<figure><a href="/docs/img/fem-diagram_pl.webp"><img src="/docs/img/fem-diagram_pl.webp" width="1440" height="860" loading="lazy" alt="Pręty z wykresami momentów zginających"></a><figcaption>Pręty z wykresami momentów zginających</figcaption></figure>
+<ol><li>W głównym oknie kliknij <b class="ui">Obliczenia</b>. Otworzą się puste obliczenia w trybie <b class="ui">Model</b>.</li><li>Ustaw pionową płaszczyznę roboczą: <b class="ui">Rysowanie → Płaszczyzna robocza → Pionowa XZ</b>.</li><li>Wybierz <b class="ui">Rysowanie → Pręt</b>. Kliknij początek układu, przesuń kursor w prawo, wpisz <code>6</code> i naciśnij Enter. Zakończ klawiszem Esc.</li><li>Kliknij belkę. W palecie po prawej wybierz materiał i przekrój, na przykład stal S355 i IPE 300.</li><li>Wybierz narzędzie <b class="ui">Podpora</b>, weź <b class="ui">Przegubowa</b> i kliknij oba końce belki.</li><li>Przejdź do trybu <b class="ui">Obciążenia</b>. Dodaj przypadek obciążenia, na przykład „Użytkowe”.</li><li>Zaznacz belkę i wpisz obciążenie wzdłuż osi z: −10 kN/m. Minus oznacza w dół.</li><li>Sprawdź, w którym przypadku jest ciężar własny konstrukcji: jest włączony dokładnie w jednym.</li><li>Kliknij <b class="ui">Oblicz</b>. Program zrobi siatkę i rozwiąże wszystkie przypadki.</li><li>W trybie <b class="ui">Wyniki</b> wybierz przypadek i wielkość <b class="ui">Pręty – moment zginający My</b>.</li></ol>
+<div class="figs"><figure style="--w:1180px;--r:1.595"><a href="/docs/img/step-bar_pl.webp"><img src="/docs/img/step-bar_pl.webp" width="1180" height="740" loading="lazy" alt="Belka po kroku 4"></a><figcaption>Belka po kroku 4</figcaption></figure><figure style="--w:1180px;--r:1.595"><a href="/docs/img/step-supports_pl.webp"><img src="/docs/img/step-supports_pl.webp" width="1180" height="740" loading="lazy" alt="Podpory, krok 5"></a><figcaption>Podpory, krok 5</figcaption></figure></div>
+<div class="figs"><figure style="--w:1180px;--r:1.595"><a href="/docs/img/step-load_pl.webp"><img src="/docs/img/step-load_pl.webp" width="1180" height="740" loading="lazy" alt="Obciążenie, krok 7"></a><figcaption>Obciążenie, krok 7</figcaption></figure><figure style="--w:1180px;--r:1.595"><a href="/docs/img/step-result_pl.webp"><img src="/docs/img/step-result_pl.webp" width="1180" height="740" loading="lazy" alt="Wynik: 45 kNm w środku"></a><figcaption>Wynik: 45 kNm w środku</figcaption></figure></div>
 <h2 id="next">Co dalej<a class="anchor" href="#next" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Zapisz obliczenia w projekcie poleceniem <b class="ui">Plik → Dodaj do projektu</b>, a bieżący widok dołącz do wydruku poleceniem <b class="ui">Plik → Dodaj do raportu</b>. Potem przeczytaj <a href="/pl/docs/elements/">Model i jego elementy</a>, <a href="/pl/docs/loads/">Obciążenia modelu</a> i <a href="/pl/docs/results/">Wyniki</a>.</p>
 <p>Resztę możliwości najszybciej zobaczysz, otwierając jeden z <a href="/pl/docs/examples/">przykładów</a>.</p>
@@ -48,7 +49,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#beam">Obliczenie belki</a></li><li><a href="#next">Co dalej</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

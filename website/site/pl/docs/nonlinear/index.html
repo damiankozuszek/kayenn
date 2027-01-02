@@ -7,7 +7,7 @@
 <title>Obliczenia nieliniowe – KAYENN Dokumentacja</title>
 <meta name="description" content="Cięgna, uplastycznienie, rysy, kontakt, poślizg i duże przemieszczenia; każde włącza się tylko tam, gdzie jest potrzebne.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/nonlinear/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/nonlinear/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/nonlinear/">
@@ -38,27 +38,34 @@
       <p>Na początku wszystko tutaj jest wyłączone. To, co włączysz, należy do elementu (albo całego modelu) i wtedy każda kombinacja jest rozwiązywana osobno, bo wyników modelu nieliniowego nie wolno sumować.</p>
 <h2 id="cables">Cięgna i pręty tylko ściskane<a class="anchor" href="#cables" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Jako pracę pręta wybierz <b class="ui">cięgno</b> albo <b class="ui">ściskany</b>. Program znajduje pręty, które wyłączają się w danej kombinacji. Luźne i zerwane pokazuje widok <b class="ui">Pręty – stan (cięgna, nośność)</b>.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/cables_pl.webp"><img src="/docs/img/cables_pl.webp" width="1040" height="514" loading="lazy" alt="Siły w siatce cięgnowej"></a><figcaption>Siły w siatce cięgnowej</figcaption></figure>
 <h2 id="strength">Nośność pręta<a class="anchor" href="#strength" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wpisz w palecie nośności Nt, Nc, My, Mz albo granicę plastyczności dla siły osiowej. Po osiągnięciu nośności pręt albo się zrywa i oddaje siłę reszcie, albo uplastycznia się i ją zachowuje. Nadaje się to do sprawdzenia katastrofy postępującej.</p>
 <h2 id="plastic">Uplastycznienie materiału<a class="anchor" href="#plastic" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Włącz <b class="ui">Materiał uplastycznia się</b> dla prętów, płyt albo brył. Podaj fy i, jeśli chcesz, moduł wzmocnienia H. Grunty uplastyczniają się według φ, c i ψ. W prętach śledzony jest cały przekrój z włóknami, w płytach warstwy, w bryłach każdy punkt.</p>
-<figure><a href="/docs/img/plastic_pl.webp"><img src="/docs/img/plastic_pl.webp" width="1440" height="860" loading="lazy" alt="Uplastycznienie wspornika stalowego"></a><figcaption>Uplastycznienie wspornika stalowego</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/plastic_pl.webp"><img src="/docs/img/plastic_pl.webp" width="1440" height="860" loading="lazy" alt="Uplastycznienie wspornika stalowego"></a><figcaption>Uplastycznienie wspornika stalowego</figcaption></figure>
+<figure style="--w:384px;--r:0.990"><a href="/docs/img/plastic-panel_pl.webp"><img src="/docs/img/plastic-panel_pl.webp" width="384" height="388" loading="lazy" alt="Uplastycznienie w palecie bryły"></a><figcaption>Uplastycznienie w palecie bryły</figcaption></figure>
 <h2 id="limit">Obciążenie przy zniszczeniu<a class="anchor" href="#limit" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wybierz <b class="ui">Analiza → Nośność graniczna</b>:</p>
 <ul><li><b class="ui">Zwiększaj obciążenie do zniszczenia</b> – obciążenie rośnie ponad pełne; wynikiem jest mnożnik λ,</li><li><b class="ui">Zmniejszaj wytrzymałość do zniszczenia</b> – wytrzymałość jest dzielona przez rosnącą liczbę; wynikiem jest współczynnik stateczności, jak dla gruntów.</li></ul>
 <p>Wielkość <b class="ui">Mechanizm zniszczenia</b> pokazuje kształt zniszczenia.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/mechanism_pl.webp"><img src="/docs/img/mechanism_pl.webp" width="1040" height="514" loading="lazy" alt="Mechanizm zniszczenia wspornika"></a><figcaption>Mechanizm zniszczenia wspornika</figcaption></figure>
 <h2 id="crack">Zarysowanie betonu<a class="anchor" href="#crack" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Włącz <b class="ui">Materiał pęka przy rozciąganiu</b> dla bryły albo dla płyty pracującej w swojej płaszczyźnie (tarczy). Zbrojenie zamodeluj prętami. Program śledzi rysy jedna po drugiej i pokazuje ich przebieg i szerokość.</p>
-<figure><a href="/docs/img/cracks_pl.webp"><img src="/docs/img/cracks_pl.webp" width="1440" height="860" loading="lazy" alt="Rysy w tarczy żelbetowej"></a><figcaption>Rysy w tarczy żelbetowej</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/cracks_pl.webp"><img src="/docs/img/cracks_pl.webp" width="1440" height="860" loading="lazy" alt="Rysy w tarczy żelbetowej"></a><figcaption>Rysy w tarczy żelbetowej</figcaption></figure>
 <p>To sposób na obejrzenie pracy detalu, a obliczenia trwają długo. Normową szerokość rys wk wyznacza <a href="/pl/docs/rc-plates/">wymiarowanie płyt i ścian</a>.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/crack-width_pl.webp"><img src="/docs/img/crack-width_pl.webp" width="1040" height="514" loading="lazy" alt="Szerokość rys w tej samej tarczy"></a><figcaption>Szerokość rys w tej samej tarczy</figcaption></figure>
 <h2 id="contact">Kontakt zamiast sklejenia<a class="anchor" href="#contact" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Zaznacz bryłę albo jej ścianę i włącz <b class="ui">Kontakt zamiast sklejenia</b>. Podaj współczynnik tarcia i luz, jeśli jest. Części dociskają się wtedy, przesuwają i odrywają. To sposób dla fundamentu na gruncie, bloku na bloku, płyty odrywającej się od podparcia.</p>
-<figure><a href="/docs/img/contact_pl.webp"><img src="/docs/img/contact_pl.webp" width="1440" height="860" loading="lazy" alt="Nacisk pod odrywającym się fundamentem"></a><figcaption>Nacisk pod odrywającym się fundamentem</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/contact_pl.webp"><img src="/docs/img/contact_pl.webp" width="1440" height="860" loading="lazy" alt="Nacisk pod odrywającym się fundamentem"></a><figcaption>Nacisk pod odrywającym się fundamentem</figcaption></figure>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/contact-gap_pl.webp"><img src="/docs/img/contact-gap_pl.webp" width="1040" height="514" loading="lazy" alt="Szczelina pod fundamentem obciążonym mimośrodowo"></a><figcaption>Szczelina pod fundamentem obciążonym mimośrodowo</figcaption></figure>
 <h2 id="bond">Poślizg pręta w bryle<a class="anchor" href="#bond" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Zaznacz pręty i włącz <b class="ui">Poślizg względem bryły</b>. To sposób dla wyrywanego zbrojenia, pali, gwoździ i kotew. Wytrzymałość połączenia wynika z pary stykających się materiałów (pręt żebrowany w betonie, dowolny pręt w gruncie) albo wpisujesz własną dla każdej innej pary: naprężenie graniczne i część rosnącą z naciskiem.</p>
-<figure><a href="/docs/img/bond_pl.webp"><img src="/docs/img/bond_pl.webp" width="1440" height="860" loading="lazy" alt="Naprężenie na pobocznicy pala"></a><figcaption>Naprężenie na pobocznicy pala</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/bond_pl.webp"><img src="/docs/img/bond_pl.webp" width="1440" height="860" loading="lazy" alt="Naprężenie na pobocznicy pala"></a><figcaption>Naprężenie na pobocznicy pala</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/bond-model_pl.webp"><img src="/docs/img/bond-model_pl.webp" width="1440" height="860" loading="lazy" alt="Pal w bryle gruntu"></a><figcaption>Pal w bryle gruntu</figcaption></figure>
 <h2 id="large">Duże przemieszczenia<a class="anchor" href="#large" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Włącz <b class="ui">Analiza → Duże przemieszczenia</b>, gdy zmiana kształtu zmienia siły: smukłe ramy, cięgna, membrany, małowyniosłe łuki. Równowaga jest wtedy szukana na odkształconym kształcie. Idealnie prosty słup sam się nie wyboczy, więc dodaj małą imperfekcję albo siłę poprzeczną.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/dome_pl.webp"><img src="/docs/img/dome_pl.webp" width="1040" height="514" loading="lazy" alt="Siły w małowyniosłej kopule"></a><figcaption>Siły w małowyniosłej kopule</figcaption></figure>
 <h2 id="together">Co można łączyć<a class="anchor" href="#together" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Uplastycznienie, kontakt i poślizg działają razem, także w etapach budowy. Duże przemieszczenia nie działają z kontaktem, poślizgiem ani zarysowaniem; program mówi o tym przed rozpoczęciem obliczeń.</p>
       <nav class="go"><a class="prev" rel="prev" href="/pl/docs/analyses/"><small>Poprzednia</small>Rodzaje analizy</a><a class="next" rel="next" href="/pl/docs/stages/"><small>Następna</small>Etapy budowy</a></nav>
@@ -67,7 +74,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#cables">Cięgna i pręty tylko ściskane</a></li><li><a href="#strength">Nośność pręta</a></li><li><a href="#plastic">Uplastycznienie materiału</a></li><li><a href="#limit">Obciążenie przy zniszczeniu</a></li><li><a href="#crack">Zarysowanie betonu</a></li><li><a href="#contact">Kontakt zamiast sklejenia</a></li><li><a href="#bond">Poślizg pręta w bryle</a></li><li><a href="#large">Duże przemieszczenia</a></li><li><a href="#together">Co można łączyć</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

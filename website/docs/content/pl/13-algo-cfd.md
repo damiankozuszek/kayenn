@@ -6,6 +6,8 @@ Powietrze jest podzielone na sześcienne komórki. W każdej program śledzi 27 
 
 Budynek otaczają dwie gęstsze siatki, a trzecia leży przy samych ścianach. Uwzględniana jest prawdziwa odległość ściany od środka komórki, więc ściany ukośne nie są schodkami.
 
+![Obszar symulacji w przekroju](svg:cfd)
+
 ## Wiatr, który napływa {#inflow algo cfd wind}
 Średnia prędkość i turbulencja odpowiadają PN-EN 1991-1-4 dla wybranego terenu: $v_m(z) = c_r(z) v_b$ oraz $I_v(z)$ według (4.7). Porywy powstają z widma von Kármána ze skalą długości z Załącznika B. Porywy większe od symulowanej przestrzeni są dodawane później według teorii quasi-statycznej (Asghari Mooneghi i in. 2016).
 
@@ -45,6 +47,8 @@ Obliczony wiatr daje tarcie przy powierzchni dachu. Gdy prędkość tarcia przek
 
 ## Kształt zaspy {#shape algo cfd snow}
 Śnieg wypełnia osłonięte miejsce od najgłębszego punktu, stopy ściany albo kosza, z nachyleniem 1:4. Zaspa nie jest wyższa od tego, co ją osłania. Ciężar zawianego śniegu to 2 kN/m³.
+
+![Śnieg z wyższego dachu wypełnia osłonięte miejsce](svg:snow-shelter)
 
 ## Wiatr podczas opadu {#speed algo cfd snow}
 Program próbuje średnich prędkości od 4 do 10 m/s i zostawia tę, która gromadzi w zaspach najwięcej śniegu. Gdy przy innej prędkości któraś zaspa jest wyższa o ponad 15 %, powstaje drugi przypadek.

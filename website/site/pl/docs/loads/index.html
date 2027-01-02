@@ -7,7 +7,7 @@
 <title>Obciążenia modelu – KAYENN Dokumentacja</title>
 <meta name="description" content="Przypadki obciążeń i wszystkie sposoby zadania obciążeń na pręty, płyty i bryły.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/loads/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/loads/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/loads/">
@@ -35,7 +35,7 @@
       <div class="crumbs"><span>Obliczenia</span><span>Obciążenia modelu</span></div>
       <h1>Obciążenia modelu</h1>
       <p class="lead">Przypadki obciążeń i wszystkie sposoby zadania obciążeń na pręty, płyty i bryły.</p>
-      <figure><a href="/docs/img/fem-loads_pl.webp"><img src="/docs/img/fem-loads_pl.webp" width="1440" height="860" loading="lazy" alt="Obciążenia przypadku z legendą"></a><figcaption>Obciążenia przypadku z legendą</figcaption></figure>
+      <figure style="--w:1440px;--r:1.674"><a href="/docs/img/fem-loads_pl.webp"><img src="/docs/img/fem-loads_pl.webp" width="1440" height="860" loading="lazy" alt="Obciążenia przypadku z legendą"></a><figcaption>Obciążenia przypadku z legendą</figcaption></figure>
 <h2 id="cases">Przypadki obciążeń<a class="anchor" href="#cases" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>W trybie <b class="ui">Obciążenia</b> panel po lewej wypisuje przypadki. Nowy dodaje <b class="ui">Dodaj przypadek</b>, podwójne kliknięcie zmienia nazwę, a rodzaj (stałe, użytkowe A–H, śnieg, wiatr, temperatura, wyjątkowe) wybiera się z listy. Od rodzaju zależy, jak przypadek wchodzi do <a href="/pl/docs/combinations/">kombinacji</a>.</p>
 <p>Nowe obciążenie trafia do przypadku wybranego na liście. Ciężar własny konstrukcji jest włączony w jednym z nich.</p>
@@ -43,15 +43,18 @@
 <p>Zaznacz pręty, płyty, krawędzie, ściany albo punkty i wpisz wartość w palecie. To sposób dla obciążenia, które obejmuje cały element: użytkowego na stropie albo śniegu na płaskim dachu podanego jedną liczbą.</p>
 <div class="tab "><table><thead><tr><th>Gdzie</th><th>Jednostka</th></tr></thead><tbody><tr><td>płyta, ściana bryły, okładzina</td><td>kN/m²</td></tr><tr><td>pręt, krawędź</td><td>kN/m</td></tr><tr><td>punkt</td><td>kN, kNm</td></tr></tbody></table></div>
 <p>Kierunki są globalne, więc obciążenie w dół ma ujemne Fz. <b class="ui">Na m² rzutu poziomego</b> liczy obciążenie na powierzchnię w rzucie, tak jak norma podaje śnieg na połaci.</p>
+<figure style="--w:1180px;--r:1.595"><a href="/docs/img/load-lines_pl.webp"><img src="/docs/img/load-lines_pl.webp" width="1180" height="740" loading="lazy" alt="Obciążenia liniowe belek jako wykresy"></a><figcaption>Obciążenia liniowe belek jako wykresy</figcaption></figure>
 <h2 id="part">Obciążenie części elementu<a class="anchor" href="#part" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Narysuj je narzędziem <b class="ui">Siła skupiona</b>, <b class="ui">Obciążenie liniowe</b>, <b class="ui">Obszar prostokątny</b> albo <b class="ui">Dowolny obszar</b> z menu <b class="ui">Obciążenia</b>. To sposób dla zaspy śnieżnej, pasma pod ścianą albo maszyny. Siatka nie musi mieć tam krawędzi, a obciążenie na linii i na obszarze może się zmieniać liniowo.</p>
 <h2 id="normal">Obciążenie prostopadłe do powierzchni<a class="anchor" href="#normal" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Dla parcia i ssania wybierz kierunek prostopadły do powierzchni: plus dociska, minus odrywa. Obciążenie podąża wtedy za nachyleniem każdej powierzchni.</p>
+<figure style="--w:1180px;--r:1.595"><a href="/docs/img/load-water_pl.webp"><img src="/docs/img/load-water_pl.webp" width="1180" height="740" loading="lazy" alt="Parcie wody rosnące z głębokością"></a><figcaption>Parcie wody rosnące z głębokością</figcaption></figure>
 <h2 id="link">Wartość pobrana z projektu<a class="anchor" href="#link" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Mały przycisk › przy polu wartości bierze liczbę z przypadku projektu. To sposób, gdy obciążenie układasz sam, ale jego wartość ma podążać za obciążeniem normowym: <b class="ui">Odśwież pola z wartościami z projektu</b> aktualizuje wszystkie takie pola po zmianie.</p>
 <p>Całe układy śniegu i wiatru można ułożyć naraz – zobacz <a href="/pl/docs/loads-project/">Śnieg i wiatr z projektu</a>.</p>
 <h2 id="temperature">Temperatura<a class="anchor" href="#temperature" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Zaznacz elementy i wpisz zmianę temperatury, a dla prętów i płyt także różnicę między ich stronami. Przypadek może też wziąć temperatury z <a href="/pl/docs/heat-water/">przepływu ciepła</a>. W konstrukcji, która może się swobodnie wydłużać, temperatura nie powoduje sił.</p>
+<figure style="--w:1180px;--r:1.595"><a href="/docs/img/load-temp_pl.webp"><img src="/docs/img/load-temp_pl.webp" width="1180" height="740" loading="lazy" alt="Temperatura na ścianie zbiornika"></a><figcaption>Temperatura na ścianie zbiornika</figcaption></figure>
 <h2 id="edit">Zmiana i usuwanie obciążeń<a class="anchor" href="#edit" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Bez zaznaczenia paleta wypisuje obciążenia przypadku. Kliknij wiersz, żeby zobaczyć obciążenie na modelu, zmień tam jego wartość albo je usuń. Jednakowe obciążenia leżące obok siebie są jednym wierszem. Kliknięcie obciążenia na widoku zaznacza je, a klawisz Delete usuwa.</p>
       <nav class="go"><a class="prev" rel="prev" href="/pl/docs/mesh/"><small>Poprzednia</small>Siatka elementów skończonych</a><a class="next" rel="next" href="/pl/docs/loads-project/"><small>Następna</small>Śnieg i wiatr z projektu na modelu</a></nav>
@@ -60,7 +63,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#cases">Przypadki obciążeń</a></li><li><a href="#element">Obciążenie całego elementu</a></li><li><a href="#part">Obciążenie części elementu</a></li><li><a href="#normal">Obciążenie prostopadłe do powierzchni</a></li><li><a href="#link">Wartość pobrana z projektu</a></li><li><a href="#temperature">Temperatura</a></li><li><a href="#edit">Zmiana i usuwanie obciążeń</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

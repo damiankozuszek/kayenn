@@ -7,7 +7,7 @@
 <title>Loads on the model – KAYENN Documentation</title>
 <meta name="description" content="Load cases, and all the ways to put loads on bars, plates and solids.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/loads/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/loads/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/loads/">
@@ -35,7 +35,7 @@
       <div class="crumbs"><span>Calculations</span><span>Loads on the model</span></div>
       <h1>Loads on the model</h1>
       <p class="lead">Load cases, and all the ways to put loads on bars, plates and solids.</p>
-      <figure><a href="/docs/img/fem-loads_en.webp"><img src="/docs/img/fem-loads_en.webp" width="1440" height="860" loading="lazy" alt="Loads of a case with their legend"></a><figcaption>Loads of a case with their legend</figcaption></figure>
+      <figure style="--w:1440px;--r:1.674"><a href="/docs/img/fem-loads_en.webp"><img src="/docs/img/fem-loads_en.webp" width="1440" height="860" loading="lazy" alt="Loads of a case with their legend"></a><figcaption>Loads of a case with their legend</figcaption></figure>
 <h2 id="cases">Load cases<a class="anchor" href="#cases" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>In the mode <b class="ui">Loads</b> the panel on the left lists the load cases. Add one with <b class="ui">Add case</b>, double-click to rename it, and choose its kind (permanent, imposed A–H, snow, wind, temperature, accidental). The kind decides how the case enters the <a href="/docs/combinations/">combinations</a>.</p>
 <p>Each new load goes into the case chosen in the list. The self weight of the structure is switched on in one case.</p>
@@ -43,15 +43,18 @@
 <p>Select bars, plates, edges, faces or points and type the value in the palette. Use it for a load that covers the whole element: an imposed load on a slab, or snow on a flat roof entered as one number.</p>
 <div class="tab "><table><thead><tr><th>Where</th><th>Unit</th></tr></thead><tbody><tr><td>plate, face of a solid, cladding</td><td>kN/m²</td></tr><tr><td>bar, edge</td><td>kN/m</td></tr><tr><td>point</td><td>kN, kNm</td></tr></tbody></table></div>
 <p>Directions are global, so a load downwards has a negative Fz. <b class="ui">Per m² of plan projection</b> counts the load per area in plan, as the code does for snow on a slope.</p>
+<figure style="--w:1180px;--r:1.595"><a href="/docs/img/load-lines_en.webp"><img src="/docs/img/load-lines_en.webp" width="1180" height="740" loading="lazy" alt="Line loads on beams as diagrams"></a><figcaption>Line loads on beams as diagrams</figcaption></figure>
 <h2 id="part">Load on a part of an element<a class="anchor" href="#part" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Draw it with <b class="ui">Point force</b>, <b class="ui">Obciążenie liniowe</b>, <b class="ui">Rectangular area</b> or <b class="ui">Any area</b> from the menu <b class="ui">Loads</b>. Use it for a drift of snow, a strip under a wall, or a machine. The mesh needs no edges there, and a load along a line or over an area may change linearly.</p>
 <h2 id="normal">Load square to a surface<a class="anchor" href="#normal" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose the direction square to the surface for pressure and suction: plus presses, minus pulls off. The load then follows the slope of each surface.</p>
+<figure style="--w:1180px;--r:1.595"><a href="/docs/img/load-water_en.webp"><img src="/docs/img/load-water_en.webp" width="1180" height="740" loading="lazy" alt="Water pressure growing with the depth"></a><figcaption>Water pressure growing with the depth</figcaption></figure>
 <h2 id="link">Value taken from the project<a class="anchor" href="#link" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>The small button › at a field of a value takes the number from a case of the project. Use it when you place the load yourself but want its value to follow the code load: <b class="ui">Refresh the fields with values from the project</b> updates all such fields after a change.</p>
 <p>Whole arrangements of snow and wind can be placed at once – see <a href="/docs/loads-project/">Snow and wind from the project</a>.</p>
 <h2 id="temperature">Temperature<a class="anchor" href="#temperature" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Select elements and type a change of temperature, and for bars and plates also the difference between their faces. A case can also take the temperatures from the <a href="/docs/heat-water/">heat flow</a>. In a structure that can expand freely temperature causes no forces.</p>
+<figure style="--w:1180px;--r:1.595"><a href="/docs/img/load-temp_en.webp"><img src="/docs/img/load-temp_en.webp" width="1180" height="740" loading="lazy" alt="A temperature on the wall of a tank"></a><figcaption>A temperature on the wall of a tank</figcaption></figure>
 <h2 id="edit">Change or delete loads<a class="anchor" href="#edit" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Without a selection the palette lists the loads of the case. Click a row to see the load on the model, change its value there, or delete it. Equal loads lying side by side are one row. A click on a load in the view selects it; the delete key removes it.</p>
       <nav class="go"><a class="prev" rel="prev" href="/docs/mesh/"><small>Previous</small>The mesh of finite elements</a><a class="next" rel="next" href="/docs/loads-project/"><small>Next</small>Snow and wind from the project on the model</a></nav>
@@ -60,7 +63,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#cases">Load cases</a></li><li><a href="#element">Load on a whole element</a></li><li><a href="#part">Load on a part of an element</a></li><li><a href="#normal">Load square to a surface</a></li><li><a href="#link">Value taken from the project</a></li><li><a href="#temperature">Temperature</a></li><li><a href="#edit">Change or delete loads</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

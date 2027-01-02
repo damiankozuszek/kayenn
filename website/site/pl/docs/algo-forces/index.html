@@ -7,7 +7,7 @@
 <title>Siły, wykresy i reakcje – KAYENN Dokumentacja</title>
 <meta name="description" content="Jak siły wynikają z przemieszczeń i dlaczego wykresy żeber nie mają zębów.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/algo-forces/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-forces/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-forces/">
@@ -41,6 +41,7 @@
 <p>Płyta przekazuje siłę na żebro tylko w węzłach siatki, co dałoby wykres ze skokami. Program znajduje obciążenie liniowe t, zmienne liniowo między węzłami, które daje te same siły w węzłach:</p>
 <div class="eq"><math display="block"><mrow><mo>∫</mo><msub><mi>N</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mi>t</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mi>d</mi><mi>s</mi><mo>=</mo><msub><mi>F</mi><mi>i</mi></msub></mrow></math></div>
 <p>i wyznacza siły w pręcie z jego równowagi pod obciążeniem t. Nic nie jest uśredniane, a sumy są zachowane. Skoki zostają tam, gdzie są prawdziwe: przy podporach, siłach skupionych i dochodzących prętach. Tak samo jest z prętami z poślizgiem w bryłach.</p>
+<figure><svg class="fig" viewBox="0 0 720 300" role="img" aria-label="Siła poprzeczna w żebrze przed rozłożeniem i po nim"><text x="60.0" y="22.0" text-anchor="start" class="">siły z węzłów siatki: wykres ze skokami</text><polygon points="60.0,90.0 60.0,46.8 120.0,46.8 120.0,56.4 180.0,56.4 180.0,66.0 240.0,66.0 240.0,75.6 300.0,75.6 300.0,85.2 360.0,85.2 360.0,94.8 420.0,94.8 420.0,104.4 480.0,104.4 480.0,114.0 540.0,114.0 540.0,123.6 600.0,123.6 600.0,133.2 660.0,133.2 660.0,90.0" class="r fr1"/><line x1="60.0" y1="90.0" x2="660.0" y2="90.0" class="k"/><text x="60.0" y="172.0" text-anchor="start" class="">to samo obciążenie rozłożone na długości: wykres ciągły</text><polygon points="60.0,234.0 60.0,186.0 660.0,282.0 660.0,234.0" class="a fa"/><line x1="60.0" y1="234.0" x2="660.0" y2="234.0" class="k"/><circle cx="60.0" cy="90.0" r="3" class="fk"/><circle cx="60.0" cy="234.0" r="3" class="fk"/><circle cx="120.0" cy="90.0" r="3" class="fk"/><circle cx="120.0" cy="234.0" r="3" class="fk"/><circle cx="180.0" cy="90.0" r="3" class="fk"/><circle cx="180.0" cy="234.0" r="3" class="fk"/><circle cx="240.0" cy="90.0" r="3" class="fk"/><circle cx="240.0" cy="234.0" r="3" class="fk"/><circle cx="300.0" cy="90.0" r="3" class="fk"/><circle cx="300.0" cy="234.0" r="3" class="fk"/><circle cx="360.0" cy="90.0" r="3" class="fk"/><circle cx="360.0" cy="234.0" r="3" class="fk"/><circle cx="420.0" cy="90.0" r="3" class="fk"/><circle cx="420.0" cy="234.0" r="3" class="fk"/><circle cx="480.0" cy="90.0" r="3" class="fk"/><circle cx="480.0" cy="234.0" r="3" class="fk"/><circle cx="540.0" cy="90.0" r="3" class="fk"/><circle cx="540.0" cy="234.0" r="3" class="fk"/><circle cx="600.0" cy="90.0" r="3" class="fk"/><circle cx="600.0" cy="234.0" r="3" class="fk"/><circle cx="660.0" cy="90.0" r="3" class="fk"/><circle cx="660.0" cy="234.0" r="3" class="fk"/></svg><figcaption>Siła poprzeczna w żebrze przed rozłożeniem i po nim</figcaption></figure>
 <h2 id="plates">Płyty<a class="anchor" href="#plates" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Momenty i siły są wyznaczane w każdym elemencie w osiach lokalnych i uśredniane w węzłach między elementami jednej płaszczyzny. Tam, gdzie zmienia się grubość, płaszczyzna albo materiał, każda strona zachowuje swoją wartość. Znaczniki ekstremów pokazują wartości w węzłach.</p>
 <p>Siły poprzeczne pochodzą z elementów z odkształceniem od ścinania; przy ostrych narożach i podporach punktowych rosną z gęstością siatki, tak jak w teorii. Dlatego wymiarowanie używa <a href="/pl/docs/algo-rc-punching/#shear">średniej na pewnej szerokości</a>.</p>
@@ -55,7 +56,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#bars">Pręty</a></li><li><a href="#tied">Pręty połączone z płytami</a></li><li><a href="#plates">Płyty</a></li><li><a href="#stress">Naprężenia w prętach</a></li><li><a href="#reactions">Reakcje</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

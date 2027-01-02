@@ -57,6 +57,8 @@ Otwórz {O programie} i kliknij {Sprawdź aktualizacje}. Gdy jest nowsza wersja,
 
 Przy włączonym {Sprawdzaj automatycznie} program szuka nowej wersji przy starcie, najwyżej raz dziennie. Kopia uruchamiana z folderu bez prawa zapisu otwiera zamiast tego stronę pobierania.
 
+![Okno {O programie} z wersją i aktualizacjami](about)
+
 ## Gdzie program trzyma swoje pliki {#folders where files}
 Ustawienia, plik skrótów, własna baza materiałów i zapamiętane wyniki są w jednym folderze:
 
@@ -81,14 +83,16 @@ Przykład to belka o długości 6 m pod obciążeniem 10 kN/m; moment powinien w
 2. Ustaw pionową płaszczyznę roboczą: {Rysowanie → Płaszczyzna robocza → Pionowa XZ}.
 3. Wybierz {Rysowanie → Pręt}. Kliknij początek układu, przesuń kursor w prawo, wpisz `6` i naciśnij Enter. Zakończ klawiszem Esc.
 4. Kliknij belkę. W palecie po prawej wybierz materiał i przekrój, na przykład stal S355 i IPE 300.
-5. Wybierz narzędzie {Podpora}, weź {Przegubowa} i kliknij lewy koniec; weź {Przesuwna} i kliknij prawy koniec. Jeden kierunek wzdłuż belki musi zostać zablokowany, inaczej belka odjedzie.
+5. Wybierz narzędzie {Podpora}, weź {Przegubowa} i kliknij oba końce belki.
 6. Przejdź do trybu {Obciążenia}. Dodaj przypadek obciążenia, na przykład „Użytkowe”.
 7. Zaznacz belkę i wpisz obciążenie wzdłuż osi z: −10 kN/m. Minus oznacza w dół.
 8. Sprawdź, w którym przypadku jest ciężar własny konstrukcji: jest włączony dokładnie w jednym.
 9. Kliknij {Oblicz}. Program zrobi siatkę i rozwiąże wszystkie przypadki.
 10. W trybie {Wyniki} wybierz przypadek i wielkość {Pręty – moment zginający My}.
 
-![Pręty z wykresami momentów zginających](fem-diagram)
+![Belka po kroku 4](step-bar) ![Podpory, krok 5](step-supports)
+
+![Obciążenie, krok 7](step-load) ![Wynik: 45 kNm w środku](step-result)
 
 ## Co dalej {#next concept general}
 Zapisz obliczenia w projekcie poleceniem {Plik → Dodaj do projektu}, a bieżący widok dołącz do wydruku poleceniem {Plik → Dodaj do raportu}. Potem przeczytaj [Model i jego elementy](elements), [Obciążenia modelu](loads) i [Wyniki](results).
@@ -124,3 +128,5 @@ W głównym oknie wybierz {Plik → Przykłady} i wskaż jeden z nich. Jego obli
 | {Zbiornik na wodę – parcie i temperatura} | parcie wody, temperatura |
 | {Wiatr na budynku (CFD)}, {Zaspy przy wyższym budynku (CFD)} | obciążenia z symulacji opływu powietrza |
 | {Zestawienie obciążeń domu} | obciążenia normowe i własne bez modelu |
+
+![{Strop żelbetowy}](ex-01) ![{Strop płaski – zbrojenie i przebicie}](ex-14) ![{Rama żelbetowa – zbrojenie belek i słupów}](ex-13) ![{Tarcza żelbetowa – zarysowanie betonu}](ex-16) ![{Hala stalowa – obciążenia normowe, wymiarowanie}](ex-11) ![{Blachownica – wyboczenie}](ex-15) ![{Wspornik stalowy – nośność graniczna}](ex-03) ![{Dach drewniany – belki na belkach, pożar}](ex-12) ![{Siatka cięgnowa – duże przemieszczenia}](ex-18) ![{Kopuła prętowa – przeskok}](ex-08) ![{Most podwieszony – etapy budowy}](ex-07) ![{Kładka – drgania własne}](ex-10) ![{Fundament – odrywanie od gruntu}](ex-09) ![{Pal w glinie – tarcie na pobocznicy}](ex-17) ![{Skarpa z gwoździami gruntowymi}](ex-04) ![{Zapora ziemna – filtracja wody}](ex-05) ![{Balkon – mostek cieplny}](ex-06) ![{Zbiornik na wodę – parcie i temperatura}](ex-19) ![{Wiatr na budynku (CFD)}](ex-02) ![{Zaspy przy wyższym budynku (CFD)}](ex-20) ![{Zestawienie obciążeń domu}](ex-21)

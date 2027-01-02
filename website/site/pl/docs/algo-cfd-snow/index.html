@@ -7,7 +7,7 @@
 <title>Śnieg z symulacji – metoda – KAYENN Dokumentacja</title>
 <meta name="description" content="Jak wiatr przenosi śnieg, który spadł, i gdzie go zostawia.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/algo-cfd-snow/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-cfd-snow/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-cfd-snow/">
@@ -41,6 +41,7 @@
 <p>Obliczony wiatr daje tarcie przy powierzchni dachu. Gdy prędkość tarcia przekracza 0,2 m/s, wiatr porywa śnieg; ilość przenoszonego śniegu wynika z Pomeroya i Graya (1990), uśredniona po porywach. Tam, gdzie wiatr zwalnia – za krawędzią, za kalenicą, przy ścianie – śnieg zostaje. Ze śniegu przeniesionego przez krawędź połowa zostaje w osłoniętym miejscu za nią.</p>
 <h2 id="shape">Kształt zaspy<a class="anchor" href="#shape" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Śnieg wypełnia osłonięte miejsce od najgłębszego punktu, stopy ściany albo kosza, z nachyleniem 1:4. Zaspa nie jest wyższa od tego, co ją osłania. Ciężar zawianego śniegu to 2 kN/m³.</p>
+<figure><svg class="fig" viewBox="0 0 720 260" role="img" aria-label="Śnieg z wyższego dachu wypełnia osłonięte miejsce"><line x1="30.0" y1="232.0" x2="690.0" y2="232.0" class="k"/><polygon points="60.0,232.0 60.0,90.0 270.0,90.0 270.0,232.0" class="k ft"/><polygon points="270.0,232.0 270.0,190.0 650.0,190.0 650.0,232.0" class="k ft"/><polygon points="270.0,190.0 270.0,120.0 550.0,190.0" class="a fa"/><polygon points="60.0,90.0 60.0,84.0 230.0,84.0 262.0,90.0" class="a fa"/><line x1="70.0" y1="30.0" x2="240.0" y2="30.0" class="r"/><polygon points="240.0,30.0 231.6,26.7 231.6,33.3" class="fr"/><line x1="70.0" y1="48.0" x2="220.0" y2="48.0" class="r"/><polygon points="220.0,48.0 211.6,44.7 211.6,51.3" class="fr"/><line x1="70.0" y1="66.0" x2="190.0" y2="66.0" class="r"/><polygon points="190.0,66.0 181.6,62.7 181.6,69.3" class="fr"/><text x="300.0" y="74.0" text-anchor="start" class="">wiatr zwalnia, śnieg zostaje</text><text x="74.0" y="120.0" text-anchor="start" class="">wywiany śnieg</text><text x="430.0" y="148.0" text-anchor="start" class="">1:4</text><text x="300.0" y="180.0" text-anchor="start" class="">zaspa</text></svg><figcaption>Śnieg z wyższego dachu wypełnia osłonięte miejsce</figcaption></figure>
 <h2 id="speed">Wiatr podczas opadu<a class="anchor" href="#speed" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Program próbuje średnich prędkości od 4 do 10 m/s i zostawia tę, która gromadzi w zaspach najwięcej śniegu. Gdy przy innej prędkości któraś zaspa jest wyższa o ponad 15 %, powstaje drugi przypadek.</p>
 <h2 id="compare">Porównanie z normą<a class="anchor" href="#compare" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -56,7 +57,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#even">Układ równomierny</a></li><li><a href="#drift">Przenoszenie śniegu</a></li><li><a href="#shape">Kształt zaspy</a></li><li><a href="#speed">Wiatr podczas opadu</a></li><li><a href="#compare">Porównanie z normą</a></li><li><a href="#basis">Podstawa każdej wielkości</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

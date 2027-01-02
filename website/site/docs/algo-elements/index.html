@@ -7,7 +7,7 @@
 <title>The finite elements – KAYENN Documentation</title>
 <meta name="description" content="Which elements describe bars, plates and solids, and what follows from it for the accuracy.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/algo-elements/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-elements/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-elements/">
@@ -35,7 +35,8 @@
       <div class="crumbs"><span>How it is calculated</span><span>The finite elements</span></div>
       <h1>The finite elements</h1>
       <p class="lead">Which elements describe bars, plates and solids, and what follows from it for the accuracy.</p>
-      <h2 id="beam">Bars<a class="anchor" href="#beam" aria-hidden="true" tabindex="-1">#</a></h2>
+      <figure><svg class="fig" viewBox="0 0 720 230" role="img" aria-label="The finite elements of the program and their nodes"><line x1="30.0" y1="130.0" x2="160.0" y2="70.0" class="k w"/><circle cx="30.0" cy="130.0" r="4.5" class="fa2"/><circle cx="160.0" cy="70.0" r="4.5" class="fa2"/><line x1="160.0" y1="70.0" x2="196.0" y2="53.0" class="r"/><polygon points="196.0,53.0 187.0,53.6 189.9,59.6" class="fr"/><line x1="160.0" y1="70.0" x2="160.0" y2="30.0" class="r"/><polygon points="160.0,30.0 156.7,38.4 163.3,38.4" class="fr"/><line x1="160.0" y1="70.0" x2="190.0" y2="92.0" class="r"/><polygon points="190.0,92.0 185.2,84.4 181.3,89.7" class="fr"/><polygon points="230.0,130.0 330.0,150.0 360.0,70.0 250.0,50.0" class="k ft"/><circle cx="230.0" cy="130.0" r="4.5" class="fa2"/><circle cx="330.0" cy="150.0" r="4.5" class="fa2"/><circle cx="360.0" cy="70.0" r="4.5" class="fa2"/><circle cx="250.0" cy="50.0" r="4.5" class="fa2"/><polygon points="410.0,140.0 520.0,130.0 450.0,50.0" class="k ft"/><circle cx="410.0" cy="140.0" r="4.5" class="fa2"/><circle cx="520.0" cy="130.0" r="4.5" class="fa2"/><circle cx="450.0" cy="50.0" r="4.5" class="fa2"/><polygon points="560.0,130.0 650.0,160.0 620.0,36.0" class="k ft"/><polygon points="650.0,160.0 700.0,100.0 620.0,36.0" class="k ft"/><line x1="560.0" y1="130.0" x2="700.0" y2="100.0" class="d"/><circle cx="560.0" cy="130.0" r="4.5" class="fa2"/><circle cx="650.0" cy="160.0" r="4.5" class="fa2"/><circle cx="700.0" cy="100.0" r="4.5" class="fa2"/><circle cx="620.0" cy="36.0" r="4.5" class="fa2"/><circle cx="605.0" cy="145.0" r="3" class="fa2"/><circle cx="675.0" cy="130.0" r="3" class="fa2"/><circle cx="630.0" cy="115.0" r="3" class="fa2"/><circle cx="590.0" cy="83.0" r="3" class="fa2"/><circle cx="635.0" cy="98.0" r="3" class="fa2"/><circle cx="660.0" cy="68.0" r="3" class="fa2"/><text x="95.0" y="196.0" text-anchor="middle" class="b">bar</text><text x="95.0" y="216.0" text-anchor="middle" class="mu">2 nodes</text><text x="295.0" y="196.0" text-anchor="middle" class="b">plate</text><text x="295.0" y="216.0" text-anchor="middle" class="mu">MITC4</text><text x="462.0" y="196.0" text-anchor="middle" class="b">plate</text><text x="462.0" y="216.0" text-anchor="middle" class="mu">DKT</text><text x="632.0" y="196.0" text-anchor="middle" class="b">solid</text><text x="632.0" y="216.0" text-anchor="middle" class="mu">TET10</text></svg><figcaption>The finite elements of the program and their nodes</figcaption></figure>
+<h2 id="beam">Bars<a class="anchor" href="#beam" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>A bar is a Timoshenko beam with two nodes and six displacements at each: axial force, bending in two planes with shear deformation, and free torsion. The stiffness matrix is exact for loads at the nodes, and the equivalent forces of a distributed load are exact, too; the division of the bar changes only its drawing and the joints with plates.</p>
 <p>Because shear deformation is included, short deep beams deflect slightly more than by the usual tables. An eccentric bar is joined to its node by a rigid arm – this is how ribs work with the slab.</p>
 <p>Torsion is free (Saint-Venant); warping is not followed.</p>
@@ -53,7 +54,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#beam">Bars</a></li><li><a href="#shell">Plates</a></li><li><a href="#solid">Solids</a></li><li><a href="#loads">Loads</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

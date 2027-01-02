@@ -57,6 +57,8 @@ Open {O programie} and click {Sprawdź aktualizacje}. When there is a newer vers
 
 With {Sprawdzaj automatycznie} switched on the program looks for a new version at the start, at most once a day. A copy run from a folder without write access opens the download page instead.
 
+![The window {O programie} with the version and updates](about)
+
 ## Where the program keeps its files {#folders where files}
 Your settings, the shortcut file, your database of materials and the stored results are in one folder:
 
@@ -81,14 +83,16 @@ The example is a beam of 6 m under 10 kN/m; the bending moment should be $q L^2 
 2. Set the vertical working plane: {Rysowanie → Płaszczyzna robocza → Pionowa XZ}.
 3. Choose {Rysowanie → Pręt}. Click the origin, move the cursor to the right, type `6` and press Enter. End with Esc.
 4. Click the beam. In the palette on the right choose the material and the section, for example steel S355 and IPE 300.
-5. Choose the tool {Podpora}, take {Przegubowa} and click the left end; take {Przesuwna} and click the right end. Leave one direction along the beam held, or the beam slides away.
+5. Choose the tool {Podpora}, take {Przegubowa} and click both ends of the beam.
 6. Switch to the mode {Obciążenia}. Add a load case, for example „Imposed”.
 7. Select the beam and type the load along the axis z: −10 kN/m. Minus means downwards.
 8. Check which case holds the self weight of the structure: it is switched on in exactly one case.
 9. Click {Oblicz}. The program makes the mesh and solves every load case.
 10. In the mode {Wyniki} choose the case and the quantity {Pręty – moment zginający My}.
 
-![Bars with their bending moments](fem-diagram)
+![The beam after step 4](step-bar) ![Supports, step 5](step-supports)
+
+![The load, step 7](step-load) ![The result: 45 kNm in the middle](step-result)
 
 ## What to do next {#next concept general}
 Save the calculation in the project with {Plik → Dodaj do projektu}, and put the present view into the printout with {Plik → Dodaj do raportu}. Then read [The model and its elements](elements), [Loads on the model](loads) and [Results](results).
@@ -124,3 +128,5 @@ Choose {Plik → Przykłady} in the main window and pick one. Its calculation op
 | {Zbiornik na wodę – parcie i temperatura} | water pressure, temperature |
 | {Wiatr na budynku (CFD)}, {Zaspy przy wyższym budynku (CFD)} | loads from the simulated air flow |
 | {Zestawienie obciążeń domu} | code loads and own loads without a model |
+
+![{Strop żelbetowy}](ex-01) ![{Strop płaski – zbrojenie i przebicie}](ex-14) ![{Rama żelbetowa – zbrojenie belek i słupów}](ex-13) ![{Tarcza żelbetowa – zarysowanie betonu}](ex-16) ![{Hala stalowa – obciążenia normowe, wymiarowanie}](ex-11) ![{Blachownica – wyboczenie}](ex-15) ![{Wspornik stalowy – nośność graniczna}](ex-03) ![{Dach drewniany – belki na belkach, pożar}](ex-12) ![{Siatka cięgnowa – duże przemieszczenia}](ex-18) ![{Kopuła prętowa – przeskok}](ex-08) ![{Most podwieszony – etapy budowy}](ex-07) ![{Kładka – drgania własne}](ex-10) ![{Fundament – odrywanie od gruntu}](ex-09) ![{Pal w glinie – tarcie na pobocznicy}](ex-17) ![{Skarpa z gwoździami gruntowymi}](ex-04) ![{Zapora ziemna – filtracja wody}](ex-05) ![{Balkon – mostek cieplny}](ex-06) ![{Zbiornik na wodę – parcie i temperatura}](ex-19) ![{Wiatr na budynku (CFD)}](ex-02) ![{Zaspy przy wyższym budynku (CFD)}](ex-20) ![{Zestawienie obciążeń domu}](ex-21)

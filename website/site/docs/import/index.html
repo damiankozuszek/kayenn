@@ -7,7 +7,7 @@
 <title>Import from AutoCAD – KAYENN Documentation</title>
 <meta name="description" content="Lines, polylines, faces and solids from a DXF or DWG drawing become elements of the model.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/import/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/import/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/import/">
@@ -38,6 +38,7 @@
       <h2 id="load">Load a drawing<a class="anchor" href="#load" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose <b class="ui">File → Load drawing</b>, pick the file and check the unit of the drawing. Use it when the geometry already exists in AutoCAD. Another drawing is added to the model, not put in place of the first one.</p>
 <p>DXF is read directly. DWG needs AutoCAD or the free ODA File Converter on the computer.</p>
+<figure style="--w:1180px;--r:1.595"><a href="/docs/img/import_en.webp"><img src="/docs/img/import_en.webp" width="1180" height="740" loading="lazy" alt="A loaded drawing before the functions of its lines are chosen"></a><figcaption>A loaded drawing before the functions of its lines are chosen</figcaption></figure>
 <h2 id="kinds">What becomes what<a class="anchor" href="#kinds" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="tab "><table><thead><tr><th>In the drawing</th><th>In the model</th></tr></thead><tbody><tr><td>lines, polylines, arcs</td><td>bars, or geometry without a function</td></tr><tr><td>closed polylines, 3D faces, regions</td><td>plates, openings, claddings</td></tr><tr><td>3DSOLID, closed meshes</td><td>solids</td></tr><tr><td>points</td><td>points</td></tr></tbody></table></div>
 <p>The program suggests the function from the names of the layers, for example columns, slabs, openings. Change it in the palette; the layers stay available for selecting.</p>
@@ -49,7 +50,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#load">Load a drawing</a></li><li><a href="#kinds">What becomes what</a></li><li><a href="#reload">After changing the drawing</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

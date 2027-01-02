@@ -52,7 +52,7 @@ kbd{font:12.5px "Segoe UI",system-ui,sans-serif;border:1px solid var(--line);bor
 .eq{margin:16px 0;padding:12px 16px;overflow-x:auto;background:var(--code);border-radius:8px;font-size:18px}
 math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math}
 .eq math{text-align:left;margin:0;width:max-content}
-figure{margin:24px 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+figure{margin:24px 0}figure img{display:block;width:100%;max-width:var(--w);height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 figcaption{font-size:14px;color:var(--muted);margin-top:8px}
 .tab{overflow-x:auto;margin:0 0 18px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
 th{text-align:left;font-weight:600;border-bottom:2px solid var(--line);padding:7px 12px 7px 0;vertical-align:bottom}
@@ -92,3 +92,15 @@ td{border-bottom:1px solid var(--line);padding:8px 14px 8px 0;vertical-align:top
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.top,#side,.toc,.go{display:none}.cols{display:block}}
+/* drawings (figures.py): the colours follow the page */
+.fig{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;--r:#d1493f;--k:#3b4656}
+.fig text{font-size:15px;fill:var(--text)}.fig .mu{fill:var(--muted);font-size:13.5px}.fig .b{font-weight:700}.fig .sub{font-size:11px}
+.fig line,.fig polyline,.fig polygon,.fig rect{fill:none;stroke-width:1.5;stroke-linejoin:round}
+.fig .k{stroke:var(--k)}.fig .a{stroke:var(--accent)}.fig .a1{stroke:var(--accent);stroke-width:.8}.fig .r{stroke:var(--r)}.fig .m{stroke:var(--muted);stroke-width:1}.fig .m2{stroke:var(--muted);stroke-width:2}.fig .g{stroke:var(--line);stroke-width:1}
+.fig .d{stroke:var(--muted);stroke-dasharray:5 4}.fig .d2{stroke:var(--k);stroke-width:2;stroke-dasharray:7 4}.fig .w{stroke-width:2.6}
+.fig .fb{fill:var(--bg)}.fig .ft{fill:color-mix(in srgb,var(--muted) 14%,transparent)}.fig .fa{fill:color-mix(in srgb,var(--accent) 24%,transparent)}.fig .fr1{fill:color-mix(in srgb,var(--r) 18%,transparent)}.fig .fr2{fill:color-mix(in srgb,var(--r) 42%,transparent)}
+.fig .fk,.fig .fk2,.fig .fd,.fig .fm{fill:var(--k)}.fig .fr{fill:var(--r)}.fig .fa2{fill:var(--accent)}.fig polygon.fa:not(.a):not(.k){fill:var(--accent)}.fig polygon.fm{fill:var(--muted)}
+@media (prefers-color-scheme:dark){.fig{--r:#ff8a80;--k:#c3ccda}}
+/* several pictures side by side: the widths by their shapes (--r), so that the heights agree */
+.figs{display:flex;flex-wrap:wrap;gap:0 18px;margin:24px 0;align-items:flex-start}.figs figure{margin:0 0 12px;flex:var(--r,2) 1 calc(var(--r,2)*150px);min-width:0;max-width:var(--w)}
+@media (max-width:640px){figure:has(>.fig){overflow-x:auto}.fig{min-width:480px}figure:has(>.fig) figcaption{position:sticky;left:0}}

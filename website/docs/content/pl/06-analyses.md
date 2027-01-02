@@ -21,12 +21,16 @@ Wybierz {Wyboczenie}, żeby dostać mnożnik αcr i postać wyboczenia dla każd
 
 Imperfekcji i uplastycznienia tu nie ma, więc αcr to górna granica, a nie nośność. To samo obliczenie daje długości wyboczeniowe do [wymiarowania stali](steel) i drewna.
 
+![Cztery pierwsze postacie wyboczenia](buckling-shapes)
+
 ## Drgania własne {#modal way modal}
 Wybierz {Częstotliwość drgań własnych} i liczbę postaci. Masa elementów jest liczona zawsze; masę innych obciążeń dodaje się, wpisując mnożnik przy przypadku, na przykład 0,3 dla użytkowego.
 
 ![Pierwsza postać drgań kładki](modal)
 
 Wielkość postaci nic nie mówi o prawdziwych przemieszczeniach; liczą się tylko kształt i częstotliwość.
+
+![Cztery pierwsze postacie drgań](modal-shapes)
 
 ## Komunikaty zatrzymujące obliczenia {#errors howto analysis trouble}
 - **Mechanizm** – jakaś część może się swobodnie ruszać; zobacz [Podpory](supports#mechanism).
@@ -46,6 +50,8 @@ Na początku wszystko tutaj jest wyłączone. To, co włączysz, należy do elem
 ## Cięgna i pręty tylko ściskane {#cables way large bar}
 Jako pracę pręta wybierz {cięgno} albo {ściskany}. Program znajduje pręty, które wyłączają się w danej kombinacji. Luźne i zerwane pokazuje widok {Pręty – stan (cięgna, nośność)}.
 
+![Siły w siatce cięgnowej](cables)
+
 ## Nośność pręta {#strength way plastic bar}
 Wpisz w palecie nośności Nt, Nc, My, Mz albo granicę plastyczności dla siły osiowej. Po osiągnięciu nośności pręt albo się zrywa i oddaje siłę reszcie, albo uplastycznia się i ją zachowuje. Nadaje się to do sprawdzenia katastrofy postępującej.
 
@@ -53,6 +59,8 @@ Wpisz w palecie nośności Nt, Nc, My, Mz albo granicę plastyczności dla siły
 Włącz {Materiał uplastycznia się} dla prętów, płyt albo brył. Podaj fy i, jeśli chcesz, moduł wzmocnienia H. Grunty uplastyczniają się według φ, c i ψ. W prętach śledzony jest cały przekrój z włóknami, w płytach warstwy, w bryłach każdy punkt.
 
 ![Uplastycznienie wspornika stalowego](plastic)
+
+![Uplastycznienie w palecie bryły](plastic-panel)
 
 ## Obciążenie przy zniszczeniu {#limit way limit}
 Wybierz {Analiza → Nośność graniczna}:
@@ -62,6 +70,8 @@ Wybierz {Analiza → Nośność graniczna}:
 
 Wielkość {Mechanizm zniszczenia} pokazuje kształt zniszczenia.
 
+![Mechanizm zniszczenia wspornika](mechanism)
+
 ## Zarysowanie betonu {#crack way crack rc}
 Włącz {Materiał pęka przy rozciąganiu} dla bryły albo dla płyty pracującej w swojej płaszczyźnie (tarczy). Zbrojenie zamodeluj prętami. Program śledzi rysy jedna po drugiej i pokazuje ich przebieg i szerokość.
 
@@ -69,18 +79,26 @@ Włącz {Materiał pęka przy rozciąganiu} dla bryły albo dla płyty pracując
 
 To sposób na obejrzenie pracy detalu, a obliczenia trwają długo. Normową szerokość rys wk wyznacza [wymiarowanie płyt i ścian](rc-plates).
 
+![Szerokość rys w tej samej tarczy](crack-width)
+
 ## Kontakt zamiast sklejenia {#contact way contact support}
 Zaznacz bryłę albo jej ścianę i włącz {Kontakt zamiast sklejenia}. Podaj współczynnik tarcia i luz, jeśli jest. Części dociskają się wtedy, przesuwają i odrywają. To sposób dla fundamentu na gruncie, bloku na bloku, płyty odrywającej się od podparcia.
 
 ![Nacisk pod odrywającym się fundamentem](contact)
+
+![Szczelina pod fundamentem obciążonym mimośrodowo](contact-gap)
 
 ## Poślizg pręta w bryle {#bond way bond}
 Zaznacz pręty i włącz {Poślizg względem bryły}. To sposób dla wyrywanego zbrojenia, pali, gwoździ i kotew. Wytrzymałość połączenia wynika z pary stykających się materiałów (pręt żebrowany w betonie, dowolny pręt w gruncie) albo wpisujesz własną dla każdej innej pary: naprężenie graniczne i część rosnącą z naciskiem.
 
 ![Naprężenie na pobocznicy pala](bond)
 
+![Pal w bryle gruntu](bond-model)
+
 ## Duże przemieszczenia {#large way large}
 Włącz {Analiza → Duże przemieszczenia}, gdy zmiana kształtu zmienia siły: smukłe ramy, cięgna, membrany, małowyniosłe łuki. Równowaga jest wtedy szukana na odkształconym kształcie. Idealnie prosty słup sam się nie wyboczy, więc dodaj małą imperfekcję albo siłę poprzeczną.
+
+![Siły w małowyniosłej kopule](dome)
 
 ## Co można łączyć {#together limit plastic contact bond crack large}
 Uplastycznienie, kontakt i poślizg działają razem, także w etapach budowy. Duże przemieszczenia nie działają z kontaktem, poślizgiem ani zarysowaniem; program mówi o tym przed rozpoczęciem obliczeń.

@@ -9,6 +9,8 @@
 5. **Forces are found** from the displacements, and the reactions from the equilibrium of the supported nodes.
 6. **Combinations and envelopes** are made by adding up the cases, if the model is linear.
 
+![A result computed on the mesh: the map together with the elements](mesh-results)
+
 ## Basic assumptions {#assumptions algo analysis}
 Units inside are m, kN and kPa. Materials are isotropic and, unless yielding or cracking is switched on, linearly elastic. Displacements are small unless large ones are switched on. The axes are right-handed with Z up.
 
@@ -25,6 +27,8 @@ The mesher is a part of the program, written in Rust.
 ## Joining the geometry {#conform algo mesh}
 Plates lying in one plane become one domain. Then the program finds all intersections: of plates in different planes, of lines with lines and planes, and of points on lines. Every line is divided there, and the pieces are shared by everything that lies on them. That is why touching elements are joined without dividing them by hand.
 
+![A wall and a slab share the nodes of their common edge](svg:mesh-conform)
+
 ## The size of the elements {#size algo mesh}
 The size at a place is the smallest of: the size of the model or plate, the refinements nearby, and the local size of the geometry – the distance to the nearest edge that does not touch. Away from a small feature the elements grow by 0.3 of the distance, so neighbours differ little.
 
@@ -36,6 +40,8 @@ The surface is meshed like plates. The inside is filled with tetrahedra by the B
 
 === algo-elements | The finite elements | beam timoshenko shell mitc4 dkt tetrahedron tet10 element formulation stiffness
 > Which elements describe bars, plates and solids, and what follows from it for the accuracy.
+
+![The finite elements of the program and their nodes](svg:elements)
 
 ## Bars {#beam algo bar}
 A bar is a Timoshenko beam with two nodes and six displacements at each: axial force, bending in two planes with shear deformation, and free torsion. The stiffness matrix is exact for loads at the nodes, and the equivalent forces of a distributed load are exact, too; the division of the bar changes only its drawing and the joints with plates.
@@ -72,6 +78,8 @@ A plate passes its force to a rib only at the nodes of the mesh, which would giv
 $$\int N_i(s) t(s) ds = F_i$$
 
 and takes the forces of the bar from its equilibrium under t. Nothing is averaged and the totals are kept. Jumps stay where they are real: at supports, point forces and joining bars. The same holds for bars with a slip in solids.
+
+![The shear force in a rib before and after the spreading](svg:tied)
 
 ## Plates {#plates algo plate results}
 Moments and forces are found in every element in the local axes and averaged at the nodes between elements of one plane. Where the thickness, the plane or the material changes, each side keeps its own value. The labels of extremes show the values at nodes.
@@ -127,3 +135,5 @@ Combinations that lie between others and cannot decide in a linear model are lef
 
 ## Envelopes {#envelope algo combo results}
 In a linear model each value is the sum of the cases times the factors, and the largest and smallest are looked for at every place separately, together with the combination. So neighbouring places may come from different combinations, and an envelope has no deformation. In a nonlinear model the envelope is taken from the combinations solved one by one.
+
+![The envelope of moments of a frame over all the combinations](envelope)

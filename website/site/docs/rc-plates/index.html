@@ -7,7 +7,7 @@
 <title>Concrete slabs and walls – KAYENN Documentation</title>
 <meta name="description" content="Required reinforcement, crack widths and deflection of slabs and walls by PN-EN 1992-1-1, with the bars you lay yourself.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/rc-plates/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/rc-plates/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/rc-plates/">
@@ -35,18 +35,21 @@
       <div class="crumbs"><span>Design</span></div>
       <h1>Concrete slabs and walls</h1>
       <p class="lead">Required reinforcement, crack widths and deflection of slabs and walls by PN-EN 1992-1-1, with the bars you lay yourself.</p>
-      <figure><a href="/docs/img/rc-area_en.webp"><img src="/docs/img/rc-area_en.webp" width="1440" height="860" loading="lazy" alt="Required reinforcement of a slab"></a><figcaption>Required reinforcement of a slab</figcaption></figure>
+      <figure style="--w:1440px;--r:1.674"><a href="/docs/img/rc-area_en.webp"><img src="/docs/img/rc-area_en.webp" width="1440" height="860" loading="lazy" alt="Required reinforcement of a slab"></a><figcaption>Required reinforcement of a slab</figcaption></figure>
 <h2 id="design">Design a slab or a wall<a class="anchor" href="#design" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Calculate the statics with <a href="/docs/combinations/">combinations</a> first. Then:</p>
 <ol><li>Switch on <b class="ui">Add-ons → Reinforcement of concrete members</b> and go to the mode <b class="ui">Reinforcement</b>.</li><li>Select the plates and click <b class="ui">Design the selected</b>, or design all the concrete ones from the menu <b class="ui">Reinforcement</b>.</li><li>Set the cover, the diameters and the crack width. <b class="ui">More parameters</b> shows the rest; slabs and walls have their own sets.</li><li>Click <b class="ui">Recalculate reinforcement</b>. The design is made again only with this button – the program tells you when it is out of date.</li><li>Look at „Checks” in the palette: for every plate the use of bending, cracks, deflection, shear, punching, buckling of walls, fire and anchorage. A click goes to the worst place.</li></ol>
+<figure style="--w:384px;--r:0.401"><a href="/docs/img/rc-panel_en.webp"><img src="/docs/img/rc-panel_en.webp" width="384" height="958" loading="lazy" alt="The palette of the design with the checks"></a><figcaption>The palette of the design with the checks</figcaption></figure>
 <h2 id="maps">Read the maps<a class="anchor" href="#maps" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose a layer (bottom or top, direction x or y) and the map: the area in cm²/m, the spacing for the chosen diameter, what decides, the crack width, stresses. Bottom is the face opposite to the local axis z. <b class="ui">Reading</b> shows the bars of all the layers at a point.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/rc-cracks_en.webp"><img src="/docs/img/rc-cracks_en.webp" width="1040" height="514" loading="lazy" alt="Crack widths on a slab"></a><figcaption>Crack widths on a slab</figcaption></figure>
 <h2 id="bars">Lay your own bars<a class="anchor" href="#bars" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>In the part with own reinforcement choose the layer, diameter and spacing, and draw a rectangle or any area, or cover the whole slab. Bars laid one over another add up. Where they are too few the program keeps the calculated ones and shows what is missing; <b class="ui">Check only the bars laid</b> counts only yours.</p>
 <p>Click the outline of an area to change it, drag its corners, or remove it with the delete key.</p>
+<figure style="--w:775px;--r:1.047"><a href="/docs/img/rc-own_en.webp"><img src="/docs/img/rc-own_en.webp" width="775" height="740" loading="lazy" alt="Own bars over columns"></a><figcaption>Own bars over columns</figcaption></figure>
 <h2 id="deflection">Deflection of the cracked slab<a class="anchor" href="#deflection" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose <b class="ui">Reinforcement → Check the deflection</b>. The program finds the stiffness of every cracked element with creep and shrinkage and the deflection of the whole slab with it. The spans are found by themselves; your own span is drawn with <b class="ui">Span</b>.</p>
-<figure><a href="/docs/img/rc-deflection_en.webp"><img src="/docs/img/rc-deflection_en.webp" width="1440" height="860" loading="lazy" alt="Deflection of a cracked slab"></a><figcaption>Deflection of a cracked slab</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/rc-deflection_en.webp"><img src="/docs/img/rc-deflection_en.webp" width="1440" height="860" loading="lazy" alt="Deflection of a cracked slab"></a><figcaption>Deflection of a cracked slab</figcaption></figure>
 <h2 id="fire">Fire<a class="anchor" href="#fire" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Choose the required resistance in the parameters. The thickness and the axis distance of the bars are checked by the tables of PN-EN 1992-1-2.</p>
 <h2 id="settings">Settings that change the amount of steel<a class="anchor" href="#settings" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -59,7 +62,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#design">Design a slab or a wall</a></li><li><a href="#maps">Read the maps</a></li><li><a href="#bars">Lay your own bars</a></li><li><a href="#deflection">Deflection of the cracked slab</a></li><li><a href="#fire">Fire</a></li><li><a href="#settings">Settings that change the amount of steel</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

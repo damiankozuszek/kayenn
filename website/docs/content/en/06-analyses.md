@@ -21,12 +21,16 @@ Choose {Wyboczenie} to get the multiplier αcr and the shape of buckling for eve
 
 Imperfections and yielding are not included, so αcr is an upper limit, not the capacity. The same calculation gives the buckling lengths for the [design of steel](steel) and timber.
 
+![The first four buckling modes](buckling-shapes)
+
 ## Natural vibrations {#modal way modal}
 Choose {Częstotliwość drgań własnych} and the number of shapes. The mass of the elements is always counted; add the mass of other loads by typing a factor at each load case, for example 0.3 for the imposed load.
 
 ![The first shape of vibration of a footbridge](modal)
 
 The size of a shape says nothing about real displacements; only the shape and the frequency do.
+
+![The first four modes of vibration](modal-shapes)
 
 ## Messages that stop the calculation {#errors howto analysis trouble}
 - **A mechanism** – a part can move freely; see [Supports](supports#mechanism).
@@ -46,6 +50,8 @@ Everything here is off at first. What is switched on belongs to the element (or 
 ## Cables and bars without tension or compression {#cables way large bar}
 Choose {cięgno} or {ściskany} as the work of the bar. The program finds which bars switch off under each combination. In the view {Pręty – stan (cięgna, nośność)} you see the slack and broken ones.
 
+![Forces in a cable net](cables)
+
 ## Strength of a bar {#strength way plastic bar}
 Type the strengths Nt, Nc, My, Mz in the palette, or the yield strength for the axial force. When a strength is reached the bar either breaks and passes its force to the rest, or yields and keeps it. This suits the check of a progressive collapse.
 
@@ -53,6 +59,8 @@ Type the strengths Nt, Nc, My, Mz in the palette, or the yield strength for the 
 Switch on {Materiał uplastycznia się} for bars, plates or solids. Give fy and, if you like, the hardening modulus H. Soils yield by their φ, c and ψ. Bars then follow the whole section with its fibres, plates their layers, solids every point.
 
 ![Yielding of a steel bracket](plastic)
+
+![Yielding in the palette of a solid](plastic-panel)
 
 ## The load at the collapse {#limit way limit}
 Choose {Analiza → Nośność graniczna}:
@@ -62,6 +70,8 @@ Choose {Analiza → Nośność graniczna}:
 
 The quantity {Mechanizm zniszczenia} shows the shape of the collapse.
 
+![The collapse mechanism of a bracket](mechanism)
+
 ## Cracking of concrete {#crack way crack rc}
 Switch on {Materiał pęka przy rozciąganiu} for a solid, or for a plate working in its plane (a deep beam). Model the reinforcement as bars. The program follows the cracks one after another and shows their course and width.
 
@@ -69,18 +79,26 @@ Switch on {Materiał pęka przy rozciąganiu} for a solid, or for a plate workin
 
 It is a way to look at the behaviour of a detail, and it takes long. The crack width wk of the code is found in the [design of slabs and walls](rc-plates).
 
+![Crack widths in the same deep beam](crack-width)
+
 ## Contact instead of gluing {#contact way contact support}
 Select a solid or its face and switch on {Kontakt zamiast sklejenia}. Give the coefficient of friction and a gap if there is one. The parts then press on each other, slide and lift. Use it for a footing on soil, a block on a block, a slab lifting from its support.
 
 ![Pressure under a footing that lifts](contact)
+
+![The gap under an eccentrically loaded footing](contact-gap)
 
 ## Slip of a bar in a solid {#bond way bond}
 Select the bars and switch on {Poślizg względem bryły}. Use it for reinforcement being pulled out, piles, nails and anchors. The strength of the joint comes from the two materials that meet (ribbed steel in concrete, any bar in soil), or you type your own for any other pair: the shear strength and the part that grows with the pressure.
 
 ![Shear along a pile](bond)
 
+![A pile in a block of soil](bond-model)
+
 ## Large displacements {#large way large}
 Switch on {Analiza → Duże przemieszczenia} when the change of the shape changes the forces: slender frames, cables, membranes, shallow arches. The equilibrium is then found on the deformed shape. A perfectly straight column does not buckle by itself, so add a small imperfection or side load.
+
+![Forces in a shallow dome](dome)
 
 ## What can be joined with what {#together limit plastic contact bond crack large}
 Yielding, contact and slip work together and in the stages of construction. Large displacements do not work with contact, slip or cracking; the program says so before it starts.

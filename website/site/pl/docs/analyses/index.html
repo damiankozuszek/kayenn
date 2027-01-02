@@ -7,7 +7,7 @@
 <title>Rodzaje analizy – KAYENN Dokumentacja</title>
 <meta name="description" content="Co można policzyć dla modelu, jak to uruchomić i co sprawdzić, gdy obliczenia się zatrzymają.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/analyses/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/analyses/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/analyses/">
@@ -40,12 +40,14 @@
 <div class="tab "><table><thead><tr><th>Analiza</th><th>Na co odpowiada</th></tr></thead><tbody><tr><td><b class="ui">Statyka</b></td><td>przemieszczenia, siły, naprężenia, reakcje – liniowo albo <a href="/pl/docs/nonlinear/">nieliniowo</a></td></tr><tr><td><b class="ui">Wyboczenie</b></td><td>ile razy może wzrosnąć obciążenie, zanim konstrukcja się wyboczy</td></tr><tr><td><b class="ui">Częstotliwość drgań własnych</b></td><td>częstotliwości i postacie drgań</td></tr><tr><td><b class="ui">Etapy budowy</b></td><td>stan po każdym <a href="/pl/docs/stages/">etapie budowy</a></td></tr><tr><td><b class="ui">Przepływ ciepła</b></td><td><a href="/pl/docs/heat-water/">temperatury</a>, ustalone albo w czasie</td></tr><tr><td><b class="ui">Filtracja wody w gruncie</b></td><td><a href="/pl/docs/heat-water/#seep">woda w gruncie</a></td></tr><tr><td><b class="ui">Stateczność zbocza</b></td><td><a href="/pl/docs/slope/">współczynnik stateczności zbocza</a></td></tr></tbody></table></div>
 <h2 id="buckling">Wyboczenie<a class="anchor" href="#buckling" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wybierz <b class="ui">Wyboczenie</b>, żeby dostać mnożnik αcr i postać wyboczenia dla każdego przypadku i kombinacji. αcr = 3,5 oznacza, że obciążenie mogłoby wzrosnąć 3,5 raza, zanim sprężysta konstrukcja straci stateczność. Przy dużym αcr wpływ przechyłu można pominąć; PN-EN 1993-1-1 stawia granicę na 10 dla analizy sprężystej.</p>
-<figure><a href="/docs/img/buckling_pl.webp"><img src="/docs/img/buckling_pl.webp" width="1440" height="860" loading="lazy" alt="Wyboczenie blachownicy"></a><figcaption>Wyboczenie blachownicy</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/buckling_pl.webp"><img src="/docs/img/buckling_pl.webp" width="1440" height="860" loading="lazy" alt="Wyboczenie blachownicy"></a><figcaption>Wyboczenie blachownicy</figcaption></figure>
 <p>Imperfekcji i uplastycznienia tu nie ma, więc αcr to górna granica, a nie nośność. To samo obliczenie daje długości wyboczeniowe do <a href="/pl/docs/steel/">wymiarowania stali</a> i drewna.</p>
+<figure style="--w:1498px;--r:1.754"><a href="/docs/img/buckling-shapes_pl.webp"><img src="/docs/img/buckling-shapes_pl.webp" width="1498" height="854" loading="lazy" alt="Cztery pierwsze postacie wyboczenia"></a><figcaption>Cztery pierwsze postacie wyboczenia</figcaption></figure>
 <h2 id="modal">Drgania własne<a class="anchor" href="#modal" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Wybierz <b class="ui">Częstotliwość drgań własnych</b> i liczbę postaci. Masa elementów jest liczona zawsze; masę innych obciążeń dodaje się, wpisując mnożnik przy przypadku, na przykład 0,3 dla użytkowego.</p>
-<figure><a href="/docs/img/modal_pl.webp"><img src="/docs/img/modal_pl.webp" width="1440" height="860" loading="lazy" alt="Pierwsza postać drgań kładki"></a><figcaption>Pierwsza postać drgań kładki</figcaption></figure>
+<figure style="--w:1440px;--r:1.674"><a href="/docs/img/modal_pl.webp"><img src="/docs/img/modal_pl.webp" width="1440" height="860" loading="lazy" alt="Pierwsza postać drgań kładki"></a><figcaption>Pierwsza postać drgań kładki</figcaption></figure>
 <p>Wielkość postaci nic nie mówi o prawdziwych przemieszczeniach; liczą się tylko kształt i częstotliwość.</p>
+<figure style="--w:1498px;--r:1.754"><a href="/docs/img/modal-shapes_pl.webp"><img src="/docs/img/modal-shapes_pl.webp" width="1498" height="854" loading="lazy" alt="Cztery pierwsze postacie drgań"></a><figcaption>Cztery pierwsze postacie drgań</figcaption></figure>
 <h2 id="errors">Komunikaty zatrzymujące obliczenia<a class="anchor" href="#errors" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul><li><strong>Mechanizm</strong> – jakaś część może się swobodnie ruszać; zobacz <a href="/pl/docs/supports/#mechanism">Podpory</a>.</li><li><strong>Brak ciężaru własnego</strong> – program pyta, czy liczyć dalej, bo ciężaru konstrukcji nie ma w żadnym przypadku.</li><li><strong>Brak równowagi</strong> – w obliczeniach nieliniowych obciążenie przekracza nośność. Wynik podaje osiągnięty mnożnik.</li></ul>
 <p><b class="ui">Analiza → Przerwij obliczenia</b> zatrzymuje trwające obliczenia.</p>
@@ -57,7 +59,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#run">Wybór analizy i uruchomienie</a></li><li><a href="#buckling">Wyboczenie</a></li><li><a href="#modal">Drgania własne</a></li><li><a href="#errors">Komunikaty zatrzymujące obliczenia</a></li><li><a href="#time">Ile to trwa</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

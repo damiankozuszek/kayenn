@@ -7,7 +7,7 @@
 <title>Computed snow – the method – KAYENN Documentation</title>
 <meta name="description" content="How the wind carries fallen snow and where it leaves it.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/algo-cfd-snow/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/algo-cfd-snow/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/algo-cfd-snow/">
@@ -41,6 +41,7 @@
 <p>The simulated wind gives the friction at the surface of the roof. Where the friction velocity is over 0.2 m/s, it picks the snow up; the amount carried follows Pomeroy and Gray (1990), averaged over the gusts. Where the wind slows down – behind an edge, a ridge, at a wall – it leaves the snow. Of the snow carried over an edge half stays in the shelter behind it.</p>
 <h2 id="shape">The shape of a drift<a class="anchor" href="#shape" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>The snow fills the shelter from its deepest place, the foot of a wall or a valley, with the slope 1:4. A drift is not higher than what makes the shelter. The weight of drifted snow is 2 kN/m³.</p>
+<figure><svg class="fig" viewBox="0 0 720 260" role="img" aria-label="Snow from the higher roof fills the sheltered place"><line x1="30.0" y1="232.0" x2="690.0" y2="232.0" class="k"/><polygon points="60.0,232.0 60.0,90.0 270.0,90.0 270.0,232.0" class="k ft"/><polygon points="270.0,232.0 270.0,190.0 650.0,190.0 650.0,232.0" class="k ft"/><polygon points="270.0,190.0 270.0,120.0 550.0,190.0" class="a fa"/><polygon points="60.0,90.0 60.0,84.0 230.0,84.0 262.0,90.0" class="a fa"/><line x1="70.0" y1="30.0" x2="240.0" y2="30.0" class="r"/><polygon points="240.0,30.0 231.6,26.7 231.6,33.3" class="fr"/><line x1="70.0" y1="48.0" x2="220.0" y2="48.0" class="r"/><polygon points="220.0,48.0 211.6,44.7 211.6,51.3" class="fr"/><line x1="70.0" y1="66.0" x2="190.0" y2="66.0" class="r"/><polygon points="190.0,66.0 181.6,62.7 181.6,69.3" class="fr"/><text x="300.0" y="74.0" text-anchor="start" class="">the wind slows down, the snow stays</text><text x="74.0" y="120.0" text-anchor="start" class="">snow blown off</text><text x="430.0" y="148.0" text-anchor="start" class="">1:4</text><text x="300.0" y="180.0" text-anchor="start" class="">drift</text></svg><figcaption>Snow from the higher roof fills the sheltered place</figcaption></figure>
 <h2 id="speed">The wind during the snowfall<a class="anchor" href="#speed" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>The program tries mean speeds from 4 to 10 m/s and keeps the one that puts the most snow into drifts. When another speed makes some drift higher by over 15 %, it becomes a second case.</p>
 <h2 id="compare">Comparison with the code<a class="anchor" href="#compare" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -56,7 +57,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#even">The even arrangement</a></li><li><a href="#drift">Carrying the snow</a></li><li><a href="#shape">The shape of a drift</a></li><li><a href="#speed">The wind during the snowfall</a></li><li><a href="#compare">Comparison with the code</a></li><li><a href="#basis">Basis of every quantity</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

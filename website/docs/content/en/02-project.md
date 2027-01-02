@@ -12,6 +12,8 @@ The main window opens first, also when you double-click a project file. Its titl
 - {Język} – the language of the interface. It changes at once, without a restart.
 - {O programie} – the version, updates and the assumptions of the calculations.
 
+![Menus of the main window](menus)
+
 ## Windows do not block each other {#windows concept general}
 You can keep the code loads, the map, a calculation and the print preview open at the same time, also on several monitors. Only short questions wait for an answer.
 
@@ -35,6 +37,8 @@ Expand a card with the arrow on its left side. Inside are the 3D preview, the sw
 
 The preview reacts to the wheel only after you click it; before that the wheel scrolls the list.
 
+![Cases in groups; one is a working case, not printed](cases-groups)
+
 ## Put the cases in order {#order howto cases groups}
 Drag a case by the handle ⠿. Dragging up or down changes the order; dragging to the right puts the case into the group above, or into a new group; dragging to the left takes it one level up.
 
@@ -54,6 +58,8 @@ Right-click the preview of an expanded card and choose {Duplikuj} to get another
 ## Use a case again {#recent way cases snow wind imposed own}
 The button {Ostatnio dodane} above the list shows the last 12 cases you added in any project, as cards with their models. {Dodaj} copies the case to the present project and recalculates it for its location, altitude and zones.
 
+![Recently added cases with the button {Dodaj}](recent)
+
 === location | Location and load zones | map address plot altitude zone site coordinates
 > One place on the map sets the snow zone, the wind zone and the altitude for the whole project.
 
@@ -67,6 +73,8 @@ Open {Plik → Informacje o projekcie…} and click {Wybierz na mapie…}. Then 
 3. type the cadastral plot ({Działka}): the name of the precinct and the number of the plot, or the full identifier.
 
 Confirm with {Zatwierdź lokalizację}. The zones and the altitude pass to all the cases of the project and to both windows of the code loads.
+
+![Project information with the location](projectinfodialog)
 
 ## Zones and altitude typed by hand {#manual howto location snow wind}
 You can change the zone and the altitude A in the form of the snow or wind load. A value different from the one of the map is marked in red with a note. {Przywróć} brings back the values of the map.
@@ -83,6 +91,8 @@ The altitude comes from the Copernicus terrain model through the Open-Meteo serv
 Choose {Plik → Drukuj…} (Ctrl+P). The preview shows the whole document; from there you print or choose the PDF printer of the system. The command `PRINT file.pdf` writes the PDF at once.
 
 The name of the project is in the header of every page. Set it in {Plik → Informacje o projekcie…}.
+
+![Pages of a finished printout](printout)
 
 ## Edit the report in a text editor {#edit howto report}
 Choose {Plik → Otwórz w edytorze tekstu} (Ctrl+E). The program saves the report as an `.odt` file and opens it in your default editor, where you add the data of your office, comments and signatures.
@@ -133,6 +143,8 @@ CALCADD BAR 0;0;3 6;0;3
 ```
 
 Arguments with spaces go in double quotes. ↑ and ↓ bring back earlier commands.
+
+![The console with typed commands](console)
 
 ## Learn the commands while working {#learn howto console}
 Every action in the windows is written to the console as the command that does the same. Open the whole history with {Widok → Konsola}. `HELP` lists the commands, and `HELP` with a name (or a name followed by `HELP`) explains one of them.

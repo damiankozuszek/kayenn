@@ -20,6 +20,8 @@ $$L_{cr} = \pi \sqrt{\frac{EI}{\alpha_{cr} N}}$$
 
 Postać, w której końce pręta przesuwają się na boki, daje długość dowolnie dużą. W pozostałych długość jest ograniczona do odległości miejsc trzymających pręt. Wpisany współczynnik zastępuje to wszystko i mnoży tę odległość.
 
+![Długość wyboczeniowa zależy od zamocowania i przesuwu końców](svg:lcr)
+
 === algo-fields | Ciepło i woda – metoda | równanie przewodnictwa konwekcja promieniowanie fourier darcy filtracja swobodne zwierciadło nieustalony algorytm
 > Jedno równanie opisuje przepływ ciepła i wody; różnią się tylko wielkości.
 
@@ -30,12 +32,16 @@ Na powierzchni ciepło wymienia się według $q = h (T_a - T)$, a przy podanej e
 
 W czasie program używa niejawnej metody drugiego rzędu o dwóch etapach (SDIRK2), stabilnej dla każdego kroku.
 
+![Temperatura w ścianie z płytą balkonu](heat)
+
 ## Woda w gruncie {#seep algo water}
 Przepływ ustalony według prawa Darcy'ego:
 
 $$\nabla \cdot (k \nabla h) = 0, \quad h = z + \frac{p}{\gamma_w}$$
 
 gdzie γw = 10 kN/m³. Tam, gdzie ciśnienie jest ujemne, grunt leży nad wodą i jego wodoprzepuszczalność spada do jednej tysięcznej. Dzięki temu swobodne zwierciadło pojawia się samo na stałej siatce. Ściana, którą woda może wypływać, ma p = 0, dopóki woda wypływa, a poza tym jest zamknięta. Przepływu w czasie i strefy kapilarnej program nie śledzi.
+
+![Poziom wody i swobodne zwierciadło w zaporze](seep)
 
 ## Działanie na konstrukcję {#action algo loads heat water}
 Temperatura daje swobodne odkształcenia $\alpha \Delta T$; naprężenia powstają od tego, co trzyma konstrukcję. Ciśnienie wody działa jak siła w gruncie, a pokazywane naprężenia są efektywne: $\sigma' = \sigma + p$, rozciąganie dodatnie.
@@ -52,6 +58,8 @@ Niezależnie program szuka najgorszego okręgu uproszczoną metodą Bishopa:
 $$F = \frac{\sum [c b + (W - u b) \tan\varphi] / m_\alpha}{\sum W \sin\alpha}, \quad m_\alpha = \cos\alpha + \frac{\sin\alpha \tan\varphi}{F}$$
 
 Sprawdza siatkę okręgów przechodzących przez dwa punkty powierzchni, a potem poprawia najgorszy. Różnica między metodami większa niż 10 % jest zgłaszana: zwykle prawdziwe osuwisko nie jest okręgiem albo jest cienkie, przy samej powierzchni.
+
+![Okrąg poślizgu podzielony na paski](svg:bishop)
 
 ## Woda {#water algo slope water}
 Pod zwierciadłem grunt ma ciężar w stanie nasyconym, a ciśnienie w porach to γw razy głębokość pod zwierciadłem. Woda stojąca nad terenem go dociska. Warstwy bez odpływu używają naprężeń całkowitych i cᵤ. Przepływ wody nie jest tu brany z analizy filtracji.

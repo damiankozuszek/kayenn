@@ -7,7 +7,7 @@
 <title>Obciążenie wiatrem budynków – KAYENN Dokumentacja</title>
 <meta name="description" content="Wiatr na ścianach i dachu według PN-EN 1991-1-4: pola, ciśnienie zewnętrzne i wewnętrzne, teren, wzgórza i tarcie.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/pl/docs/wind/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/wind/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/wind/">
@@ -35,19 +35,23 @@
       <div class="crumbs"><span>Obciążenia</span></div>
       <h1>Obciążenie wiatrem budynków</h1>
       <p class="lead">Wiatr na ścianach i dachu według PN-EN 1991-1-4: pola, ciśnienie zewnętrzne i wewnętrzne, teren, wzgórza i tarcie.</p>
-      <figure><a href="/docs/img/codes-wind-3d_pl.webp"><img src="/docs/img/codes-wind-3d_pl.webp" width="1100" height="720" loading="lazy" alt="Pola obciążenia wiatrem na budynku"></a><figcaption>Pola obciążenia wiatrem na budynku</figcaption></figure>
+      <figure style="--w:1100px;--r:1.528"><a href="/docs/img/codes-wind-3d_pl.webp"><img src="/docs/img/codes-wind-3d_pl.webp" width="1100" height="720" loading="lazy" alt="Pola obciążenia wiatrem na budynku"></a><figcaption>Pola obciążenia wiatrem na budynku</figcaption></figure>
 <h2 id="building">Wiatr na budynku według normy<a class="anchor" href="#building" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>W zakładce <b class="ui">Wiatr</b> okna <b class="ui">Obciążenia normowe</b> wybierz kształt budynku i podaj wymiary; program dzieli ściany i dach na pola z normy i podaje ciśnienie na każdym. To sposób dla budynków o typowych kształtach.</p>
 <ol><li>Ustaw strefę i wysokość – z <a href="/pl/docs/location/">mapy</a> albo ręcznie.</li><li>Wybierz kształt i wpisz wymiary.</li><li>Wybierz kategorię terenu.</li><li>Wybierz kierunek wiatru θ i wariant współczynników (parcie albo ssanie na dachu).</li><li>Wybierz sposób wyznaczenia ciśnienia wewnętrznego.</li><li>Kliknij <b class="ui">Dodaj do projektu</b>; powtórz dla pozostałych kierunków.</li></ol>
 <p>Dostępne są dachy płaskie (o krawędziach ostrych, zaokrąglonych, mansardowych albo z attyką), jedno-, dwu-, cztero- i wielospadowe, łukowe, kopuły i wiaty.</p>
+<figure style="--w:760px;--r:0.776"><a href="/docs/img/wind-form_pl.webp"><img src="/docs/img/wind-form_pl.webp" width="760" height="980" loading="lazy" alt="Formularz obciążenia wiatrem"></a><figcaption>Formularz obciążenia wiatrem</figcaption></figure>
+<figure style="--w:1916px;--r:1.635"><a href="/docs/img/wind-shapes_pl.webp"><img src="/docs/img/wind-shapes_pl.webp" width="1916" height="1172" loading="lazy" alt="Kształty budynków z polami parcia (czerwone) i ssania (niebieskie)"></a><figcaption>Kształty budynków z polami parcia (czerwone) i ssania (niebieskie)</figcaption></figure>
 <h2 id="cpi">Ciśnienie wewnętrzne<a class="anchor" href="#cpi" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Są trzy metody z normy:</p>
 <ul><li><b class="ui">+0,2 i −0,3 (niekorzystniejsza)</b> – gdy układ otworów nie jest znany,</li><li><b class="ui">wg wskaźnika otworów μ</b> – z udziału otworów w ścianach, na których jest ssanie,</li><li><b class="ui">ściana dominująca</b> – gdy jedna ściana ma co najmniej dwa razy więcej otworów niż pozostałe.</li></ul>
 <h2 id="cdir">Kierunek i pora roku<a class="anchor" href="#cdir" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Gdy nie wiadomo, jak budynek jest obrócony, zostaw <b class="ui">dowolny kierunek (c_dir = 1,0)</b>. Po wybraniu sektora 30° współczynnik kierunkowy pochodzi z Tablicy NA.2 dla danej strefy, a model pokazuje różę wiatrów. Sektor to strona, z której wieje wiatr.</p>
+<figure style="--w:880px;--r:1.667"><a href="/docs/img/wind-rose_pl.webp"><img src="/docs/img/wind-rose_pl.webp" width="880" height="528" loading="lazy" alt="Wybrany sektor wiatru i strony świata wokół budynku"></a><figcaption>Wybrany sektor wiatru i strony świata wokół budynku</figcaption></figure>
 <h2 id="terrain">Wzgórza, sąsiedzi, teren<a class="anchor" href="#terrain" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Opcje w karcie <b class="ui">Teren</b>:</p>
 <ul><li><strong>Orografia</strong> – wzgórze albo skarpa z wysokością, nachyleniem i położeniem budynku; teren jest rysowany w skali.</li><li><b class="ui">Teren niższej kategorii od strony nawietrznej (NA.16)</b> – decyduje otwarty teren blisko budynku.</li><li><b class="ui">Budynek ponad dwa razy wyższy w sąsiedztwie (Załącznik A.4)</b> – wartość szczytowa jest brana z większej wysokości.</li><li><b class="ui">Wysokość przemieszczenia h_dis – teren kategorii IV (Załącznik A.5)</b> – gęsta zabudowa unosi profil wiatru.</li></ul>
+<figure style="--w:880px;--r:1.667"><a href="/docs/img/wind-hill_pl.webp"><img src="/docs/img/wind-hill_pl.webp" width="880" height="528" loading="lazy" alt="Budynek na wzgórzu w prawdziwej skali"></a><figcaption>Budynek na wzgórzu w prawdziwej skali</figcaption></figure>
 <h2 id="more">Dalsze części obciążenia wiatrem<a class="anchor" href="#more" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Raport podaje też współczynnik konstrukcyjny cₛcd budynków wyższych niż 15 m, tarcie wzdłuż długich ścian i dachów, obciążenie attyki oraz ciśnienia na powłokach ścian wielowarstwowych.</p>
 <p>Wzory są na stronie <a href="/pl/docs/algo-wind/">Jak liczone jest obciążenie wiatrem</a>.</p>
@@ -57,7 +61,7 @@
   </main>
   <nav class="toc" aria-label="Na tej stronie"><b>Na tej stronie</b><ul><li><a href="#building">Wiatr na budynku według normy</a></li><li><a href="#cpi">Ciśnienie wewnętrzne</a></li><li><a href="#cdir">Kierunek i pora roku</a></li><li><a href="#terrain">Wzgórza, sąsiedzi, teren</a></li><li><a href="#more">Dalsze części obciążenia wiatrem</a></li></ul></nav>
 </div>
-<script>window.KLANG="pl";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="pl";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>

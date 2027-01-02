@@ -6,6 +6,8 @@ The air is divided into cubic cells. In each cell the program follows 27 groups 
 
 Two finer grids surround the building, and a third lies right at its walls. The true distance of every wall from the centre of a cell is used, so slanted walls are not stairs.
 
+![The simulated space in a section](svg:cfd)
+
 ## The wind that flows in {#inflow algo cfd wind}
 The mean speed and the turbulence follow PN-EN 1991-1-4 for the chosen terrain: $v_m(z) = c_r(z) v_b$ and $I_v(z)$ by (4.7). The gusts are made from the von Kármán spectrum with the length of Annex B. Gusts larger than the simulated space are added afterwards by the quasi-steady theory (Asghari Mooneghi et al. 2016).
 
@@ -45,6 +47,8 @@ The simulated wind gives the friction at the surface of the roof. Where the fric
 
 ## The shape of a drift {#shape algo cfd snow}
 The snow fills the shelter from its deepest place, the foot of a wall or a valley, with the slope 1:4. A drift is not higher than what makes the shelter. The weight of drifted snow is 2 kN/m³.
+
+![Snow from the higher roof fills the sheltered place](svg:snow-shelter)
 
 ## The wind during the snowfall {#speed algo cfd snow}
 The program tries mean speeds from 4 to 10 m/s and keeps the one that puts the most snow into drifts. When another speed makes some drift higher by over 15 %, it becomes a second case.

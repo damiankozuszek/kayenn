@@ -7,7 +7,7 @@
 <title>Stability of slopes – KAYENN Documentation</title>
 <meta name="description" content="The factor of safety of a vertical section of soil, by finite elements and by Bishop's method, with water and reinforcement.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="/docs/docs.css?v=17774000">
+<link rel="stylesheet" href="/docs/docs.css?v=17779665">
 <link rel="canonical" href="https://kayenn.org/docs/slope/">
 <link rel="alternate" hreflang="en" href="https://kayenn.org/docs/slope/">
 <link rel="alternate" hreflang="pl" href="https://kayenn.org/pl/docs/slope/">
@@ -35,13 +35,15 @@
       <div class="crumbs"><span>Calculations</span><span>Analyses</span></div>
       <h1>Stability of slopes</h1>
       <p class="lead">The factor of safety of a vertical section of soil, by finite elements and by Bishop's method, with water and reinforcement.</p>
-      <figure><a href="/docs/img/slope_en.webp"><img src="/docs/img/slope_en.webp" width="1440" height="860" loading="lazy" alt="The slip surface of a nailed slope"></a><figcaption>The slip surface of a nailed slope</figcaption></figure>
+      <figure style="--w:1440px;--r:1.674"><a href="/docs/img/slope_en.webp"><img src="/docs/img/slope_en.webp" width="1440" height="860" loading="lazy" alt="The slip surface of a nailed slope"></a><figcaption>The slip surface of a nailed slope</figcaption></figure>
 <h2 id="run">Calculate a slope<a class="anchor" href="#run" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Switch on the add-on <b class="ui">Slope stability</b> and choose <b class="ui">Analysis → Kind of analysis → Slope stability</b>.</p>
 <ol><li>Draw the section on a vertical plane, a plate for each layer of soil.</li><li>Give the soils φ, c and γ; a soil without drainage gets cᵤ instead.</li><li>Draw the water table with <b class="ui">Drawing → Water</b>, if there is one.</li><li>Put the loads on the edges.</li><li>Choose the load of the analysis and click <b class="ui">Calculate</b>.</li></ol>
 <p>The result is FS – how many times the strength may fall before the slope slides – the shape of the slide, and the worst circle of Bishop as a violet line. When the two methods differ by more than 10 %, the program says so.</p>
+<figure style="--w:1040px;--r:2.023"><a href="/docs/img/slope-section_en.webp"><img src="/docs/img/slope-section_en.webp" width="1040" height="514" loading="lazy" alt="A section of a slope: soils, the water table and nails"></a><figcaption>A section of a slope: soils, the water table and nails</figcaption></figure>
 <h2 id="ties">Reinforce the soil<a class="anchor" href="#ties" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Draw lines with <b class="ui">Drawing → Soil reinforcement</b> and choose a geosynthetic, a nail or an anchor. Give the design strength and the resistance to pulling out. The strengths are not divided by FS.</p>
+<figure style="--w:384px;--r:1.243"><a href="/docs/img/tie-panel_en.webp"><img src="/docs/img/tie-panel_en.webp" width="384" height="309" loading="lazy" alt="The palette of a nail"></a><figcaption>The palette of a nail</figcaption></figure>
 <h2 id="ec7">Check to Eurocode 7<a class="anchor" href="#ec7" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><b class="ui">Check the condition of PN-EN 1997-1 (Eurocode 7)</b> repeats the calculation with design values: design approach 3, as chosen by the Polish National Annex. The condition is met when the factor is at least 1.</p>
 <h2 id="limits">Where the method ends<a class="anchor" href="#limits" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -52,7 +54,7 @@
   </main>
   <nav class="toc" aria-label="On this page"><b>On this page</b><ul><li><a href="#run">Calculate a slope</a></li><li><a href="#ties">Reinforce the soil</a></li><li><a href="#ec7">Check to Eurocode 7</a></li><li><a href="#limits">Where the method ends</a></li></ul></nav>
 </div>
-<script>window.KLANG="en";window.KVER="17774000"</script>
-<script src="/docs/docs.js?v=17774000" defer></script>
+<script>window.KLANG="en";window.KVER="17779665"</script>
+<script src="/docs/docs.js?v=17779665" defer></script>
 </body>
 </html>
