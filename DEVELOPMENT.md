@@ -85,7 +85,7 @@ The part names are internal – the user sees only the name **KAYENN**.
 | `kayenn_react.py` | the reactions of the single supports |
 | `kayenn_loadmap.py` | the loads of surfaces as a map of colours, of lines as diagrams: overlapping loads added up, the scale |
 | `kayenn_cfd.py`, `kayenn_envelope.py`, `kayenn_clad.py`, `kayenn_windbar.py` | computed wind and snow, claddings, wind on bars |
-| `kayenn_field.py`, `kayenn_rc.py`, `kayenn_rcforce.py`, `kayenn_punch.py`, `kayenn_rcshear.py`, `kayenn_rcdetail.py`, `kayenn_rcverdict.py`, `kayenn_slope.py` | heat and water, concrete plates, slope stability |
+| `kayenn_field.py`, `kayenn_rc.py`, `kayenn_rcforce.py`, `kayenn_punch.py`, `kayenn_rcshear.py`, `kayenn_rcstud.py`, `kayenn_crackline.py`, `kayenn_rcdetail.py`, `kayenn_rcverdict.py`, `kayenn_slope.py` | heat and water, concrete plates, slope stability |
 | `kayenn_rcbar.py`, `kayenn_bars.py`, `kayenn_lcr.py`, `kayenn_steel.py`, `kayenn_cold.py`, `kayenn_timber.py` | bars of concrete, what steel and timber have in common, buckling lengths from the whole structure, steel, cold-formed steel, timber |
 | `mesher/` | the Rust module: meshing and numerics |
 | `kayenn_lang_en.json` | English translations |

@@ -559,11 +559,24 @@
           "analysis": "stages",
           "stages": [
             {
-              "name": "Soil and pile",
+              "name": "Soil",
               "add": [],
               "cases": {
                 "Self weight": 1.0
               },
+              "off": [],
+              "sup_add": [],
+              "sup_del": [],
+              "pull": {},
+              "zero": false,
+              "del": []
+            },
+            {
+              "name": "Soil and pile",
+              "add": [
+                "2"
+              ],
+              "cases": {},
               "off": [],
               "sup_add": [],
               "sup_del": [],

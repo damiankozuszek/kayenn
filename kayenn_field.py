@@ -471,6 +471,81 @@ def solve_seep(spec, md, fe, progress=None):
     return [_result(fe, "Filtracja ustalona", val, kind="seep", t=None, flow=flow, total=tot, its=its, ok=ok, free=free, typical=typed, vec=vel, open=opened, lo=float(np.nanmin(h)), hi=float(np.nanmax(h)))]
 
 
+def flow_paths(fe, r, seeds=260, steps=300):
+    """The ways of the water particles of a steady flow: [(points n×3, times n [s] from the start of the way)] – along the velocity of filtration in the wet ground,
+    evenly spread over it. Every particle moves with the calculated velocity at its place."""
+    from scipy.spatial import cKDTree
+    X, V, h = np.asarray(fe.X, float), np.asarray(r.field["vec"], float), np.asarray(r.field["val"]["head"], float)
+    sh = np.array([(*s["n"], -1)[:4] for s in fe.shells], np.int64).reshape(-1, 4)
+    flat = np.concatenate([sh[:, :3], sh[sh[:, 3] >= 0][:, [0, 2, 3]]])
+    out = []
+    for conn in (flat, np.asarray(fe.tets, np.int64)[:, :4] if len(fe.tets) else np.zeros((0, 4), np.int64)):
+        conn = conn[~np.isnan(h[conn]).any(axis=1)] if len(conn) else conn
+        conn = conn[(h[conn] >= X[conn][:, :, 2]).any(axis=1)] if len(conn) else conn      # (the wet ones)
+        if not len(conn):
+            continue
+        P0, C = X[conn[:, 0]], X[conn].mean(axis=1)
+        inv = np.linalg.pinv(np.swapaxes(X[conn[:, 1:]] - P0[:, None], 1, 2))
+        tree, k = cKDTree(C), min(24, len(conn))
+        size = float(np.linalg.norm(np.ptp(X[np.unique(conn)], axis=0)))
+        ds, v0 = size / 150, np.linalg.norm(V[np.unique(conn)], axis=1).max()
+        if not v0 > 0:
+            continue
+
+        def at(p):
+            """The velocity at the points p, are they in the wet ground."""
+            e = tree.query(p, k)[1].reshape(len(p), k)
+            w = np.einsum("nkij,nkj->nki", inv[e], p[:, None] - P0[e])
+            w = np.concatenate([1 - w.sum(axis=2, keepdims=True), w], axis=2)
+            j = np.argmax(w.min(axis=2), axis=1)
+            n = np.arange(len(p))
+            w, c = w[n, j], conn[e[n, j]]
+            v = np.einsum("nk,nkj->nj", w, V[c])
+            return v, (w.min(axis=1) > -1e-3) & (np.einsum("nk,nk->n", w, h[c]) >= p[:, 2] - 1e-3 * ds) & (np.linalg.norm(v, axis=1) > 1e-6 * v0)
+        cell = size / 16
+        while True:                                      # (one start in every cell of a grid, as many as asked at most)
+            _, i = np.unique(np.floor(C / cell).astype(np.int64), axis=0, return_index=True)
+            if len(i) <= seeds:
+                break
+            cell *= 1.15
+        start, half = C[i], []
+        for sg in (-1.0, 1.0):
+            p, live = start.copy(), np.arange(len(start))
+            way, T, t = [[(q, 0.0)] for q in start], np.zeros(len(start)), 0
+            for _ in range(steps):
+                if not len(live):
+                    break
+                q = p[live]
+                v, ok = at(q)
+                live, q, v = live[ok], q[ok], v[ok]
+                if not len(live):
+                    break
+                a = np.linalg.norm(v, axis=1)
+                v2, ok = at(q + sg * v / a[:, None] * ds / 2)
+                live, q, v2 = live[ok], q[ok], v2[ok]
+                if not len(live):
+                    break
+                a = np.linalg.norm(v2, axis=1)
+                p[live] = q + sg * v2 / a[:, None] * ds
+                T[live] += ds / a
+                for u in live:
+                    way[u].append((p[u].copy(), T[u]))
+            half.append(way)
+        seen = set()
+        ways = [(list(reversed(a)), b[1:]) for a, b in zip(*half)]
+        for a, b in sorted(ways, key=lambda q: -len(q[0]) - len(q[1])):
+            if len(a) + len(b) < 6:
+                continue
+            P = np.array([q for q, _ in a] + [q for q, _ in b])
+            T = np.array([-s for _, s in a] + [s for _, s in b])
+            c = {tuple(q) for q in np.floor(P / (cell / 2)).astype(np.int64)}
+            if len(c - seen) < 0.5 * len(c):             # (beside another way)
+                continue
+            seen |= c
+            out.append((P, T - T[0]))
+    return out
+
+
 def solve(spec, md, fe, kind, progress=None):
     return (solve_heat if kind == "heat" else solve_seep)(spec, md, fe, progress)
 

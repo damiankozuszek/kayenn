@@ -49,7 +49,7 @@ NEED = (("nośności (SGN)", ("str", "geo")), ("charakterystycznej", ("char",)),
 def data(m):
     """The design data of the model (made when missing)."""
     d = m.setdefault("rc", {})
-    for k, v in (("els", {}), ("bars", []), ("spans", []), ("punch", [])):
+    for k, v in (("els", {}), ("bars", []), ("spans", []), ("punch", []), ("studs", [])):
         d.setdefault(k, v)
     return d
 
@@ -106,6 +106,10 @@ def clean(m):
     for b in d.get("bars", []):
         b["on"] = [i for i in b["on"] if i in d["els"]]
     d["bars"] = [b for b in d.get("bars", []) if b["on"]]
+    for k in ("studs", "nostud"):                        # (the reinforcement for punching and shear; where the user does not want it)
+        d[k] = [dict(x, on=on) for x in d.get(k, []) for on in [[i for i in x["on"] if i in d["els"]]] if on]
+    if not d["nostud"]:
+        d.pop("nostud")
     if not (d["els"] or d["bars"] or d.get("spans") or d.get("punch")):
         m.pop("rc")
 
@@ -530,22 +534,15 @@ class Study:
         return self.sls
 
     def punching(self):
-        """The punching (6.4) with the bars taken, the shear (6.2) outside its zones, the fire resistance."""
+        """The punching (6.4) with the bars taken, the shear (6.2) outside its zones, the studs laid for both, the fire resistance."""
         import kayenn_punch
         import kayenn_rcshear
+        import kayenn_rcstud
         self.punch = kayenn_punch.check(self)
         self.shear = kayenn_rcshear.check(self)
+        kayenn_rcstud.lay(self)
         self.fire = D.fire(self)
         return self.punch
-
-    def crack_lines(self, face, scale=0.7):
-        """The lines of the cracks on a face (0 bottom, 1 top): (the elements, their segments n×2×3) – across the tension."""
-        k = np.nonzero(self.sls["w"][:, face] > 1e-6)[0]
-        d = self.sls["dir"][k, face]
-        v = -d[:, 1:] * self.bx[k] + d[:, :1] * self.by[k]
-        L = 0.5 * scale * np.sqrt(self.areas()[k])[:, None]
-        z = (0.52 if face else -0.52) * self.sec[k, :1] * self.R[k, 2]
-        return k, np.stack([self.C[k] + z - L * v, self.C[k] + z + L * v], axis=1)
 
     # --- the deflection
     def _long_model(self):

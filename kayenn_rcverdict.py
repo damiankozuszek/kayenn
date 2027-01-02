@@ -7,7 +7,7 @@ CHECKS = (("bend", "Zginanie i siły podłużne", "BENDING"), ("crack", "Rysy i 
           ("shear", "Ścinanie poza przebiciem", "SHEAR"), ("punch", "Przebicie", "PUNCHING"), ("wall", "Wyboczenie ściany", "BUCKLING"),
           ("fire", "Pożar", "FIRE"), ("bars", "Ułożone pręty", "BARS"))
 NAMES = {k: n for k, n, _ in CHECKS}
-# ok – fulfilled, stir – fulfilled with the stirrups given by the program, fail, none – not checked
+# ok – fulfilled, stir – shear reinforcement needed and not laid, fail, none – not checked
 ORDER = {"ok": 0, "stir": 1, "none": 2, "fail": 3}
 STEEL = 0.8                                              # 7.2(5): σs ≤ k3·fyk
 
@@ -95,11 +95,17 @@ def check(s):
             if len(bad):
                 k = bad[int(np.argmax(np.maximum(x["strut"], x["use"])[bad]))]
                 rows.append(_row("shear", "fail", float(max(x["strut"][k], x["use"][k])), k,
-                                 why="krzyżulce betonowe przeciążone" if x["fail"][k] else "za cienka na strzemiona", q="v"))
+                                 why="krzyżulce betonowe przeciążone" if x["fail"][k] else "za cienka na zbrojenie na ścinanie", q="v"))
             elif len(g):
-                k = g[int(np.argmax(x["use"][g]))]
-                stir = bool((x["asw"][at] > 0).any())
-                rows.append(_row("shear", "stir" if stir else "ok", float(x["use"][k]), k, why="potrzebne strzemiona" if stir else "", q="asw" if stir else "v"))
+                left = at[x["left"][at] > 0]
+                if len(left):                            # (nothing laid – or not enough)
+                    some = bool((x["laid"][left] > 0).any())
+                    k = left[int(np.argmax(np.where(x["laid"][left] > 0, x["used"][left], x["use"][left] * (0 if some else 1))))]
+                    rows.append(_row("shear", "fail" if some else "stir", float(x["used"][k]), k, why="za mało zbrojenia na ścinanie" if some else "potrzebne zbrojenie na ścinanie", q="asw"))
+                else:
+                    with_ = bool((x["asw"][at] > 0).any())
+                    k = g[int(np.argmax(x["used"][g]))]
+                    rows.append(_row("shear", "ok", float(x["used"][k]), k, why="z ułożonym zbrojeniem na ścinanie" if with_ else "", q="v"))
         # --- the punching
         L = [r for r, k in zip(s.punch or (), near) if s.pl[k] == n and r["state"] in ("ok", "bars", "fail", "size")]
         if L:
@@ -110,10 +116,14 @@ def check(s):
             elif size:
                 rows.append(_row("punch", "none", None, p=size[0]["p"], why="podaj wymiary podpory", q="pu"))
             else:
-                stir = any(r["state"] == "bars" for r in L)
+                from kayenn_rcstud import state
+                use = lambda r: r["laid"]["use"] if state(r) in ("studs", "few") else r["use"]
+                L = sorted(L, key=lambda r: ({"few": 2, "bars": 1}.get(state(r), 0), use(r)))
+                r, st = L[-1], state(L[-1])
                 thin = next((r for r in L if r.get("thin")), None)
-                rows.append(_row("punch", "fail" if thin else "stir" if stir else "ok", float((thin or r)["use"]), p=(thin or r)["p"],
-                                 why="za cienka na strzemiona" if thin else "potrzebne strzemiona" if stir else "", q="pu"))
+                rows.append(_row("punch", "fail" if thin or st == "few" else "stir" if st == "bars" else "ok", float(thin["use"] if thin else use(r)), p=(thin or r)["p"],
+                                 why="za cienka na zbrojenie na przebicie" if thin else "ułożone zbrojenie nie wystarcza" if st == "few" else
+                                 "potrzebne zbrojenie na przebicie" if st == "bars" else "z ułożonym zbrojeniem na przebicie" if any(state(q) == "studs" for q in L) else "", q="pu"))
         # --- the slenderness of a wall
         w = s.walls
         if abs(s.R[at[0], 2, 2]) < 0.3:

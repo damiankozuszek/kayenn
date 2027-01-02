@@ -57,7 +57,7 @@ oraz wspólny wydruk.
 ### Dodatki
 
 - **Płyty i ściany żelbetowe** – wymagane zbrojenie, szerokość rys, ugięcie, ścinanie, przebicie przy słupach,
-  ścianach i siłach skupionych, redystrybucja momentów, wyboczenie ścian, zakotwienie i zakłady prętów według PN-EN 1992-1-1,
+  ścianach i siłach skupionych, trzpienie układane przez program tam, gdzie beton nie wystarcza, redystrybucja momentów, wyboczenie ścian, zakotwienie i zakłady prętów według PN-EN 1992-1-1,
   odporność ogniowa według PN-EN 1992-1-2.
 - **Belki i słupy żelbetowe** – zbrojenie podłużne i strzemiona, dwukierunkowe zginanie z siłą podłużną, ścinanie, skręcanie,
   słupy smukłe, szerokość rys i ugięcie według PN-EN 1992-1-1.

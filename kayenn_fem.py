@@ -221,6 +221,7 @@ class FeModel:
         self.rel = {}                                # bar → 12 values: −1 rigid, 0 a hinge, > 0 a spring (local axes)
         self.joints = []                             # (node a, node b, 6×6 stiffness between them) – two nodes in one place
         self.loose = []                              # (node, the own node of a bar going on through a hinge there) – joints, too
+        self.sunk = []                               # bars inside solids: (bar, the layer of the solid, its unit weight) – see _sink
         self.bonds = []                              # the bonds of bars in solids: dict(bar, end, j – its joint, v – sim::Bond, …) – see _bonds
         self.touch = None                            # the contacts of parts: dict(n, p, law, …) – see _touch
         self.own = {}                                # mesh node → [(the own node of bars there, {bars})]
@@ -316,6 +317,15 @@ class FeModel:
         return (_b([BAR_WORK.index(p.get("work", "pręt")) for p in pr], np.uint8), _b(lim),
                 _b([p.get("fail", "zerwanie") == "uplastycznienie" for p in pr], np.uint8))
 
+    def bar_weights(self, away=()):
+        """The weight of every bar [kN/m]; inside a solid – what it weighs more than the material it takes the place of (the solid is meshed without a hole for it).
+        away – the layers that are not there (a stage of construction)."""
+        w = np.array([b["p"].get("gamma", 0.0) * b["p"]["A"] for b in self.beams], float)
+        for bi, lay, gamma in self.sunk:
+            if lay not in away:
+                w[bi] -= gamma * self.beams[bi]["p"]["A"]
+        return w
+
     def case_loads(self, m, case, on=None):
         """The load of a case: the vector without the bar loads, the whole vector, the equivalent local end loads of the
         bars (nb×12), the free strains (bars ×3, shells ×2, solids ×10; empty – none in the model). on – (bars, shells, solids, the names of the elements away): only
@@ -332,7 +342,7 @@ class FeModel:
         qb, qs = np.zeros((len(self.beams), 6)), np.zeros((len(self.shells), 3))
         gt = np.zeros(0)
         if g:
-            qb[:, 2] = [-g * b["p"].get("gamma", 0.0) * b["p"]["A"] for b in self.beams]
+            qb[:, 2] = -g * self.bar_weights(on[3] if on is not None else ())
             qs[:, 2] = [-g * s["p"].get("gamma", 0.0) * s["p"]["t"] for s in self.shells]
             gt = np.array([g * p.get("gamma", 0.0) for p in self.tet_p], float)
         for bi, q in case.beam_q:
@@ -897,6 +907,7 @@ class FeModel:
     # In the structure they are joined along the whole length: the line load t (force and moment per metre, linear between the nodes) is found
     # whose nodal forces are exactly those of the mesh – ∫ Nᵢ t ds = Dᵢ – and the forces of the bar follow from its equilibrium under t. The
     # resultants stay those of the solution; no averaging. Jumps stay where something concentrated acts: a point support, a force, another bar.
+    # The same with bars that slip in solids: the bond acts along their whole length (the base of a bar – a force at its end).
     def _tie_plan(self):
         """The chains of the bars in the edges of plates (or on a line of supports): (the bars n×2 rows of unknowns, the nodes of the
         unknowns …) – once for a model."""
@@ -915,14 +926,18 @@ class FeModel:
             held[n] |= np.asarray(v, float) != 0
         any_ = held.any(axis=1)
         plan = None
+        bond = self._bond_at()
+        slips = {b for b, _ in bond}
         ends = {}                                        # node → [(bar, end, its direction away from the node)]
         for bi, b in enumerate(self.beams):
             i, j = b["n"]
             p = b["p"]
-            if p.get("work", "pręt") != "pręt" or p.get("limits") or p.get("plast") or not ((min(i, j), max(i, j)) in edge or any_[i] and any_[j]):
+            if p.get("work", "pręt") != "pręt" or p.get("limits") or p.get("plast") or not (bi in slips or (min(i, j), max(i, j)) in edge or any_[i] and any_[j]):
                 continue
             d = (self.X[j] - self.X[i]) / b["L"]
             for e, n, u in ((0, i, d), (1, j, -d)):
+                if bi in slips and (bi, e) not in bond:  # (at a plate, a bar without a slip: what they give is a force at the node)
+                    continue
                 if np.all(np.asarray(self.rel.get(bi, np.full(12, -1.0)))[6 * e:6 * e + 6] < 0):     # (a hinge – the end as in the mesh)
                     ends.setdefault(n, []).append((bi, e, u))
         if ends and not self.large:
@@ -960,6 +975,16 @@ class FeModel:
         self._fact_ties = ((len(self.beams), len(self.shells)), plan)
         return plan
 
+    def _spread_loads(self, r, p):
+        """The part of the nodal forces that comes from the loads along the bars (their weight …)."""
+        out = np.zeros((len(self.X), 6))
+        f = np.einsum("nki,nk->ni", p["R"], r.beam_q[:, :3] * p["L"][:, None] / 2)
+        d = p["R"][:, 0]
+        for a in (0, 1):
+            g = np.cross(d, f) * p["L"][:, None] * (1 - 2 * a) / 6 + np.cross(p["e"], f)
+            np.add.at(out, p["n"][:, a], np.hstack((f, g)))
+        return out
+
     def line_loads(self, r):
         """The line loads on the bars from the plates (local axes): nb×12 – force and moment per metre at both ends; None – none in the model."""
         t = getattr(r, "beam_t", None)
@@ -976,10 +1001,15 @@ class FeModel:
             g = np.einsum("nki,nk->ni", p["R"], r.beam_end[:, 6 * a + 3:6 * a + 6]) + np.cross(p["e"], f)
             np.add.at(D, p["n"][:, a], np.hstack((f, g)))
         mix = getattr(r, "mix", None)
-        P = np.zeros((nn, 6)) if mix is not None else np.where(p["pt"][:, None], r.F, 0.0)      # the concentrated forces (the factors of the cases not known – the whole load of such a node)
+        P = np.zeros((nn, 6)) if mix is not None else np.where(p["pt"][:, None], r.F - self._spread_loads(r, p), 0.0)      # the concentrated forces (the factors of the cases not known – the whole load of such a node)
         for c in self.cases if mix else ():
             for (_, n), v in getattr(c, "points", {}).items():
                 P[n] += mix.get(c.name, 0.0) * v
+        for k, b in enumerate(self.bonds):               # the base of a bar in a solid: a force at its end
+            if b["base"]:
+                n, v = self.joints[b["j"]][1], b["v"]
+                q = r.bond[k, 1] if getattr(r, "bond", None) is not None else v[5] * float(np.dot(v[1:4], r.U[n, :3] - r.U[self.joints[b["j"]][0], :3]))
+                P[n, :3] -= q * v[4] * np.asarray(v[1:4])
         at = p["at"]
         rhs = np.zeros((p["m"], 6))
         rhs[:len(at)] = (D[at] - P[at] - np.where(p["line"][:, None], 0.0, r.R[at])) * p["share"][:, None]
@@ -2473,10 +2503,10 @@ def layer_law(pr):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# bars in solids with a slip (key „bond” of a bar: on, tau [kPa], s [mm], k, warunki, base [kPa])
+# bars in solids with a slip (key „bond” of a bar: on, own, tau [kPa], mu, s [mm], k, warunki, base [kPa])
 # ----------------------------------------------------------------------------------------------------------------
 # The bar gets its own nodes at the mesh nodes along it, joined to those of the solid: across the bar – stiffly, along it – by the shear on its surface
-# (perimeter · length) after a curve over the slip. The strength: typed; ribbed bars in concrete – fib Model Code 2010, Table 6.1-1 (pull-out);
+# (perimeter · length) after a curve over the slip. The strength: typed – tau + mu · σn, any two materials; ribbed bars in concrete – fib Model Code 2010, Table 6.1-1 (pull-out);
 # in a soil – k · (c + σn · tan φ) with the pressure σn of the soil on the bar. The end of a bar inside a solid may bear on it (base).
 
 BOND_K = 2 / 3                        # the part of the strength of the soil on the surface of a bar (own assumption)
@@ -2502,6 +2532,12 @@ def perimeter(sec):
     return math.pi * p["h"] if sec.get("typ", "prostokąt") in ("koło", "rura") else 2 * (p["h"] + p["b"])
 
 
+def own_bond(pr):
+    """Is the strength of the bond given by the user (the adhesion, the friction), not taken from the materials?"""
+    b = pr.get("bond") or {}
+    return bool(b.get("own")) or any(mats.num(b.get(q)) is not None for q in ("tau", "mu"))
+
+
 def bond_law(pr, solid):
     """The bond of a bar in a solid (layer properties): dict(k – elastic stiffness [kPa/m], c [kPa], f, red, curve [(plastic slip, part)], src, d)."""
     b, sec = pr.get("bond") or {}, pr.get("sec") or {}
@@ -2513,9 +2549,12 @@ def bond_law(pr, solid):
     m, name, g = layer_material(solid), solid.get("mat", MATERIAL_DEFAULT), soil_of(solid)
     G = m["G"]
     flat = [(0.0, 1.0)]
-    if tau is not None:
-        k = tau / (s * 1e-3) if s else BOND_G * G / d if g is not None else tau / (BOND_S * 1e-3)
-        return dict(k=k, c=tau, f=0.0, red=False, curve=flat, src="typed", d=d, G=G)
+    if own_bond(pr):
+        tau, mu = max(tau or 0.0, 0.0), max(mats.num(b.get("mu"), 0.0), 0.0)
+        if tau + mu <= 0:
+            raise FemError(f"połączenie pręta z bryłą ({pr.get('mat')} – {name}): podaj przyczepność albo współczynnik tarcia")
+        k = tau / (s * 1e-3) if s and tau else BOND_G * G / d if g is not None or mu else tau / (BOND_S * 1e-3)
+        return dict(k=k, c=tau, f=mu, red=False, curve=flat, src="typed", d=d, G=G)
     if g is not None:
         _, c, phi, _ = layer_law(dict(solid, plast=dict(on=True)))
         r = mats.num(b.get("k"), BOND_K)
@@ -2523,13 +2562,37 @@ def bond_law(pr, solid):
     x = re.match(r"C(\d+)/\d+", str(name))
     ribbed = re.match(r"B\d", str(pr.get("mat", "")))
     if not x or not ribbed:
-        raise FemError(f"przyczepność pręta ({pr.get('mat')} w {name}): program zna ją dla prętów żebrowanych (np. B500) w betonie klasy C i dla "
-                       "gruntów – podaj wytrzymałość τ")
+        raise FemError(f"połączenie pręta z bryłą ({pr.get('mat')} – {name}): program nie zna wytrzymałości na styku tych materiałów – podaj własną: "
+                       "przyczepność i współczynnik tarcia")
     tm, P = mc_bond(float(x[1]) + 8.0, d, b.get("warunki"))
     k = tm * P[0][1] / P[0][0]
     curve = [(max(sl - tm * f / k, 0.0), f) for sl, f in P]
     return dict(k=k, c=tm, f=0.0, red=False, curve=curve, src="mc", d=d, G=G,
                 soft=0.5 * tm / (0.5 ** 2.5 * P[6][0]))       # (the secant at a half of the strength – for the cracking analysis)
+
+
+TET_MID = ((0, 1), (1, 2), (2, 0), (0, 3), (2, 3), (1, 3))       # the edges of TET10 in the order of their midside nodes
+
+
+def _sink(md, fe):
+    """The bars inside solids (fe.sunk) – on an edge of the mesh that is not on the surface of the solids."""
+    if not len(fe.tets) or not fe.beams:
+        return
+    T, own = fe.tets, {}
+    for m, (a, b) in enumerate(TET_MID):                 # midside node → its edge, a solid
+        k, i = np.unique(T[:, 4 + m], return_index=True)
+        for q, e in zip(k.tolist(), i.tolist()):
+            own.setdefault(q, (int(T[e, a]), int(T[e, b]), e))
+    F = [((0, 1, 2), (4, 5, 6)), ((0, 1, 3), (4, 9, 7)), ((1, 2, 3), (5, 8, 9)), ((0, 2, 3), (6, 8, 7))]
+    C = np.sort(np.concatenate([T[:, list(c)] for c, _ in F]), axis=1)
+    _, at, cnt = np.unique(C, axis=0, return_index=True, return_counts=True)
+    skin = set(np.concatenate([T[:, list(m)] for _, m in F])[at[cnt == 1]].reshape(-1).tolist())
+    for bi, b in enumerate(fe.beams):
+        for n, c in (b["n"], b["n"][::-1]):
+            e = own.get(n)
+            if e is not None and c in e[:2] and n not in skin:
+                fe.sunk.append((bi, fe.layer_of_tet[e[2]], float(fe.tet_p[e[2]].get("gamma", 0.0))))
+                break
 
 
 def _bonds(spec, md, fe):
@@ -2763,7 +2826,7 @@ def modal(fe, nmodes=MODES, progress=None, factors=None):
     m = fe._fact_m if fe._fact_m is not None else fe._model()
     if not m.n:
         raise FemError("model nie ma swobodnych stopni swobody")
-    mb = np.array([b["p"].get("gamma", 0.0) * b["p"]["A"] / GRAVITY for b in fe.beams], float)
+    mb = np.maximum(fe.bar_weights(), 0.0) / GRAVITY
     ms = np.array([s["p"].get("gamma", 0.0) * s["p"]["t"] / GRAVITY for s in fe.shells], float)
     mt = np.array([p.get("gamma", 0.0) / GRAVITY for p in fe.tet_p], float)
     lb, ls, mp, up = load_masses(fe, factors or {})
@@ -3209,6 +3272,7 @@ def build_fe(spec, md):
             fe.layer_of_tet += [layer] * len(conn)
     fe.info["mesh_size"] = float((spec.get("mesh") or {}).get("size") or 0.0)
     _touch(md, fe)
+    _sink(md, fe)
     _bonds(spec, md, fe)
     _hinges(spec, md, fe)
     own_of = {}                                      # (an element, a mesh node) → the own node of this bar there

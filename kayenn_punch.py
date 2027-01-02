@@ -605,6 +605,19 @@ def back(g, P):
     return g["o"] + np.asarray(P, float) @ g["e"]
 
 
+def kept(g, make):
+    """ring(a) – (the points of the perimeter at the distance a in the space, their lengths, the whole length); each made once."""
+    got = {}
+
+    def ring(a):
+        k = round(float(a), 5)
+        if k not in got:
+            p = make(k)
+            got[k] = back(g, p.M), p.l, float(p.u)
+        return got[k]
+    return ring
+
+
 def own(s, p):
     """What the user gave for the place at the point p."""
     for x in s.m["rc"].get("punch") or ():
@@ -863,6 +876,7 @@ def _flux_side(s, q, g, fi, area, side, res, r):
     if z["stir"]:
         o = make(z["stir"]["out"])
         z["lines"].update(out=back(g, o.M), outl=o.l)
+        z["ring"] = kept(g, lambda a: make(a, 2 * ds))
     return z
 
 
@@ -892,6 +906,7 @@ def _verdict(s, g, fi, mine, reg, pick, lay, side, at, V, bV, u0, u1, ring, only
     z["state"] = "ok"
     if z["use0"] > 1 + 1e-9 or z["use1"] > KMAX + 1e-9:
         z["state"] = "fail"
+        z["hmin"] = _thickness(h, d, u0, ring, bV, vmax, lambda x: np.array([resist(x, rl * d / x, fck, a, b) for a, b in zip(scp, gc)]), only0)
     elif z["use1"] > 1 + 1e-9:
         z["state"] = "bars"
         z["thin"] = h < 0.2 - 1e-9                       # 9.3.2(1)
@@ -904,7 +919,18 @@ def _verdict(s, g, fi, mine, reg, pick, lay, side, at, V, bV, u0, u1, ring, only
             z["state"] = "fail"
         else:
             z["stir"]["uout"] = uo
+            z.update(need=need, fck=fck, fyk=fyk, fyw=float(fyw[k]))      # (for the check of what is laid – kayenn_rcstud)
     return z
+
+
+def _thickness(h, d, u0, ring, bV, vmax, vc, only0):
+    """About what thickness of the slab [m] is enough together with the reinforcement for punching – the same forces and bars; None – over twice
+    the present one and 0.3 m more."""
+    for k in range(1, int((h + 0.3) / 0.01) + 1):
+        x = d + 0.01 * k
+        if (bV / u0 / x / 1000 <= vmax).all() and (only0 or (bV / ring(2 * x) / x / 1000 <= KMAX * vc(x)).all()):
+            return max(math.ceil((h + 0.01 * k) * 100 - 1e-6) / 100, 0.2)
+    return None
 
 
 def _area(s, q, g, u, side):
@@ -1001,6 +1027,7 @@ def _side(s, sl, g, fi, area, side, V, e, at, r, heads=True):
         if z["stir"]:
             o = Perimeter(P, z["stir"]["out"], sl["out"], C, ds, cuts=cuts)
             z["lines"].update(out=back(g, o.M), outl=o.l)
+            z["ring"] = kept(g, lambda a, P=P, ds=ds, cuts=cuts: Perimeter(P, a, sl["out"], C, ds * 2, cuts=cuts))
         if best is None or (RANK[z["state"]], z["use"]) > (RANK[best["state"]], best["use"]):
             best = z
     if best is None:
